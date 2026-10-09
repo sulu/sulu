@@ -2,6 +2,12 @@
 
 ## 3.1.0
 
+### Deprecated instantiating `MediaController` without `$resourceViewUrlGenerator`
+
+Instantiating the `MediaController` without the `$resourceViewUrlGenerator` argument is deprecated. It generates
+the link to each resource that references a media when a deletion is refused. Without it the resources are listed
+without a link.
+
 ### `SuluTestKernel` registers `SecurityBundle` in all contexts
 
 This only affects test kernels which extend `SuluTestKernel`:
