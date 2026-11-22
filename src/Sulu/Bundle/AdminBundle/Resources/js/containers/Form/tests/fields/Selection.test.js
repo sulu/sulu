@@ -817,6 +817,184 @@ test('Should throw an error if "resource_store_properties_to_request" schema opt
     }, /"resource_store_properties_to_request"/);
 });
 
+// eslint-disable-next-line max-len
+test('Should pass values of "resource_store_properties_to_item_condition" properties as itemDisabledConditionData to MultiSelection', () => {
+    const fieldTypeOptions = {
+        default_type: 'list_overlay',
+        resource_key: 'categories',
+        types: {list_overlay: {adapter: 'tree_table_slim', display_properties: ['name'], icon: '', label: ''}},
+    };
+    const schemaOptions = {
+        item_disabled_condition: {name: 'item_disabled_condition', value: 'id == mainCategory'},
+        resource_store_properties_to_item_condition: {
+            name: 'resource_store_properties_to_item_condition',
+            value: [
+                {name: 'mainCategory', value: 'mainCategory'},
+                {name: 'parentId', value: 'parent/id'},
+                {name: 'status'},
+            ],
+        },
+    };
+    const formInspector = new FormInspector(
+        new ResourceFormStore(new ResourceStore('pages', 1, {locale: observable.box('en')}), 'pages')
+    );
+    const formInspectorValues = {'/mainCategory': 7, '/parent/id': 3, '/status': 'draft'};
+    formInspector.getValueByPath.mockImplementation((path) => formInspectorValues[path]);
+
+    render(
+        <Selection
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            schemaOptions={schemaOptions}
+            value={[7, 8]}
+        />
+    );
+
+    expect(mockMultiSelectionProps.itemDisabledCondition).toEqual('id == mainCategory');
+    expect(mockMultiSelectionProps.itemDisabledConditionData).toEqual({mainCategory: 7, parentId: 3, status: 'draft'});
+    expect(mockMultiSelectionProps.options).toEqual({});
+});
+
+// eslint-disable-next-line max-len
+test('Should update itemDisabledConditionData of MultiSelection when value of "resource_store_properties_to_item_condition" property is changed', async() => {
+    const fieldTypeOptions = {
+        default_type: 'list_overlay',
+        resource_key: 'categories',
+        types: {list_overlay: {adapter: 'tree_table_slim', display_properties: ['name'], icon: '', label: ''}},
+    };
+    const schemaOptions = {
+        item_disabled_condition: {name: 'item_disabled_condition', value: 'id == mainCategory'},
+        resource_store_properties_to_item_condition: {
+            name: 'resource_store_properties_to_item_condition',
+            value: [{name: 'mainCategory', value: 'mainCategory'}],
+        },
+    };
+    const formInspector = new FormInspector(
+        new ResourceFormStore(new ResourceStore('pages', 1, {locale: observable.box('en')}), 'pages')
+    );
+    const formInspectorValues = {'/mainCategory': 7};
+    formInspector.getValueByPath.mockImplementation((path) => formInspectorValues[path]);
+
+    render(
+        <Selection
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            schemaOptions={schemaOptions}
+            value={[7, 8]}
+        />
+    );
+
+    expect(formInspector.addFinishFieldHandler).toHaveBeenCalledTimes(1);
+    expect(mockMultiSelectionProps.itemDisabledConditionData).toEqual({mainCategory: 7});
+
+    formInspectorValues['/mainCategory'] = 8;
+    const finishFieldHandler = formInspector.addFinishFieldHandler.mock.calls[0][0];
+
+    finishFieldHandler('/otherPropertyName');
+    expect(mockMultiSelectionProps.itemDisabledConditionData).toEqual({mainCategory: 7});
+
+    finishFieldHandler('/mainCategory');
+    await waitFor(() => expect(mockMultiSelectionProps.itemDisabledConditionData).toEqual({mainCategory: 8}));
+    expect(mockMultiSelectionProps.options).toEqual({});
+});
+
+// eslint-disable-next-line max-len
+test('Should pass values of "resource_store_properties_to_item_condition" properties as itemDisabledConditionData to list component', () => {
+    const fieldTypeOptions = {
+        default_type: 'list',
+        resource_key: 'categories',
+        types: {list: {adapter: 'tree_table_slim', list_key: 'categories'}},
+    };
+    const schemaOptions = {
+        item_disabled_condition: {name: 'item_disabled_condition', value: 'id == mainCategory'},
+        resource_store_properties_to_item_condition: {
+            name: 'resource_store_properties_to_item_condition',
+            value: [{name: 'mainCategory', value: 'mainCategory'}],
+        },
+    };
+    const formInspector = new FormInspector(
+        new ResourceFormStore(new ResourceStore('pages', 1, {locale: observable.box('en')}), 'pages')
+    );
+    const formInspectorValues = {'/mainCategory': 7};
+    formInspector.getValueByPath.mockImplementation((path) => formInspectorValues[path]);
+
+    render(
+        <Selection
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            schemaOptions={schemaOptions}
+            value={[7, 8]}
+        />
+    );
+
+    expect(mockListProps.itemDisabledCondition).toEqual('id == mainCategory');
+    expect(mockListProps.itemDisabledConditionData).toEqual({mainCategory: 7});
+    expect(mockListProps.store.options).toEqual({});
+});
+
+// eslint-disable-next-line max-len
+test('Should update itemDisabledConditionData of list component without reloading the list when value of "resource_store_properties_to_item_condition" property is changed', async() => {
+    const fieldTypeOptions = {
+        default_type: 'list',
+        resource_key: 'categories',
+        types: {list: {adapter: 'tree_table_slim', list_key: 'categories'}},
+    };
+    const schemaOptions = {
+        item_disabled_condition: {name: 'item_disabled_condition', value: 'id == mainCategory'},
+        resource_store_properties_to_item_condition: {
+            name: 'resource_store_properties_to_item_condition',
+            value: [{name: 'mainCategory', value: 'mainCategory'}],
+        },
+    };
+    const formInspector = new FormInspector(
+        new ResourceFormStore(new ResourceStore('pages', 1, {locale: observable.box('en')}), 'pages')
+    );
+    const formInspectorValues = {'/mainCategory': 7};
+    formInspector.getValueByPath.mockImplementation((path) => formInspectorValues[path]);
+
+    render(
+        <Selection
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            schemaOptions={schemaOptions}
+            value={[7, 8]}
+        />
+    );
+
+    expect(mockListProps.itemDisabledConditionData).toEqual({mainCategory: 7});
+
+    formInspectorValues['/mainCategory'] = 8;
+    const finishFieldHandler = formInspector.addFinishFieldHandler.mock.calls[0][0];
+
+    finishFieldHandler('/otherPropertyName');
+    expect(mockListProps.itemDisabledConditionData).toEqual({mainCategory: 7});
+
+    finishFieldHandler('/mainCategory');
+    await waitFor(() => expect(mockListProps.itemDisabledConditionData).toEqual({mainCategory: 8}));
+    expect(mockListProps.store.reset).not.toHaveBeenCalled();
+});
+
+test('Should throw an error if "resource_store_properties_to_item_condition" schema option is not an array', () => {
+    const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('snippets'), 'pages'));
+    const fieldTypeOptions = {default_type: 'list_overlay', resource_key: 'test', types: {list_overlay: {}}};
+    const schemaOptions = {
+        resource_store_properties_to_item_condition: {
+            name: 'resource_store_properties_to_item_condition',
+            value: 'not-an-array',
+        },
+    };
+
+    expectSelectionToThrow({
+        fieldTypeOptions,
+        formInspector,
+        schemaOptions,
+    }, /"resource_store_properties_to_item_condition"/);
+});
+
 test('Should throw an error if no "resource_key" option is passed in fieldOptions', () => {
     const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('snippets'), 'pages'));
 

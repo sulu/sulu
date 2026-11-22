@@ -52,6 +52,7 @@ type Props = {|
     header?: Node,
     itemActionsProvider?: ItemActionsProvider,
     itemDisabledCondition?: ?string,
+    itemDisabledConditionData?: {[string]: mixed},
     movable: boolean,
     onCopyError?: (error?: Object) => void,
     onCopyFinished?: (response: Object) => void,
@@ -132,11 +133,15 @@ class List extends React.Component<Props> {
         const {
             disabledIds,
             itemDisabledCondition,
+            itemDisabledConditionData,
             store,
         } = this.props;
 
+        // the row wins over the extra data, so a form value can never change what a row property means
         const disabledItems = itemDisabledCondition
-            ? store.visibleItems.filter((item) => jexl.evalSync(itemDisabledCondition, item))
+            ? store.visibleItems.filter(
+                (item) => jexl.evalSync(itemDisabledCondition, {...itemDisabledConditionData, ...item})
+            )
             : [];
 
         // TODO do not hardcode "id", but use some kind of metadata instead
@@ -562,6 +567,12 @@ class List extends React.Component<Props> {
 
     handleItemSelectionChange = (id: string | number, selected?: boolean) => {
         const {store} = this.props;
+
+        // the mouse is blocked by css only, the checkbox of a disabled row can still be toggled with the keyboard
+        if (this.disabledIds.includes(id)) {
+            return;
+        }
+
         const row = store.findById(id);
 
         if (!row) {

@@ -19,6 +19,7 @@ type Props = {|
     confirmLoading?: boolean,
     disabledIds: Array<string | number>,
     itemDisabledCondition?: ?string,
+    itemDisabledConditionData?: {[string]: mixed},
     listStore: ListStore,
     onClose: () => void,
     onConfirm: () => void,
@@ -91,6 +92,7 @@ class ListOverlay extends React.Component<Props> {
             confirmLoading,
             disabledIds,
             itemDisabledCondition,
+            itemDisabledConditionData,
             onClose,
             open,
             overlayType,
@@ -120,6 +122,7 @@ class ListOverlay extends React.Component<Props> {
                         deletable={false}
                         disabledIds={disabledIds}
                         itemDisabledCondition={itemDisabledCondition}
+                        itemDisabledConditionData={itemDisabledConditionData}
                         movable={false}
                         orderable={false}
                         searchable={true}
