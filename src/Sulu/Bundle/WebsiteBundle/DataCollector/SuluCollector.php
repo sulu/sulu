@@ -18,7 +18,6 @@ use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
 use Sulu\Component\Webspace\Portal;
 use Sulu\Component\Webspace\Webspace;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
-use Sulu\Content\Domain\Model\RoutableInterface;
 use Sulu\Content\Domain\Model\ShadowInterface;
 use Sulu\Content\Domain\Model\TemplateInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
@@ -33,7 +32,6 @@ use Symfony\Component\HttpKernel\DataCollector\DataCollector;
 class SuluCollector extends DataCollector
 {
     public function __construct(
-        private string $adminDeeplinkRoute,
         private string $kernelEnvironment = 'dev',
     ) {
     }
@@ -129,16 +127,6 @@ class SuluCollector extends DataCollector
 
             if ($object instanceof ShadowInterface) {
                 $structure['shadowLocales'] = $object->getShadowLocales();
-            }
-
-            if ($object instanceof RoutableInterface) {
-                $structure['adminUrl'] = $this->adminDeeplinkRoute . '?' . \http_build_query([
-                    'resourceKey' => $object->getResourceKey(),
-                    'view' => 'detail',
-                    'locale' => $object->getLocale(),
-                    'id' => $object->getResourceId(),
-                    'webspace' => $webspace?->getKey(),
-                ]);
             }
         }
         $this->data['structure'] = $structure;
