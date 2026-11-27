@@ -26,9 +26,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewRegistry;
 use Sulu\Bundle\AdminBundle\FieldType\FieldTypeOptionRegistryInterface;
 use Sulu\Bundle\AdminBundle\SmartContent\SmartContentProviderInterface;
-use Sulu\Bundle\ContactBundle\Api\Contact as ContactApi;
-use Sulu\Bundle\ContactBundle\Contact\ContactManagerInterface;
-use Sulu\Bundle\ContactBundle\Entity\ContactAddress;
+use Sulu\Bundle\ContactBundle\Contact\ContactManager;
 use Sulu\Bundle\ContactBundle\Entity\ContactInterface;
 use Sulu\Bundle\MarkupBundle\Markup\Link\LinkProviderPool;
 use Sulu\Bundle\SecurityBundle\Entity\User;
@@ -72,7 +70,7 @@ class SuluAdminTest extends TestCase
     private ObjectProphecy $tokenStorage;
 
     /**
-     * @var ObjectProphecy<ContactManagerInterface<ContactInterface, ContactApi, ContactAddress>>
+     * @var ObjectProphecy<ContactManager>
      */
     private ObjectProphecy $contactManager;
 
@@ -115,7 +113,7 @@ class SuluAdminTest extends TestCase
         $this->tokenStorage->getToken()->willReturn($token->reveal());
         $token->getUser()->willReturn($this->user->reveal());
 
-        $this->contactManager = $this->prophesize(ContactManagerInterface::class);
+        $this->contactManager = $this->prophesize(ContactManager::class);
         $contact = $this->prophesize(ContactInterface::class);
         $contact->getId()->willReturn(5);
 
@@ -130,6 +128,7 @@ class SuluAdminTest extends TestCase
         $this->localizationManager = $this->prophesize(LocalizationManagerInterface::class);
         $this->localizationManager->getLocalizations()->willReturn([
             new Localization('de', 'DE'),
+            new Localization('de', 'AT'),
             new Localization('en', 'US'),
         ]);
     }
