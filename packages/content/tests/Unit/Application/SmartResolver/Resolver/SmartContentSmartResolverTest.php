@@ -141,15 +141,15 @@ class SmartContentSmartResolverTest extends TestCase
     {
         $smartContentProvider = $this->prophesizeProvider();
         $smartContentProvider->countBy(
-            Argument::that(static fn (array $filters): bool => ['5'] === $filters['excluded']),
+            Argument::that(static fn (array $filters): bool => [5] === $filters['excluded']),
             Argument::cetera(),
         )->willReturn(0)->shouldBeCalled();
         $smartContentProvider->findFlatBy(
-            Argument::that(static fn (array $filters): bool => ['5'] === $filters['excluded']),
+            Argument::that(static fn (array $filters): bool => [5] === $filters['excluded']),
             Argument::cetera(),
         )->willReturn([])->shouldBeCalled();
 
-        $resolvable = $this->createResolvable()->withContext(['_resource' => ['resourceKey' => 'pages', 'id' => '5']]);
+        $resolvable = $this->createResolvable()->withContext(['_resource' => ['resourceKey' => 'pages', 'id' => 5]]);
         $this->smartResolver->resolve($resolvable, 'en');
     }
 

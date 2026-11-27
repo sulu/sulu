@@ -113,11 +113,12 @@ class SmartContentSmartResolver implements SmartResolverInterface
         $resource = $resolvable->getContext()['_resource'] ?? null;
         // TODO compare with the resource key of the provider once it has one: until then match the type or a
         //      "<resourceKey>_" prefix, e.g. "articles_page_tree" for articles.
-        if (\is_array($resource) && \is_string($resource['id'] ?? null) && \is_string($resource['resourceKey'] ?? null)
+        $id = \is_array($resource) ? $resource['id'] ?? null : null;
+        if ((\is_int($id) || \is_string($id)) && \is_string($resource['resourceKey'] ?? null)
             && ($resource['resourceKey'] === $smartContentProvider->getType()
                 || \str_starts_with($smartContentProvider->getType(), $resource['resourceKey'] . '_'))
         ) {
-            $filters['excluded'] = [...($filters['excluded'] ?? []), $resource['id']];
+            $filters['excluded'] = [...($filters['excluded'] ?? []), $id];
         }
 
         $countByFilters = $filters;

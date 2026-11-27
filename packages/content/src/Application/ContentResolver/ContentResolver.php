@@ -159,7 +159,7 @@ readonly class ContentResolver implements ContentResolverInterface
 
         $context['_resource'] = [
             'resourceKey' => $dimensionContent::getResourceKey(),
-            'id' => (string) $dimensionContent->getResource()->getId(),
+            'id' => $dimensionContent->getResource()->getId(),
         ];
 
         // Initial resolution to gather ResolvableResources
