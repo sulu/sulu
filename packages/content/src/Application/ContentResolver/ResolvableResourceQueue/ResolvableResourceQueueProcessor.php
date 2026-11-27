@@ -103,7 +103,7 @@ class ResolvableResourceQueueProcessor implements ResolvableResourceQueueProcess
                 }
                 foreach ($resources as $id => $resource) {
                     $resourcesToLoad[$loaderKey][$id] = ($resourcesToLoad[$loaderKey][$id] ?? []) + $resource;
-                    $loaderIdDepths[$loaderKey][$id] = $depth;
+                    $loaderIdDepths[$loaderKey][$id] = \min($loaderIdDepths[$loaderKey][$id] ?? $depth, $depth);
                 }
             }
         }

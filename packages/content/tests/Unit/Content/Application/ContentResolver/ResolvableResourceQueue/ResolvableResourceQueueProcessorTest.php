@@ -250,5 +250,7 @@ class ResolvableResourceQueueProcessorTest extends TestCase
         $result = $this->processor->extractHighestPriorityResources($queue, 5);
 
         self::assertSame(['title' => $title, 'url' => $url], $result['resourcesToLoad']['page']['1']);
+        // the shallowest depth, so the max depth does not cut off what the outer item contains
+        self::assertSame(0, $result['loaderIdDepths']['page']['1']);
     }
 }

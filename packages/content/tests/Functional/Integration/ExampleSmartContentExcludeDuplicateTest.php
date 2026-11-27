@@ -134,8 +134,6 @@ class ExampleSmartContentExcludeDuplicateTest extends SuluTestCase
         );
     }
 
-    // TODO the expected query count of 4 is not fulfilled yet: selections and smart content results of the same type
-    //      should be loaded together, but each of them is loaded with its own query (5 queries).
     public static function excludeDuplicatesDataProvider(): \Generator
     {
         // the baseline: loading the rendered example itself
