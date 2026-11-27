@@ -271,7 +271,10 @@ readonly class ContentResolver implements ContentResolverInterface
 
                             // Add resolvable resources to priority queue
                             $priorityQueue = $this->resolvableResourceQueueProcessor->mergeResolvableResources(
-                                $normalizedContentData['resolvableResources'],
+                                $this->resolvableResourceQueueProcessor->alignWithQueuedPriorities(
+                                    $normalizedContentData['resolvableResources'],
+                                    $priorityQueue,
+                                ),
                                 $priorityQueue,
                             );
 
