@@ -66,6 +66,7 @@ jest.mock('sulu-admin-bundle/containers/List/stores/ListStore', () =>
         this.data = [];
         this.getPage = jest.fn().mockReturnValue(2);
         this.setPage = jest.fn();
+        this.search = jest.fn();
 
         this.updateLoadingStrategy = jest.fn();
         this.updateStructureStrategy = jest.fn();
@@ -283,6 +284,7 @@ test('Should change the current collection id and reset the page of the lists on
     await user.click(screen.getByRole('button', {name: 'navigate collection'}));
 
     expect(collectionListStoreMock.setPage).toHaveBeenCalledWith(1);
+    expect(collectionListStoreMock.search).toHaveBeenCalledWith(undefined);
     expect(mediaListStoreMock.setPage).toHaveBeenCalledWith(1);
     expect(collectionId.get()).toEqual(1);
     expect(mediaListStoreMock.clearSelection).not.toHaveBeenCalled();

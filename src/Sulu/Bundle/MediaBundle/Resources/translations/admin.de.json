@@ -31,6 +31,7 @@
     "sulu_media.drop_files_to_upload": "Files hierher ziehen um hochzuladen",
     "sulu_media.click_here_to_upload": "oder klicken um hinzuzufügen",
     "sulu_media.add_collection": "Ordner hinzufügen",
+    "sulu_media.search_collections": "Ordner durchsuchen",
     "sulu_media.remove_collection": "Ordner löschen",
     "sulu_media.remove_collection_warning": "Diese Operation löscht einen Ordner und kann nicht rückgängig gemacht werden. Wollen Sie wirklich fortfahren?",
     "sulu_media.move_collection": "Ordner verschieben",

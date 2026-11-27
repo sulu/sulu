@@ -48,6 +48,9 @@ interface CollectionManagerInterface
      * Returns collections with a given parent and/or a given depth-level
      * if no arguments passed returns all collection.
      *
+     * If the filter contains a non-empty "search", the whole subtree of the "parent" is searched by title, see
+     * CollectionRepositoryInterface::findCollections for the supported filter keys.
+     *
      * @param string $locale the locale which the collection should be return
      * @param array $filter for parent or depth
      * @param int $limit limit the output

@@ -134,6 +134,8 @@ class MediaSelectionOverlay extends React.Component<Props> {
         this.props.collectionId.set(collectionId);
 
         this.props.collectionListStore.clear();
+        // the search for collections would otherwise filter the children of the newly opened collection
+        this.props.collectionListStore.search(undefined);
         this.props.collectionListStore.setPage(1);
 
         this.props.mediaListStore.clear();

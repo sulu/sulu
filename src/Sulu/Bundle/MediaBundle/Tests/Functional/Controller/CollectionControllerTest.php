@@ -16,6 +16,7 @@ use Doctrine\ORM\Id\AssignedGenerator;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Sulu\Bundle\MediaBundle\Entity\Collection;
 use Sulu\Bundle\MediaBundle\Entity\CollectionMeta;
+use Sulu\Bundle\MediaBundle\Entity\CollectionRepositoryInterface;
 use Sulu\Bundle\MediaBundle\Entity\CollectionType;
 use Sulu\Bundle\MediaBundle\Entity\Media;
 use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
@@ -595,6 +596,178 @@ class CollectionControllerTest extends SuluTestCase
         $this->assertNotEmpty($response->_embedded->collections);
 
         $this->assertCount(5, $response->_embedded->collections);
+    }
+
+    public function testCGetFlatWithSearchSearchesAllLevels(): void
+    {
+        $this->prepareTree();
+
+        $response = $this->requestFlatCollections(['locale' => 'en-gb', 'search' => 'col']);
+
+        $this->assertSame(7, $response['total']);
+        $this->assertSame(
+            ['Test Collection', 'col2', 'col3', 'col4', 'col5', 'col6', 'col7'],
+            \array_keys($response['parents'])
+        );
+    }
+
+    public function testCGetFlatWithSearchFindsDeeplyNestedCollectionCaseInsensitive(): void
+    {
+        $this->prepareTree();
+
+        $response = $this->requestFlatCollections(['locale' => 'en-gb', 'search' => 'COL7']);
+
+        $this->assertSame(1, $response['total']);
+        $this->assertSame(['col7' => 'col6'], $response['parents']);
+    }
+
+    public function testCGetFlatWithParentAndSearchSearchesSubtreeOfParent(): void
+    {
+        /** @var array{1: list<int>} $tree */
+        $tree = $this->prepareTree();
+        $col4Id = $tree[1][3];
+
+        $response = $this->requestFlatCollections(['locale' => 'en-gb', 'parentId' => $col4Id, 'search' => 'col']);
+
+        $this->assertSame(3, $response['total']);
+        $this->assertSame(['col5' => 'col4', 'col6' => 'col4', 'col7' => 'col6'], $response['parents']);
+    }
+
+    public function testCGetFlatWithSearchMatchesTitleOfRequestedLocale(): void
+    {
+        $response = $this->requestFlatCollections(['locale' => 'de', 'search' => 'Kollektion']);
+
+        $this->assertSame(1, $response['total']);
+        $this->assertSame(['Test Kollektion' => null], $response['parents']);
+
+        $response = $this->requestFlatCollections(['locale' => 'en-gb', 'search' => 'Kollektion']);
+
+        $this->assertSame(0, $response['total']);
+        $this->assertSame([], $response['parents']);
+    }
+
+    public function testCGetFlatWithEmptySearchListsDirectChildrenOnly(): void
+    {
+        $this->prepareTree();
+
+        $response = $this->requestFlatCollections(['locale' => 'en-gb', 'search' => '']);
+
+        $this->assertSame(2, $response['total']);
+        $this->assertSame(['Test Collection' => null, 'col4' => null], $response['parents']);
+    }
+
+    public function testCGetFlatWithSearchFallsBackToDefaultMetaTitle(): void
+    {
+        $collection = new Collection();
+        $collection->setType($this->collectionType1);
+        $meta = new CollectionMeta();
+        $meta->setTitle('Nur Deutsch');
+        $meta->setLocale('de');
+        $meta->setCollection($collection);
+        $collection->addMeta($meta);
+        $collection->setDefaultMeta($meta);
+        $this->em->persist($collection);
+        $this->em->persist($meta);
+        $this->em->flush();
+
+        $response = $this->requestFlatCollections(['locale' => 'en-gb', 'search' => 'deutsch']);
+
+        $this->assertSame(1, $response['total']);
+        $this->assertSame(['Nur Deutsch' => null], $response['parents']);
+    }
+
+    public function testCGetFlatWithSearchAndNotExistingParent(): void
+    {
+        $this->prepareTree();
+
+        $response = $this->requestFlatCollections(['locale' => 'en-gb', 'parentId' => 999999, 'search' => 'col']);
+
+        $this->assertSame(0, $response['total']);
+        $this->assertSame([], $response['parents']);
+    }
+
+    public function testCGetFlatWithSearchExcludesCollectionsWithoutViewPermission(): void
+    {
+        // warmup system collections to prevent error when setting permissions to collections
+        $this->getContainer()->get('sulu_media.system_collections.manager')->warmUp();
+
+        /** @var Role $role */
+        $role = $this->createRole('User', 'Sulu');
+        $userRole = new UserRole();
+        $userRole->setUser($this->getTestUser());
+        $userRole->setLocale('["en-gb", "de"]');
+        $userRole->setRole($role);
+        $this->em->persist($userRole);
+        $this->getTestUser()->addUserRole($userRole);
+        $this->em->flush();
+
+        /** @var int $roleId */
+        $roleId = $role->getId();
+        $withoutView = [
+            $roleId => [
+                'view' => false,
+                'edit' => false,
+                'add' => false,
+                'delete' => false,
+                'archive' => false,
+                'live' => false,
+                'security' => false,
+            ],
+        ];
+
+        $parent = $this->createCollection($this->collectionType1, ['en-gb' => 'Searchable parent']);
+        $this->createCollection($this->collectionType1, ['en-gb' => 'Searchable visible'], $parent);
+        /** @var Collection $hidden */
+        $hidden = $this->createCollection($this->collectionType1, ['en-gb' => 'Searchable hidden'], $parent);
+        $this->accessControlManager->setPermissions(Collection::class, (string) $hidden->getId(), $withoutView);
+
+        $response = $this->requestFlatCollections(['locale' => 'en-gb', 'search' => 'Searchable']);
+
+        $this->assertSame(2, $response['total']);
+        $this->assertSame(
+            ['Searchable parent' => null, 'Searchable visible' => 'Searchable parent'],
+            $response['parents']
+        );
+    }
+
+    public function testFindCollectionsWithSearchExcludesSystemCollectionsWithoutPermission(): void
+    {
+        $this->getContainer()->get('sulu_media.system_collections.manager')->warmUp();
+
+        /** @var CollectionRepositoryInterface $repository */
+        $repository = $this->em->getRepository(Collection::class);
+
+        $withSystemCollections = $repository->findCollections(
+            ['search' => 'sulu', 'locale' => 'en-gb', 'systemCollections' => true]
+        );
+        $withoutSystemCollections = $repository->findCollections(
+            ['search' => 'sulu', 'locale' => 'en-gb', 'systemCollections' => false]
+        );
+
+        $this->assertGreaterThan(0, \count($withSystemCollections));
+        $this->assertCount(0, $withoutSystemCollections);
+    }
+
+    /**
+     * @param array<string, string|int> $query
+     *
+     * @return array{total: int, parents: array<string, string|null>} the titles of the returned collections mapped to their parent title
+     */
+    private function requestFlatCollections(array $query): array
+    {
+        $this->client->jsonRequest('GET', '/api/collections?' . \http_build_query(\array_merge($query, ['flat' => 'true'])));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var object{total: int, _embedded: object{collections: list<object{title: string, _embedded: object{parent: object{title: string}|null}}>}} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent());
+
+        $parents = [];
+        foreach ($response->_embedded->collections as $collection) {
+            $parents[$collection->title] = $collection->_embedded->parent?->title;
+        }
+        \ksort($parents);
+
+        return ['total' => $response->total, 'parents' => $parents];
     }
 
     public function testcGetPaginated(): void

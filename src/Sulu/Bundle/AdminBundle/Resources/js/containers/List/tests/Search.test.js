@@ -29,6 +29,13 @@ test('The component should render not collapsed when value is given', () => {
     expect(screen.getByLabelText('su-times')).toBeInTheDocument();
 });
 
+test('The component should use the given placeholder', () => {
+    render(<Search onSearch={jest.fn()} placeholder="Search collections" value={null} />);
+
+    expect(screen.getByPlaceholderText('Search collections')).toBeInTheDocument();
+    expect(screen.getByLabelText('Search collections')).toBeInTheDocument();
+});
+
 test('The component should update the value if a new one is provided', () => {
     const {rerender} = render(<Search onSearch={jest.fn()} value="search-string" />);
 

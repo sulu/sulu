@@ -7,6 +7,7 @@ import {translate} from '../../utils/Translator';
 
 type Props = {
     onSearch: (search: ?string) => void,
+    placeholder?: string,
     value: ?string,
 };
 
@@ -75,8 +76,10 @@ class Search extends React.Component<Props> {
     };
 
     render() {
+        const placeholder = this.props.placeholder || translate('sulu_admin.list_search_placeholder');
+
         return (
-            <label aria-label={translate('sulu_admin.list_search_placeholder')}>
+            <label aria-label={placeholder}>
                 <Input
                     collapsed={this.collapsed}
                     icon="su-search"
@@ -85,7 +88,7 @@ class Search extends React.Component<Props> {
                     onClearClick={this.handleClearClick}
                     onIconClick={this.handleIconClick}
                     onKeyPress={this.handleKeyPress}
-                    placeholder={translate('sulu_admin.list_search_placeholder')}
+                    placeholder={placeholder}
                     skin="dark"
                     value={this.value}
                 />
