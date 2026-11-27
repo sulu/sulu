@@ -424,7 +424,8 @@ class ContentResolverTest extends TestCase
         $this->resolvableResourceLoader->loadResources(
             ['smart_example' => [$smartResolvable->getId() => [$smartResolvable->getMetadataIdentifier() => $smartResolvable]]],
             'en',
-            ['_resource' => ['resourceKey' => TestExample::RESOURCE_KEY, 'id' => 446]],
+            // Prophecy compares loosely, the id has to keep its type
+            Argument::that(static fn (array $context): bool => ['_resource' => ['resourceKey' => TestExample::RESOURCE_KEY, 'id' => 446]] === $context),
         )->shouldBeCalledOnce()->willReturn([]);
 
         $this->contentResolver->resolve($dimensionContent);
