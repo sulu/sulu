@@ -40,6 +40,12 @@ they passed types:
 Custom smart content providers need to exclude the ids in the `excluded` filter. The rendered id reaches only
 providers whose `getType()` is the resource key or starts with `<resourceKey>_`.
 
+### Custom smart content providers and selection property resolvers and `exclude_duplicates`
+
+Custom smart content providers need to exclude the `getIds()` of the `sulu_content.deduplication_store` for their
+resource key when the `excludeDuplicates` filter is set, and `add()` the ids that `findFlatBy()` returns. Custom
+selection property resolvers need to `add()` the ids they show.
+
 ### New constructor argument for the selection property resolvers and smart content providers
 
 The selection property resolvers, `TeaserSelectionPropertyResolver`, `ImageMapPropertyResolver` and the smart content
