@@ -297,7 +297,7 @@ test('Finalize at once without an overlay when the request form has no fields', 
 });
 
 test('Tell the user when the finalize without an overlay fails', async() => {
-    ResourceRequester.post.mockReturnValue(Promise.reject({detail: 'Not allowed.'}));
+    ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(403, {detail: 'Not allowed.'})));
     const toolbarAction = createToolbarActionForDraft();
 
     showCreatedRequest(toolbarAction);
@@ -305,6 +305,15 @@ test('Tell the user when the finalize without an overlay fails', async() => {
 
     expect(snackbarStore.add).toHaveBeenCalledWith({text: 'Not allowed.', type: 'error'}, 4000);
 });
+
+// The Requester rejects with the raw Response, so the body has to be read from it.
+function createResponse(status, body) {
+    return {
+        json: jest.fn(() => (body instanceof Error ? Promise.reject(body) : Promise.resolve(body))),
+        ok: false,
+        status,
+    };
+}
 
 function createActionWithOverlay(data = {message: 'Please check'}) {
     memoryFormStoreFactory.createFromFormKey.mockReturnValueOnce({data, loading: false, schema: {message: {}}});
@@ -343,10 +352,16 @@ test('Send no request body key workflowTransitionRequestData with the save', () 
 });
 
 test.each([
-    ['1109 with a detail', {code: 1109, detail: 'The date is in the past.'}, 'The date is in the past.'],
-    ['403', {status: 403, title: 'Forbidden'}, 'Forbidden'],
-    ['409', {status: 409, detail: 'Request is not created.'}, 'Request is not created.'],
-    ['a network error', {}, 'sulu_admin.form_save_server_error'],
+    ['400 with a detail', createResponse(400, {code: 1109, detail: 'The date is in the past.', title: 'Bad Request'}),
+        'The date is in the past.'],
+    ['400 with only a title', createResponse(400, {code: 1109, title: 'Bad Request'}), 'Bad Request'],
+    ['400 with only a message', createResponse(400, {message: 'Choose a date.'}), 'Choose a date.'],
+    ['400 with an empty body', createResponse(400, {}), 'sulu_admin.form_save_server_error'],
+    ['a body that is no JSON', createResponse(400, new SyntaxError('Unexpected token')),
+        'sulu_admin.form_save_server_error'],
+    ['403 with a detail', createResponse(403, {detail: 'Not allowed.'}), 'Not allowed.'],
+    ['409 with a detail', createResponse(409, {detail: 'Request is not created.'}), 'Request is not created.'],
+    ['a network error', new TypeError('Failed to fetch'), 'sulu_admin.form_save_server_error'],
 ])('Keep the overlay open with the values and show the text after %s', async(name, error, text) => {
     ResourceRequester.post.mockReturnValue(Promise.reject(error));
     const toolbarAction = createActionWithOverlay();
@@ -354,13 +369,14 @@ test.each([
     await toolbarAction.handleConfirm();
 
     expect(toolbarAction.open).toBe(true);
+    expect(toolbarAction.finalizing).toBe(false);
     expect(toolbarAction.errorMessage).toBe(text);
     expect(toolbarAction.requestFormStore.data).toEqual({message: 'Please check'});
     expect(toolbarAction.resourceFormStore.resourceStore.reload).not.toHaveBeenCalled();
 });
 
 test('Allow a second confirm after a failed one', async() => {
-    ResourceRequester.post.mockReturnValueOnce(Promise.reject({detail: 'Refused.'}));
+    ResourceRequester.post.mockReturnValueOnce(Promise.reject(createResponse(409, {detail: 'Refused.'})));
     ResourceRequester.post.mockReturnValueOnce(Promise.resolve({}));
     const toolbarAction = createActionWithOverlay();
 

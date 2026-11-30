@@ -20,6 +20,24 @@ const PLACE_TO_TRANSITION = {
     unpublished: 'request_for_review',
 };
 
+// The Requester rejects with the raw Response, whose body holds the text the server translated.
+function readErrorText(error: mixed): Promise<string> {
+    const fallback = translate('sulu_admin.form_save_server_error');
+
+    if (!error || typeof (error: any).json !== 'function') {
+        return Promise.resolve(fallback);
+    }
+
+    return (error: any).json().then(
+        (data) => {
+            const text = data?.detail || data?.title || data?.message;
+
+            return typeof text === 'string' && text ? text : fallback;
+        },
+        () => fallback
+    );
+}
+
 export default class RequestForPublishToolbarAction extends AbstractFormToolbarAction {
     @observable open: boolean = false;
     @observable requestId: ?string = undefined;
@@ -196,9 +214,8 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 // The banner reads the request from the content, which still says created.
                 this.resourceFormStore.resourceStore.reload();
             }))
-            .catch(action((error) => {
+            .catch((error) => readErrorText(error).then(action((text) => {
                 this.finalizing = false;
-                const text = error?.detail || error?.title || translate('sulu_admin.form_save_server_error');
 
                 if (withoutOverlay) {
                     this.requestId = undefined;
@@ -209,7 +226,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
 
                 // The overlay stays open with its values, so the user can fix them and send again.
                 this.errorMessage = text;
-            }));
+            })));
     }
 
     @action resetRequestFormStore() {
