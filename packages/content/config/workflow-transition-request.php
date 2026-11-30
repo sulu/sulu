@@ -28,8 +28,8 @@ use Sulu\Content\Application\MessageHandler\ValidateWorkflowTransitionRequestFai
 use Sulu\Content\Application\MessageHandler\ValidateWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\WorkerState;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\ExcerptRequiredPreValidator;
-use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationRunner;
-use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationRunnerInterface;
+use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationChecker;
+use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationCheckerInterface;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\PublishRequiredPreValidator;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\SeoRequiredPreValidator;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflowRegistry;
@@ -144,7 +144,7 @@ return static function(ContainerConfigurator $container) {
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
 
-    $services->set('sulu_content.pre_validation_runner', PreValidationRunner::class)
+    $services->set('sulu_content.pre_validation_checker', PreValidationChecker::class)
         ->args([
             new Reference('security.token_storage'),
             new Reference('sulu_content.request_workflow_resolver'),
@@ -152,11 +152,11 @@ return static function(ContainerConfigurator $container) {
         ])
         ->tag('sulu.context', ['context' => 'admin']);
 
-    $services->alias(PreValidationRunnerInterface::class, 'sulu_content.pre_validation_runner');
+    $services->alias(PreValidationCheckerInterface::class, 'sulu_content.pre_validation_checker');
 
     $services->set('sulu_content.request_workflow_pre_validation_subscriber', RequestWorkflowPreValidationSubscriber::class)
         ->args([
-            new Reference('sulu_content.pre_validation_runner'),
+            new Reference('sulu_content.pre_validation_checker'),
         ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);

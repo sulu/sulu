@@ -171,7 +171,6 @@ return static function(ContainerConfigurator $container) {
             new Reference('workflow.registry', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference('event_dispatcher'),
             '%kernel.debug%',
-            new Reference('sulu_content.pre_validation_runner', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ]);
 
     $services->alias(ContentWorkflowInterface::class, 'sulu_content.content_workflow');

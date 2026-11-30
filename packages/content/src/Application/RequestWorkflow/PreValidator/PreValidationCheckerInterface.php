@@ -18,11 +18,10 @@ use Sulu\Content\Domain\Model\DimensionContentCollectionInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 
-interface PreValidationRunnerInterface
+interface PreValidationCheckerInterface
 {
     /**
-     * The transitions that take content towards live. Applying them runs the pre-validators, and
-     * a check ahead of a transition has to agree with that set.
+     * The transitions that take content towards live. Applying them runs the pre-validators.
      */
     public const TRANSITIONS = [
         WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW,
@@ -41,5 +40,5 @@ interface PreValidationRunnerInterface
      *
      * @throws WorkflowTransitionRequestPreValidationFailedException when a pre-validator refuses the content
      */
-    public function run(DimensionContentInterface $dimensionContent, ?DimensionContentCollectionInterface $dimensionContentCollection = null): void;
+    public function check(DimensionContentInterface $dimensionContent, ?DimensionContentCollectionInterface $dimensionContentCollection = null): void;
 }

@@ -21,8 +21,8 @@ use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Content\Application\ContentMerger\ContentMergerInterface;
 use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Application\ContentWorkflow\Subscriber\RequestWorkflowPreValidationSubscriber;
+use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationChecker;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationContext;
-use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationRunner;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\RequestWorkflowPreValidatorInterface;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflow;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflowResolverInterface;
@@ -174,7 +174,7 @@ class RequestWorkflowPreValidationSubscriberTest extends TestCase
         $tokenStorage = $this->prophesize(TokenStorageInterface::class);
         $tokenStorage->getToken()->willReturn(null);
 
-        $subscriber = new RequestWorkflowPreValidationSubscriber(new PreValidationRunner($tokenStorage->reveal(), $resolver->reveal(), $this->prophesize(ContentMergerInterface::class)->reveal()));
+        $subscriber = new RequestWorkflowPreValidationSubscriber(new PreValidationChecker($tokenStorage->reveal(), $resolver->reveal(), $this->prophesize(ContentMergerInterface::class)->reveal()));
         $subscriber->onTransition(new TransitionEvent($dimensionContent, new Marking()));
     }
 
@@ -187,7 +187,7 @@ class RequestWorkflowPreValidationSubscriberTest extends TestCase
         $resolver->resolveForContent($dimensionContent)->willReturn($workflow);
 
         return new RequestWorkflowPreValidationSubscriber(
-            new PreValidationRunner($this->authenticatedTokenStorage(), $resolver->reveal(), $contentMerger ?? $this->prophesize(ContentMergerInterface::class)->reveal()),
+            new PreValidationChecker($this->authenticatedTokenStorage(), $resolver->reveal(), $contentMerger ?? $this->prophesize(ContentMergerInterface::class)->reveal()),
         );
     }
 

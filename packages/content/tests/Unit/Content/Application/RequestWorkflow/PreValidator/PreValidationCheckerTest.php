@@ -19,8 +19,8 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Content\Application\ContentMerger\ContentMergerInterface;
+use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationChecker;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationContext;
-use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationRunner;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\RequestWorkflowPreValidatorInterface;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflow;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflowResolverInterface;
@@ -33,8 +33,8 @@ use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionCont
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
-#[CoversClass(PreValidationRunner::class)]
-class PreValidationRunnerTest extends TestCase
+#[CoversClass(PreValidationChecker::class)]
+class PreValidationCheckerTest extends TestCase
 {
     use ProphecyTrait;
 
@@ -42,9 +42,9 @@ class PreValidationRunnerTest extends TestCase
     {
         $dimensionContent = $this->createDimensionContent();
 
-        $this->createRunner($dimensionContent, new RequestWorkflow('review', [], 1, [], [
+        $this->createChecker($dimensionContent, new RequestWorkflow('review', [], 1, [], [
             'seo_required' => ['pre_validator' => $this->createPreValidator(ValidationResult::approve()), 'config' => []],
-        ]))->run($dimensionContent);
+        ]))->check($dimensionContent);
 
         $this->expectNotToPerformAssertions();
     }
@@ -53,7 +53,7 @@ class PreValidationRunnerTest extends TestCase
     {
         $dimensionContent = $this->createDimensionContent();
 
-        $runner = $this->createRunner($dimensionContent, new RequestWorkflow('review', [], 1, [], [
+        $checker = $this->createChecker($dimensionContent, new RequestWorkflow('review', [], 1, [], [
             'seo_required' => [
                 'pre_validator' => $this->createPreValidator(ValidationResult::reject(WorkflowTransitionRequestDecisionMessage::translated('seo.missing', ['fields' => 'title']))),
                 'config' => [],
@@ -66,7 +66,7 @@ class PreValidationRunnerTest extends TestCase
         ]));
 
         try {
-            $runner->run($dimensionContent);
+            $checker->check($dimensionContent);
             $this->fail('Expected the pre-validators to refuse the content.');
         } catch (WorkflowTransitionRequestPreValidationFailedException $exception) {
             $this->assertSame(
@@ -94,7 +94,7 @@ class PreValidationRunnerTest extends TestCase
     {
         $dimensionContent = $this->createDimensionContent();
 
-        $this->createRunner($dimensionContent, null)->run($dimensionContent);
+        $this->createChecker($dimensionContent, null)->check($dimensionContent);
 
         $this->expectNotToPerformAssertions();
     }
@@ -113,9 +113,9 @@ class PreValidationRunnerTest extends TestCase
             ->shouldBeCalled()
             ->willReturn(ValidationResult::approve());
 
-        $this->createRunner($dimensionContent, new RequestWorkflow('review', [], 1, [], [
+        $this->createChecker($dimensionContent, new RequestWorkflow('review', [], 1, [], [
             'seo_required' => ['pre_validator' => $preValidator->reveal(), 'config' => []],
-        ]), $contentMerger->reveal())->run($dimensionContent, $collection);
+        ]), $contentMerger->reveal())->check($dimensionContent, $collection);
     }
 
     /**
@@ -128,13 +128,12 @@ class PreValidationRunnerTest extends TestCase
         $contentMerger = $this->prophesize(ContentMergerInterface::class);
         $contentMerger->merge(Argument::cetera())->shouldNotBeCalled();
 
-        $this->createRunner($dimensionContent, null, $contentMerger->reveal())
-            ->run($dimensionContent, $this->prophesize(DimensionContentCollectionInterface::class)->reveal());
+        $this->createChecker($dimensionContent, null, $contentMerger->reveal())
+            ->check($dimensionContent, $this->prophesize(DimensionContentCollectionInterface::class)->reveal());
     }
 
     /**
-     * A command, a fixture or a consumer has no editor to tell what is missing. The admin check asks the
-     * same runner, so it must agree with the transition.
+     * A command, a fixture or a consumer has no editor to tell what is missing.
      */
     public function testASystemCallWithoutAnAuthenticatedUserRunsNoCheck(): void
     {
@@ -146,8 +145,8 @@ class PreValidationRunnerTest extends TestCase
         $tokenStorage = $this->prophesize(TokenStorageInterface::class);
         $tokenStorage->getToken()->willReturn(null);
 
-        (new PreValidationRunner($tokenStorage->reveal(), $resolver->reveal(), $this->prophesize(ContentMergerInterface::class)->reveal()))
-            ->run($dimensionContent);
+        (new PreValidationChecker($tokenStorage->reveal(), $resolver->reveal(), $this->prophesize(ContentMergerInterface::class)->reveal()))
+            ->check($dimensionContent);
     }
 
     public function testATokenWithoutASuluUserRunsNoCheck(): void
@@ -162,8 +161,8 @@ class PreValidationRunnerTest extends TestCase
         $tokenStorage = $this->prophesize(TokenStorageInterface::class);
         $tokenStorage->getToken()->willReturn($token->reveal());
 
-        (new PreValidationRunner($tokenStorage->reveal(), $resolver->reveal(), $this->prophesize(ContentMergerInterface::class)->reveal()))
-            ->run($dimensionContent);
+        (new PreValidationChecker($tokenStorage->reveal(), $resolver->reveal(), $this->prophesize(ContentMergerInterface::class)->reveal()))
+            ->check($dimensionContent);
     }
 
     private function createPreValidator(ValidationResult $result): RequestWorkflowPreValidatorInterface
@@ -174,11 +173,11 @@ class PreValidationRunnerTest extends TestCase
         return $preValidator->reveal();
     }
 
-    private function createRunner(
+    private function createChecker(
         ExampleDimensionContent $dimensionContent,
         ?RequestWorkflow $workflow,
         ?ContentMergerInterface $contentMerger = null,
-    ): PreValidationRunner {
+    ): PreValidationChecker {
         $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
         $resolver->resolveForContent($dimensionContent)->willReturn($workflow);
 
@@ -187,7 +186,7 @@ class PreValidationRunnerTest extends TestCase
         $tokenStorage = $this->prophesize(TokenStorageInterface::class);
         $tokenStorage->getToken()->willReturn($token->reveal());
 
-        return new PreValidationRunner($tokenStorage->reveal(), $resolver->reveal(), $contentMerger ?? $this->prophesize(ContentMergerInterface::class)->reveal());
+        return new PreValidationChecker($tokenStorage->reveal(), $resolver->reveal(), $contentMerger ?? $this->prophesize(ContentMergerInterface::class)->reveal());
     }
 
     private function createDimensionContent(): ExampleDimensionContent
