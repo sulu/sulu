@@ -223,7 +223,66 @@ class SnippetControllerPermissionsTest extends SuluTestCase
         $this->assertHttpStatusCode(200, $limitedClient->getResponse());
     }
 
-    private function createUserWithPermissions(string $username, int $permissions): void
+    public function testPostTriggerActionCopyLocaleIntoLocaleWithoutPermissionIsForbidden(): void
+    {
+        self::purgeDatabase();
+
+        $this->createUserWithPermissions('viewedituser', 80); // VIEW and EDIT, only for "en"
+
+        self::ensureKernelShutdown();
+
+        $entity = $this->createSnippet([
+            'en' => [
+                'draft' => [
+                    'template' => 'snippet',
+                    'title' => 'Snippet',
+                ],
+            ],
+        ]);
+
+        self::ensureKernelShutdown();
+
+        $limitedClient = $this->createClientForUser('viewedituser');
+        $limitedClient->request(
+            'POST',
+            \sprintf('/admin/api/snippets/%s?locale=en&action=copy_locale&src=en&dest=de', $entity->getUuid()),
+        );
+
+        $this->assertHttpStatusCode(403, $limitedClient->getResponse());
+    }
+
+    public function testPostTriggerActionCopyLocaleWithPermissionForAllLocalesIsAllowed(): void
+    {
+        self::purgeDatabase();
+
+        $this->createUserWithPermissions('viewedituser', 80, ['en', 'de']); // VIEW and EDIT
+
+        self::ensureKernelShutdown();
+
+        $entity = $this->createSnippet([
+            'en' => [
+                'draft' => [
+                    'template' => 'snippet',
+                    'title' => 'Snippet',
+                ],
+            ],
+        ]);
+
+        self::ensureKernelShutdown();
+
+        $limitedClient = $this->createClientForUser('viewedituser');
+        $limitedClient->request(
+            'POST',
+            \sprintf('/admin/api/snippets/%s?locale=en&action=copy_locale&src=en&dest=de', $entity->getUuid()),
+        );
+
+        $this->assertHttpStatusCode(200, $limitedClient->getResponse());
+    }
+
+    /**
+     * @param string[] $locales
+     */
+    private function createUserWithPermissions(string $username, int $permissions, array $locales = ['en']): void
     {
         $entityManager = self::getEntityManager();
 
@@ -259,7 +318,7 @@ class SnippetControllerPermissionsTest extends SuluTestCase
         $userRole = new UserRole();
         $userRole->setRole($role);
         $userRole->setUser($user);
-        $userRole->setLocale((string) \json_encode(['en']));
+        $userRole->setLocale((string) \json_encode($locales));
         $user->addUserRole($userRole);
         $entityManager->persist($userRole);
 
