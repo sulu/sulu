@@ -264,3 +264,17 @@ test('Carry an icon, so the button keeps content when a crowded toolbar drops it
 
     expect(toolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({icon: 'su-list-check'}));
 });
+
+test('Offer no review button for a created request, which nobody can decide on yet', () => {
+    const toolbarAction = createReviewToolbarAction();
+    toolbarAction.resourceFormStore.resourceStore.data.activeWorkflowTransitionRequest = {...request, place: 'created'};
+
+    expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();
+});
+
+test('Offer the review button for an open request', () => {
+    const toolbarAction = createReviewToolbarAction();
+    toolbarAction.resourceFormStore.resourceStore.data.activeWorkflowTransitionRequest = {...request, place: 'open'};
+
+    expect(toolbarAction.getToolbarItemConfig()).toBeDefined();
+});
