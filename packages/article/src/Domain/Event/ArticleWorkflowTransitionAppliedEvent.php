@@ -18,6 +18,8 @@ use Sulu\Article\Domain\Model\ArticleInterface;
 use Sulu\Article\Infrastructure\Sulu\Admin\ArticleAdmin;
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Sulu\Content\Domain\Model\DimensionContentCollection;
+use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 
 class ArticleWorkflowTransitionAppliedEvent extends DomainEvent
 {
@@ -25,7 +27,7 @@ class ArticleWorkflowTransitionAppliedEvent extends DomainEvent
         private ArticleInterface $article,
         private string $workflowTransitionName,
         private string $locale,
-        private bool $reviewBypassed = false,
+        private ?WorkflowTransitionRequest $workflowTransitionRequest = null,
     ) {
         parent::__construct();
     }
@@ -45,12 +47,12 @@ class ArticleWorkflowTransitionAppliedEvent extends DomainEvent
      */
     public function isReviewBypassed(): bool
     {
-        return $this->reviewBypassed;
+        return WorkflowTransitionRequestPlaceEnum::BYPASSED === $this->workflowTransitionRequest?->getPlace();
     }
 
     public function getEventType(): string
     {
-        return 'workflow_transition.' . ($this->reviewBypassed ? 'publish_without_review' : $this->workflowTransitionName);
+        return 'workflow_transition.' . ($this->isReviewBypassed() ? 'publish_without_review' : $this->workflowTransitionName);
     }
 
     public function getResourceKey(): string

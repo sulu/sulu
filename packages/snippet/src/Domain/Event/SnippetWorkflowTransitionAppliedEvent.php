@@ -15,6 +15,8 @@ namespace Sulu\Snippet\Domain\Event;
 
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Sulu\Content\Domain\Model\DimensionContentCollection;
+use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Snippet\Domain\Model\SnippetDimensionContent;
 use Sulu\Snippet\Domain\Model\SnippetInterface;
 use Sulu\Snippet\Infrastructure\Sulu\Admin\SnippetAdmin;
@@ -25,7 +27,7 @@ class SnippetWorkflowTransitionAppliedEvent extends DomainEvent
         private SnippetInterface $snippet,
         private string $workflowTransitionName,
         private string $locale,
-        private bool $reviewBypassed = false,
+        private ?WorkflowTransitionRequest $workflowTransitionRequest = null,
     ) {
         parent::__construct();
     }
@@ -45,12 +47,12 @@ class SnippetWorkflowTransitionAppliedEvent extends DomainEvent
      */
     public function isReviewBypassed(): bool
     {
-        return $this->reviewBypassed;
+        return WorkflowTransitionRequestPlaceEnum::BYPASSED === $this->workflowTransitionRequest?->getPlace();
     }
 
     public function getEventType(): string
     {
-        return 'workflow_transition.' . ($this->reviewBypassed ? 'publish_without_review' : $this->workflowTransitionName);
+        return 'workflow_transition.' . ($this->isReviewBypassed() ? 'publish_without_review' : $this->workflowTransitionName);
     }
 
     public function getResourceKey(): string

@@ -16,7 +16,6 @@ use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
-use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 use Sulu\Snippet\Application\Message\ApplyWorkflowTransitionSnippetMessage;
 use Sulu\Snippet\Domain\Event\SnippetWorkflowTransitionAppliedEvent;
@@ -50,7 +49,7 @@ final class ApplyWorkflowTransitionSnippetMessageHandler
         }
 
         // The publish closes the request, so it is looked up before and read again afterwards.
-        $request = WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH === $message->getTransitionName()
+        $workflowTransitionRequest = WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH === $message->getTransitionName()
             ? $this->activeWorkflowTransitionRequestProvider?->find(SnippetInterface::RESOURCE_KEY, (string) $snippet->getId(), $locale)
             : null;
 
@@ -65,7 +64,7 @@ final class ApplyWorkflowTransitionSnippetMessageHandler
             $snippet,
             $message->getTransitionName(),
             $locale,
-            WorkflowTransitionRequestPlaceEnum::BYPASSED === $request?->getPlace(),
+            $workflowTransitionRequest,
         ));
 
         return $snippet;
