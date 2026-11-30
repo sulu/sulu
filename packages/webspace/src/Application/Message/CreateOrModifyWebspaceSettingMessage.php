@@ -15,21 +15,25 @@ namespace Sulu\Webspace\Application\Message;
 
 use Webmozart\Assert\Assert;
 
-class ModifyWebspaceSettingMessage
+class CreateOrModifyWebspaceSettingMessage
 {
     /**
+     * @param array{webspaceKey: string} $identifier
      * @param array<string, mixed> $data
      */
     public function __construct(
-        private string $webspaceKey,
+        private array $identifier,
         private array $data,
     ) {
         Assert::string($data['locale'] ?? null, 'Expected a "locale" string given.');
     }
 
-    public function getWebspaceKey(): string
+    /**
+     * @return array{webspaceKey: string}
+     */
+    public function getIdentifier(): array
     {
-        return $this->webspaceKey;
+        return $this->identifier;
     }
 
     /**

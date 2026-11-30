@@ -40,7 +40,7 @@ final class RestoreWebspaceSettingVersionMessageHandler
         $stage = $message->getStage();
 
         $webspaceSetting = $this->webspaceSettingRepository->getOneBy(
-            ['webspaceKey' => $message->getWebspaceKey()],
+            $message->getIdentifier(),
             [
                 WebspaceSettingRepositoryInterface::SELECT_WEBSPACE_SETTING_CONTENT => [
                     'selects' => [DimensionContentQueryEnhancer::GROUP_SELECT_CONTENT_WEBSITE => true],

@@ -50,13 +50,5 @@ interface WebspaceSettingRepositoryInterface
      */
     public function findOneBy(array $filters, array $selects = []): ?WebspaceSettingInterface;
 
-    /**
-     * Returns the stored settings of the webspace or new ones, which are not persisted, if it has none yet.
-     *
-     * @param WebspaceSettingFilters $filters
-     * @param WebspaceSettingSelects $selects
-     */
-    public function getOrNew(string $webspaceKey, array $filters = [], array $selects = []): WebspaceSettingInterface;
-
     public function add(WebspaceSettingInterface $webspaceSetting): void;
 }

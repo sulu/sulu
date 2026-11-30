@@ -20,7 +20,7 @@ use Sulu\Webspace\Application\Mapper\WebspaceSettingContentMapper;
 use Sulu\Webspace\Application\Mapper\WebspaceSettingMapperInterface;
 use Sulu\Webspace\Application\MessageHandler\ApplyWorkflowTransitionWebspaceSettingMessageHandler;
 use Sulu\Webspace\Application\MessageHandler\CopyLocaleWebspaceSettingMessageHandler;
-use Sulu\Webspace\Application\MessageHandler\ModifyWebspaceSettingMessageHandler;
+use Sulu\Webspace\Application\MessageHandler\CreateOrModifyWebspaceSettingMessageHandler;
 use Sulu\Webspace\Application\MessageHandler\RestoreWebspaceSettingVersionMessageHandler;
 use Sulu\Webspace\Domain\Event\WebspaceSettingCreatedEvent;
 use Sulu\Webspace\Domain\Event\WebspaceSettingModifiedEvent;
@@ -124,8 +124,8 @@ final class SuluWebspaceBundle extends AbstractBundle
             ])
             ->tag('sulu_webspace.webspace_setting_mapper');
 
-        $services->set('sulu_webspace.modify_webspace_setting_handler')
-            ->class(ModifyWebspaceSettingMessageHandler::class)
+        $services->set('sulu_webspace.create_or_modify_webspace_setting_handler')
+            ->class(CreateOrModifyWebspaceSettingMessageHandler::class)
             ->args([
                 new Reference('sulu_webspace.webspace_setting_repository'),
                 new Reference('sulu_core.webspace.webspace_manager'),

@@ -15,16 +15,22 @@ namespace Sulu\Webspace\Application\Message;
 
 class CopyLocaleWebspaceSettingMessage
 {
+    /**
+     * @param array{webspaceKey?: string} $identifier
+     */
     public function __construct(
-        private string $webspaceKey,
+        private array $identifier,
         private string $sourceLocale,
         private string $targetLocale,
     ) {
     }
 
-    public function getWebspaceKey(): string
+    /**
+     * @return array{webspaceKey?: string}
+     */
+    public function getIdentifier(): array
     {
-        return $this->webspaceKey;
+        return $this->identifier;
     }
 
     public function getSourceLocale(): string

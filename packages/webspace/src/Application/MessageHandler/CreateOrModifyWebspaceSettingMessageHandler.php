@@ -19,10 +19,10 @@ use Sulu\Content\Application\ContentHash\ContentHashChecker;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 use Sulu\Webspace\Application\Mapper\WebspaceSettingMapperInterface;
-use Sulu\Webspace\Application\Message\ModifyWebspaceSettingMessage;
+use Sulu\Webspace\Application\Message\CreateOrModifyWebspaceSettingMessage;
 use Sulu\Webspace\Domain\Event\WebspaceSettingCreatedEvent;
 use Sulu\Webspace\Domain\Event\WebspaceSettingModifiedEvent;
-use Sulu\Webspace\Domain\Exception\WebspaceSettingNotFoundException;
+use Sulu\Webspace\Domain\Exception\WebspaceSettingFormNotFoundException;
 use Sulu\Webspace\Domain\Model\WebspaceSettingInterface;
 use Sulu\Webspace\Domain\Repository\WebspaceSettingRepositoryInterface;
 
@@ -32,7 +32,7 @@ use Sulu\Webspace\Domain\Repository\WebspaceSettingRepositoryInterface;
  * @internal This class should not be instantiated by a project.
  *           Create a WebspaceSettingMapper to extend this Handler.
  */
-final class ModifyWebspaceSettingMessageHandler
+final class CreateOrModifyWebspaceSettingMessageHandler
 {
     /**
      * @param iterable<WebspaceSettingMapperInterface> $webspaceSettingMappers
@@ -47,24 +47,25 @@ final class ModifyWebspaceSettingMessageHandler
     }
 
     /**
-     * @throws WebspaceSettingNotFoundException when the webspace does not define a settings form
+     * @throws WebspaceSettingFormNotFoundException when the webspace does not define a settings form
      */
-    public function __invoke(ModifyWebspaceSettingMessage $message): WebspaceSettingInterface
+    public function __invoke(CreateOrModifyWebspaceSettingMessage $message): WebspaceSettingInterface
     {
         $data = $message->getData();
         /** @var string $locale */
         $locale = $data['locale'];
-        $webspaceKey = $message->getWebspaceKey();
+        $identifier = $message->getIdentifier();
+        $webspaceKey = $identifier['webspaceKey'];
 
         $webspaceSettingsForm = $this->webspaceManager->findWebspaceByKey($webspaceKey)?->getWebspaceSettingsForm();
         if (null === $webspaceSettingsForm) {
-            throw new WebspaceSettingNotFoundException($webspaceKey);
+            throw new WebspaceSettingFormNotFoundException($webspaceKey);
         }
 
         $data['template'] = $webspaceSettingsForm;
 
         $webspaceSetting = $this->webspaceSettingRepository->findOneBy(
-            ['webspaceKey' => $webspaceKey],
+            $identifier,
             [
                 WebspaceSettingRepositoryInterface::SELECT_WEBSPACE_SETTING_CONTENT => [
                     'selects' => [DimensionContentQueryEnhancer::GROUP_SELECT_CONTENT_ADMIN => true],

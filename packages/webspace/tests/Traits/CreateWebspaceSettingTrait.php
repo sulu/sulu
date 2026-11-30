@@ -16,7 +16,7 @@ namespace Sulu\Webspace\Tests\Traits;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Sulu\Webspace\Application\Message\ApplyWorkflowTransitionWebspaceSettingMessage;
-use Sulu\Webspace\Application\Message\ModifyWebspaceSettingMessage;
+use Sulu\Webspace\Application\Message\CreateOrModifyWebspaceSettingMessage;
 use Sulu\Webspace\Domain\Model\WebspaceSettingInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
@@ -36,7 +36,7 @@ trait CreateWebspaceSettingTrait
 
             /** @var HandledStamp $handledStamp */
             $handledStamp = $messageBus
-                ->dispatch(new Envelope(new ModifyWebspaceSettingMessage($webspaceKey, $data), [new EnableFlushStamp()]))
+                ->dispatch(new Envelope(new CreateOrModifyWebspaceSettingMessage(['webspaceKey' => $webspaceKey], $data), [new EnableFlushStamp()]))
                 ->last(HandledStamp::class);
             /** @var WebspaceSettingInterface $webspaceSetting */
             $webspaceSetting = $handledStamp->getResult();
@@ -47,7 +47,7 @@ trait CreateWebspaceSettingTrait
 
             $messageBus->dispatch(new Envelope(
                 new ApplyWorkflowTransitionWebspaceSettingMessage(
-                    $webspaceKey,
+                    ['webspaceKey' => $webspaceKey],
                     $locale,
                     WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH,
                 ),
@@ -56,8 +56,8 @@ trait CreateWebspaceSettingTrait
 
             if (isset($localeData['draft'])) {
                 $messageBus->dispatch(new Envelope(
-                    new ModifyWebspaceSettingMessage(
-                        $webspaceKey,
+                    new CreateOrModifyWebspaceSettingMessage(
+                        ['webspaceKey' => $webspaceKey],
                         ['locale' => $locale, ...$localeData['draft']],
                     ),
                     [new EnableFlushStamp()],

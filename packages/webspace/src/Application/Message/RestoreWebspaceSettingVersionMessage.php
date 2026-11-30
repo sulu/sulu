@@ -17,17 +17,23 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 
 class RestoreWebspaceSettingVersionMessage
 {
+    /**
+     * @param array{webspaceKey?: string} $identifier
+     */
     public function __construct(
-        private string $webspaceKey,
+        private array $identifier,
         private int $version,
         private string $locale,
         private string $stage = DimensionContentInterface::STAGE_DRAFT,
     ) {
     }
 
-    public function getWebspaceKey(): string
+    /**
+     * @return array{webspaceKey?: string}
+     */
+    public function getIdentifier(): array
     {
-        return $this->webspaceKey;
+        return $this->identifier;
     }
 
     public function getVersion(): int

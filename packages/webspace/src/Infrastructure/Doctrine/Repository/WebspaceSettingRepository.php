@@ -81,11 +81,6 @@ final class WebspaceSettingRepository implements WebspaceSettingRepositoryInterf
         }
     }
 
-    public function getOrNew(string $webspaceKey, array $filters = [], array $selects = []): WebspaceSettingInterface
-    {
-        return $this->findOneBy([...$filters, 'webspaceKey' => $webspaceKey], $selects) ?? $this->createNew($webspaceKey);
-    }
-
     public function add(WebspaceSettingInterface $webspaceSetting): void
     {
         $this->entityManager->persist($webspaceSetting);

@@ -52,7 +52,7 @@ class WebspaceSettingControllerTest extends SuluTestCase
         $this->assertSame('webspace_settings_sulu_io', $content['template']);
         $this->assertSame('en', $content['locale']);
         $this->assertSame('unpublished', $content['workflowPlace']);
-        $this->assertArrayHasKey('_permissions', $content);
+        $this->assertArrayNotHasKey('availableLocales', $content, 'an empty list would open the ghost dialog of the admin');
 
         // nothing is stored by loading the form
         /** @var numeric-string $settingsCount */

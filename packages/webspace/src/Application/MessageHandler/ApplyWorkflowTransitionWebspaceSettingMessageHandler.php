@@ -38,7 +38,7 @@ final class ApplyWorkflowTransitionWebspaceSettingMessageHandler
     public function __invoke(ApplyWorkflowTransitionWebspaceSettingMessage $message): WebspaceSettingInterface
     {
         $webspaceSetting = $this->webspaceSettingRepository->getOneBy(
-            ['webspaceKey' => $message->getWebspaceKey()],
+            $message->getIdentifier(),
             [
                 WebspaceSettingRepositoryInterface::SELECT_WEBSPACE_SETTING_CONTENT => [
                     'selects' => [DimensionContentQueryEnhancer::GROUP_SELECT_CONTENT_ADMIN => true],

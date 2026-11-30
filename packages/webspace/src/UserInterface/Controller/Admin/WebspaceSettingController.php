@@ -34,8 +34,9 @@ use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Sulu\Webspace\Application\Message\ApplyWorkflowTransitionWebspaceSettingMessage;
 use Sulu\Webspace\Application\Message\CopyLocaleWebspaceSettingMessage;
-use Sulu\Webspace\Application\Message\ModifyWebspaceSettingMessage;
+use Sulu\Webspace\Application\Message\CreateOrModifyWebspaceSettingMessage;
 use Sulu\Webspace\Application\Message\RestoreWebspaceSettingVersionMessage;
+use Sulu\Webspace\Domain\Exception\WebspaceSettingFormNotFoundException;
 use Sulu\Webspace\Domain\Exception\WebspaceSettingNotFoundException;
 use Sulu\Webspace\Domain\Model\WebspaceSettingInterface;
 use Sulu\Webspace\Domain\Repository\WebspaceSettingRepositoryInterface;
@@ -117,9 +118,8 @@ final class WebspaceSettingController implements SecuredControllerInterface
             'stage' => DimensionContentInterface::STAGE_DRAFT,
         ];
 
-        $webspaceSetting = $this->webspaceSettingRepository->getOrNew(
-            $id,
-            ['loadGhost' => true, ...$dimensionAttributes],
+        $webspaceSetting = $this->webspaceSettingRepository->findOneBy(
+            ['webspaceKey' => $id, 'loadGhost' => true, ...$dimensionAttributes],
             [
                 WebspaceSettingRepositoryInterface::SELECT_WEBSPACE_SETTING_CONTENT => [
                     DimensionContentQueryEnhancer::GROUP_SELECT_CONTENT_ADMIN => true,
@@ -127,10 +127,16 @@ final class WebspaceSettingController implements SecuredControllerInterface
             ],
         );
 
-        if ($webspaceSetting->getDimensionContents()->isEmpty()) {
-            // The settings are created with the first save, until then the form shows an empty draft of the new
-            // settings, which are not persisted.
-            $this->contentManager->persist($webspaceSetting, ['template' => $webspaceSettingsForm], $dimensionAttributes);
+        if (null === $webspaceSetting) {
+            // the settings are created with their first save, until then the form starts empty; `availableLocales`
+            // is left out, because an empty list would make the admin offer to copy from another locale
+            return new JsonResponse([
+                'id' => $id,
+                'webspace' => $id,
+                'template' => $webspaceSettingsForm,
+                'locale' => $dimensionAttributes['locale'],
+                'workflowPlace' => WorkflowInterface::WORKFLOW_PLACE_UNPUBLISHED,
+            ]);
         }
 
         $normalizedContent = $this->contentManager->normalize(
@@ -150,12 +156,12 @@ final class WebspaceSettingController implements SecuredControllerInterface
     {
         $this->checkActionPermission($request);
 
-        $message = new ModifyWebspaceSettingMessage($id, $this->getData($request));
+        $message = new CreateOrModifyWebspaceSettingMessage(['webspaceKey' => $id], $this->getData($request));
 
         try {
-            /** @see \Sulu\Webspace\Application\MessageHandler\ModifyWebspaceSettingMessageHandler */
+            /** @see \Sulu\Webspace\Application\MessageHandler\CreateOrModifyWebspaceSettingMessageHandler */
             $this->handle(new Envelope($message, [new EnableFlushStamp()]));
-        } catch (WebspaceSettingNotFoundException) {
+        } catch (WebspaceSettingFormNotFoundException) {
             return $this->createNotFoundResponse($id);
         }
 
@@ -230,55 +236,57 @@ final class WebspaceSettingController implements SecuredControllerInterface
             return;
         }
 
-        $locale = $this->getLocale($request);
+        if ('copy_locale' === $action) {
+            $srcLocale = $request->query->getString('src') ?: $this->getLocale($request);
+            $destLocales = \array_filter(\array_map('trim', \explode(',', $request->query->getString('dest'))));
+            $webspaceLocales = \array_map(
+                static fn (Localization $localization) => $localization->getLocale(),
+                $this->webspaceManager->findWebspaceByKey($webspaceKey)?->getAllLocalizations() ?? [],
+            );
 
-        $messages = match ($action) {
-            'copy_locale' => $this->createCopyLocaleMessages($request, $webspaceKey, $locale),
-            'restore' => [new RestoreWebspaceSettingVersionMessage(
-                $webspaceKey,
-                $request->query->getInt('version') ?: throw new BadRequestHttpException('The "version" query parameter is required for restoring a version.'),
-                $locale,
-            )],
-            default => [new ApplyWorkflowTransitionWebspaceSettingMessage(
-                $webspaceKey,
-                $locale,
-                $action,
-                $this->getWorkflowTransitionRequestData($request),
-            )],
-        };
+            if ([] === $destLocales || [] !== \array_diff($destLocales, $webspaceLocales)) {
+                throw new BadRequestHttpException(\sprintf(
+                    'The "dest" query parameter must list locales of the webspace "%s", "%s" given.',
+                    $webspaceKey,
+                    $request->query->getString('dest'),
+                ));
+            }
 
-        foreach ($messages as $message) {
+            foreach ($destLocales as $destLocale) {
+                $message = new CopyLocaleWebspaceSettingMessage(['webspaceKey' => $webspaceKey], $srcLocale, $destLocale);
+
+                /** @see \Sulu\Webspace\Application\MessageHandler\CopyLocaleWebspaceSettingMessageHandler */
+                $this->handle(new Envelope($message, [new EnableFlushStamp()]));
+            }
+
+            return;
+        } elseif ('restore' === $action) {
+            $version = $request->query->getInt('version');
+            if (!$version) {
+                throw new BadRequestHttpException('The "version" query parameter is required for restoring a version.');
+            }
+
+            $message = new RestoreWebspaceSettingVersionMessage(
+                ['webspaceKey' => $webspaceKey],
+                $version,
+                $this->getLocale($request),
+            );
+
+            /** @see \Sulu\Webspace\Application\MessageHandler\RestoreWebspaceSettingVersionMessageHandler */
             $this->handle(new Envelope($message, [new EnableFlushStamp()]));
-        }
-    }
 
-    /**
-     * @return CopyLocaleWebspaceSettingMessage[]
-     */
-    private function createCopyLocaleMessages(Request $request, string $webspaceKey, string $locale): array
-    {
-        $destinationLocales = \array_filter(\array_map('trim', \explode(',', $request->query->getString('dest'))));
-        $webspaceLocales = \array_map(
-            static fn (Localization $localization) => $localization->getLocale(),
-            $this->webspaceManager->findWebspaceByKey($webspaceKey)?->getAllLocalizations() ?? [],
-        );
-
-        if ([] === $destinationLocales || [] !== \array_diff($destinationLocales, $webspaceLocales)) {
-            throw new BadRequestHttpException(\sprintf(
-                'The "dest" query parameter must list locales of the webspace "%s", "%s" given.',
-                $webspaceKey,
-                $request->query->getString('dest'),
-            ));
+            return;
         }
 
-        return \array_map(
-            fn (string $destinationLocale) => new CopyLocaleWebspaceSettingMessage(
-                $webspaceKey,
-                $request->query->getString('src') ?: $locale,
-                $destinationLocale,
-            ),
-            \array_values($destinationLocales),
+        $message = new ApplyWorkflowTransitionWebspaceSettingMessage(
+            ['webspaceKey' => $webspaceKey],
+            $this->getLocale($request),
+            $action,
+            $this->getWorkflowTransitionRequestData($request),
         );
+
+        /** @see \Sulu\Webspace\Application\MessageHandler\ApplyWorkflowTransitionWebspaceSettingMessageHandler */
+        $this->handle(new Envelope($message, [new EnableFlushStamp()]));
     }
 
     private function createNotFoundResponse(string $id): JsonResponse

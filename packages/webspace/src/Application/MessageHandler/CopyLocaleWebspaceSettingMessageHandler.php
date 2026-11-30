@@ -37,7 +37,7 @@ final class CopyLocaleWebspaceSettingMessageHandler
     public function __invoke(CopyLocaleWebspaceSettingMessage $message): WebspaceSettingInterface
     {
         $webspaceSetting = $this->webspaceSettingRepository->getOneBy(
-            ['webspaceKey' => $message->getWebspaceKey()],
+            $message->getIdentifier(),
             [
                 WebspaceSettingRepositoryInterface::SELECT_WEBSPACE_SETTING_CONTENT => [
                     'selects' => [],

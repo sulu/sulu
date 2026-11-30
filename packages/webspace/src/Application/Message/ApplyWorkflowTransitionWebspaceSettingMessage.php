@@ -16,19 +16,23 @@ namespace Sulu\Webspace\Application\Message;
 class ApplyWorkflowTransitionWebspaceSettingMessage
 {
     /**
+     * @param array{webspaceKey?: string} $identifier
      * @param array<string, mixed> $workflowTransitionRequestData
      */
     public function __construct(
-        private string $webspaceKey,
+        private array $identifier,
         private string $locale,
         private string $transitionName,
         private array $workflowTransitionRequestData = [],
     ) {
     }
 
-    public function getWebspaceKey(): string
+    /**
+     * @return array{webspaceKey?: string}
+     */
+    public function getIdentifier(): array
     {
-        return $this->webspaceKey;
+        return $this->identifier;
     }
 
     public function getLocale(): string
