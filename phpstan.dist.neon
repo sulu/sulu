@@ -31,6 +31,11 @@ parameters:
         - %currentWorkingDirectory%/packages/content/tests/Unit/Mocks/*
         - %currentWorkingDirectory%/*/Tests/app/cache/*
         - %currentWorkingDirectory%/*/Tests/app/var/*
+    ignoreErrors:
+        # Symfony >= 8.2 declares Vote with PHP 8.4 syntax, which PHPStan cannot load with phpVersion 80200
+        -
+            identifier: class.notFound
+            message: '#Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Vote\.#'
     disallowedMethodCalls:
         -
             method: 'Doctrine\Common\Collections\Collection::clear()'
