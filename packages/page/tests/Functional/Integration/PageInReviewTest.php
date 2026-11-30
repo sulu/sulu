@@ -25,7 +25,9 @@ use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
 use Sulu\Content\Domain\Exception\ContentInReviewException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Page\Domain\Model\Page;
 use Sulu\Page\Domain\Model\PageDimensionContentInterface;
 use Sulu\Page\Domain\Model\PageInterface;
@@ -491,53 +493,103 @@ class PageInReviewTest extends SuluTestCase
         $this->assertHttpStatusCode(200, $this->client->getResponse());
     }
 
-    public function testRequestFormDataIsStoredOnTheRequestAndNotOnTheContent(): void
+    public function testRequestForReviewCreatesARequestThatFinalizeHandsOver(): void
     {
         $id = $this->createPage();
 
-        $this->putWithRequestData($id, ['message' => 'Please check', 'tags' => ['a', 'b']], 'Requested');
+        $this->putRequestForReview($id, 'Requested');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        /** @var array<string, mixed> $content */
+        /** @var array{workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{id: string, place: string}} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('review', $content['workflowPlace']);
-        $this->assertEmpty($content['workflowTransitionRequestData'] ?? null);
+        $this->assertTrue($content['_locked'], 'A created request locks the content like an open one.');
+        $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
+        $requestId = $content['activeWorkflowTransitionRequest']['id'];
 
-        $request = self::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class)->getOneBy([
-            'resourceKey' => PageInterface::RESOURCE_KEY,
-            'resourceId' => $id,
-            'active' => true,
-        ]);
-        $this->assertSame(['message' => 'Please check', 'tags' => ['a', 'b']], $request->getData());
+        $request = $this->findRequest($requestId);
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
+        $this->assertSame([], $request->getData());
+        $this->assertSame([], $request->getDecisions());
 
-        $page = self::getContainer()->get(PageRepositoryInterface::class)->getOneBy(['uuid' => $id]);
-        $draftContent = self::getContainer()->get(ContentManagerInterface::class)->resolve(
-            $page,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-        );
-        $this->assertSame('Requested', $draftContent->getTemplateData()['title'] ?? null);
-        $this->assertEmpty($draftContent->getTemplateData()['workflowTransitionRequestData'] ?? null);
-    }
+        $this->finalize($requestId, ['message' => 'Please check', 'tags' => ['a', 'b']]);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-    public function testMalformedRequestFormDataIsRefusedBeforeAnythingIsSaved(): void
-    {
-        $id = $this->createPage();
+        /** @var array{place: string, data: array<string, mixed>} $finalized */
+        $finalized = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('open', $finalized['place']);
+        $this->assertEquals(['message' => 'Please check', 'tags' => ['a', 'b']], $finalized['data']);
 
-        $this->putWithRequestData($id, 'not an array', 'Should Not Be Saved');
-        $this->assertHttpStatusCode(400, $this->client->getResponse());
+        $request = $this->findRequest($requestId);
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $request->getPlace());
+        // The JSON column does not keep the order of the keys.
+        $this->assertEquals(['message' => 'Please check', 'tags' => ['a', 'b']], $request->getData());
 
         $this->client->request('GET', \sprintf('/admin/api/pages/%s?%s', $id, \http_build_query(['webspace' => 'sulu-io', 'locale' => 'en'])));
 
-        /** @var array{title: string, workflowPlace: string} $content */
-        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('Page In Review', $content['title']);
-        $this->assertNotSame('review', $content['workflowPlace']);
+        /** @var array<string, mixed> $draft */
+        $draft = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('Requested', $draft['title'] ?? null);
+        $this->assertArrayNotHasKey('workflowTransitionRequestData', $draft);
     }
 
-    /**
-     * @param mixed $workflowTransitionRequestData
-     */
-    private function putWithRequestData(string $id, $workflowTransitionRequestData, string $title): void
+    public function testFinalizeIsRefusedForAnotherUser(): void
+    {
+        $this->createPageInReview();
+        $requestId = $this->findActiveRequestId();
+        $this->createUserWithoutLivePermission();
+
+        self::ensureKernelShutdown();
+
+        $limitedClient = $this->createAuthenticatedClient(
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_ACCEPT' => 'application/json',
+                'PHP_AUTH_USER' => 'limiteduser',
+                'PHP_AUTH_PW' => 'test',
+            ],
+        );
+
+        $limitedClient->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=finalize', $requestId),
+            [],
+            [],
+            [],
+            (string) \json_encode(['message' => 'Taken over']),
+        );
+
+        $this->assertHttpStatusCode(403, $limitedClient->getResponse());
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
+    }
+
+    public function testFinalizeIsRefusedWhenTheRequestIsAlreadyOpen(): void
+    {
+        $this->createPageInReview();
+        $requestId = $this->findActiveRequestId();
+
+        $this->finalize($requestId, ['message' => 'First']);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->finalize($requestId, ['message' => 'Second']);
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+        $this->assertSame(['message' => 'First'], $this->findRequest($requestId)->getData());
+    }
+
+    public function testASecondRequestForReviewIsRefusedWhileTheRequestIsCreated(): void
+    {
+        $id = $this->createPageInReview();
+
+        $this->put($id, ['action' => 'request_for_review'], 'Again');
+
+        $this->assertGreaterThanOrEqual(400, $this->client->getResponse()->getStatusCode());
+        $this->assertSame('1', (string) self::getEntityManager()->getConnection()->fetchOne(
+            \sprintf('SELECT COUNT(*) FROM %s', self::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName()),
+        ));
+    }
+
+    private function putRequestForReview(string $id, string $title): void
     {
         $this->client->request(
             'PUT',
@@ -549,9 +601,39 @@ class PageInReviewTest extends SuluTestCase
                 'template' => 'review',
                 'title' => $title,
                 'url' => '/page-in-review',
-                'workflowTransitionRequestData' => $workflowTransitionRequestData,
             ]),
         );
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function finalize(string $requestId, array $data): void
+    {
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=finalize', $requestId),
+            [],
+            [],
+            [],
+            (string) \json_encode($data),
+        );
+    }
+
+    private function findActiveRequestId(): string
+    {
+        // Read without entities, so nothing is left in the unit of work of the test.
+        $entityManager = self::getEntityManager();
+        $tableName = $entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+
+        return (string) $entityManager->getConnection()->fetchOne(\sprintf('SELECT id FROM %s WHERE active_key IS NOT NULL', $tableName));
+    }
+
+    private function findRequest(string $requestId): WorkflowTransitionRequest
+    {
+        self::getEntityManager()->clear();
+
+        return self::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class)->getOneBy(['id' => $requestId]);
     }
 
     private function trigger(string $id, string $action): void

@@ -311,6 +311,20 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
         $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review', $id));
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
+        /** @var array{activeWorkflowTransitionRequest: array{id: string}} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        // The checks and the reviewers only get to the request once it is handed over.
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=finalize', $content['activeWorkflowTransitionRequest']['id']),
+            [],
+            [],
+            [],
+            '{}',
+        );
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
         return $id;
     }
 

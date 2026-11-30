@@ -15,6 +15,7 @@ namespace Sulu\Page\Tests\Functional\Integration;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
+use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Page\Domain\Model\Page;
 use Sulu\Page\Domain\Model\PageInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -102,6 +103,15 @@ class PagePreValidationTest extends SuluTestCase
             'The save runs before the transition, so a refused transition leaves the edit written.',
         );
         $this->assertSame('unpublished', $page['workflowPlace']);
+        $this->assertSame(0, $this->countRequests(), 'A red pre-validator must not leave a request behind, not even a created one.');
+    }
+
+    private function countRequests(): int
+    {
+        $entityManager = self::getEntityManager();
+        $tableName = $entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+
+        return (int) $entityManager->getConnection()->fetchOne(\sprintf('SELECT COUNT(*) FROM %s', $tableName));
     }
 
     private function createDraft(): string
