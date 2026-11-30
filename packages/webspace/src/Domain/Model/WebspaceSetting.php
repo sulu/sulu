@@ -42,7 +42,7 @@ class WebspaceSetting implements WebspaceSettingInterface
 
     public function getSecurityContext(): string
     {
-        return \sprintf('sulu.webspaces.%s.webspace-settings', $this->webspaceKey);
+        return \sprintf('sulu.webspaces.%s.webspace-setting', $this->webspaceKey);
     }
 
     /**

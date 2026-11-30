@@ -110,7 +110,7 @@ class Webspace implements ArrayableInterface
      */
     private $excludedTemplates = [];
 
-    private ?string $webspaceSettingsForm = null;
+    private ?string $settingForm = null;
 
     /**
      * The url generation strategy for this portal.
@@ -579,17 +579,17 @@ class Webspace implements ArrayableInterface
         return $this->excludedTemplates;
     }
 
-    public function setWebspaceSettingsForm(?string $webspaceSettingsForm): void
+    public function setSettingForm(?string $settingForm): void
     {
-        $this->webspaceSettingsForm = $webspaceSettingsForm;
+        $this->settingForm = $settingForm;
     }
 
     /**
      * Returns the key of the form in which the settings of this webspace are edited.
      */
-    public function getWebspaceSettingsForm(): ?string
+    public function getSettingForm(): ?string
     {
-        return $this->webspaceSettingsForm;
+        return $this->settingForm;
     }
 
     /**
@@ -622,7 +622,7 @@ class Webspace implements ArrayableInterface
      *  templates: array<string>,
      *  defaultTemplates: array<string>,
      *  excludedTemplates: array<string>,
-     *  webspaceSettingsForm: ?string,
+     *  settingForm: ?string,
      *  segments: array<array>,
      *  theme: ?string,
      *  portals: array<int, mixed>,
@@ -640,7 +640,7 @@ class Webspace implements ArrayableInterface
         $res['templates'] = $this->getTemplates();
         $res['defaultTemplates'] = $this->getDefaultTemplates();
         $res['excludedTemplates'] = $this->getExcludedTemplates();
-        $res['webspaceSettingsForm'] = $this->getWebspaceSettingsForm();
+        $res['settingForm'] = $this->getSettingForm();
         $res['resourceLocator']['strategy'] = $this->getResourceLocatorStrategy();
 
         foreach ($this->getLocalizations() as $localization) {

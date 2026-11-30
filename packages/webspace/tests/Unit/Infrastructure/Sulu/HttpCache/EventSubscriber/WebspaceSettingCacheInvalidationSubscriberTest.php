@@ -47,7 +47,7 @@ class WebspaceSettingCacheInvalidationSubscriberTest extends TestCase
     {
         $this->subscriber->onWorkflowTransition($this->createEvent($transition));
 
-        $this->cacheManager->invalidateReference('webspace_settings', 'sulu-io')->shouldHaveBeenCalledOnce();
+        $this->cacheManager->invalidateReference('webspace_setting', 'sulu-io')->shouldHaveBeenCalledOnce();
     }
 
     #[TestWith([WorkflowInterface::WORKFLOW_TRANSITION_REMOVE_DRAFT])]

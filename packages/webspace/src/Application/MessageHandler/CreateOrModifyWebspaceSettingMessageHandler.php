@@ -47,7 +47,7 @@ final class CreateOrModifyWebspaceSettingMessageHandler
     }
 
     /**
-     * @throws WebspaceSettingFormNotFoundException when the webspace does not define a settings form
+     * @throws WebspaceSettingFormNotFoundException when the webspace does not define a setting form
      */
     public function __invoke(CreateOrModifyWebspaceSettingMessage $message): WebspaceSettingInterface
     {
@@ -57,12 +57,12 @@ final class CreateOrModifyWebspaceSettingMessageHandler
         $identifier = $message->getIdentifier();
         $webspaceKey = $identifier['webspaceKey'];
 
-        $webspaceSettingsForm = $this->webspaceManager->findWebspaceByKey($webspaceKey)?->getWebspaceSettingsForm();
-        if (null === $webspaceSettingsForm) {
+        $settingForm = $this->webspaceManager->findWebspaceByKey($webspaceKey)?->getSettingForm();
+        if (null === $settingForm) {
             throw new WebspaceSettingFormNotFoundException($webspaceKey);
         }
 
-        $data['template'] = $webspaceSettingsForm;
+        $data['template'] = $settingForm;
 
         $webspaceSetting = $this->webspaceSettingRepository->findOneBy(
             $identifier,

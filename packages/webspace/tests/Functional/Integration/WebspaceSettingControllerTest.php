@@ -45,38 +45,38 @@ class WebspaceSettingControllerTest extends SuluTestCase
 
     public function testGetBeforeTheFirstSaveReturnsAnEmptyForm(): void
     {
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=en');
 
         $this->assertSame('sulu-io', $content['id']);
         $this->assertSame('sulu-io', $content['webspace']);
-        $this->assertSame('webspace_settings_sulu_io', $content['template']);
+        $this->assertSame('webspace_setting_sulu_io', $content['template']);
         $this->assertSame('en', $content['locale']);
         $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertArrayNotHasKey('availableLocales', $content, 'an empty list would open the ghost dialog of the admin');
 
         // nothing is stored by loading the form
-        /** @var numeric-string $settingsCount */
-        $settingsCount = self::getEntityManager()->getConnection()->fetchOne('SELECT COUNT(*) FROM we_webspace_settings');
-        $this->assertSame(0, (int) $settingsCount);
+        /** @var numeric-string $settingCount */
+        $settingCount = self::getEntityManager()->getConnection()->fetchOne('SELECT COUNT(*) FROM we_webspace_setting');
+        $this->assertSame(0, (int) $settingCount);
     }
 
-    public function testGetWebspaceWithoutSettingsFormIsNotFound(): void
+    public function testGetWebspaceWithoutSettingFormIsNotFound(): void
     {
-        $this->client->request('GET', '/admin/api/webspace-settings/blog?locale=en');
+        $this->client->request('GET', '/admin/api/webspace-setting/blog?locale=en');
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
-    public function testPutCreatesTheSettingsWithTheFormOfTheWebspace(): void
+    public function testPutCreatesTheSettingWithTheFormOfTheWebspace(): void
     {
-        $content = $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', [
+        $content = $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', [
             'companyName' => 'Sulu GmbH',
             'email' => 'hello@sulu.io',
             'copyright' => '© Sulu',
         ]);
 
         $this->assertSame('sulu-io', $content['id']);
-        $this->assertSame('webspace_settings_sulu_io', $content['template']);
+        $this->assertSame('webspace_setting_sulu_io', $content['template']);
         $this->assertSame('Sulu GmbH', $content['companyName']);
         $this->assertSame('hello@sulu.io', $content['email']);
         $this->assertSame(['en'], $content['availableLocales']);
@@ -84,55 +84,55 @@ class WebspaceSettingControllerTest extends SuluTestCase
         $this->assertArrayNotHasKey('name', $content);
         $this->assertArrayNotHasKey('key', $content);
 
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=en');
 
         $this->assertSame('Sulu GmbH', $content['companyName']);
     }
 
     public function testPutTwiceKeepsASingleSetting(): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
 
-        $content = $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=de', ['companyName' => 'Sulu GmbH DE']);
+        $content = $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=de', ['companyName' => 'Sulu GmbH DE']);
 
         $this->assertSame(['en', 'de'], $content['availableLocales']);
-        /** @var numeric-string $settingsCount */
-        $settingsCount = self::getEntityManager()->getConnection()->fetchOne('SELECT COUNT(*) FROM we_webspace_settings');
-        $this->assertSame(1, (int) $settingsCount);
+        /** @var numeric-string $settingCount */
+        $settingCount = self::getEntityManager()->getConnection()->fetchOne('SELECT COUNT(*) FROM we_webspace_setting');
+        $this->assertSame(1, (int) $settingCount);
     }
 
-    public function testPutWebspaceWithoutSettingsFormIsNotFound(): void
+    public function testPutWebspaceWithoutSettingFormIsNotFound(): void
     {
-        $this->client->request('PUT', '/admin/api/webspace-settings/blog?locale=en', [], [], [], (string) \json_encode(['companyName' => 'Blog']));
+        $this->client->request('PUT', '/admin/api/webspace-setting/blog?locale=en', [], [], [], (string) \json_encode(['companyName' => 'Blog']));
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
-        /** @var numeric-string $settingsCount */
-        $settingsCount = self::getEntityManager()->getConnection()->fetchOne('SELECT COUNT(*) FROM we_webspace_settings');
-        $this->assertSame(0, (int) $settingsCount);
+        /** @var numeric-string $settingCount */
+        $settingCount = self::getEntityManager()->getConnection()->fetchOne('SELECT COUNT(*) FROM we_webspace_setting');
+        $this->assertSame(0, (int) $settingCount);
     }
 
     public function testPutPublishInvalidatesTheCacheOfTheWebspace(): void
     {
         $cacheManager = $this->createMock(CacheManagerInterface::class);
-        $cacheManager->expects($this->once())->method('invalidateReference')->with('webspace_settings', 'sulu-io');
+        $cacheManager->expects($this->once())->method('invalidateReference')->with('webspace_setting', 'sulu-io');
         // the test application has no http cache, so the subscriber is created with a cache manager
         self::getContainer()->set('sulu_webspace.webspace_setting_cache_invalidation_subscriber', new WebspaceSettingCacheInvalidationSubscriber($cacheManager));
         $this->client->disableReboot();
 
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish', ['companyName' => 'Sulu GmbH']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish', ['companyName' => 'Sulu GmbH']);
     }
 
     public function testPutPublish(): void
     {
-        $content = $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish', ['companyName' => 'Sulu GmbH']);
+        $content = $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish', ['companyName' => 'Sulu GmbH']);
 
         $this->assertSame('published', $content['workflowPlace']);
         $this->assertTrue($content['publishedState']);
     }
 
-    public function testRequestFormDataIsStoredOnTheRequestAndNotOnTheSettings(): void
+    public function testRequestFormDataIsStoredOnTheRequestAndNotOnTheSetting(): void
     {
-        $content = $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=request_for_review', [
+        $content = $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=request_for_review', [
             'companyName' => 'Sulu GmbH',
             'workflowTransitionRequestData' => ['message' => 'Please check'],
         ]);
@@ -151,24 +151,24 @@ class WebspaceSettingControllerTest extends SuluTestCase
 
     public function testMalformedRequestFormDataIsRefusedBeforeAnythingIsSaved(): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
 
-        $this->client->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=request_for_review', [], [], [], (string) \json_encode([
+        $this->client->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=request_for_review', [], [], [], (string) \json_encode([
             'companyName' => 'Should Not Be Saved',
             'workflowTransitionRequestData' => 'not an array',
         ]));
         $this->assertHttpStatusCode(400, $this->client->getResponse());
 
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=en');
         $this->assertSame('Sulu GmbH', $content['companyName']);
         $this->assertNotSame('review', $content['workflowPlace']);
     }
 
     public function testGetOtherLocaleIsAGhost(): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
 
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=de');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=de');
 
         $this->assertSame('en', $content['ghostLocale']);
         $this->assertSame(['en'], $content['availableLocales']);
@@ -176,12 +176,12 @@ class WebspaceSettingControllerTest extends SuluTestCase
 
     public function testCopyLocale(): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
 
-        $this->client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=copy_locale&src=en&dest=de');
+        $this->client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=copy_locale&src=en&dest=de');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=de');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=de');
 
         $this->assertSame('Sulu GmbH', $content['companyName']);
         $this->assertSame(['en', 'de'], $content['availableLocales']);
@@ -189,12 +189,12 @@ class WebspaceSettingControllerTest extends SuluTestCase
 
     public function testUnpublish(): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish', ['companyName' => 'Sulu GmbH']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish', ['companyName' => 'Sulu GmbH']);
 
-        $this->client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=unpublish');
+        $this->client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=unpublish');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=en');
 
         $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertFalse($content['publishedState']);
@@ -205,34 +205,34 @@ class WebspaceSettingControllerTest extends SuluTestCase
         self::createWebspaceSetting('sulu-io', [
             'en' => ['live' => ['companyName' => 'Sulu GmbH']],
         ]);
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish', ['companyName' => 'Sulu']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish', ['companyName' => 'Sulu']);
 
-        $this->client->request('GET', '/admin/api/webspace-settings/sulu-io/versions?page=1&locale=en&fields=version,changer,id');
+        $this->client->request('GET', '/admin/api/webspace-setting/sulu-io/versions?page=1&locale=en&fields=version,changer,id');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        /** @var array{_embedded: array{webspace_settings_versions: array<int, array{id: string}>}, total: int} $versions */
+        /** @var array{_embedded: array{webspace_setting_versions: array<int, array{id: string}>}, total: int} $versions */
         $versions = \json_decode((string) $this->client->getResponse()->getContent(), true);
 
         $this->assertGreaterThanOrEqual(1, $versions['total']);
-        $this->assertSame('sulu-io', $versions['_embedded']['webspace_settings_versions'][0]['id']);
+        $this->assertSame('sulu-io', $versions['_embedded']['webspace_setting_versions'][0]['id']);
     }
 
     public function testRestoreVersion(): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish', ['companyName' => 'Version 1']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish', ['companyName' => 'Version 1']);
         \sleep(1); // versions are identified by their timestamp
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish', ['companyName' => 'Version 2']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish', ['companyName' => 'Version 2']);
 
-        $this->client->request('GET', '/admin/api/webspace-settings/sulu-io/versions?page=1&locale=en&fields=version,id');
+        $this->client->request('GET', '/admin/api/webspace-setting/sulu-io/versions?page=1&locale=en&fields=version,id');
 
-        /** @var array{_embedded: array{webspace_settings_versions: array<int, array{version: int}>}} $versions */
+        /** @var array{_embedded: array{webspace_setting_versions: array<int, array{version: int}>}} $versions */
         $versions = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $oldestVersion = $versions['_embedded']['webspace_settings_versions'][\count($versions['_embedded']['webspace_settings_versions']) - 1]['version'];
+        $oldestVersion = $versions['_embedded']['webspace_setting_versions'][\count($versions['_embedded']['webspace_setting_versions']) - 1]['version'];
 
-        $this->client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=restore&version=' . $oldestVersion);
+        $this->client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=restore&version=' . $oldestVersion);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=en');
 
         $this->assertSame('Version 1', $content['companyName']);
     }
@@ -242,26 +242,26 @@ class WebspaceSettingControllerTest extends SuluTestCase
     #[TestWith(['publish'])]
     public function testTriggerBeforeTheFirstSaveIsNotFound(string $action): void
     {
-        $this->client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=' . $action);
+        $this->client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=' . $action);
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
-    public function testTriggerWebspaceWithoutSettingsFormIsNotFound(): void
+    public function testTriggerWebspaceWithoutSettingFormIsNotFound(): void
     {
-        $this->client->request('POST', '/admin/api/webspace-settings/blog?locale=en&action=publish');
+        $this->client->request('POST', '/admin/api/webspace-setting/blog?locale=en&action=publish');
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
     public function testCopyLocaleSplitsTheTargetLocales(): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
 
-        $this->client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=copy_locale&src=en&dest=de,en');
+        $this->client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=copy_locale&src=en&dest=de,en');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=de');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=de');
 
         $this->assertSame(['en', 'de'], $content['availableLocales'], 'the target locales are copied one by one, not as the locale "de,en"');
     }
@@ -271,44 +271,44 @@ class WebspaceSettingControllerTest extends SuluTestCase
     #[TestWith([''])]
     public function testCopyLocaleToInvalidLocalesIsABadRequest(string $destinationLocales): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
 
-        $this->client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=copy_locale&src=en&dest=' . $destinationLocales);
+        $this->client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=copy_locale&src=en&dest=' . $destinationLocales);
         $this->assertHttpStatusCode(400, $this->client->getResponse());
 
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=en');
         $this->assertSame(['en'], $content['availableLocales'], 'nothing is copied when one of the locales is invalid');
     }
 
     public function testRestoreWithoutVersionIsABadRequest(): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
 
-        $this->client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=restore');
+        $this->client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=restore');
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
     }
 
     public function testRestoreOnlyWritesTheDraft(): void
     {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish', ['companyName' => 'Version 1']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish', ['companyName' => 'Version 1']);
         \sleep(1); // versions are identified by their timestamp
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish', ['companyName' => 'Version 2']);
+        $this->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish', ['companyName' => 'Version 2']);
 
-        $this->client->request('GET', '/admin/api/webspace-settings/sulu-io/versions?page=1&locale=en&fields=version,id');
+        $this->client->request('GET', '/admin/api/webspace-setting/sulu-io/versions?page=1&locale=en&fields=version,id');
 
-        /** @var array{_embedded: array{webspace_settings_versions: array<int, array{version: int}>}} $versions */
+        /** @var array{_embedded: array{webspace_setting_versions: array<int, array{version: int}>}} $versions */
         $versions = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $oldestVersion = $versions['_embedded']['webspace_settings_versions'][\count($versions['_embedded']['webspace_settings_versions']) - 1]['version'];
+        $oldestVersion = $versions['_embedded']['webspace_setting_versions'][\count($versions['_embedded']['webspace_setting_versions']) - 1]['version'];
 
-        $this->client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=restore&stage=live&version=' . $oldestVersion);
+        $this->client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=restore&stage=live&version=' . $oldestVersion);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $content = $this->request('GET', '/admin/api/webspace-setting/sulu-io?locale=en');
         $this->assertSame('Version 1', $content['companyName']);
 
         self::getEntityManager()->clear();
-        $live = self::getContainer()->get('sulu_webspace.webspace_settings_twig_extension')->loadWebspaceSettings(null, 'sulu-io', 'en');
+        $live = self::getContainer()->get('sulu_webspace.webspace_setting_twig_extension')->loadWebspaceSetting(null, 'sulu-io', 'en');
         $this->assertIsArray($live);
         $this->assertIsArray($live['content'] ?? null);
         $this->assertSame('Version 2', $live['content']['companyName'], 'the live content is only changed by publishing');
@@ -316,10 +316,10 @@ class WebspaceSettingControllerTest extends SuluTestCase
 
     public function testHasNoDeleteAndNoListRoute(): void
     {
-        $this->client->request('DELETE', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $this->client->request('DELETE', '/admin/api/webspace-setting/sulu-io?locale=en');
         $this->assertHttpStatusCode(405, $this->client->getResponse());
 
-        $this->client->request('GET', '/admin/api/webspace-settings?locale=en');
+        $this->client->request('GET', '/admin/api/webspace-setting?locale=en');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 

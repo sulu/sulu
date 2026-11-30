@@ -52,7 +52,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
- * The settings of a webspace are identified by the key of the webspace, every webspace with a settings form
+ * The settings of a webspace are identified by the key of the webspace, every webspace with a setting form
  * has exactly one which is created with its first save.
  *
  * @internal no backwards compatibility promise is given for this class it could be removed or changed at any time
@@ -84,7 +84,7 @@ final class WebspaceSettingController implements SecuredControllerInterface
     public function getVersionsAction(Request $request, string $id): JsonResponse
     {
         /** @var DoctrineFieldDescriptorInterface[] $fieldDescriptors */
-        $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('webspace_settings_versions');
+        $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('webspace_setting_versions');
 
         /** @var DoctrineListBuilder $listBuilder */
         $listBuilder = $this->listBuilderFactory->create(WebspaceSettingInterface::class);
@@ -96,7 +96,7 @@ final class WebspaceSettingController implements SecuredControllerInterface
 
         $listRepresentation = new PaginatedRepresentation(
             $listBuilder->execute(),
-            'webspace_settings_versions',
+            'webspace_setting_versions',
             (int) $listBuilder->getCurrentPage(),
             (int) $listBuilder->getLimit(),
             $listBuilder->count(),
@@ -107,9 +107,9 @@ final class WebspaceSettingController implements SecuredControllerInterface
 
     public function getAction(Request $request, string $id): Response
     {
-        $webspaceSettingsForm = $this->webspaceManager->findWebspaceByKey($id)?->getWebspaceSettingsForm();
+        $settingForm = $this->webspaceManager->findWebspaceByKey($id)?->getSettingForm();
 
-        if (null === $webspaceSettingsForm) {
+        if (null === $settingForm) {
             return $this->createNotFoundResponse($id);
         }
 
@@ -133,7 +133,7 @@ final class WebspaceSettingController implements SecuredControllerInterface
             return new JsonResponse([
                 'id' => $id,
                 'webspace' => $id,
-                'template' => $webspaceSettingsForm,
+                'template' => $settingForm,
                 'locale' => $dimensionAttributes['locale'],
                 'workflowPlace' => WorkflowInterface::WORKFLOW_PLACE_UNPUBLISHED,
             ]);

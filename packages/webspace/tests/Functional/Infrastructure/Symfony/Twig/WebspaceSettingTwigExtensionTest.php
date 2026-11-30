@@ -16,20 +16,20 @@ namespace Sulu\Webspace\Tests\Functional\Infrastructure\Symfony\Twig;
 use PHPUnit\Framework\Attributes\TestWith;
 use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStoreInterface;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
-use Sulu\Webspace\Infrastructure\Symfony\Twig\Extension\WebspaceSettingsTwigExtension;
+use Sulu\Webspace\Infrastructure\Symfony\Twig\Extension\WebspaceSettingTwigExtension;
 use Sulu\Webspace\Tests\Traits\CreateWebspaceSettingTrait;
 
-class WebspaceSettingsTwigExtensionTest extends SuluTestCase
+class WebspaceSettingTwigExtensionTest extends SuluTestCase
 {
     use CreateWebspaceSettingTrait;
 
-    private WebspaceSettingsTwigExtension $twigExtension;
+    private WebspaceSettingTwigExtension $twigExtension;
 
     protected function setUp(): void
     {
         self::purgeDatabase();
 
-        $this->twigExtension = self::getContainer()->get('sulu_webspace.webspace_settings_twig_extension');
+        $this->twigExtension = self::getContainer()->get('sulu_webspace.webspace_setting_twig_extension');
 
         self::createWebspaceSetting('sulu-io', [
             'en' => [
@@ -50,14 +50,14 @@ class WebspaceSettingsTwigExtensionTest extends SuluTestCase
     public function testLoad(string $locale, string $expectedCompanyName): void
     {
         /** @var array{content: array<string, mixed>} $result */
-        $result = $this->twigExtension->loadWebspaceSettings(null, 'sulu-io', $locale);
+        $result = $this->twigExtension->loadWebspaceSetting(null, 'sulu-io', $locale);
 
         $this->assertSame($expectedCompanyName, $result['content']['companyName']);
     }
 
     public function testLoadWithProperties(): void
     {
-        $result = $this->twigExtension->loadWebspaceSettings(['companyName' => 'companyName'], 'sulu-io', 'en');
+        $result = $this->twigExtension->loadWebspaceSetting(['companyName' => 'companyName'], 'sulu-io', 'en');
 
         $this->assertIsArray($result);
         $this->assertSame('Sulu GmbH', $result['companyName']);
@@ -66,22 +66,22 @@ class WebspaceSettingsTwigExtensionTest extends SuluTestCase
 
     public function testLoadUnpublishedLocaleReturnsNull(): void
     {
-        $this->assertNull($this->twigExtension->loadWebspaceSettings(null, 'sulu-io', 'fr'));
+        $this->assertNull($this->twigExtension->loadWebspaceSetting(null, 'sulu-io', 'fr'));
     }
 
-    public function testLoadWebspaceWithoutSettingsReturnsNull(): void
+    public function testLoadWebspaceWithoutSettingReturnsNull(): void
     {
-        $this->assertNull($this->twigExtension->loadWebspaceSettings(null, 'blog', 'en'));
+        $this->assertNull($this->twigExtension->loadWebspaceSetting(null, 'blog', 'en'));
     }
 
-    public function testLoadReturnsNullWhenTheSettingsUseAFormWhichIsNoLongerConfigured(): void
+    public function testLoadReturnsNullWhenTheSettingUseAFormWhichIsNoLongerConfigured(): void
     {
         self::getEntityManager()->getConnection()->executeStatement(
             "UPDATE we_webspace_setting_contents SET templateKey = 'renamed_form' WHERE webspaceKey = 'sulu-io'",
         );
         self::getEntityManager()->clear();
 
-        $this->assertNull($this->twigExtension->loadWebspaceSettings(null, 'sulu-io', 'en'));
+        $this->assertNull($this->twigExtension->loadWebspaceSetting(null, 'sulu-io', 'en'));
     }
 
     public function testLoadSeveralLocalesOfTheSameWebspaceInOneRequest(): void
@@ -90,40 +90,40 @@ class WebspaceSettingsTwigExtensionTest extends SuluTestCase
         self::getEntityManager()->clear();
 
         /** @var array{content: array<string, mixed>} $english */
-        $english = $this->twigExtension->loadWebspaceSettings(null, 'sulu-io', 'en');
+        $english = $this->twigExtension->loadWebspaceSetting(null, 'sulu-io', 'en');
         /** @var array{content: array<string, mixed>} $german */
-        $german = $this->twigExtension->loadWebspaceSettings(null, 'sulu-io', 'de');
+        $german = $this->twigExtension->loadWebspaceSetting(null, 'sulu-io', 'de');
 
         $this->assertSame('Sulu GmbH', $english['content']['companyName']);
         $this->assertSame('Sulu GmbH DE', $german['content']['companyName']);
     }
 
-    public function testLoadsTheSettingsOnlyOncePerRequest(): void
+    public function testLoadsTheSettingOnlyOncePerRequest(): void
     {
-        $this->twigExtension->loadWebspaceSettings(null, 'sulu-io', 'en');
+        $this->twigExtension->loadWebspaceSetting(null, 'sulu-io', 'en');
 
         self::createWebspaceSetting('sulu-io', [
             'en' => ['live' => ['companyName' => 'Changed in the meantime']],
         ]);
 
         /** @var array{content: array<string, mixed>} $result */
-        $result = $this->twigExtension->loadWebspaceSettings(null, 'sulu-io', 'en');
+        $result = $this->twigExtension->loadWebspaceSetting(null, 'sulu-io', 'en');
         $this->assertSame('Sulu GmbH', $result['content']['companyName']);
 
         $this->twigExtension->reset();
 
         /** @var array{content: array<string, mixed>} $result */
-        $result = $this->twigExtension->loadWebspaceSettings(null, 'sulu-io', 'en');
+        $result = $this->twigExtension->loadWebspaceSetting(null, 'sulu-io', 'en');
         $this->assertSame('Changed in the meantime', $result['content']['companyName']);
     }
 
     public function testLoadTagsTheWebspace(): void
     {
-        $this->twigExtension->loadWebspaceSettings(null, 'sulu-io', 'en');
+        $this->twigExtension->loadWebspaceSetting(null, 'sulu-io', 'en');
 
         /** @var ReferenceStoreInterface $referenceStore */
         $referenceStore = self::getContainer()->get('sulu_http_cache.reference_store');
 
-        $this->assertContains('webspace_settings-sulu-io', $referenceStore->getAll());
+        $this->assertContains('webspace_setting-sulu-io', $referenceStore->getAll());
     }
 }

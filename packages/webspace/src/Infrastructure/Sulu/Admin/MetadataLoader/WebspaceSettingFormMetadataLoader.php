@@ -21,12 +21,12 @@ use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
 use Sulu\Webspace\Domain\Model\WebspaceSettingInterface;
 
 /**
- * Provides the forms configured with the `<webspace-settings-form>` tag of the webspaces as the types of the
- * "webspace_settings" form, so the content components treat a settings form like any other template.
+ * Provides the forms configured with the `<setting-form>` tag of the webspaces as the types of the
+ * "webspace_setting" form, so the content components treat a setting form like any other template.
  *
  * @internal no backwards compatibility promise is given for this class it could be removed or changed at any time
  */
-final class WebspaceSettingsFormMetadataLoader implements FormMetadataLoaderInterface
+final class WebspaceSettingFormMetadataLoader implements FormMetadataLoaderInterface
 {
     public function __construct(
         private WebspaceManagerInterface $webspaceManager,
@@ -48,14 +48,14 @@ final class WebspaceSettingsFormMetadataLoader implements FormMetadataLoaderInte
         /** @var string[] $formKeys */
         $formKeys = [];
         foreach ($this->webspaceManager->getWebspaceCollection()->getWebspaces() as $webspace) {
-            $webspaceSettingsForm = $webspace->getWebspaceSettingsForm();
+            $settingForm = $webspace->getSettingForm();
 
-            if (null === $webspaceSettingsForm || (null !== $webspaceKey && $webspaceKey !== $webspace->getKey())) {
+            if (null === $settingForm || (null !== $webspaceKey && $webspaceKey !== $webspace->getKey())) {
                 continue;
             }
 
-            if (!\in_array($webspaceSettingsForm, $formKeys, true)) {
-                $formKeys[] = $webspaceSettingsForm;
+            if (!\in_array($settingForm, $formKeys, true)) {
+                $formKeys[] = $settingForm;
             }
         }
 
@@ -66,7 +66,7 @@ final class WebspaceSettingsFormMetadataLoader implements FormMetadataLoaderInte
 
             if (!$formMetadata instanceof FormMetadata) {
                 throw new \RuntimeException(\sprintf(
-                    'The settings form "%s" is not defined, create it in "config/forms" with the key "%1$s".',
+                    'The setting form "%s" is not defined, create it in "config/forms" with the key "%1$s".',
                     $formKey,
                 ));
             }

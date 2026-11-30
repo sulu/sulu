@@ -31,14 +31,14 @@ use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
 use Sulu\Webspace\Domain\Model\WebspaceSettingInterface;
 
 /**
- * Adds the "Settings" tab to the webspaces which define a `<webspace-settings-form>`, it shows the form directly
+ * Adds the "Settings" tab to the webspaces which define a `<setting-form>`, it shows the form directly
  * with the tabs "Content", "Versions" and "Activity".
  *
  * @internal no backwards compatibility promise is given for this class it could be removed or changed at any time
  */
 class WebspaceSettingAdmin extends Admin
 {
-    public const TABS_VIEW = 'sulu_webspace.webspace_settings';
+    public const TABS_VIEW = 'sulu_webspace.webspace_setting';
 
     public const CONTENT_VIEW = self::TABS_VIEW . '.content';
 
@@ -48,7 +48,7 @@ class WebspaceSettingAdmin extends Admin
 
     public static function getSecurityContext(string $webspaceKey): string
     {
-        return \sprintf('%s%s.%s', PageAdmin::SECURITY_CONTEXT_PREFIX, $webspaceKey, 'webspace-settings');
+        return \sprintf('%s%s.%s', PageAdmin::SECURITY_CONTEXT_PREFIX, $webspaceKey, 'webspace-setting');
     }
 
     public function __construct(
@@ -72,11 +72,11 @@ class WebspaceSettingAdmin extends Admin
 
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createViewBuilder(self::TABS_VIEW, '/settings/:locale', 'sulu_page.page_tabs')
+                ->createViewBuilder(self::TABS_VIEW, '/setting/:locale', 'sulu_page.page_tabs')
                 ->setOption('resourceKey', $resourceKey)
                 ->setOption('idFromWebspace', true)
                 ->setOption('titleProperty', '')
-                ->setOption('tabTitle', 'sulu_webspace.webspace_settings_tab')
+                ->setOption('tabTitle', 'sulu_webspace.webspace_setting_tab')
                 ->setOption('tabOrder', 4096)
                 ->setOption('tabCondition', $this->getTabCondition())
                 ->setAttributeDefault('locale', $webspace->getDefaultLocalization()->getLocale())
@@ -136,7 +136,7 @@ class WebspaceSettingAdmin extends Admin
     public function getSecurityContexts()
     {
         $webspaceContexts = [];
-        foreach ($this->getSettingsWebspaces() as $webspace) {
+        foreach ($this->getSettingWebspaces() as $webspace) {
             $webspaceContexts[self::getSecurityContext($webspace->getKey())] = self::getSecurityContextPermissions();
         }
 
@@ -182,7 +182,7 @@ class WebspaceSettingAdmin extends Admin
     {
         $formToolbarActions = $this->contentViewBuilderFactory->getDefaultToolbarActions(WebspaceSettingInterface::class);
 
-        // there is exactly one settings entity per webspace, which uses the form of the webspace, so it can neither be deleted nor be of another type
+        // there is exactly one setting entity per webspace, which uses the form of the webspace, so it can neither be deleted nor be of another type
         unset($formToolbarActions['delete'], $formToolbarActions['type']);
 
         // keeps the conditions of the default actions, and only replaces the texts which mention pages
@@ -209,10 +209,10 @@ class WebspaceSettingAdmin extends Admin
     /**
      * @return \Generator<Webspace>
      */
-    private function getSettingsWebspaces(): \Generator
+    private function getSettingWebspaces(): \Generator
     {
         foreach ($this->webspaceManager->getWebspaceCollection()->getWebspaces() as $webspace) {
-            if (null !== $webspace->getWebspaceSettingsForm()) {
+            if (null !== $webspace->getSettingForm()) {
                 yield $webspace;
             }
         }
@@ -220,7 +220,7 @@ class WebspaceSettingAdmin extends Admin
 
     private function getFirstViewableWebspace(): ?Webspace
     {
-        foreach ($this->getSettingsWebspaces() as $webspace) {
+        foreach ($this->getSettingWebspaces() as $webspace) {
             if ($this->securityChecker->hasPermission(self::getSecurityContext($webspace->getKey()), PermissionTypes::VIEW)) {
                 return $webspace;
             }
@@ -230,13 +230,13 @@ class WebspaceSettingAdmin extends Admin
     }
 
     /**
-     * Shows the tab for every webspace with a settings form, the permission of each webspace is checked by the API.
+     * Shows the tab for every webspace with a setting form, the permission of each webspace is checked by the API.
      * The child views inherit this condition and evaluate it against the settings, which have no `__webspace`.
      */
     private function getTabCondition(): string
     {
         $conditions = ['!__webspace'];
-        foreach ($this->getSettingsWebspaces() as $webspace) {
+        foreach ($this->getSettingWebspaces() as $webspace) {
             $conditions[] = '__webspace.key == ' . \json_encode($webspace->getKey(), \JSON_THROW_ON_ERROR);
         }
 

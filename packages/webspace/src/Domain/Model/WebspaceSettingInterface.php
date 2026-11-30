@@ -22,8 +22,8 @@ use Sulu\Content\Domain\Model\ContentRichEntityInterface;
  */
 interface WebspaceSettingInterface extends AuditableInterface, ContentRichEntityInterface, SecuredEntityInterface
 {
-    public const TEMPLATE_TYPE = 'webspace_settings';
-    public const RESOURCE_KEY = 'webspace_settings';
+    public const TEMPLATE_TYPE = 'webspace_setting';
+    public const RESOURCE_KEY = 'webspace_setting';
 
     /**
      * The identifier of a webspace setting is the key of its webspace, there is exactly one per webspace.

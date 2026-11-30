@@ -36,7 +36,7 @@ class XmlFileLoader11 extends XmlFileLoader10
         }
 
         $this->generateExcludedTemplates($webspace);
-        $this->generateWebspaceSettingsForm($webspace);
+        $this->generateSettingForm($webspace);
 
         return $webspace;
     }
@@ -100,12 +100,12 @@ class XmlFileLoader11 extends XmlFileLoader10
         return $webspace;
     }
 
-    protected function generateWebspaceSettingsForm(Webspace $webspace): void
+    protected function generateSettingForm(Webspace $webspace): void
     {
-        foreach ($this->xpath->query('/x:webspace/x:webspace-settings-form') ?: [] as $webspaceSettingsFormNode) {
-            $webspaceSettingsForm = \trim((string) $webspaceSettingsFormNode->nodeValue);
+        foreach ($this->xpath->query('/x:webspace/x:setting-form') ?: [] as $settingFormNode) {
+            $settingForm = \trim((string) $settingFormNode->nodeValue);
 
-            $webspace->setWebspaceSettingsForm('' !== $webspaceSettingsForm ? $webspaceSettingsForm : null);
+            $webspace->setSettingForm('' !== $settingForm ? $settingForm : null);
         }
     }
 }

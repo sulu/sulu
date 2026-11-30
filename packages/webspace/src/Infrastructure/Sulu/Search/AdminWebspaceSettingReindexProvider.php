@@ -55,7 +55,7 @@ final class AdminWebspaceSettingReindexProvider implements ReindexProviderInterf
 
     public function provide(ReindexConfig $reindexConfig): \Generator
     {
-        foreach ($this->loadWebspaceSettings($reindexConfig->getIdentifiers()) as $webspaceSetting) {
+        foreach ($this->loadWebspaceSetting($reindexConfig->getIdentifiers()) as $webspaceSetting) {
             yield [
                 'id' => WebspaceSettingInterface::RESOURCE_KEY . '__' . $webspaceSetting['webspaceKey'] . '__' . $webspaceSetting['locale'],
                 'resourceKey' => WebspaceSettingInterface::RESOURCE_KEY,
@@ -77,7 +77,7 @@ final class AdminWebspaceSettingReindexProvider implements ReindexProviderInterf
      *
      * @return iterable<WebspaceSetting>
      */
-    private function loadWebspaceSettings(array $identifiers = []): iterable
+    private function loadWebspaceSetting(array $identifiers = []): iterable
     {
         $queryBuilder = $this->dimensionContentRepository->createQueryBuilder('dimensionContent')
             ->select('webspaceSetting.webspaceKey')

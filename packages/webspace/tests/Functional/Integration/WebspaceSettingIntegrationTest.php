@@ -81,10 +81,10 @@ class WebspaceSettingIntegrationTest extends SuluTestCase
         $documents = \iterator_to_array($reindexProvider->provide(ReindexConfig::create()), false);
 
         $this->assertCount(1, $documents);
-        $this->assertSame('webspace_settings__sulu-io__en', $documents[0]['id']);
+        $this->assertSame('webspace_setting__sulu-io__en', $documents[0]['id']);
         $this->assertSame('Sulu CMF', $documents[0]['title'], 'the name of the webspace is searchable, not only its key');
         $this->assertSame(['webspaceKey' => 'sulu-io'], $documents[0]['metadata']);
-        $this->assertSame('sulu.webspaces.sulu-io.webspace-settings', $documents[0]['securityContext']);
+        $this->assertSame('sulu.webspaces.sulu-io.webspace-setting', $documents[0]['securityContext']);
 
         $documents = \iterator_to_array($reindexProvider->provide(
             ReindexConfig::create()->withIdentifiers(['snippets__sulu-io__en']),

@@ -26,7 +26,7 @@ use Symfony\Contracts\Service\ResetInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
-final class WebspaceSettingsTwigExtension extends AbstractExtension implements ResetInterface
+final class WebspaceSettingTwigExtension extends AbstractExtension implements ResetInterface
 {
     /**
      * The layout of a page usually asks for the settings more than once, e.g. for the header, the footer and the
@@ -49,7 +49,7 @@ final class WebspaceSettingsTwigExtension extends AbstractExtension implements R
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('sulu_webspace_settings_load', [$this, 'loadWebspaceSettings']),
+            new TwigFunction('sulu_webspace_setting_load', [$this, 'loadWebspaceSetting']),
         ];
     }
 
@@ -60,7 +60,7 @@ final class WebspaceSettingsTwigExtension extends AbstractExtension implements R
      *
      * @return array<string, mixed>|null
      */
-    public function loadWebspaceSettings(
+    public function loadWebspaceSetting(
         ?array $properties = null,
         ?string $webspaceKey = null,
         ?string $locale = null,
@@ -94,9 +94,9 @@ final class WebspaceSettingsTwigExtension extends AbstractExtension implements R
      */
     private function load(string $webspaceKey, string $locale, ?array $properties): ?array
     {
-        $webspaceSettingsForm = $this->webspaceManager->findWebspaceByKey($webspaceKey)?->getWebspaceSettingsForm();
+        $settingForm = $this->webspaceManager->findWebspaceByKey($webspaceKey)?->getSettingForm();
 
-        if (null === $webspaceSettingsForm) {
+        if (null === $settingForm) {
             return null;
         }
 
@@ -123,7 +123,7 @@ final class WebspaceSettingsTwigExtension extends AbstractExtension implements R
 
         // The published content of a form which is no longer configured cannot be resolved, so the site keeps
         // working without settings until they are saved and published again with the current form.
-        if ($webspaceSettingsForm !== $dimensionContent->getTemplateKey()) {
+        if ($settingForm !== $dimensionContent->getTemplateKey()) {
             return null;
         }
 

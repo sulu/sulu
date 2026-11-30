@@ -54,7 +54,7 @@ class WebspaceTest extends TestCase
             'templates' => [],
             'defaultTemplates' => [],
             'excludedTemplates' => [],
-            'webspaceSettingsForm' => 'footer',
+            'settingForm' => 'footer',
             'portals' => [
                 [
                     'key' => 'one',
@@ -85,7 +85,7 @@ class WebspaceTest extends TestCase
         $webspace->setName($expected['name']);
         $webspace->setResourceLocatorStrategy($expected['resourceLocator']['strategy']);
         $webspace->setTheme($expected['theme']);
-        $webspace->setWebspaceSettingsForm('footer');
+        $webspace->setSettingForm('footer');
 
         $security = new Security();
         $security->setSystem($expected['security']['system']);

@@ -41,7 +41,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
     private const VIEW_EDIT_LIVE = 82;
     private const VIEW_EDIT_REVIEW = 208;
 
-    public function testTheTabIsOnlyRegisteredForUsersWhoMayViewSomeSettings(): void
+    public function testTheTabIsOnlyRegisteredForUsersWhoMayViewSomeSetting(): void
     {
         self::purgeDatabase();
         $this->createUserWithPermissions('viewuser', [WebspaceSettingAdmin::getSecurityContext('sulu-io') => self::VIEW]);
@@ -61,12 +61,12 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('otheruser');
-        $client->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $client->request('GET', '/admin/api/webspace-setting/sulu-io?locale=en');
 
         $this->assertHttpStatusCode(403, $client->getResponse());
     }
 
-    public function testGetIsGuardedByTheWebspaceOfTheSettings(): void
+    public function testGetIsGuardedByTheWebspaceOfTheSetting(): void
     {
         self::purgeDatabase();
         self::createWebspaceSetting('sulu-io', ['en' => ['draft' => ['companyName' => 'Sulu GmbH']]]);
@@ -74,13 +74,13 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('bloguser');
-        $client->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
+        $client->request('GET', '/admin/api/webspace-setting/sulu-io?locale=en');
 
         $this->assertHttpStatusCode(403, $client->getResponse());
     }
 
     #[DataProvider('provideRequestsOfAnotherWebspace')]
-    public function testRequestIsGuardedByTheWebspaceOfTheSettings(string $method, string $query): void
+    public function testRequestIsGuardedByTheWebspaceOfTheSetting(string $method, string $query): void
     {
         self::purgeDatabase();
         self::createWebspaceSetting('sulu-io', ['en' => ['live' => ['companyName' => 'Sulu GmbH']]]);
@@ -88,7 +88,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('bloguser');
-        $client->request($method, '/admin/api/webspace-settings/sulu-io' . $query);
+        $client->request($method, '/admin/api/webspace-setting/sulu-io' . $query);
 
         $this->assertHttpStatusCode(403, $client->getResponse());
     }
@@ -110,7 +110,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('viewer');
-        $client->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', [], [], [], (string) \json_encode(['companyName' => 'Sulu']));
+        $client->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', [], [], [], (string) \json_encode(['companyName' => 'Sulu']));
 
         $this->assertHttpStatusCode(403, $client->getResponse());
     }
@@ -122,11 +122,11 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('editor');
-        $client->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish', [], [], [], (string) \json_encode(['companyName' => 'Sulu']));
+        $client->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish', [], [], [], (string) \json_encode(['companyName' => 'Sulu']));
 
         $this->assertHttpStatusCode(403, $client->getResponse());
 
-        $client->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', [], [], [], (string) \json_encode(['companyName' => 'Sulu']));
+        $client->request('PUT', '/admin/api/webspace-setting/sulu-io?locale=en', [], [], [], (string) \json_encode(['companyName' => 'Sulu']));
 
         $this->assertHttpStatusCode(200, $client->getResponse());
     }
@@ -139,7 +139,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('editor');
-        $client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=unpublish');
+        $client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=unpublish');
 
         $this->assertHttpStatusCode(403, $client->getResponse());
     }
@@ -155,7 +155,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('editor');
-        $client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=remove_draft');
+        $client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=remove_draft');
 
         $this->assertHttpStatusCode(403, $client->getResponse());
     }
@@ -168,7 +168,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('viewer');
-        $client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=request_for_review');
+        $client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=request_for_review');
 
         $this->assertHttpStatusCode(403, $client->getResponse());
     }
@@ -182,7 +182,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
 
         $client = $this->createClientForUser('editor');
         $this->requestReview($client);
-        $client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=reject');
+        $client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=reject');
 
         $this->assertHttpStatusCode(403, $client->getResponse());
     }
@@ -196,7 +196,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
 
         $client = $this->createClientForUser('reviewer');
         $this->requestReview($client);
-        $client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=reject');
+        $client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=reject');
 
         $this->assertHttpStatusCode(200, $client->getResponse());
         /** @var array{workflowPlace: string} $content */
@@ -204,7 +204,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         $this->assertSame('unpublished', $content['workflowPlace']);
     }
 
-    public function testApproveStoresAnActivityOfTheSettings(): void
+    public function testApproveStoresAnActivityOfTheSetting(): void
     {
         self::purgeDatabase();
         self::createWebspaceSetting('sulu-io', ['en' => ['draft' => ['companyName' => 'Sulu GmbH']]]);
@@ -242,7 +242,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('editor');
-        $client->request('POST', '/admin/api/webspace-settings/sulu-io' . $query);
+        $client->request('POST', '/admin/api/webspace-setting/sulu-io' . $query);
 
         $this->assertHttpStatusCode(403, $client->getResponse());
     }
@@ -264,7 +264,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('editor');
-        $client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=copy_locale&src=en&dest=de');
+        $client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=copy_locale&src=en&dest=de');
 
         $this->assertHttpStatusCode(200, $client->getResponse());
     }
@@ -277,7 +277,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
         self::ensureKernelShutdown();
 
         $client = $this->createClientForUser('publisher');
-        $client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=publish');
+        $client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=publish');
 
         $this->assertHttpStatusCode(200, $client->getResponse());
         /** @var array{workflowPlace: string} $content */
@@ -287,7 +287,7 @@ class WebspaceSettingControllerPermissionsTest extends SuluTestCase
 
     private function requestReview(KernelBrowser $client): void
     {
-        $client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=request_for_review');
+        $client->request('POST', '/admin/api/webspace-setting/sulu-io?locale=en&action=request_for_review');
 
         $this->assertHttpStatusCode(200, $client->getResponse());
     }

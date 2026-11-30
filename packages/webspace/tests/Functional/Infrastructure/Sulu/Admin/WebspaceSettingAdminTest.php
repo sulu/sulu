@@ -23,7 +23,7 @@ use Sulu\Webspace\Infrastructure\Sulu\Admin\WebspaceSettingAdmin;
 
 class WebspaceSettingAdminTest extends SuluTestCase
 {
-    public function testSecurityContextsOnlyForWebspacesWithWebspaceSettingsForm(): void
+    public function testSecurityContextsOnlyForWebspacesWithSettingForm(): void
     {
         /** @var WebspaceSettingAdmin $admin */
         $admin = self::getContainer()->get('sulu_webspace.webspace_setting_admin');
@@ -32,7 +32,7 @@ class WebspaceSettingAdminTest extends SuluTestCase
             [
                 'Sulu' => [
                     'Webspaces' => [
-                        'sulu.webspaces.sulu-io.webspace-settings' => ['view', 'edit', 'live', 'review'],
+                        'sulu.webspaces.sulu-io.webspace-setting' => ['view', 'edit', 'live', 'review'],
                     ],
                 ],
             ],
@@ -40,7 +40,7 @@ class WebspaceSettingAdminTest extends SuluTestCase
         );
     }
 
-    public function testTheSettingsCarryTheSecurityContextOfTheAdmin(): void
+    public function testTheSettingCarryTheSecurityContextOfTheAdmin(): void
     {
         $this->assertSame(
             WebspaceSettingAdmin::getSecurityContext('sulu-io'),
@@ -48,7 +48,7 @@ class WebspaceSettingAdminTest extends SuluTestCase
         );
     }
 
-    public function testTabsViewIsAWebspaceTabShownForWebspacesWithWebspaceSettingsForm(): void
+    public function testTabsViewIsAWebspaceTabShownForWebspacesWithSettingForm(): void
     {
         $tabsView = $this->getViewRegistry()->findViewByName(WebspaceSettingAdmin::TABS_VIEW);
 
@@ -65,7 +65,7 @@ class WebspaceSettingAdminTest extends SuluTestCase
 
         $this->assertSame(WebspaceSettingAdmin::TABS_VIEW, $contentView->getParent());
         $this->assertSame(['webspace'], $contentView->getOption('routerAttributesToFormMetadata'));
-        $this->assertSame('webspace_settings', $contentView->getOption('formKey'));
+        $this->assertSame('webspace_setting', $contentView->getOption('formKey'));
     }
 
     public function testVersionsAndActivityAreTabsNextToTheForm(): void
@@ -87,7 +87,7 @@ class WebspaceSettingAdminTest extends SuluTestCase
         }
     }
 
-    public function testHasNoSeoExcerptSettingsOrInsightsTabs(): void
+    public function testHasNoSeoExcerptSettingOrInsightsTabs(): void
     {
         foreach (['seo', 'excerpt', 'settings', 'insights'] as $tab) {
             try {
@@ -113,7 +113,7 @@ class WebspaceSettingAdminTest extends SuluTestCase
         $this->assertContains('sulu_content.review_workflow_transition_request', $types);
     }
 
-    public function testEditDropdownKeepsTheLiveConditionsAndHasTextsForSettings(): void
+    public function testEditDropdownKeepsTheLiveConditionsAndHasTextsForSetting(): void
     {
         $contentView = $this->getViewRegistry()->findViewByName(WebspaceSettingAdmin::CONTENT_VIEW);
 
@@ -139,10 +139,10 @@ class WebspaceSettingAdminTest extends SuluTestCase
         $this->assertSame('sulu_webspace.webspace_setting_unpublish_warning_text', $editOptions['sulu_admin.set_unpublished']['warning_text']);
     }
 
-    public function testFormMetadataOfTheWebspaceHasOnlyTheFieldsOfTheWebspaceSettingsForm(): void
+    public function testFormMetadataOfTheWebspaceHasOnlyTheFieldsOfTheSettingForm(): void
     {
         $client = $this->createAuthenticatedClient();
-        $client->request('GET', '/admin/metadata/form/webspace_settings?locale=en&webspace=sulu-io');
+        $client->request('GET', '/admin/metadata/form/webspace_setting?locale=en&webspace=sulu-io');
 
         $response = $client->getResponse();
         $this->assertHttpStatusCode(200, $response);
@@ -150,11 +150,11 @@ class WebspaceSettingAdminTest extends SuluTestCase
         /** @var array{defaultType: string, types: array<string, array{form: array<string, mixed>}>} $metadata */
         $metadata = \json_decode((string) $response->getContent(), true);
 
-        $this->assertSame(['webspace_settings_sulu_io'], \array_keys($metadata['types']));
-        $this->assertSame('webspace_settings_sulu_io', $metadata['defaultType']);
+        $this->assertSame(['webspace_setting_sulu_io'], \array_keys($metadata['types']));
+        $this->assertSame('webspace_setting_sulu_io', $metadata['defaultType']);
         $this->assertSame(
             ['companyName', 'email', 'privacyPage', 'copyright'],
-            \array_keys($metadata['types']['webspace_settings_sulu_io']['form']),
+            \array_keys($metadata['types']['webspace_setting_sulu_io']['form']),
         );
     }
 

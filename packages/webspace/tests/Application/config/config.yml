@@ -20,9 +20,9 @@ sulu_admin:
 # every other template publishes directly.
 sulu_content:
     request_workflows:
-        # The webspace settings are published through a review, like the review templates of the pages.
+        # The webspace setting are published through a review, like the review templates of the pages.
         default:
-            resources: ['webspace_settings']
+            resources: ['webspace_setting']
             required_user_approvals: 1
         review:
             required_user_approvals: 1

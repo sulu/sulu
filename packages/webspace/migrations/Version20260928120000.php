@@ -20,7 +20,7 @@ use Doctrine\Migrations\AbstractMigration;
 
 final class Version20260928120000 extends AbstractMigration
 {
-    private const SETTINGS_TABLE = 'we_webspace_settings';
+    private const SETTING_TABLE = 'we_webspace_setting';
 
     private const DIMENSION_CONTENTS_TABLE = 'we_webspace_setting_contents';
 
@@ -28,13 +28,13 @@ final class Version20260928120000 extends AbstractMigration
 
     public function getDescription(): string
     {
-        return 'Create the webspace settings tables';
+        return 'Create the webspace setting tables';
     }
 
     public function up(Schema $schema): void
     {
-        if (!$schema->hasTable(self::SETTINGS_TABLE)) {
-            $this->createSettingsTable($schema);
+        if (!$schema->hasTable(self::SETTING_TABLE)) {
+            $this->createSettingTable($schema);
         }
 
         if (!$schema->hasTable(self::DIMENSION_CONTENTS_TABLE)) {
@@ -44,19 +44,19 @@ final class Version20260928120000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        foreach ([self::DIMENSION_CONTENTS_TABLE, self::SETTINGS_TABLE] as $table) {
+        foreach ([self::DIMENSION_CONTENTS_TABLE, self::SETTING_TABLE] as $table) {
             if ($schema->hasTable($table)) {
                 $schema->dropTable($table);
             }
         }
     }
 
-    private function createSettingsTable(Schema $schema): void
+    private function createSettingTable(Schema $schema): void
     {
-        $table = $schema->createTable(self::SETTINGS_TABLE);
+        $table = $schema->createTable(self::SETTING_TABLE);
 
         $table->addColumn('webspaceKey', Types::STRING, ['length' => 64]);
-        $this->addAuditableColumns($table, 'IDX_B7FBEB10DBF11E1D', 'IDX_B7FBEB1030D07CD5', 'FK_B7FBEB10DBF11E1D', 'FK_B7FBEB1030D07CD5');
+        $this->addAuditableColumns($table, 'IDX_49DD5B2BDBF11E1D', 'IDX_49DD5B2B30D07CD5', 'FK_49DD5B2BDBF11E1D', 'FK_49DD5B2B30D07CD5');
 
         $table->setPrimaryKey(['webspaceKey']);
     }
@@ -93,7 +93,7 @@ final class Version20260928120000 extends AbstractMigration
         $table->addIndex(['webspaceKey'], 'IDX_70919ED86B2C34DA');
 
         $table->addForeignKeyConstraint(
-            self::SETTINGS_TABLE,
+            self::SETTING_TABLE,
             ['webspaceKey'],
             ['webspaceKey'],
             ['onDelete' => 'CASCADE'],

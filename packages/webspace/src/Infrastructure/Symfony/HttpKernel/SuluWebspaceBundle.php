@@ -32,13 +32,13 @@ use Sulu\Webspace\Domain\Model\WebspaceSettingInterface;
 use Sulu\Webspace\Domain\Repository\WebspaceSettingRepositoryInterface;
 use Sulu\Webspace\Infrastructure\Doctrine\Repository\WebspaceSettingRepository;
 use Sulu\Webspace\Infrastructure\Sulu\Activity\WebspaceSettingWorkflowTransitionRequestSubscriber;
-use Sulu\Webspace\Infrastructure\Sulu\Admin\MetadataLoader\WebspaceSettingsFormMetadataLoader;
+use Sulu\Webspace\Infrastructure\Sulu\Admin\MetadataLoader\WebspaceSettingFormMetadataLoader;
 use Sulu\Webspace\Infrastructure\Sulu\Admin\WebspaceSettingAdmin;
 use Sulu\Webspace\Infrastructure\Sulu\HttpCache\EventSubscriber\WebspaceSettingCacheInvalidationSubscriber;
 use Sulu\Webspace\Infrastructure\Sulu\Reference\WebspaceSettingReferenceRefresher;
 use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingIndexListener;
 use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingReindexProvider;
-use Sulu\Webspace\Infrastructure\Symfony\Twig\Extension\WebspaceSettingsTwigExtension;
+use Sulu\Webspace\Infrastructure\Symfony\Twig\Extension\WebspaceSettingTwigExtension;
 use Sulu\Webspace\UserInterface\Controller\Admin\WebspaceSettingController;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -174,8 +174,8 @@ final class SuluWebspaceBundle extends AbstractBundle
             ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu.admin');
 
-        $services->set('sulu_webspace.webspace_settings_form_metadata_loader')
-            ->class(WebspaceSettingsFormMetadataLoader::class)
+        $services->set('sulu_webspace.webspace_setting_form_metadata_loader')
+            ->class(WebspaceSettingFormMetadataLoader::class)
             ->args([
                 new Reference('sulu_core.webspace.webspace_manager'),
                 new Reference('sulu_admin.xml_form_metadata_loader'),
@@ -199,8 +199,8 @@ final class SuluWebspaceBundle extends AbstractBundle
             ])
             ->tag('sulu.context', ['context' => 'admin']);
 
-        $services->set('sulu_webspace.webspace_settings_twig_extension')
-            ->class(WebspaceSettingsTwigExtension::class)
+        $services->set('sulu_webspace.webspace_setting_twig_extension')
+            ->class(WebspaceSettingTwigExtension::class)
             ->args([
                 new Reference('sulu_webspace.webspace_setting_repository'),
                 new Reference('sulu_content.content_aggregator'),
@@ -279,7 +279,7 @@ final class SuluWebspaceBundle extends AbstractBundle
                                 'detail' => WebspaceSettingAdmin::TABS_VIEW,
                             ],
                             'security_class' => WebspaceSetting::class,
-                            'security_context' => 'sulu.webspaces.#webspace#.webspace-settings',
+                            'security_context' => 'sulu.webspaces.#webspace#.webspace-setting',
                         ],
                         WebspaceSettingInterface::RESOURCE_KEY . '_versions' => [
                             'routes' => [
@@ -330,7 +330,7 @@ final class SuluWebspaceBundle extends AbstractBundle
                     'admin' => [
                         'resources' => [
                             WebspaceSettingInterface::RESOURCE_KEY => [
-                                'name' => 'sulu_webspace.webspace_settings_tab',
+                                'name' => 'sulu_webspace.webspace_setting_tab',
                                 'icon' => 'su-cog',
                                 'route' => [
                                     'name' => WebspaceSettingAdmin::TABS_VIEW,

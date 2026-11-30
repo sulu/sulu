@@ -27,7 +27,7 @@
         <excluded-template>template2</excluded-template>
     </excluded-templates>
 
-    <webspace-settings-form>website_settings</webspace-settings-form>
+    <setting-form>website_setting</setting-form>
 
     <navigation>
         <contexts>
