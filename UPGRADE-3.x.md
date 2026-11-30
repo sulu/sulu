@@ -2,6 +2,19 @@
 
 ## 3.1.0
 
+### Content workflow can check a transition without applying it
+
+`ContentWorkflowInterface` gained a method. Implementations of the interface must provide it:
+
+```php
+public function preValidate(ContentRichEntityInterface $contentRichEntity, array $dimensionAttributes, string $transitionName): void;
+```
+
+It checks the place and the guards of the transition and runs the pre-validators of the request workflow.
+No place changes, no request is created and no event is dispatched. A failing pre-validator throws
+`WorkflowTransitionRequestPreValidationFailedException`. The pre-validators moved into the new
+`PreValidationRunnerInterface`, which the transition subscriber and `preValidate()` share.
+
 ### Content resolvers declare their type and output path on the interface
 
 `ResolverInterface` gained two methods that every implementation must now provide:

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Sulu\Content\Application\ContentWorkflow;
 
+use Sulu\Content\Domain\Exception\UnavailableContentTransitionException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedException;
 use Sulu\Content\Domain\Model\ContentRichEntityInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 
@@ -57,4 +59,25 @@ interface ContentWorkflowInterface
         string $transitionName,
         array $workflowTransitionRequestData = []
     ): DimensionContentInterface;
+
+    /**
+     * Runs the pre-validators of the request workflow for the transition without applying it: no
+     * place changes, no request is created and no event is dispatched. It throws what the real
+     * transition would throw before it writes anything, so a caller can ask first.
+     *
+     * Returns without checking anything when no request workflow covers the content.
+     *
+     * @template T of DimensionContentInterface
+     *
+     * @param ContentRichEntityInterface<T> $contentRichEntity
+     * @param mixed[] $dimensionAttributes
+     *
+     * @throws WorkflowTransitionRequestPreValidationFailedException when a pre-validator refuses the content
+     * @throws UnavailableContentTransitionException when the content cannot take the transition now
+     */
+    public function preValidate(
+        ContentRichEntityInterface $contentRichEntity,
+        array $dimensionAttributes,
+        string $transitionName
+    ): void;
 }

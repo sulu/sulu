@@ -16,6 +16,7 @@ namespace Sulu\Content\Application\ContentWorkflow;
 use Doctrine\ORM\PersistentCollection;
 use Sulu\Content\Application\ContentMerger\ContentMergerInterface;
 use Sulu\Content\Application\ContentMetadataInspector\ContentMetadataInspectorInterface;
+use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationRunnerInterface;
 use Sulu\Content\Domain\Exception\ContentNotFoundException;
 use Sulu\Content\Domain\Exception\UnavailableContentTransitionException;
 use Sulu\Content\Domain\Exception\UnknownContentTransitionException;
@@ -32,6 +33,7 @@ use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\Registry;
 use Symfony\Component\Workflow\SupportStrategy\InstanceOfSupportStrategy;
 use Symfony\Component\Workflow\Transition;
+use Symfony\Component\Workflow\TransitionBlockerList;
 use Symfony\Component\Workflow\Workflow;
 use Symfony\Component\Workflow\WorkflowInterface as SymfonyWorkflowInterface;
 
@@ -45,7 +47,8 @@ class ContentWorkflow implements ContentWorkflowInterface
         private ContentMergerInterface $contentMerger,
         ?Registry $workflowRegistry = null,
         ?EventDispatcherInterface $eventDispatcher = null,
-        private bool $debug = false
+        private bool $debug = false,
+        private ?PreValidationRunnerInterface $preValidationRunner = null,
     ) {
         $this->eventDispatcher = $eventDispatcher ?: new EventDispatcher();
         $this->workflowRegistry = $workflowRegistry ?: new Registry();
@@ -61,6 +64,55 @@ class ContentWorkflow implements ContentWorkflowInterface
         string $transitionName,
         array $workflowTransitionRequestData = []
     ): DimensionContentInterface {
+        [$dimensionContentCollection, $localizedDimensionContent, $workflow, $dimensionAttributes] = $this->prepare($contentRichEntity, $dimensionAttributes);
+
+        try {
+            $workflow->apply($localizedDimensionContent, $transitionName, [
+                ContentWorkflowInterface::CONTENT_RICH_ENTITY_CONTEXT_KEY => $contentRichEntity,
+                ContentWorkflowInterface::DIMENSION_CONTENT_COLLECTION_CONTEXT_KEY => $dimensionContentCollection,
+                ContentWorkflowInterface::DIMENSION_ATTRIBUTES_CONTEXT_KEY => $dimensionAttributes,
+                ContentWorkflowInterface::WORKFLOW_TRANSITION_REQUEST_DATA_CONTEXT_KEY => $workflowTransitionRequestData,
+            ]);
+        } catch (UndefinedTransitionException $e) {
+            throw new UnknownContentTransitionException($e->getMessage(), $e->getCode(), $e);
+        } catch (NotEnabledTransitionException $e) {
+            $this->throwBlocker($e->getTransitionBlockerList(), $e);
+        }
+
+        return $this->contentMerger->merge($dimensionContentCollection);
+    }
+
+    public function preValidate(
+        ContentRichEntityInterface $contentRichEntity,
+        array $dimensionAttributes,
+        string $transitionName
+    ): void {
+        [$dimensionContentCollection, $localizedDimensionContent, $workflow] = $this->prepare($contentRichEntity, $dimensionAttributes);
+
+        try {
+            $blockerList = $workflow->buildTransitionBlockerList($localizedDimensionContent, $transitionName);
+        } catch (UndefinedTransitionException $e) {
+            throw new UnknownContentTransitionException($e->getMessage(), $e->getCode(), $e);
+        }
+
+        if (!$blockerList->isEmpty()) {
+            $this->throwBlocker($blockerList);
+        }
+
+        // Without request workflows nothing registers the runner, and there is nothing left to ask.
+        $this->preValidationRunner?->run($localizedDimensionContent, $dimensionContentCollection);
+    }
+
+    /**
+     * @template T of DimensionContentInterface
+     *
+     * @param ContentRichEntityInterface<T> $contentRichEntity
+     * @param mixed[] $dimensionAttributes
+     *
+     * @return array{DimensionContentCollection<T>, T&WorkflowInterface, SymfonyWorkflowInterface, mixed[]}
+     */
+    private function prepare(ContentRichEntityInterface $contentRichEntity, array $dimensionAttributes): array
+    {
         /*
          * Transition should always be applied to the STAGE_DRAFT content-dimension of the given $dimensionAttributes.
          * This ensures that the STAGE_DRAFT content-dimension is the single source of truth for the current
@@ -95,31 +147,36 @@ class ContentWorkflow implements ContentWorkflowInterface
             $localizedDimensionContent::getWorkflowName()
         );
 
-        try {
-            $workflow->apply($localizedDimensionContent, $transitionName, [
-                ContentWorkflowInterface::CONTENT_RICH_ENTITY_CONTEXT_KEY => $contentRichEntity,
-                ContentWorkflowInterface::DIMENSION_CONTENT_COLLECTION_CONTEXT_KEY => $dimensionContentCollection,
-                ContentWorkflowInterface::DIMENSION_ATTRIBUTES_CONTEXT_KEY => $dimensionAttributes,
-                ContentWorkflowInterface::WORKFLOW_TRANSITION_REQUEST_DATA_CONTEXT_KEY => $workflowTransitionRequestData,
-            ]);
-        } catch (UndefinedTransitionException $e) {
-            throw new UnknownContentTransitionException($e->getMessage(), $e->getCode(), $e);
-        } catch (NotEnabledTransitionException $e) {
-            foreach ($e->getTransitionBlockerList() as $transitionBlocker) {
-                if (ContentWorkflowInterface::BLOCKER_CODE_EXCEPTION !== $transitionBlocker->getCode()) {
-                    continue;
-                }
+        return [$dimensionContentCollection, $localizedDimensionContent, $workflow, $dimensionAttributes];
+    }
 
-                $reported = $transitionBlocker->getParameters()[ContentWorkflowInterface::BLOCKER_EXCEPTION_PARAMETER] ?? null;
-                if ($reported instanceof \Throwable) {
-                    throw $reported;
-                }
+    /**
+     * A guard that refuses for its own reason reports it, so the caller sees that reason instead of
+     * a generic "transition not enabled".
+     */
+    private function throwBlocker(TransitionBlockerList $transitionBlockerList, ?NotEnabledTransitionException $previous = null): never
+    {
+        foreach ($transitionBlockerList as $transitionBlocker) {
+            if (ContentWorkflowInterface::BLOCKER_CODE_EXCEPTION !== $transitionBlocker->getCode()) {
+                continue;
             }
 
-            throw new UnavailableContentTransitionException($e->getMessage(), $e->getCode(), $e);
+            $reported = $transitionBlocker->getParameters()[ContentWorkflowInterface::BLOCKER_EXCEPTION_PARAMETER] ?? null;
+            if ($reported instanceof \Throwable) {
+                throw $reported;
+            }
         }
 
-        return $this->contentMerger->merge($dimensionContentCollection);
+        $messages = [];
+        foreach ($transitionBlockerList as $transitionBlocker) {
+            $messages[] = $transitionBlocker->getMessage();
+        }
+
+        throw new UnavailableContentTransitionException(
+            $previous?->getMessage() ?? \implode(' ', $messages),
+            $previous?->getCode() ?? 0,
+            $previous,
+        );
     }
 
     private function getWorkflow(): SymfonyWorkflowInterface

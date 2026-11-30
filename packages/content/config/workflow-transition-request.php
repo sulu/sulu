@@ -28,6 +28,8 @@ use Sulu\Content\Application\MessageHandler\ValidateWorkflowTransitionRequestFai
 use Sulu\Content\Application\MessageHandler\ValidateWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\WorkerState;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\ExcerptRequiredPreValidator;
+use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationRunner;
+use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationRunnerInterface;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\PublishRequiredPreValidator;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\SeoRequiredPreValidator;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflowRegistry;
@@ -142,11 +144,19 @@ return static function(ContainerConfigurator $container) {
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
 
+    $services->set('sulu_content.pre_validation_runner', PreValidationRunner::class)
+        ->args([
+            new Reference('security.token_storage'),
+            new Reference('sulu_content.request_workflow_resolver'),
+            new Reference('sulu_content.content_merger'),
+        ])
+        ->tag('sulu.context', ['context' => 'admin']);
+
+    $services->alias(PreValidationRunnerInterface::class, 'sulu_content.pre_validation_runner');
+
     $services->set('sulu_content.request_workflow_pre_validation_subscriber', RequestWorkflowPreValidationSubscriber::class)
         ->args([
-            new Reference('sulu_content.request_workflow_resolver'),
-            new Reference('security.token_storage'),
-            new Reference('sulu_content.content_merger'),
+            new Reference('sulu_content.pre_validation_runner'),
         ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
