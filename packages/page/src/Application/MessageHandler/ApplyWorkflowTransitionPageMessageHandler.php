@@ -57,7 +57,6 @@ final class ApplyWorkflowTransitionPageMessageHandler
             $page,
             ['locale' => $locale],
             $message->getTransitionName(),
-            $message->getWorkflowTransitionRequestData(),
         );
 
         $this->domainEventCollector->collect(new PageWorkflowTransitionAppliedEvent(
