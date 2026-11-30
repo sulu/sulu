@@ -16,9 +16,12 @@ type Props = {|
     confirmDisabled: boolean,
     confirmLoading: boolean,
     confirmText: string,
+    /** An error of the caller's own confirm step, shown like a form error while the overlay stays open. */
+    errorMessage?: string,
     formStore: FormStoreInterface | ResourceFormStore,
     onClose: () => void,
-    onConfirm: () => void,
+    onConfirm: () => mixed,
+    onErrorMessageClose?: () => void,
     onFieldFinish?: (dataPath: string, schemaPath: string) => void,
     open: boolean,
     router?: Router,
@@ -89,6 +92,16 @@ class FormOverlay extends React.Component<Props> {
     };
 
     @action handleErrorSnackbarClose = () => {
+        if (this.formErrors.length === 0) {
+            const {onErrorMessageClose} = this.props;
+
+            if (onErrorMessageClose) {
+                onErrorMessageClose();
+            }
+
+            return;
+        }
+
         this.formErrors.pop();
     };
 
@@ -108,6 +121,7 @@ class FormOverlay extends React.Component<Props> {
         const {
             confirmDisabled,
             confirmText,
+            errorMessage,
             formStore,
             onClose,
             open,
@@ -126,7 +140,7 @@ class FormOverlay extends React.Component<Props> {
                 onSnackbarCloseClick={this.handleErrorSnackbarClose}
                 open={open}
                 size={size}
-                snackbarMessage={this.formErrors[this.formErrors.length - 1]}
+                snackbarMessage={this.formErrors[this.formErrors.length - 1] || errorMessage}
                 snackbarType="error"
                 title={title}
             >

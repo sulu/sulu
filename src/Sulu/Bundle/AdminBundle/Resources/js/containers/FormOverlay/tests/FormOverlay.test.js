@@ -424,3 +424,26 @@ test('Should clear old errors if Overlay is opened a second time', async() => {
 
     expect(screen.queryByTestId('snackbar')).not.toBeInTheDocument();
 });
+
+test('Should display the error message of the caller in the Snackbar', () => {
+    renderFormOverlay({errorMessage: 'The request data was refused.'});
+
+    expect(screen.getByTestId('snackbar')).toHaveTextContent('The request data was refused.');
+});
+
+test('Should not display a Snackbar without an error message', () => {
+    renderFormOverlay();
+
+    expect(screen.queryByTestId('snackbar')).not.toBeInTheDocument();
+});
+
+test('Should tell the caller when the Snackbar of its error message is closed', async() => {
+    const user = userEvent.setup();
+    const closeSpy = jest.fn();
+
+    renderFormOverlay({errorMessage: 'The request data was refused.', onErrorMessageClose: closeSpy});
+
+    await user.click(screen.getByLabelText('snackbar-close'));
+
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+});
