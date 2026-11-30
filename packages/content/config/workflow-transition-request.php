@@ -22,6 +22,7 @@ use Sulu\Content\Application\ContentWorkflow\Subscriber\WorkflowTransitionReques
 use Sulu\Content\Application\ContentWorkflow\Subscriber\WorkflowTransitionRequestTransitionSubscriber;
 use Sulu\Content\Application\MessageHandler\ApproveWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\ExecuteWorkflowTransitionRequestActionMessageHandler;
+use Sulu\Content\Application\MessageHandler\FinalizeWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\RejectWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\RetryWorkflowTransitionRequestValidationMessageHandler;
 use Sulu\Content\Application\MessageHandler\ValidateWorkflowTransitionRequestFailureListener;
@@ -45,6 +46,7 @@ use Sulu\Content\Application\WorkflowTransitionRequest\Action\WorkflowTransition
 use Sulu\Content\Application\WorkflowTransitionRequest\Action\WorkflowTransitionRequestActionRegistryInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProvider;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizer;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestReviewBypassChecker;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestReviewBypassCheckerInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestViewFactory;
@@ -150,7 +152,6 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.active_workflow_transition_request_provider'),
             new Reference('security.token_storage'),
             new Reference('sulu_content.request_workflow_resolver'),
-            new Reference('sulu_message_bus'),
         ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
@@ -215,6 +216,24 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_message_bus'),
             new Reference('event_dispatcher'),
             new Reference('sulu_content.workflow_transition_admin_authorizer'),
+        ])
+        ->tag('messenger.message_handler')
+        ->tag('sulu.context', ['context' => 'admin']);
+
+    $services->set('sulu_content.workflow_transition_request_finalizer', WorkflowTransitionRequestFinalizer::class)
+        ->args([
+            new Reference('sulu_content.request_workflow_registry'),
+            new Reference('event_dispatcher'),
+            new Reference('sulu_message_bus'),
+        ])
+        ->tag('sulu.context', ['context' => 'admin']);
+
+    $services->set('sulu_content.finalize_workflow_transition_request_handler', FinalizeWorkflowTransitionRequestMessageHandler::class)
+        ->args([
+            new Reference('sulu_content.workflow_transition_request_repository'),
+            new Reference('sulu_content.workflow_transition_admin_authorizer'),
+            new Reference('sulu_content.workflow_transition_request_finalizer'),
+            new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ])
         ->tag('messenger.message_handler')
         ->tag('sulu.context', ['context' => 'admin']);

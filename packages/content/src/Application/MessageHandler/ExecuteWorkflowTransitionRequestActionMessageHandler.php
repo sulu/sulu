@@ -39,7 +39,7 @@ final class ExecuteWorkflowTransitionRequestActionMessageHandler
             'id' => $message->getWorkflowTransitionRequestId(),
         ]);
 
-        if (!$workflowTransitionRequest->isOpen()) {
+        if (!$workflowTransitionRequest->isReviewable()) {
             throw new WorkflowTransitionRequestClosedException($workflowTransitionRequest);
         }
 

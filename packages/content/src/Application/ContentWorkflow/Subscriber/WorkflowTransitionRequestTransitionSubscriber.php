@@ -14,8 +14,6 @@ declare(strict_types=1);
 namespace Sulu\Content\Application\ContentWorkflow\Subscriber;
 
 use Sulu\Component\Security\Authentication\UserInterface;
-use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
-use Sulu\Content\Application\Message\ValidateWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflowResolverInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
 use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
@@ -25,10 +23,8 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Workflow\Event\TransitionEvent;
 
@@ -44,7 +40,6 @@ class WorkflowTransitionRequestTransitionSubscriber implements EventSubscriberIn
         private readonly ActiveWorkflowTransitionRequestProviderInterface $activeWorkflowTransitionRequestProvider,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly RequestWorkflowResolverInterface $requestWorkflowResolver,
-        private readonly MessageBusInterface $messageBus,
     ) {
     }
 
@@ -75,35 +70,20 @@ class WorkflowTransitionRequestTransitionSubscriber implements EventSubscriberIn
             throw new DuplicateActiveWorkflowTransitionRequestException($resourceKey, $resourceId, $locale);
         }
 
+        // Created and not yet open: the requester still has to fill in the form. The data, the check
+        // rows and the validator messages follow when the request is finalized.
         $workflowTransitionRequest = new WorkflowTransitionRequest(
             $resourceKey,
             $resourceId,
             $locale,
             $workflow->name,
+            WorkflowTransitionRequestPlaceEnum::CREATED,
         );
         $workflowTransitionRequest->setCreator($this->resolveUser());
 
-        /** @var array<string, mixed> $data */
-        $data = $transitionEvent->getContext()[ContentWorkflowInterface::WORKFLOW_TRANSITION_REQUEST_DATA_CONTEXT_KEY] ?? [];
-        $workflowTransitionRequest->setData($data);
-
-        // One pending row per validator. Whether it blocks is read from the config on every status
-        // check, so it is not copied here.
-        $validatorKeys = \array_keys($workflow->validators);
-        foreach ($validatorKeys as $validatorKey) {
-            $workflowTransitionRequest->addValidatorDecision($validatorKey);
-        }
-
-        $this->workflowTransitionRequestRepository->add($workflowTransitionRequest);
-
         // No flush: the row and the workflow marking must land in one transaction, and Symfony
         // writes the marking only after these events return.
-        foreach ($validatorKeys as $validatorKey) {
-            $this->messageBus->dispatch(new Envelope(
-                new ValidateWorkflowTransitionRequestMessage($workflowTransitionRequest->getId(), $validatorKey),
-                [new DispatchAfterCurrentBusStamp()],
-            ));
-        }
+        $this->workflowTransitionRequestRepository->add($workflowTransitionRequest);
     }
 
     private function resolveUser(): UserInterface

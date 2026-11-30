@@ -53,7 +53,7 @@ final class RetryWorkflowTransitionRequestValidationMessageHandler
             PermissionTypes::EDIT,
         );
 
-        if (!$workflowTransitionRequest->isOpen()) {
+        if (!$workflowTransitionRequest->isReviewable()) {
             // Re-running a check on a closed request would wipe the verdict it answered with, and the
             // validate handler refuses to run on it anyway, so the row would stay pending forever.
             throw new WorkflowTransitionRequestClosedException($workflowTransitionRequest);

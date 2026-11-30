@@ -119,10 +119,21 @@ migration to apply the schema change:
 bin/console doctrine:migrations:migrate
 ```
 
-### ContentWorkflowInterface::apply() takes the workflow transition request data
+### A request for publishing is created before it is handed over
 
-`ContentWorkflowInterface::apply()` gained a fourth argument, `array $workflowTransitionRequestData = []`.
-Implementations of the interface must add it, callers can omit it.
+Requesting a review creates the request in the new place `created` once the pre-validators passed. A created
+request blocks the content and a second request like an open one, but nobody can review it, no check runs and
+no validator message is sent. A new action finalizes it:
+
+```
+POST /admin/api/workflow-transition-requests/{id}?action=finalize
+```
+
+The JSON body is the data of the request form. Only the user who created the request may call it, with the
+edit permission on the content. Listeners of the new `WorkflowTransitionRequestFinalizingEvent` check the data
+and refuse it with `InvalidWorkflowTransitionRequestDataException`, which answers 400. Then the request takes the
+data, becomes `open` and starts its checks. `WorkflowTransitionRequest::isOpen()` is true only for `open`. Use
+the new `isActive()` for "created or open". The key `finalize` is reserved for actions.
 
 ### Additional Optional Parameter workflowTransitionRequest for the workflow transition events
 

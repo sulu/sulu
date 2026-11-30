@@ -23,6 +23,7 @@ use Sulu\Content\Application\ResourceLoader\Loader\ResourceLoaderInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Action\WorkflowTransitionRequestActionInterface;
 use Sulu\Content\Domain\Exception\ContentInReviewException;
 use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
+use Sulu\Content\Domain\Exception\InvalidWorkflowTransitionRequestDataException;
 use Sulu\Content\Domain\Exception\MissingAuthenticatedUserException;
 use Sulu\Content\Domain\Exception\NoRequestWorkflowException;
 use Sulu\Content\Domain\Exception\SelfReviewNotAllowedException;
@@ -31,6 +32,8 @@ use Sulu\Content\Domain\Exception\UnresolvableSecurityContextException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestActionNotAvailableException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestCancelNotAllowedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestFinalizeNotAllowedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedException;
 use Sulu\Content\Infrastructure\Doctrine\EventListener\RouteCleanupListener;
 use Sulu\Content\Infrastructure\Sulu\Admin\SaveToolbarActionProviderInterface;
@@ -224,11 +227,14 @@ final class SuluContentBundle extends AbstractBundle
                     'exception' => [
                         'codes' => [
                             ShadowSourceNotPublishedException::class => 400,
+                            InvalidWorkflowTransitionRequestDataException::class => 400,
                             MissingAuthenticatedUserException::class => 401,
                             SelfReviewNotAllowedException::class => 403,
                             WorkflowTransitionRequestCancelNotAllowedException::class => 403,
+                            WorkflowTransitionRequestFinalizeNotAllowedException::class => 403,
                             WorkflowTransitionRequestActionNotAvailableException::class => 409,
                             WorkflowTransitionRequestClosedException::class => 409,
+                            WorkflowTransitionRequestNotCreatedException::class => 409,
                             ContentInReviewException::class => 409,
                             DuplicateActiveWorkflowTransitionRequestException::class => 409,
                             WorkflowTransitionRequestPreValidationFailedException::class => 422,

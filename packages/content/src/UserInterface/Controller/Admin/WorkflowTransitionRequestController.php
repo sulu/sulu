@@ -21,6 +21,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Component\Security\Authorization\SecurityCondition;
 use Sulu\Content\Application\Message\ApproveWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\Message\ExecuteWorkflowTransitionRequestActionMessage;
+use Sulu\Content\Application\Message\FinalizeWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\Message\RejectWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\Message\RetryWorkflowTransitionRequestValidationMessage;
 use Sulu\Content\Application\RequestWorkflow\WorkflowTransitionRequestStatusResolverInterface;
@@ -89,6 +90,7 @@ final class WorkflowTransitionRequestController extends AbstractRestController
                     'id' => $workflowTransitionRequest->getId(),
                     'requester' => $workflowTransitionRequest->getCreator()?->getFullName(),
                     'status' => $this->statusResolver->resolve($workflowTransitionRequest)->value,
+                    'place' => $workflowTransitionRequest->getPlace()->value,
                 ],
                 $this->workflowTransitionRequestRepository->findBy($filters, $limit, ($page - 1) * $limit),
             ),
@@ -138,7 +140,7 @@ final class WorkflowTransitionRequestController extends AbstractRestController
         // rather than 403 to whoever happens to lack the permission it would have taken.
         $permission = match ($action) {
             'approve', 'reject' => PermissionTypes::REVIEW,
-            'retry' => PermissionTypes::EDIT,
+            'retry', 'finalize' => PermissionTypes::EDIT,
             default => $this->actionRegistry->get($action)?->getPermission()
                 ?? throw new BadRequestHttpException(\sprintf('Unrecognized action "%s".', $action)),
         };
@@ -156,6 +158,8 @@ final class WorkflowTransitionRequestController extends AbstractRestController
                 $id,
                 $this->getValidatorKey($request, $workflowTransitionRequest),
             ),
+            // The body is the data the requester filled into the request form.
+            'finalize' => new FinalizeWorkflowTransitionRequestMessage($id, $request->request->all()),
             // An action of a bundle, which the permission match above has already resolved.
             default => new ExecuteWorkflowTransitionRequestActionMessage($id, $action),
         };

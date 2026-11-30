@@ -20,6 +20,7 @@ use Sulu\Component\Persistence\Model\AuditableTrait;
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Content\Domain\Exception\SelfReviewNotAllowedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
@@ -33,7 +34,7 @@ class WorkflowTransitionRequest implements AuditableInterface
 
     private string $id;
 
-    private WorkflowTransitionRequestPlaceEnum $place = WorkflowTransitionRequestPlaceEnum::OPEN;
+    private WorkflowTransitionRequestPlaceEnum $place;
 
     private ?string $activeKey = null;
 
@@ -57,7 +58,9 @@ class WorkflowTransitionRequest implements AuditableInterface
         private readonly string $resourceId,
         private readonly string $locale,
         string $workflowName,
+        WorkflowTransitionRequestPlaceEnum $place = WorkflowTransitionRequestPlaceEnum::OPEN,
     ) {
+        $this->place = $place;
         $this->id = Uuid::v7()->toRfc4122();
         $this->decisions = new ArrayCollection();
         $this->workflowName = $workflowName;
@@ -101,9 +104,23 @@ class WorkflowTransitionRequest implements AuditableInterface
         $this->data = [] === $data ? null : $data;
     }
 
+    /**
+     * Whether the request is handed over and waits for its verdict. A request that is only created
+     * is active, but not open.
+     */
     public function isOpen(): bool
     {
-        return $this->place->isOpen();
+        return $this->place->isReviewable();
+    }
+
+    public function isActive(): bool
+    {
+        return $this->place->isActive();
+    }
+
+    public function isReviewable(): bool
+    {
+        return $this->place->isReviewable();
     }
 
     public function getPlace(): WorkflowTransitionRequestPlaceEnum
@@ -134,6 +151,12 @@ class WorkflowTransitionRequest implements AuditableInterface
 
         if (WorkflowTransitionRequestPlaceEnum::BYPASSED === $this->place) {
             return WorkflowTransitionRequestStatusEnum::BYPASSED;
+        }
+
+        // Nobody can decide yet, so a workflow that needs no approvals must not read as approved
+        // before the requester handed the request over.
+        if (WorkflowTransitionRequestPlaceEnum::CREATED === $this->place) {
+            return WorkflowTransitionRequestStatusEnum::PENDING;
         }
 
         if ($this->countUserApprovals() < $requiredUserApprovals) {
@@ -257,6 +280,22 @@ class WorkflowTransitionRequest implements AuditableInterface
         return null;
     }
 
+    /**
+     * Hands a created request over: stores what the requester filled in and opens it for checks and review.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function finalize(array $data): void
+    {
+        if (WorkflowTransitionRequestPlaceEnum::CREATED !== $this->place) {
+            throw new WorkflowTransitionRequestNotCreatedException($this);
+        }
+
+        $this->setData($data);
+        $this->place = WorkflowTransitionRequestPlaceEnum::OPEN;
+        $this->syncActiveKey();
+    }
+
     public function cancel(): void
     {
         $this->transitionTo(WorkflowTransitionRequestPlaceEnum::CANCELLED);
@@ -283,7 +322,7 @@ class WorkflowTransitionRequest implements AuditableInterface
         WorkflowTransitionRequestDecisionStatusEnum $status,
         array $messages,
     ): void {
-        if (!$this->place->isOpen()) {
+        if (!$this->place->isReviewable()) {
             throw new WorkflowTransitionRequestClosedException($this);
         }
 
@@ -303,7 +342,7 @@ class WorkflowTransitionRequest implements AuditableInterface
 
     private function transitionTo(WorkflowTransitionRequestPlaceEnum $toPlace): void
     {
-        if (!$this->place->isOpen()) {
+        if (!$this->place->isActive()) {
             return;
         }
 
@@ -313,7 +352,7 @@ class WorkflowTransitionRequest implements AuditableInterface
 
     private function syncActiveKey(): void
     {
-        $this->activeKey = $this->place->isOpen()
+        $this->activeKey = $this->place->isActive()
             ? \sprintf('%s:%s:%s', $this->resourceKey, $this->resourceId, $this->locale)
             : null;
     }

@@ -51,6 +51,8 @@ final class WorkflowTransitionRequestViewFactory implements WorkflowTransitionRe
             'resourceId' => $request->getResourceId(),
             'locale' => $request->getLocale(),
             'status' => $this->statusResolver->resolve($request)->value,
+            // `created` marks a request that waits for the requester's form data and cannot be reviewed yet.
+            'place' => $request->getPlace()->value,
             // The admin gates its buttons on these, so the rules live on the server alone.
             'permissions' => $this->authorizer->getPermissions(
                 $request->getResourceKey(),
@@ -114,7 +116,7 @@ final class WorkflowTransitionRequestViewFactory implements WorkflowTransitionRe
      */
     private function buildActions(WorkflowTransitionRequest $request): array
     {
-        if (!$request->isOpen()) {
+        if (!$request->isReviewable()) {
             return [];
         }
 
