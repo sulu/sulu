@@ -103,6 +103,21 @@ jest.mock('../../../components/Overlay', () => jest.fn((props) => {
     );
 }));
 
+jest.mock('../../../components/Snackbar', () => jest.fn((props) => {
+    const ReactMock = require('react');
+
+    return ReactMock.createElement(
+        'div',
+        {},
+        props.message,
+        ReactMock.createElement(
+            'button',
+            {'aria-label': 'error-message-close', onClick: props.onCloseClick, type: 'button'},
+            'Close'
+        )
+    );
+}));
+
 jest.mock('../../../utils', () => ({
     translate: jest.fn((key) => key),
 }));
@@ -425,25 +440,28 @@ test('Should clear old errors if Overlay is opened a second time', async() => {
     expect(screen.queryByTestId('snackbar')).not.toBeInTheDocument();
 });
 
-test('Should display the error message of the caller in the Snackbar', () => {
+test('Should display the error message of the caller in the body and not in the overlay snackbar', () => {
     renderFormOverlay({errorMessage: 'The request data was refused.'});
 
-    expect(screen.getByTestId('snackbar')).toHaveTextContent('The request data was refused.');
-});
-
-test('Should not display a Snackbar without an error message', () => {
-    renderFormOverlay();
-
+    expect(screen.getByRole('alert')).toHaveTextContent('The request data was refused.');
+    expect(screen.getByTestId('overlay')).toContainElement(screen.getByRole('alert'));
     expect(screen.queryByTestId('snackbar')).not.toBeInTheDocument();
 });
 
-test('Should tell the caller when the Snackbar of its error message is closed', async() => {
+test('Should not display an alert without an error message', () => {
+    renderFormOverlay();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('snackbar')).not.toBeInTheDocument();
+});
+
+test('Should tell the caller when the error message is closed', async() => {
     const user = userEvent.setup();
     const closeSpy = jest.fn();
 
     renderFormOverlay({errorMessage: 'The request data was refused.', onErrorMessageClose: closeSpy});
 
-    await user.click(screen.getByLabelText('snackbar-close'));
+    await user.click(screen.getByLabelText('error-message-close'));
 
     expect(closeSpy).toHaveBeenCalledTimes(1);
 });

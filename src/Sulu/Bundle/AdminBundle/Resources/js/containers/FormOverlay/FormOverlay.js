@@ -3,6 +3,7 @@ import React from 'react';
 import {action, computed, observable} from 'mobx';
 import {observer} from 'mobx-react';
 import Overlay from '../../components/Overlay';
+import Snackbar from '../../components/Snackbar';
 import {translate} from '../../utils';
 import Form from '../Form';
 import Router from '../../services/Router';
@@ -16,7 +17,7 @@ type Props = {|
     confirmDisabled: boolean,
     confirmLoading: boolean,
     confirmText: string,
-    /** An error of the caller's own confirm step, shown like a form error while the overlay stays open. */
+    /** An error of the caller's own confirm step, shown above the fields while the overlay stays open. */
     errorMessage?: ?string,
     formStore: FormStoreInterface | ResourceFormStore,
     onClose: () => void,
@@ -92,17 +93,15 @@ class FormOverlay extends React.Component<Props> {
     };
 
     @action handleErrorSnackbarClose = () => {
-        if (this.formErrors.length === 0) {
-            const {onErrorMessageClose} = this.props;
-
-            if (onErrorMessageClose) {
-                onErrorMessageClose();
-            }
-
-            return;
-        }
-
         this.formErrors.pop();
+    };
+
+    handleErrorMessageClose = () => {
+        const {onErrorMessageClose} = this.props;
+
+        if (onErrorMessageClose) {
+            onErrorMessageClose();
+        }
     };
 
     handleFieldFinish = (dataPath: string, schemaPath: string) => {
@@ -140,10 +139,20 @@ class FormOverlay extends React.Component<Props> {
                 onSnackbarCloseClick={this.handleErrorSnackbarClose}
                 open={open}
                 size={size}
-                snackbarMessage={this.formErrors[this.formErrors.length - 1] || errorMessage || undefined}
+                snackbarMessage={this.formErrors[this.formErrors.length - 1]}
                 snackbarType="error"
                 title={title}
             >
+                {/* The overlay's own snackbar floats over the title, so this text stays in the body. */}
+                {errorMessage &&
+                    <div role="alert">
+                        <Snackbar
+                            message={errorMessage}
+                            onCloseClick={this.handleErrorMessageClose}
+                            type="error"
+                        />
+                    </div>
+                }
                 <div className={formOverlayStyles.form}>
                     <Form
                         onError={this.handleFormError}
