@@ -129,6 +129,8 @@ class FormOverlay extends React.Component<Props> {
             title,
         } = this.props;
 
+        const formError = this.formErrors[this.formErrors.length - 1];
+
         return (
             <Overlay
                 confirmDisabled={confirmDisabled}
@@ -136,14 +138,20 @@ class FormOverlay extends React.Component<Props> {
                 confirmText={confirmText}
                 onClose={onClose}
                 onConfirm={this.handleOverlayConfirm}
-                onSnackbarCloseClick={this.handleErrorSnackbarClose}
                 open={open}
                 size={size}
-                snackbarMessage={this.formErrors[this.formErrors.length - 1]}
-                snackbarType="error"
                 title={title}
             >
-                {/* The overlay's own snackbar floats over the title, so this text stays in the body. */}
+                {/* The overlay's own snackbar floats over the title and the close icon, so errors stay in the body. */}
+                {formError &&
+                    <div role="alert">
+                        <Snackbar
+                            message={formError}
+                            onCloseClick={this.handleErrorSnackbarClose}
+                            type="error"
+                        />
+                    </div>
+                }
                 {errorMessage &&
                     <div role="alert">
                         <Snackbar
