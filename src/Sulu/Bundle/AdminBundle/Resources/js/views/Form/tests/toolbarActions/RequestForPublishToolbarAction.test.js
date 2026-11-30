@@ -360,7 +360,6 @@ test.each([
     ['a body that is no JSON', createResponse(400, new SyntaxError('Unexpected token')),
         'sulu_admin.form_save_server_error'],
     ['403 with a detail', createResponse(403, {detail: 'Not allowed.'}), 'Not allowed.'],
-    ['409 with a detail', createResponse(409, {detail: 'Request is not created.'}), 'Request is not created.'],
     ['a network error', new TypeError('Failed to fetch'), 'sulu_admin.form_save_server_error'],
 ])('Keep the overlay open with the values and show the text after %s', async(name, error, text) => {
     ResourceRequester.post.mockReturnValue(Promise.reject(error));
@@ -375,8 +374,36 @@ test.each([
     expect(toolbarAction.resourceFormStore.resourceStore.reload).not.toHaveBeenCalled();
 });
 
+test('Close the overlay, reload and tell the user once when the request was handed over meanwhile', async() => {
+    ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(409, {detail: 'Already handed over.'})));
+    const toolbarAction = createActionWithOverlay();
+
+    await toolbarAction.handleConfirm();
+
+    expect(toolbarAction.open).toBe(false);
+    expect(toolbarAction.finalizing).toBe(false);
+    expect(toolbarAction.requestId).toBeUndefined();
+    expect(toolbarAction.errorMessage).toBeUndefined();
+    expect(toolbarAction.requestFormStore.data).toEqual({});
+    expect(toolbarAction.resourceFormStore.resourceStore.reload).toHaveBeenCalledTimes(1);
+    expect(snackbarStore.add).toHaveBeenCalledTimes(1);
+    expect(snackbarStore.add).toHaveBeenCalledWith({text: 'Already handed over.', type: 'error'}, 4000);
+});
+
+test('Do not open the overlay again for the request after a 409 and the reload', async() => {
+    ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(409, {detail: 'Already handed over.'})));
+    const toolbarAction = createActionWithOverlay();
+
+    await toolbarAction.handleConfirm();
+    showCreatedRequest(toolbarAction, null);
+    showCreatedRequest(toolbarAction, {...createdRequest, place: 'open'});
+    showCreatedRequest(toolbarAction, {...createdRequest});
+
+    expect(toolbarAction.open).toBe(false);
+});
+
 test('Allow a second confirm after a failed one', async() => {
-    ResourceRequester.post.mockReturnValueOnce(Promise.reject(createResponse(409, {detail: 'Refused.'})));
+    ResourceRequester.post.mockReturnValueOnce(Promise.reject(createResponse(400, {detail: 'Refused.'})));
     ResourceRequester.post.mockReturnValueOnce(Promise.resolve({}));
     const toolbarAction = createActionWithOverlay();
 

@@ -217,6 +217,18 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
             .catch((error) => readErrorText(error).then(action((text) => {
                 this.finalizing = false;
 
+                // The request left created in the meantime, so another confirm would fail the same way.
+                if (error?.status === 409 && !withoutOverlay) {
+                    this.open = false;
+                    this.requestId = undefined;
+                    this.dismissedRequestId = id;
+                    this.resetRequestFormStore();
+                    this.resourceFormStore.resourceStore.reload();
+                    snackbarStore.add({text, type: 'error'}, 4000);
+
+                    return;
+                }
+
                 if (withoutOverlay) {
                     this.requestId = undefined;
                     snackbarStore.add({text, type: 'error'}, 4000);
