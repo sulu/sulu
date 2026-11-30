@@ -278,7 +278,6 @@ final class SuluWebspaceBundle extends AbstractBundle
                             'views' => [
                                 'detail' => WebspaceSettingAdmin::TABS_VIEW,
                             ],
-                            'security_class' => WebspaceSetting::class,
                             'security_context' => 'sulu.webspaces.#webspace#.webspace-setting',
                         ],
                         WebspaceSettingInterface::RESOURCE_KEY . '_versions' => [

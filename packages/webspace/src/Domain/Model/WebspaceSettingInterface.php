@@ -14,13 +14,12 @@ declare(strict_types=1);
 namespace Sulu\Webspace\Domain\Model;
 
 use Sulu\Component\Persistence\Model\AuditableInterface;
-use Sulu\Component\Security\Authorization\AccessControl\SecuredEntityInterface;
 use Sulu\Content\Domain\Model\ContentRichEntityInterface;
 
 /**
  * @extends ContentRichEntityInterface<WebspaceSettingDimensionContentInterface>
  */
-interface WebspaceSettingInterface extends AuditableInterface, ContentRichEntityInterface, SecuredEntityInterface
+interface WebspaceSettingInterface extends AuditableInterface, ContentRichEntityInterface
 {
     public const TEMPLATE_TYPE = 'webspace_setting';
     public const RESOURCE_KEY = 'webspace_setting';

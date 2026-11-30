@@ -18,7 +18,6 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewRegistry;
 use Sulu\Bundle\AdminBundle\Exception\ViewNotFoundException;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
-use Sulu\Webspace\Domain\Model\WebspaceSetting;
 use Sulu\Webspace\Infrastructure\Sulu\Admin\WebspaceSettingAdmin;
 
 class WebspaceSettingAdminTest extends SuluTestCase
@@ -37,14 +36,6 @@ class WebspaceSettingAdminTest extends SuluTestCase
                 ],
             ],
             $admin->getSecurityContexts(),
-        );
-    }
-
-    public function testTheSettingCarryTheSecurityContextOfTheAdmin(): void
-    {
-        $this->assertSame(
-            WebspaceSettingAdmin::getSecurityContext('sulu-io'),
-            (new WebspaceSetting('sulu-io'))->getSecurityContext(),
         );
     }
 

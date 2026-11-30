@@ -40,11 +40,6 @@ class WebspaceSetting implements WebspaceSettingInterface
         return $this->webspaceKey;
     }
 
-    public function getSecurityContext(): string
-    {
-        return \sprintf('sulu.webspaces.%s.webspace-setting', $this->webspaceKey);
-    }
-
     /**
      * @return WebspaceSettingDimensionContentInterface
      */
