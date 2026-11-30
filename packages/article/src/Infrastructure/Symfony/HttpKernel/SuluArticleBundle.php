@@ -719,7 +719,7 @@ final class SuluArticleBundle extends AbstractBundle
             $suluSearchConfigs = $builder->getExtensionConfig('sulu_search');
 
             foreach ($suluSearchConfigs as $suluSearchConfig) {
-                if (isset($suluSearchConfig['website']) && \is_array($suluSearchConfig['website']) && isset($suluSearchConfig['website']['indexes'])) {
+                if (\is_array($suluSearchConfig) && isset($suluSearchConfig['website']) && \is_array($suluSearchConfig['website']) && isset($suluSearchConfig['website']['indexes'])) {
                     $builder->prependExtensionConfig(
                         'sulu_search',
                         [
