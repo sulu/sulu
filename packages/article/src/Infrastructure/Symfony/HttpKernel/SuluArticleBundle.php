@@ -62,6 +62,7 @@ use Sulu\Article\Infrastructure\Sulu\Search\Visitor\WebsiteArticleReindexProvide
 use Sulu\Article\Infrastructure\Sulu\Search\Visitor\WebsiteArticleReindexTaxonomyEnhancer;
 use Sulu\Article\Infrastructure\Sulu\Search\WebsiteArticleIndexListener;
 use Sulu\Article\Infrastructure\Sulu\Search\WebsiteArticleReindexProvider;
+use Sulu\Article\Infrastructure\Sulu\Security\ArticleSecurityContextResolver;
 use Sulu\Article\Infrastructure\Sulu\Sitemap\ArticlesSitemapProvider;
 use Sulu\Article\Infrastructure\Sulu\Trash\ArticleTrashItemHandler;
 use Sulu\Article\Infrastructure\Symfony\HttpKernel\Compiler\ValidateDefaultMainWebspacePass;
@@ -319,6 +320,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_core.doctrine_list_builder_factory'),
                 new Reference('sulu_core.doctrine_rest_helper'),
                 new Reference('sulu_security.security_checker'),
+                new Reference('sulu_article.security_context_resolver'),
                 param('sulu_core.is_single_locale'),
             ])
             ->tag('sulu.context', ['context' => 'admin']);
@@ -504,6 +506,15 @@ final class SuluArticleBundle extends AbstractBundle
             ->tag('kernel.event_listener', ['event' => ArticleTranslationAddedEvent::class, 'method' => 'onArticleChanged'])
             ->tag('kernel.event_listener', ['event' => ArticleTranslationRemovedEvent::class, 'method' => 'onArticleChanged'])
             ->tag('kernel.event_listener', ['event' => ArticleTranslationCopiedEvent::class, 'method' => 'onArticleChanged']);
+
+        $services->set('sulu_article.security_context_resolver')
+            ->class(ArticleSecurityContextResolver::class)
+            ->args([
+                new Reference('doctrine.orm.entity_manager'),
+                new Reference('sulu_admin.metadata_group_provider'),
+                new Reference('sulu_admin.metadata_provider_registry'),
+            ])
+            ->tag('sulu.context', ['context' => 'admin']);
 
         $services->set('sulu_article.admin_article_reindex_provider')
             ->class(AdminArticleReindexProvider::class)
