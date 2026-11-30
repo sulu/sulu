@@ -16,9 +16,20 @@ namespace Sulu\Content\Application\RequestWorkflow\PreValidator;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedException;
 use Sulu\Content\Domain\Model\DimensionContentCollectionInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\WorkflowInterface;
 
 interface PreValidationRunnerInterface
 {
+    /**
+     * The transitions that take content towards live. Applying them runs the pre-validators, and
+     * a check ahead of a transition has to agree with that set.
+     */
+    public const TRANSITIONS = [
+        WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW,
+        WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
+        WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH,
+    ];
+
     /**
      * Runs the pre-validators of the request workflow that covers the content. Returns without
      * checking anything when no workflow covers it or when no Sulu user is logged in.

@@ -42,8 +42,7 @@ class PreValidationRunner implements PreValidationRunnerInterface
     public function run(DimensionContentInterface $dimensionContent, ?DimensionContentCollectionInterface $dimensionContentCollection = null): void
     {
         // A command, a fixture or a consumer publishes on the system's behalf, with no editor to tell
-        // what is missing. `sulu:page:initialize` publishes an empty homepage this way. A check without
-        // a transition must agree with the transition, so the rule lives here for both.
+        // what is missing. `sulu:page:initialize` publishes an empty homepage this way.
         if (!$this->tokenStorage->getToken()?->getUser() instanceof UserInterface) {
             return;
         }

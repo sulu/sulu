@@ -16,6 +16,7 @@ namespace Sulu\Content\Tests\Functional\Integration;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
+use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
@@ -92,6 +93,26 @@ class WorkflowTransitionRequestSeoRequiredEndToEndTest extends SuluTestCase
                 'locale' => 'en',
             ]),
             'A failing pre-validator must prevent the request from being created at all.',
+        );
+    }
+
+    /**
+     * Built by the container, not by hand: a missing runner argument in the service definition skips
+     * the pre-validators silently, and only this test sees it.
+     */
+    public function testPreValidateRefusesContentWithoutSeo(): void
+    {
+        $example = $this->createExampleWithoutSeo();
+
+        /** @var ContentWorkflowInterface $contentWorkflow */
+        $contentWorkflow = static::getContainer()->get(ContentWorkflowInterface::class);
+
+        $this->expectException(WorkflowTransitionRequestPreValidationFailedException::class);
+
+        $contentWorkflow->preValidate(
+            $example,
+            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
+            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
     }
 

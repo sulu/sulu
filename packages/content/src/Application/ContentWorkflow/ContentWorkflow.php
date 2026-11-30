@@ -89,18 +89,28 @@ class ContentWorkflow implements ContentWorkflowInterface
     ): void {
         [$dimensionContentCollection, $localizedDimensionContent, $workflow] = $this->prepare($contentRichEntity, $dimensionAttributes);
 
+        $place = $localizedDimensionContent->getWorkflowPlace();
+
         try {
             $blockerList = $workflow->buildTransitionBlockerList($localizedDimensionContent, $transitionName);
         } catch (UndefinedTransitionException $e) {
             throw new UnknownContentTransitionException($e->getMessage(), $e->getCode(), $e);
+        } finally {
+            // Symfony writes the initial place into content that has none yet. A check must not change the entity.
+            // The `entered` event for that initial place still fires.
+            if (null === $place) {
+                $localizedDimensionContent->setWorkflowPlace(null);
+            }
         }
 
         if (!$blockerList->isEmpty()) {
             $this->throwBlocker($blockerList);
         }
 
-        // Without request workflows nothing registers the runner, and there is nothing left to ask.
-        $this->preValidationRunner?->run($localizedDimensionContent, $dimensionContentCollection);
+        // The runner is only registered in the admin context.
+        if (\in_array($transitionName, PreValidationRunnerInterface::TRANSITIONS, true)) {
+            $this->preValidationRunner?->run($localizedDimensionContent, $dimensionContentCollection);
+        }
     }
 
     /**

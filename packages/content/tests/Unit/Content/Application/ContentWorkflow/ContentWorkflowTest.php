@@ -289,8 +289,7 @@ class ContentWorkflowTest extends TestCase
     }
 
     /**
-     * Without request workflows nothing registers the runner, but the place and the guards still speak
-     * for the transition, as they do when it is applied.
+     * The place and the guards refuse a transition without a runner too.
      */
     public function testPreValidateWithoutARunnerStillRefusesATransitionThePlaceDoesNotAllow(): void
     {
@@ -328,11 +327,76 @@ class ContentWorkflowTest extends TestCase
     }
 
     /**
-     * The content must never change place, so the setter is not allowed to be called.
+     * Applying these transitions does not run the pre-validators, so the check must not run them either.
+     */
+    #[DataProvider('transitionsWithoutPreValidationProvider')]
+    public function testPreValidateRunsNoPreValidatorForATransitionThatSkipsThem(string $place, string $transitionName): void
+    {
+        $runner = $this->prophesize(PreValidationRunnerInterface::class);
+        $runner->run(Argument::cetera())->shouldNotBeCalled();
+
+        [$contentWorkflow, $contentRichEntity] = $this->createPreValidateSetup($place, $runner->reveal());
+
+        $contentWorkflow->preValidate($contentRichEntity, ['locale' => 'de', 'stage' => 'draft'], $transitionName);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function transitionsWithoutPreValidationProvider(): iterable
+    {
+        yield 'edit' => ['published', 'edit'];
+        yield 'unpublish' => ['published', 'unpublish'];
+        yield 'reject' => ['review', 'reject'];
+        yield 'cancel_review' => ['review', 'cancel_review'];
+    }
+
+    /**
+     * Symfony writes the initial place into content that has none. A check must leave the entity as it was.
+     */
+    public function testPreValidateLeavesAnEmptyWorkflowPlaceEmpty(): void
+    {
+        $runner = $this->prophesize(PreValidationRunnerInterface::class);
+        $runner->run(Argument::cetera())->shouldBeCalledTimes(1);
+
+        $currentPlace = null;
+        [$contentWorkflow, $contentRichEntity] = $this->createPreValidateSetup(null, $runner->reveal(), null, $currentPlace);
+
+        $contentWorkflow->preValidate($contentRichEntity, ['locale' => 'de', 'stage' => 'draft'], 'request_for_review');
+
+        $this->assertNull($currentPlace);
+    }
+
+    public function testPreValidateLeavesAnEmptyWorkflowPlaceEmptyWhenAGuardRefuses(): void
+    {
+        $this->expectException(AccessDeniedException::class);
+
+        $eventDispatcher = new EventDispatcher();
+        $eventDispatcher->addListener('workflow.content_workflow.guard.publish', static function(GuardEvent $event): void {
+            $event->addTransitionBlocker(new TransitionBlocker(
+                'No live permission.',
+                ContentWorkflowInterface::BLOCKER_CODE_EXCEPTION,
+                [ContentWorkflowInterface::BLOCKER_EXCEPTION_PARAMETER => new AccessDeniedException('No live permission.')],
+            ));
+        });
+
+        $currentPlace = null;
+
+        try {
+            [$contentWorkflow, $contentRichEntity] = $this->createPreValidateSetup(null, null, $eventDispatcher, $currentPlace);
+            $contentWorkflow->preValidate($contentRichEntity, ['locale' => 'de', 'stage' => 'draft'], 'publish');
+        } finally {
+            $this->assertNull($currentPlace);
+        }
+    }
+
+    /**
+     * With a place the setter must not be called at all. Without one, the place is tracked in
+     * `$currentPlace` so a test can see what is left on the entity.
      *
      * @return array{ContentWorkflowInterface, ContentRichEntityInterface<ExampleDimensionContent>}
      */
-    private function createPreValidateSetup(string $place, ?PreValidationRunnerInterface $runner, ?EventDispatcher $eventDispatcher = null): array
+    private function createPreValidateSetup(?string $place, ?PreValidationRunnerInterface $runner, ?EventDispatcher $eventDispatcher = null, ?string &$currentPlace = null): array
     {
         $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
         $contentMerger = $this->prophesize(ContentMergerInterface::class);
@@ -358,8 +422,17 @@ class ContentWorkflowTest extends TestCase
         $dimensionContent2->getLocale()->willReturn('de');
         $dimensionContent2->getStage()->willReturn('draft');
         $dimensionContent2->getVersion()->willReturn(DimensionContentInterface::CURRENT_VERSION);
-        $dimensionContent2->getWorkflowPlace()->willReturn($place);
-        $dimensionContent2->setWorkflowPlace(Argument::cetera())->shouldNotBeCalled();
+        if (null === $place) {
+            $dimensionContent2->getWorkflowPlace()->will(static function() use (&$currentPlace): ?string {
+                return $currentPlace;
+            });
+            $dimensionContent2->setWorkflowPlace(Argument::cetera())->will(static function(array $arguments) use (&$currentPlace): void {
+                $currentPlace = $arguments[0];
+            });
+        } else {
+            $dimensionContent2->getWorkflowPlace()->willReturn($place);
+            $dimensionContent2->setWorkflowPlace(Argument::cetera())->shouldNotBeCalled();
+        }
 
         $contentRichEntity = $this->prophesize(ContentRichEntityInterface::class);
         $contentRichEntity->getDimensionContents()->willReturn(new ArrayCollection([

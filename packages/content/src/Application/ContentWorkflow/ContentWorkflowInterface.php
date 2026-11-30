@@ -61,11 +61,9 @@ interface ContentWorkflowInterface
     ): DimensionContentInterface;
 
     /**
-     * Runs the pre-validators of the request workflow for the transition without applying it: no
-     * place changes, no request is created and no event is dispatched. It throws what the real
-     * transition would throw before it writes anything, so a caller can ask first.
-     *
-     * Returns without checking anything when no request workflow covers the content.
+     * Checks the place and the guards of the transition and runs the pre-validators of the request
+     * workflow, without applying it. Checks of transition listeners, such as for a missing request
+     * workflow, are only made by `apply()`.
      *
      * @template T of DimensionContentInterface
      *

@@ -18,7 +18,6 @@ use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationRunnerInt
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedException;
 use Sulu\Content\Domain\Model\DimensionContentCollectionInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
-use Sulu\Content\Domain\Model\WorkflowInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Workflow\Event\TransitionEvent;
 
@@ -65,10 +64,11 @@ class RequestWorkflowPreValidationSubscriber implements EventSubscriberInterface
         $prefix = 'workflow.content_workflow.transition.';
 
         // Ahead of every other subscriber: nothing may be written before the content passes.
-        return [
-            $prefix . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW => ['onTransition', 200],
-            $prefix . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT => ['onTransition', 200],
-            $prefix . WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH => ['onTransition', 200],
-        ];
+        $events = [];
+        foreach (PreValidationRunnerInterface::TRANSITIONS as $transitionName) {
+            $events[$prefix . $transitionName] = ['onTransition', 200];
+        }
+
+        return $events;
     }
 }
