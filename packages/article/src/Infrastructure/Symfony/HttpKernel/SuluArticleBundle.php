@@ -317,10 +317,16 @@ final class SuluArticleBundle extends AbstractBundle
 
         $services->set('sulu_article.single_article_selection_property_resolver')
             ->class(SingleArticleSelectionPropertyResolver::class)
+            ->args([
+                new Reference('sulu_content.deduplication_store'),
+            ])
             ->tag('sulu_content.property_resolver');
 
         $services->set('sulu_article.article_selection_property_resolver')
             ->class(ArticleSelectionPropertyResolver::class)
+            ->args([
+                new Reference('sulu_content.deduplication_store'),
+            ])
             ->tag('sulu_content.property_resolver');
 
         $services->set('sulu_article.article_resource_loader')
@@ -376,6 +382,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_admin.smart_content_query_enhancer'),
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_admin.metadata_group_provider'),
+                new Reference('sulu_content.deduplication_store'),
             ])
         ->tag('sulu_content.smart_content_provider', ['type' => ArticleInterface::RESOURCE_KEY]);
 
@@ -386,6 +393,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_admin.smart_content_query_enhancer'),
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_admin.metadata_group_provider'),
+                new Reference('sulu_content.deduplication_store'),
             ])
             ->tag('sulu_content.smart_content_provider', ['type' => PageTreeArticleSmartContentProvider::PROVIDER_TYPE]);
 
@@ -402,6 +410,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_core.webspace.request_analyzer'),
                 new Reference('sulu_http_cache.reference_store'),
                 new Reference('sulu_content.content_resolver'),
+                new Reference('request_stack'),
             ])
             ->tag('twig.extension');
 
