@@ -103,15 +103,14 @@ class PagePreValidationTest extends SuluTestCase
             'The save runs before the transition, so a refused transition leaves the edit written.',
         );
         $this->assertSame('unpublished', $page['workflowPlace']);
-        $this->assertSame(0, $this->countRequests(), 'A red pre-validator must not leave a request behind, not even a created one.');
-    }
 
-    private function countRequests(): int
-    {
         $entityManager = self::getEntityManager();
         $tableName = $entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
-
-        return (int) $entityManager->getConnection()->fetchOne(\sprintf('SELECT COUNT(*) FROM %s', $tableName));
+        $this->assertEquals(
+            0,
+            $entityManager->getConnection()->fetchOne(\sprintf('SELECT COUNT(*) FROM %s', $tableName)),
+            'A red pre-validator must not leave a request behind, not even a created one.',
+        );
     }
 
     private function createDraft(): string

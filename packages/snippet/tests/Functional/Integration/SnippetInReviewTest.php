@@ -302,8 +302,9 @@ class SnippetInReviewTest extends SuluTestCase
 
         $this->put($id, ['action' => 'request_for_review'], 'Again');
 
-        $this->assertGreaterThanOrEqual(400, $this->client->getResponse()->getStatusCode());
-        $this->assertSame('1', (string) self::getEntityManager()->getConnection()->fetchOne(
+        // The edit lock of the created request refuses the save that comes with the second request, as it does for an open one.
+        $this->assertSame(409, $this->client->getResponse()->getStatusCode());
+        $this->assertEquals(1, self::getEntityManager()->getConnection()->fetchOne(
             \sprintf('SELECT COUNT(*) FROM %s', self::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName()),
         ));
     }
@@ -344,7 +345,10 @@ class SnippetInReviewTest extends SuluTestCase
         $entityManager = self::getEntityManager();
         $tableName = $entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
 
-        return (string) $entityManager->getConnection()->fetchOne(\sprintf('SELECT id FROM %s WHERE active_key IS NOT NULL', $tableName));
+        $id = $entityManager->getConnection()->fetchOne(\sprintf('SELECT id FROM %s WHERE active_key IS NOT NULL', $tableName));
+        $this->assertIsString($id);
+
+        return $id;
     }
 
     private function findRequest(string $requestId): WorkflowTransitionRequest
