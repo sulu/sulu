@@ -128,7 +128,7 @@ final class NavigationRepository implements NavigationRepositoryInterface
         $queryBuilder = $this->createQueryBuilder($filters);
         /** @var PageInterface[] $pages */
         $pages = $queryBuilder->getQuery()->getResult();
-        $this->dimensionContentQueryEnhancer->initializeCollections($queryBuilder, $pages);
+        $this->dimensionContentQueryEnhancer->preloadAssociations($queryBuilder, $pages);
 
         return $this->resolveAndNormalizePages($pages, $locale, $properties);
     }
@@ -165,7 +165,7 @@ final class NavigationRepository implements NavigationRepositoryInterface
             return [];
         }
 
-        $this->dimensionContentQueryEnhancer->initializeCollections($pageQueryBuilder, [$page]);
+        $this->dimensionContentQueryEnhancer->preloadAssociations($pageQueryBuilder, [$page]);
 
         $ancestorsQueryBuilder = $this->createQueryBuilder([
             'ancestorLft' => $page->getLft(),
@@ -177,7 +177,7 @@ final class NavigationRepository implements NavigationRepositoryInterface
         ]);
         /** @var PageInterface[] $ancestors */
         $ancestors = $ancestorsQueryBuilder->getQuery()->getResult();
-        $this->dimensionContentQueryEnhancer->initializeCollections($ancestorsQueryBuilder, $ancestors);
+        $this->dimensionContentQueryEnhancer->preloadAssociations($ancestorsQueryBuilder, $ancestors);
 
         /** @var PageInterface[] $pages */
         $pages = [...$ancestors, $page];
@@ -279,7 +279,7 @@ final class NavigationRepository implements NavigationRepositoryInterface
 
         /** @var PageInterface[] $pages */
         $pages = $queryBuilder->getQuery()->getResult();
-        $this->dimensionContentQueryEnhancer->initializeCollections($queryBuilder, $pages);
+        $this->dimensionContentQueryEnhancer->preloadAssociations($queryBuilder, $pages);
 
         foreach ($pages as $page) {
             yield $page;

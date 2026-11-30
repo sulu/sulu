@@ -103,7 +103,7 @@ final class ArticleRepository implements ArticleRepositoryInterface
             throw new ArticleNotFoundException($filters, 0, $e);
         }
 
-        $this->initializeCollections($queryBuilder, [$article]);
+        $this->preloadAssociations($queryBuilder, [$article]);
 
         return $article;
     }
@@ -119,7 +119,7 @@ final class ArticleRepository implements ArticleRepositoryInterface
             return null;
         }
 
-        $this->initializeCollections($queryBuilder, [$article]);
+        $this->preloadAssociations($queryBuilder, [$article]);
 
         return $article;
     }
@@ -149,7 +149,7 @@ final class ArticleRepository implements ArticleRepositoryInterface
 
         /** @var iterable<ArticleInterface> $articles */
         $articles = $queryBuilder->getQuery()->getResult();
-        $this->initializeCollections($queryBuilder, $articles);
+        $this->preloadAssociations($queryBuilder, $articles);
 
         foreach ($articles as $article) {
             yield $article;
@@ -317,8 +317,8 @@ final class ArticleRepository implements ArticleRepositoryInterface
     /**
      * @param iterable<ArticleInterface> $articles
      */
-    private function initializeCollections(QueryBuilder $queryBuilder, iterable $articles): void
+    private function preloadAssociations(QueryBuilder $queryBuilder, iterable $articles): void
     {
-        $this->dimensionContentQueryEnhancer->initializeCollections($queryBuilder, $articles, ['additionalWebspaces']);
+        $this->dimensionContentQueryEnhancer->preloadAssociations($queryBuilder, $articles, ['additionalWebspaces']);
     }
 }

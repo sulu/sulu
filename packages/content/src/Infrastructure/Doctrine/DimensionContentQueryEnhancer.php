@@ -44,14 +44,14 @@ class DimensionContentQueryEnhancer
 
     /**
      * The target groups are not joined, because every joined to-many collection multiplies the rows of the others.
-     * They are initialized with one query after the entities are loaded, see initializeCollections().
+     * They are preloaded with one query after the entities are loaded, see preloadAssociations().
      */
     public const SELECT_EXCERPT_AUDIENCE_TARGET_GROUPS = 'excerpt-audience-target-groups';
 
     private const ASSOCIATION_EXCERPT_AUDIENCE_TARGET_GROUPS = 'excerptAudienceTargetGroups';
 
     // keeps the number of bind parameters of one query far below the limit of PostgreSQL
-    private const INITIALIZE_COLLECTIONS_CHUNK_SIZE = 1000;
+    private const PRELOAD_CHUNK_SIZE = 1000;
 
     /**
      * Groups are used in controllers and represents serialization / resolver group,
@@ -89,16 +89,16 @@ class DimensionContentQueryEnhancer
     private \WeakMap $completedAttributes;
 
     /**
-     * Associations which addSelects() leaves uninitialized for a query builder, to be initialized after its result is loaded.
+     * Associations which addSelects() leaves uninitialized for a query builder, to be preloaded after its result is loaded.
      *
      * @var \WeakMap<QueryBuilder, string[]>
      */
-    private \WeakMap $collectionsToInitialize;
+    private \WeakMap $associationsToPreload;
 
     public function __construct()
     {
         $this->completedAttributes = new \WeakMap();
-        $this->collectionsToInitialize = new \WeakMap();
+        $this->associationsToPreload = new \WeakMap();
     }
 
     /**
@@ -322,7 +322,7 @@ class DimensionContentQueryEnhancer
 
         $locale = $dimensionAttributes['locale'] ?? null;
 
-        $collectionsToInitialize = $this->collectionsToInitialize[$queryBuilder] ?? [];
+        $associationsToPreload = $this->associationsToPreload[$queryBuilder] ?? [];
 
         if (\is_subclass_of($dimensionContentClassName, TaxonomyInterface::class)) {
             if ($selects[self::SELECT_EXCERPT_TAGS] ?? false) {
@@ -351,7 +351,7 @@ class DimensionContentQueryEnhancer
             }
 
             if ($selects[self::SELECT_EXCERPT_AUDIENCE_TARGET_GROUPS] ?? false) {
-                $collectionsToInitialize[] = self::ASSOCIATION_EXCERPT_AUDIENCE_TARGET_GROUPS;
+                $associationsToPreload[] = self::ASSOCIATION_EXCERPT_AUDIENCE_TARGET_GROUPS;
             }
         }
 
@@ -362,26 +362,26 @@ class DimensionContentQueryEnhancer
             }
         }
 
-        $this->collectionsToInitialize[$queryBuilder] = \array_values(\array_unique($collectionsToInitialize));
+        $this->associationsToPreload[$queryBuilder] = \array_values(\array_unique($associationsToPreload));
     }
 
     /**
-     * Initializes the lazy collections of the dimension contents loaded by a query builder with one query per association.
+     * Preloads the lazy to-many associations of the dimension contents loaded by a query builder with one query per association.
      *
      * Merging reads these collections of every dimension content, one query each.
-     * The associations the selects of addSelects() ask for are initialized, the repository adds the ones only it knows.
+     * The associations the selects of addSelects() ask for are preloaded, the repository adds the ones only it knows.
      *
      * @template T of DimensionContentInterface
      *
      * @param iterable<ContentRichEntityInterface<T>> $contentRichEntities
      * @param string[] $associations
      */
-    public function initializeCollections(
+    public function preloadAssociations(
         QueryBuilder $queryBuilder,
         iterable $contentRichEntities,
         array $associations = [],
     ): void {
-        $registeredAssociations = $this->collectionsToInitialize[$queryBuilder] ?? null;
+        $registeredAssociations = $this->associationsToPreload[$queryBuilder] ?? null;
         if (null === $registeredAssociations) {
             return;
         }
@@ -427,7 +427,7 @@ class DimensionContentQueryEnhancer
                 ));
 
                 // Doctrine fills the uninitialized collections of the entities it already manages from the joined rows.
-                foreach (\array_chunk($uninitializedDimensionContents, self::INITIALIZE_COLLECTIONS_CHUNK_SIZE) as $chunk) {
+                foreach (\array_chunk($uninitializedDimensionContents, self::PRELOAD_CHUNK_SIZE) as $chunk) {
                     $entityManager->createQueryBuilder()
                         ->select('dimensionContent', 'association')
                         ->from($classMetadata->rootEntityName, 'dimensionContent')

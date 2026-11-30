@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Sulu\Page\Tests\Functional\Infrastructure\Doctrine\Repository;
 
+use Doctrine\ORM\PersistentCollection;
+use PHPUnit\Framework\Attributes\TestWith;
 use Sulu\Bundle\AudienceTargetingBundle\Entity\TargetGroup;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Application\ContentAggregator\ContentAggregatorInterface;
@@ -115,10 +117,26 @@ class PageRepositoryPreloadedCollectionsTest extends SuluTestCase
         $this->assertSame(0, $queries);
     }
 
-    public function testFindByAsTreeMergesTheCompleteCollections(): void
+    /**
+     * @param array{depth?: int} $filters
+     */
+    #[TestWith([[]])]
+    #[TestWith([['depth' => 1]])]
+    public function testFindByAsTreeMergesTheCompleteCollections(array $filters): void
     {
+        self::createPage([
+            'en' => ['live' => [
+                'parentId' => $this->uuids[0],
+                'template' => 'default',
+                'title' => 'child',
+                'url' => '/child',
+                'navigationContexts' => ['main'],
+            ]],
+        ]);
+        self::getEntityManager()->clear();
+
         $roots = \iterator_to_array($this->pageRepository->findByAsTree(
-            ['webspaceKey' => 'sulu-io', 'locale' => 'en', 'stage' => DimensionContentInterface::STAGE_LIVE],
+            [...$filters, 'webspaceKey' => 'sulu-io', 'locale' => 'en', 'stage' => DimensionContentInterface::STAGE_LIVE],
             [],
             [PageRepositoryInterface::GROUP_SELECT_PAGE_WEBSITE => true],
         ), false);
@@ -137,6 +155,63 @@ class PageRepositoryPreloadedCollectionsTest extends SuluTestCase
         });
 
         $this->assertSame(0, $queries);
+    }
+
+    public function testFindByAsTreeDoesNotLoadPagesBelowTheDepth(): void
+    {
+        $parentId = $this->uuids[1];
+        foreach (['child', 'grandchild'] as $key) {
+            $parentId = self::createPage([
+                'en' => ['live' => ['parentId' => $parentId, 'template' => 'default', 'title' => $key, 'url' => '/' . $key]],
+            ])->getUuid();
+        }
+        self::getEntityManager()->clear();
+
+        $page = $this->pageRepository->getOneBy(['uuid' => $this->uuids[1], 'locale' => 'en', 'stage' => DimensionContentInterface::STAGE_LIVE]);
+        $children = $page->getChildren()->toArray();
+        $this->assertCount(1, $children);
+        $childDimensionContents = $children[0]->getDimensionContents()->toArray();
+
+        $queries = self::countQueriesByTable(function() use ($page): void {
+            \iterator_to_array($this->pageRepository->findByAsTree(
+                ['webspaceKey' => 'sulu-io', 'locale' => 'en', 'stage' => DimensionContentInterface::STAGE_LIVE, 'depth' => $page->getDepth()],
+                [],
+                [PageRepositoryInterface::GROUP_SELECT_PAGE_WEBSITE => true],
+            ), false);
+        });
+
+        $this->assertSame(1, $queries['pa_pages'] ?? 0);
+
+        foreach ($childDimensionContents as $dimensionContent) {
+            $navigationContexts = self::getEntityManager()->getClassMetadata($dimensionContent::class)
+                ->getFieldValue($dimensionContent, 'navigationContexts');
+            $this->assertInstanceOf(PersistentCollection::class, $navigationContexts);
+            $this->assertFalse($navigationContexts->isInitialized());
+        }
+    }
+
+    public function testFindByAsTreeDoesNotLoadChildrenOfPagesItDidNotReturn(): void
+    {
+        $parentId = $this->uuids[1];
+        foreach (['child', 'grandchild'] as $key) {
+            $parentId = self::createPage([
+                'en' => ['live' => ['parentId' => $parentId, 'template' => 'default', 'title' => $key, 'url' => '/' . $key]],
+            ])->getUuid();
+        }
+        self::getEntityManager()->clear();
+
+        $page = $this->pageRepository->getOneBy(['uuid' => $this->uuids[1], 'locale' => 'en', 'stage' => DimensionContentInterface::STAGE_LIVE]);
+        $this->assertCount(1, $page->getChildren()->toArray());
+
+        $queries = self::countQueriesByTable(function(): void {
+            \iterator_to_array($this->pageRepository->findByAsTree(
+                ['webspaceKey' => 'sulu-io', 'locale' => 'en', 'stage' => DimensionContentInterface::STAGE_LIVE, 'navigationContexts' => ['main']],
+                [],
+                [PageRepositoryInterface::GROUP_SELECT_PAGE_WEBSITE => true],
+            ), false);
+        });
+
+        $this->assertSame(1, $queries['pa_pages'] ?? 0);
     }
 
     /**

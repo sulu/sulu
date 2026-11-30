@@ -45,11 +45,11 @@ class DimensionContentQueryEnhancerCollectionsTest extends SuluTestCase
         self::getEntityManager()->clear();
     }
 
-    public function testInitializesCollectionsWithOneQuery(): void
+    public function testPreloadsWithOneQuery(): void
     {
         [$queryBuilder, $examples] = $this->findExamples(true);
 
-        $queries = self::countQueries(fn () => $this->enhancer->initializeCollections($queryBuilder, $examples, ['excerptTags']));
+        $queries = self::countQueries(fn () => $this->enhancer->preloadAssociations($queryBuilder, $examples, ['excerptTags']));
 
         $this->assertSame(1, $queries);
         $this->assertSame(0, self::countQueries(fn () => $this->assertTagsLoaded($examples)));
@@ -58,30 +58,30 @@ class DimensionContentQueryEnhancerCollectionsTest extends SuluTestCase
     public function testSkipsInitializedCollections(): void
     {
         [$queryBuilder, $examples] = $this->findExamples(true);
-        $this->enhancer->initializeCollections($queryBuilder, $examples, ['excerptTags']);
+        $this->enhancer->preloadAssociations($queryBuilder, $examples, ['excerptTags']);
 
-        $this->assertSame(0, self::countQueries(fn () => $this->enhancer->initializeCollections($queryBuilder, $examples, ['excerptTags'])));
+        $this->assertSame(0, self::countQueries(fn () => $this->enhancer->preloadAssociations($queryBuilder, $examples, ['excerptTags'])));
     }
 
     public function testSkipsQueriesWithoutSelectedDimensionContents(): void
     {
         [$queryBuilder, $examples] = $this->findExamples(false);
 
-        $this->assertSame(0, self::countQueries(fn () => $this->enhancer->initializeCollections($queryBuilder, $examples, ['excerptTags'])));
+        $this->assertSame(0, self::countQueries(fn () => $this->enhancer->preloadAssociations($queryBuilder, $examples, ['excerptTags'])));
     }
 
-    public function testInitializesNothingWithoutAssociations(): void
+    public function testPreloadsNothingWithoutAssociations(): void
     {
         [$queryBuilder, $examples] = $this->findExamples(true);
 
-        $this->assertSame(0, self::countQueries(fn () => $this->enhancer->initializeCollections($queryBuilder, $examples)));
+        $this->assertSame(0, self::countQueries(fn () => $this->enhancer->preloadAssociations($queryBuilder, $examples)));
     }
 
     public function testIgnoresUnknownAssociations(): void
     {
         [$queryBuilder, $examples] = $this->findExamples(true);
 
-        $this->assertSame(0, self::countQueries(fn () => $this->enhancer->initializeCollections($queryBuilder, $examples, ['doesNotExist'])));
+        $this->assertSame(0, self::countQueries(fn () => $this->enhancer->preloadAssociations($queryBuilder, $examples, ['doesNotExist'])));
     }
 
     public function testTargetGroupSelectDoesNotJoinTheCollection(): void
@@ -104,7 +104,7 @@ class DimensionContentQueryEnhancerCollectionsTest extends SuluTestCase
     public function testLeavesNothingToFlush(): void
     {
         [$queryBuilder, $examples] = $this->findExamples(true);
-        $this->enhancer->initializeCollections($queryBuilder, $examples, ['excerptTags']);
+        $this->enhancer->preloadAssociations($queryBuilder, $examples, ['excerptTags']);
 
         $this->assertSame(0, self::countQueries(fn () => self::getEntityManager()->flush()));
     }

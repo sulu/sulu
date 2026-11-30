@@ -14,6 +14,7 @@ namespace Sulu\Page\Infrastructure\Doctrine\Repository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\NoResultException;
+use Doctrine\ORM\PersistentCollection;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Expr\OrderBy;
@@ -120,7 +121,7 @@ final class PageRepository implements PageRepositoryInterface
             throw new PageNotFoundException($filters, 0, $e);
         }
 
-        $this->initializeCollections($queryBuilder, [$page]);
+        $this->preloadAssociations($queryBuilder, [$page]);
 
         return $page;
     }
@@ -136,7 +137,7 @@ final class PageRepository implements PageRepositoryInterface
             return null;
         }
 
-        $this->initializeCollections($queryBuilder, [$page]);
+        $this->preloadAssociations($queryBuilder, [$page]);
 
         return $page;
     }
@@ -166,7 +167,7 @@ final class PageRepository implements PageRepositoryInterface
 
         /** @var iterable<PageInterface> $pages */
         $pages = $queryBuilder->getQuery()->getResult();
-        $this->initializeCollections($queryBuilder, $pages);
+        $this->preloadAssociations($queryBuilder, $pages);
 
         foreach ($pages as $page) {
             yield $page;
@@ -218,7 +219,7 @@ final class PageRepository implements PageRepositoryInterface
 
         /** @var PageInterface[] $pages */
         $pages = $query->getResult('sulu_page_tree');
-        $this->initializeCollections($queryBuilder, $this->flattenTree($pages));
+        $this->preloadAssociations($queryBuilder, $this->flattenTree($pages, $filters['depth'] ?? null));
 
         return $pages;
     }
@@ -467,9 +468,9 @@ final class PageRepository implements PageRepositoryInterface
     /**
      * @param iterable<PageInterface> $pages
      */
-    private function initializeCollections(QueryBuilder $queryBuilder, iterable $pages): void
+    private function preloadAssociations(QueryBuilder $queryBuilder, iterable $pages): void
     {
-        $this->dimensionContentQueryEnhancer->initializeCollections($queryBuilder, $pages, ['navigationContexts']);
+        $this->dimensionContentQueryEnhancer->preloadAssociations($queryBuilder, $pages, ['navigationContexts']);
     }
 
     /**
@@ -477,11 +478,20 @@ final class PageRepository implements PageRepositoryInterface
      *
      * @return \Generator<int, PageInterface>
      */
-    private function flattenTree(iterable $pages): \Generator
+    private function flattenTree(iterable $pages, ?int $maxDepth): \Generator
     {
         foreach ($pages as $page) {
             yield $page;
-            yield from $this->flattenTree($page->getChildren());
+
+            if (null !== $maxDepth && $page->getDepth() >= $maxDepth) {
+                continue;
+            }
+
+            // the tree hydrator initializes the children of every page it returns, walking others would load more pages
+            $children = $page->getChildren();
+            if (!$children instanceof PersistentCollection || $children->isInitialized()) {
+                yield from $this->flattenTree($children, $maxDepth);
+            }
         }
     }
 
