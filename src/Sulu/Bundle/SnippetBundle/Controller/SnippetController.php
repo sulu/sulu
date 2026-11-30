@@ -255,6 +255,14 @@ class SnippetController implements SecuredControllerInterface, ClassResourceInte
                     $srcLocale = $this->getRequestParameter($request, 'src', false, $locale);
                     $destLocales = \explode(',', $this->getRequestParameter($request, 'dest', true));
 
+                    // the security listener checks only the locale of the request, a role can be limited to other ones
+                    foreach (\array_unique(\array_filter(\array_map('trim', [$srcLocale, ...$destLocales]))) as $permissionLocale) {
+                        $this->securityChecker?->checkPermission(
+                            new SecurityCondition($this->getSecurityContext(), $permissionLocale),
+                            PermissionTypes::EDIT
+                        );
+                    }
+
                     $document = $this->documentManager->find($id, $srcLocale);
                     foreach ($destLocales as $destLocale) {
                         $this->documentManager->copyLocale($document, $srcLocale, $destLocale);
