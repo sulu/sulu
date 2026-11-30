@@ -33,6 +33,7 @@ use Sulu\Content\Domain\Exception\UnresolvableSecurityContextException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionMessage;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Unit\Content\Application\WorkflowTransitionRequest\Action\StubWorkflowTransitionRequestAction;
 
@@ -170,6 +171,17 @@ class WorkflowTransitionRequestViewFactoryTest extends TestCase
         $view = $this->createFactory(actions: [new StubWorkflowTransitionRequestAction()])->build($request);
 
         $this->assertSame([], $view['actions']);
+    }
+
+    public function testViewOffersNoActionsOnACreatedRequestAndNamesItsPlace(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'test-id', 'en', WorkflowTransitionRequest::DEFAULT_WORKFLOW_NAME, WorkflowTransitionRequestPlaceEnum::CREATED);
+
+        $view = $this->createFactory(actions: [new StubWorkflowTransitionRequestAction()])->build($request);
+
+        $this->assertSame([], $view['actions']);
+        $this->assertSame('created', $view['place']);
+        $this->assertSame('open', $this->createFactory(1)->build($this->createRequest())['place']);
     }
 
     public function testViewOffersNoActionsWhenTheSecurityContextCannotBeResolved(): void

@@ -71,6 +71,7 @@ class WorkflowTransitionRequestEndToEndTest extends SuluTestCase
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
+        $this->finalizeActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -115,6 +116,7 @@ class WorkflowTransitionRequestEndToEndTest extends SuluTestCase
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
+        $this->finalizeActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -173,6 +175,7 @@ class WorkflowTransitionRequestEndToEndTest extends SuluTestCase
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
+        $this->finalizeActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -208,6 +211,7 @@ class WorkflowTransitionRequestEndToEndTest extends SuluTestCase
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
+        $this->finalizeActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -258,6 +262,7 @@ class WorkflowTransitionRequestEndToEndTest extends SuluTestCase
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
+        $this->finalizeActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -299,6 +304,7 @@ class WorkflowTransitionRequestEndToEndTest extends SuluTestCase
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
+        $this->finalizeActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,

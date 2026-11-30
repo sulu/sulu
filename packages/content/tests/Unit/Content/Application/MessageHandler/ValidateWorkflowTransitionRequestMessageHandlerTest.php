@@ -32,6 +32,7 @@ use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionReques
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionMessage;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 #[CoversClass(ValidateWorkflowTransitionRequestMessageHandler::class)]
@@ -250,6 +251,29 @@ final class ValidateWorkflowTransitionRequestMessageHandlerTest extends TestCase
         );
 
         $handler(new ValidateWorkflowTransitionRequestMessage('request-1', 'claimed_elsewhere'));
+    }
+
+    public function testSkipsACreatedRequest(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $request->addValidatorDecision('passing');
+
+        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
+        $repository->findOneBy(['id' => 'request-1'])->willReturn($request);
+        $repository->settleDecision(Argument::cetera())->shouldNotBeCalled();
+
+        $validator = $this->prophesize(RequestWorkflowValidatorInterface::class);
+        $validator->check(Argument::any())->shouldNotBeCalled();
+
+        $handler = new ValidateWorkflowTransitionRequestMessageHandler(
+            $repository->reveal(),
+            $this->createRegistry(['passing' => $validator->reveal()]),
+            $this->prophesize(LoggerInterface::class)->reveal(),
+            new WorkerState(),
+            $this->expectNoEvent()->reveal(),
+        );
+
+        $handler(new ValidateWorkflowTransitionRequestMessage('request-1', 'passing'));
     }
 
     public function testDoesNotDispatchWhenTheDecisionIsNotPending(): void

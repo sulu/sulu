@@ -18,22 +18,19 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sulu\Component\Security\Authentication\UserInterface;
-use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Application\ContentWorkflow\Subscriber\WorkflowTransitionRequestTransitionSubscriber;
-use Sulu\Content\Application\Message\ValidateWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflow;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflowResolverInterface;
 use Sulu\Content\Application\RequestWorkflow\Validator\RequestWorkflowValidatorInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
+use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
 use Sulu\Content\Domain\Exception\MissingAuthenticatedUserException;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionContent;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Workflow\Event\TransitionEvent;
@@ -80,7 +77,6 @@ class WorkflowTransitionRequestTransitionSubscriberTest extends TestCase
             $provider->reveal(),
             $tokenStorage->reveal(),
             $resolver->reveal(),
-            $this->createMessageBus(),
         );
 
         $this->expectException(MissingAuthenticatedUserException::class);
@@ -88,97 +84,7 @@ class WorkflowTransitionRequestTransitionSubscriberTest extends TestCase
         $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking()));
     }
 
-    public function testOnRequestForReviewDispatchesOneValidationMessagePerValidator(): void
-    {
-        $dimensionContent = $this->createDimensionContent($this->createExample('1'), 'en');
-
-        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
-        $repository->add(Argument::type(WorkflowTransitionRequest::class))->shouldBeCalledOnce();
-
-        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
-        $provider->find(Argument::cetera())->willReturn(null);
-
-        $token = $this->prophesize(TokenInterface::class);
-        $token->getUser()->willReturn($this->prophesize(UserInterface::class)->reveal());
-        $tokenStorage = $this->prophesize(TokenStorageInterface::class);
-        $tokenStorage->getToken()->willReturn($token->reveal());
-
-        $validator = $this->prophesize(RequestWorkflowValidatorInterface::class)->reveal();
-        $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
-        $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [
-            'first' => ['validator' => $validator, 'config' => [], 'required' => false],
-            'second' => ['validator' => $validator, 'config' => [], 'required' => true],
-        ], 1));
-
-        /** @var list<Envelope> $dispatched */
-        $dispatched = [];
-        $messageBus = $this->prophesize(MessageBusInterface::class);
-        $messageBus->dispatch(Argument::type(Envelope::class))->will(static function(array $args) use (&$dispatched) {
-            /** @var Envelope $envelope */
-            $envelope = $args[0];
-            $dispatched[] = $envelope;
-
-            return $envelope;
-        });
-
-        $subscriber = new WorkflowTransitionRequestTransitionSubscriber(
-            $repository->reveal(),
-            $provider->reveal(),
-            $tokenStorage->reveal(),
-            $resolver->reveal(),
-            $messageBus->reveal(),
-        );
-
-        $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking()));
-
-        $this->assertCount(2, $dispatched);
-        $requestIds = [];
-        $validatorKeys = [];
-        foreach ($dispatched as $envelope) {
-            $message = $envelope->getMessage();
-            $this->assertInstanceOf(ValidateWorkflowTransitionRequestMessage::class, $message);
-            $this->assertNotEmpty($envelope->all(DispatchAfterCurrentBusStamp::class));
-            $requestIds[$message->getWorkflowTransitionRequestId()] = true;
-            $validatorKeys[] = $message->getValidatorKey();
-        }
-
-        $this->assertCount(1, $requestIds);
-        $this->assertSame(['first', 'second'], $validatorKeys);
-    }
-
-    public function testOnRequestForReviewDispatchesNoValidationMessageWithoutValidators(): void
-    {
-        $dimensionContent = $this->createDimensionContent($this->createExample('1'), 'en');
-
-        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
-        $repository->add(Argument::type(WorkflowTransitionRequest::class))->shouldBeCalledOnce();
-
-        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
-        $provider->find(Argument::cetera())->willReturn(null);
-
-        $token = $this->prophesize(TokenInterface::class);
-        $token->getUser()->willReturn($this->prophesize(UserInterface::class)->reveal());
-        $tokenStorage = $this->prophesize(TokenStorageInterface::class);
-        $tokenStorage->getToken()->willReturn($token->reveal());
-
-        $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
-        $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [], 1));
-
-        $messageBus = $this->prophesize(MessageBusInterface::class);
-        $messageBus->dispatch(Argument::cetera())->shouldNotBeCalled();
-
-        $subscriber = new WorkflowTransitionRequestTransitionSubscriber(
-            $repository->reveal(),
-            $provider->reveal(),
-            $tokenStorage->reveal(),
-            $resolver->reveal(),
-            $messageBus->reveal(),
-        );
-
-        $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking()));
-    }
-
-    public function testOnRequestForReviewStoresTheFormDataOfTheContext(): void
+    public function testOnRequestForReviewCreatesTheRequestInThePlaceCreated(): void
     {
         $dimensionContent = $this->createDimensionContent($this->createExample('1'), 'en');
 
@@ -192,10 +98,49 @@ class WorkflowTransitionRequestTransitionSubscriberTest extends TestCase
         $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
         $provider->find(Argument::cetera())->willReturn(null);
 
+        $user = $this->prophesize(UserInterface::class)->reveal();
         $token = $this->prophesize(TokenInterface::class);
-        $token->getUser()->willReturn($this->prophesize(UserInterface::class)->reveal());
+        $token->getUser()->willReturn($user);
         $tokenStorage = $this->prophesize(TokenStorageInterface::class);
         $tokenStorage->getToken()->willReturn($token->reveal());
+
+        // Validators are configured, but they only get their rows and messages when the request is finalized.
+        $validator = $this->prophesize(RequestWorkflowValidatorInterface::class)->reveal();
+        $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
+        $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [
+            'first' => ['validator' => $validator, 'config' => [], 'required' => false],
+        ], 1));
+
+        $subscriber = new WorkflowTransitionRequestTransitionSubscriber(
+            $repository->reveal(),
+            $provider->reveal(),
+            $tokenStorage->reveal(),
+            $resolver->reveal(),
+        );
+
+        $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking()));
+
+        $this->assertCount(1, $added);
+        $request = $added[0];
+        $this->assertInstanceOf(WorkflowTransitionRequest::class, $request);
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
+        $this->assertSame('examples:1:en', $request->getActiveKey());
+        $this->assertSame($user, $request->getCreator());
+        $this->assertSame([], $request->getData());
+        $this->assertSame([], $request->getDecisions());
+    }
+
+    public function testOnRequestForReviewRefusesASecondRequestWhileOneIsCreated(): void
+    {
+        $dimensionContent = $this->createDimensionContent($this->createExample('1'), 'en');
+
+        $created = new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+
+        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
+        $repository->add(Argument::any())->shouldNotBeCalled();
+
+        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
+        $provider->find('examples', '1', 'en')->willReturn($created);
 
         $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
         $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [], 1));
@@ -203,32 +148,13 @@ class WorkflowTransitionRequestTransitionSubscriberTest extends TestCase
         $subscriber = new WorkflowTransitionRequestTransitionSubscriber(
             $repository->reveal(),
             $provider->reveal(),
-            $tokenStorage->reveal(),
+            $this->prophesize(TokenStorageInterface::class)->reveal(),
             $resolver->reveal(),
-            $this->createMessageBus(),
         );
 
-        $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking(), null, null, [
-            ContentWorkflowInterface::WORKFLOW_TRANSITION_REQUEST_DATA_CONTEXT_KEY => ['publishAt' => '2026-12-01T10:00:00+00:00'],
-        ]));
+        $this->expectException(DuplicateActiveWorkflowTransitionRequestException::class);
 
-        $this->assertCount(1, $added);
-        $this->assertInstanceOf(WorkflowTransitionRequest::class, $added[0]);
-        $this->assertSame(['publishAt' => '2026-12-01T10:00:00+00:00'], $added[0]->getData());
-    }
-
-    private function createMessageBus(): MessageBusInterface
-    {
-        $messageBus = $this->prophesize(MessageBusInterface::class);
-        $messageBus->dispatch(Argument::any(), Argument::any())
-            ->will(static function(array $args) {
-                /** @var object $message */
-                $message = $args[0];
-
-                return new Envelope($message);
-            });
-
-        return $messageBus->reveal();
+        $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking()));
     }
 
     private function createExample(string $id): Example

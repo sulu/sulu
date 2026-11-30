@@ -19,7 +19,9 @@ use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Content\Application\RequestWorkflow\WorkflowTransitionRequestStatusResolverInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizer;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Admin\ExampleAdmin;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
@@ -43,6 +45,31 @@ trait WorkflowTransitionRequestTrait
         $resolver = static::getContainer()->get(WorkflowTransitionRequestStatusResolverInterface::class);
 
         return $resolver->resolve($request);
+    }
+
+    /**
+     * Requesting a review leaves the request in the place created. Most tests are about what follows,
+     * so they hand it over here, without data, the way the admin does after the overlay.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function finalizeActiveRequest(Example $example, array $data = [], string $locale = 'en'): WorkflowTransitionRequest
+    {
+        /** @var WorkflowTransitionRequestRepositoryInterface $repository */
+        $repository = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class);
+        $request = $repository->getOneBy([
+            'resourceKey' => Example::RESOURCE_KEY,
+            'resourceId' => (string) $example->getId(),
+            'locale' => $locale,
+            'active' => true,
+        ]);
+
+        /** @var WorkflowTransitionRequestFinalizer $finalizer */
+        $finalizer = static::getContainer()->get('sulu_content.workflow_transition_request_finalizer');
+        $finalizer->finalize($request, $data);
+        static::getEntityManager()->flush();
+
+        return $request;
     }
 
     private function createExampleAtDraft(string $template = self::REVIEW_TEMPLATE): Example

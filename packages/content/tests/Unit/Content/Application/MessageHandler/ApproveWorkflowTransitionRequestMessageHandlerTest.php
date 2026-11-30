@@ -23,8 +23,10 @@ use Sulu\Content\Application\MessageHandler\ApproveWorkflowTransitionRequestMess
 use Sulu\Content\Application\Security\WorkflowTransitionAdminAuthorizerInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestActionEvent;
 use Sulu\Content\Domain\Exception\MissingAuthenticatedUserException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -164,6 +166,30 @@ class ApproveWorkflowTransitionRequestMessageHandlerTest extends TestCase
         $this->assertNotNull($decision);
         $this->assertTrue($decision->isApproved());
         $this->assertSame([], $decision->getMessages());
+    }
+
+    public function testInvokeRefusesACreatedRequest(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $request->setCreator($this->createUser(1));
+
+        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
+        $repository->getOneBy(['id' => 'some-uuid'])->willReturn($request);
+
+        $authorizer = $this->prophesize(WorkflowTransitionAdminAuthorizerInterface::class);
+        $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
+        $eventDispatcher->dispatch(Argument::any())->shouldNotBeCalled();
+
+        $handler = new ApproveWorkflowTransitionRequestMessageHandler(
+            $repository->reveal(),
+            $authorizer->reveal(),
+            $eventDispatcher->reveal(),
+            $this->createTokenStorage($this->createUser(2)),
+        );
+
+        $this->expectException(WorkflowTransitionRequestClosedException::class);
+
+        $handler(new ApproveWorkflowTransitionRequestMessage('some-uuid', 'ok'));
     }
 
     private function createRequest(): WorkflowTransitionRequest

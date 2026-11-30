@@ -153,6 +153,7 @@ class UnpublishedExampleReferencesValidatorTest extends SuluTestCase
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
+        $this->finalizeActiveRequest($example);
 
         return $this->reloadRequest($example);
     }

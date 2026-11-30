@@ -20,6 +20,7 @@ use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflow;
 use Sulu\Content\Domain\Exception\SelfReviewNotAllowedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecision;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionMessage;
@@ -46,6 +47,74 @@ class WorkflowTransitionRequestTest extends TestCase
         $this->assertSame(WorkflowTransitionRequestStatusEnum::PENDING, $request->getStatus(1));
         $this->assertSame('pages:4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0:en', $request->getActiveKey());
         $this->assertSame([], $request->getDecisions());
+    }
+
+    public function testACreatedRequestIsActiveButNotReviewable(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
+        $this->assertTrue($request->isActive());
+        $this->assertFalse($request->isReviewable());
+        $this->assertFalse($request->isOpen());
+        $this->assertSame('pages:4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0:en', $request->getActiveKey());
+    }
+
+    public function testACreatedRequestStaysPendingEvenWithoutRequiredApprovals(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $this->assertSame(WorkflowTransitionRequestStatusEnum::PENDING, $request->getStatus(0));
+    }
+
+    public function testACreatedRequestRefusesDecisions(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $this->expectException(WorkflowTransitionRequestClosedException::class);
+
+        $request->addApproval($this->createUser());
+    }
+
+    public function testFinalizeStoresTheDataAndOpensTheRequest(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $request->finalize(['publishAt' => '2026-12-01T10:00:00+00:00']);
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $request->getPlace());
+        $this->assertTrue($request->isReviewable());
+        $this->assertSame(['publishAt' => '2026-12-01T10:00:00+00:00'], $request->getData());
+        $this->assertSame('pages:4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0:en', $request->getActiveKey());
+    }
+
+    public function testFinalizeThrowsWhenTheRequestIsNotCreated(): void
+    {
+        $request = $this->createRequest();
+
+        $this->expectException(WorkflowTransitionRequestNotCreatedException::class);
+
+        $request->finalize(['publishAt' => 'now']);
+    }
+
+    public function testCancelClosesACreatedRequestAndFreesTheActiveKey(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $request->cancel();
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CANCELLED, $request->getPlace());
+        $this->assertNull($request->getActiveKey());
+    }
+
+    public function testPublishClosesACreatedRequest(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $request->publish();
+
+        $this->assertSame(WorkflowTransitionRequestStatusEnum::PUBLISHED, $request->getStatus(1));
+        $this->assertNull($request->getActiveKey());
     }
 
     public function testDataIsEmptyUntilItIsSet(): void
@@ -313,6 +382,17 @@ class WorkflowTransitionRequestTest extends TestCase
             $status,
             null === $text ? [] : [WorkflowTransitionRequestDecisionMessage::text($text)],
             new \DateTimeImmutable(),
+        );
+    }
+
+    private function createCreatedRequest(): WorkflowTransitionRequest
+    {
+        return new WorkflowTransitionRequest(
+            resourceKey: 'pages',
+            resourceId: '4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0',
+            locale: 'en',
+            workflowName: WorkflowTransitionRequest::DEFAULT_WORKFLOW_NAME,
+            place: WorkflowTransitionRequestPlaceEnum::CREATED,
         );
     }
 

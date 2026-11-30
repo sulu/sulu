@@ -25,6 +25,7 @@ use Sulu\Content\Domain\Exception\WorkflowTransitionRequestActionNotAvailableExc
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Tests\Unit\Content\Application\WorkflowTransitionRequest\Action\StubWorkflowTransitionRequestAction;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -57,6 +58,21 @@ class ExecuteWorkflowTransitionRequestActionMessageHandlerTest extends TestCase
                 new ExecuteWorkflowTransitionRequestActionMessage($request->getId(), 'stub'),
             );
             $this->fail('A closed request must refuse the action.');
+        } catch (WorkflowTransitionRequestClosedException) {
+            $this->assertSame([], $action->executed);
+        }
+    }
+
+    public function testRefusesACreatedRequest(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $action = new StubWorkflowTransitionRequestAction();
+
+        try {
+            $this->createHandler($request, $action)(
+                new ExecuteWorkflowTransitionRequestActionMessage($request->getId(), 'stub'),
+            );
+            $this->fail('A created request has no reviewers yet and must refuse the action.');
         } catch (WorkflowTransitionRequestClosedException) {
             $this->assertSame([], $action->executed);
         }
