@@ -192,7 +192,7 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
         $alias = 'media';
         $queryBuilder = $this->createQueryBuilder($alias);
         $queryBuilder->select($alias . '.id as id');
-        $queryBuilder->addSelect('fileVersionMeta.title as title');
+        $queryBuilder->addSelect('COALESCE(fileVersionMeta.title, fileVersionDefaultMeta.title) as title');
         $queryBuilder->distinct();
 
         $this->enhanceQueryBuilder(
@@ -265,13 +265,15 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
                 'fileVersion.version = file.version',
             );
 
+        // A media without meta in the locale is listed with its default meta, like in Sulu 2.
         $queryBuilder
-            ->innerJoin(
+            ->leftJoin(
                 'fileVersion.meta',
                 'fileVersionMeta',
                 Join::WITH,
                 'fileVersionMeta.locale = :locale',
             )
+            ->leftJoin('fileVersion.defaultMeta', 'fileVersionDefaultMeta')
             ->setParameter('locale', $locale);
 
         foreach ($sortBys as $sortBy => $sortMethod) {
