@@ -82,6 +82,11 @@ use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 readonly class ArticleSmartContentProvider implements SmartContentProviderInterface
 {
     /**
+     * Default of the `sulu_article.smart_content.default_limit` config, applied when neither a limit nor a page size is set.
+     */
+    public const DEFAULT_LIMIT = 100;
+
+    /**
      * @var EntityRepository<ArticleInterface>
      */
     private EntityRepository $entityRepository;
@@ -102,6 +107,7 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
         EntityManagerInterface $entityManager,
         private GroupProviderInterface $groupProvider,
         private ?DeduplicationStoreInterface $deduplicationStore = null,
+        private int $defaultLimit = self::DEFAULT_LIMIT,
     ) {
         if (null === $this->deduplicationStore) {
             @trigger_deprecation('sulu/sulu', '3.0.12', \sprintf('Instantiating %s without the $deduplicationStore argument is deprecated.', static::class));
@@ -187,8 +193,9 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
         $this->addInternalFilters($queryBuilder, $filters, $alias);
 
         $queryBuilder->select('COUNT(DISTINCT article.uuid)');
+        $count = (int) $queryBuilder->getQuery()->getSingleScalarResult();
 
-        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
+        return null === ($filters['limit'] ?? null) ? \min($count, $this->defaultLimit) : $count;
     }
 
     /**
@@ -233,7 +240,7 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
         $queryBuilder->addSelect('filterDimensionContent.title');
         $queryBuilder->addSelect('filterDimensionContent.templateKey');
         $this->smartContentQueryEnhancer->addOrderBySelects($queryBuilder);
-        $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'] ?? 0, $filters['limit']);
+        $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'] ?? 0, $filters['limit'] ?? $this->defaultLimit);
 
         /** @var array{id: string, title: string, templateKey: string|null}[] $result */
         $result = $queryBuilder->getQuery()->getArrayResult();

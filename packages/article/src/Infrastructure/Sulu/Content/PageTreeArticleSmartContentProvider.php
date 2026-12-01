@@ -34,6 +34,7 @@ readonly class PageTreeArticleSmartContentProvider extends ArticleSmartContentPr
         EntityManagerInterface $entityManager,
         GroupProviderInterface $groupProvider,
         ?DeduplicationStoreInterface $deduplicationStore = null,
+        int $defaultLimit = self::DEFAULT_LIMIT,
     ) {
         parent::__construct(
             $dimensionContentQueryEnhancer,
@@ -41,6 +42,7 @@ readonly class PageTreeArticleSmartContentProvider extends ArticleSmartContentPr
             $entityManager,
             $groupProvider,
             $deduplicationStore,
+            $defaultLimit,
         );
     }
 

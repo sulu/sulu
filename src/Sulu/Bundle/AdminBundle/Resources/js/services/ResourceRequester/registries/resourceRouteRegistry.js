@@ -24,6 +24,11 @@ function transformParameters(parameters) {
         }, {});
 }
 
+// The router leaves ";" unencoded in the query. Some proxies and PHP setups treat it as a parameter separator.
+function encodeSemicolonsInQuery(url: string): string {
+    return url.replace(/\?.*/, (query) => query.replace(/;/g, '%3B'));
+}
+
 class ResourceRouteRegistry {
     endpoints: EndpointConfiguration = {};
 
@@ -78,10 +83,12 @@ class ResourceRouteRegistry {
             throw new Error('There is no "' + type + '" route for the resourceKey "' + resourceKey + '"');
         }
 
-        return symfonyRouting.generate(
+        const url = symfonyRouting.generate(
             this.endpoints[resourceKey].routes[type],
             transformParameters(parameters)
         );
+
+        return encodeSemicolonsInQuery(url);
     }
 }
 

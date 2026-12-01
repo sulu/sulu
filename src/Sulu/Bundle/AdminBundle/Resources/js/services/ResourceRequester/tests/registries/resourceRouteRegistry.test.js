@@ -181,3 +181,47 @@ test('Put a parameter named like a route placeholder in the path and any other p
     expect(resourceRouteRegistry.getUrl('detail', 'tags', {entityId: 5, locale: 'en'}))
         .toEqual('/admin/api/tags?entityId=5&locale=en');
 });
+
+test('Encode semicolons in the query of the generated url', () => {
+    SymfonyRouting.generate.mockReturnValue('/admin/api/contacts.csv?flat=true&delimiter=;&search=Spring;Summer,a');
+
+    resourceRouteRegistry.setEndpoints({
+        contacts: {
+            routes: {
+                list: 'get_contacts',
+            },
+        },
+    });
+
+    expect(resourceRouteRegistry.getUrl('list', 'contacts', {delimiter: ';'}))
+        .toEqual('/admin/api/contacts.csv?flat=true&delimiter=%3B&search=Spring%3BSummer,a');
+});
+
+test('Keep semicolons in the path of the generated url', () => {
+    SymfonyRouting.generate.mockReturnValue('/admin/api/a;b/contacts?delimiter=;');
+
+    resourceRouteRegistry.setEndpoints({
+        contacts: {
+            routes: {
+                list: 'get_contacts',
+            },
+        },
+    });
+
+    expect(resourceRouteRegistry.getUrl('list', 'contacts'))
+        .toEqual('/admin/api/a;b/contacts?delimiter=%3B');
+});
+
+test('Return a url without query unchanged', () => {
+    SymfonyRouting.generate.mockReturnValue('/admin/api/contacts');
+
+    resourceRouteRegistry.setEndpoints({
+        contacts: {
+            routes: {
+                list: 'get_contacts',
+            },
+        },
+    });
+
+    expect(resourceRouteRegistry.getUrl('list', 'contacts')).toEqual('/admin/api/contacts');
+});
