@@ -277,6 +277,13 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
             ->setParameter('locale', $locale);
 
         foreach ($sortBys as $sortBy => $sortMethod) {
+            if ('fileVersionMeta.title' === $sortBy) {
+                // sorts by the selected title, which falls back to the default meta
+                $queryBuilder->orderBy('title', $sortMethod);
+
+                continue;
+            }
+
             $queryBuilder->orderBy($sortBy, $sortMethod);
             $queryBuilder->addSelect($sortBy);
         }

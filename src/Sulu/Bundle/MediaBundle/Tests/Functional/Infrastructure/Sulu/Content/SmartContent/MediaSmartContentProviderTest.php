@@ -360,6 +360,16 @@ class MediaSmartContentProviderTest extends SuluTestCase
         $this->assertEqualsCanonicalizing($expected, $result);
     }
 
+    public function testFindFlatBySortsByTheDefaultMetaTitleWithoutMetaInTheLocale(): void
+    {
+        $sortBys = ['fileVersionMeta.title' => 'asc'];
+        $expected = $this->smartContentProvider->findFlatBy([...$this->getDefaultFilters(), 'locale' => 'en'], $sortBys);
+
+        $result = $this->smartContentProvider->findFlatBy([...$this->getDefaultFilters(), 'locale' => 'de'], $sortBys);
+
+        $this->assertSame($expected, $result);
+    }
+
     /**
      * @return array<string, array{0: string|null}>
      */
