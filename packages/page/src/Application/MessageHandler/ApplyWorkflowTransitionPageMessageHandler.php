@@ -16,6 +16,7 @@ use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 use Sulu\Page\Application\Message\ApplyWorkflowTransitionPageMessage;
 use Sulu\Page\Domain\Event\PageWorkflowTransitionAppliedEvent;
@@ -48,6 +49,8 @@ final class ApplyWorkflowTransitionPageMessageHandler
             $page = $this->loadPage($message, [$locale, ...$relatedLocales]);
         }
 
+        $activityTransition = $this->resolveActivityTransition($page, $message->getTransitionName(), $locale);
+
         // The publish closes the request, so it is looked up before and read again afterwards.
         $workflowTransitionRequest = WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH === $message->getTransitionName()
             ? $this->activeWorkflowTransitionRequestProvider?->find(PageInterface::RESOURCE_KEY, (string) $page->getId(), $locale)
@@ -66,13 +69,33 @@ final class ApplyWorkflowTransitionPageMessageHandler
         ], true)) {
             $this->domainEventCollector->collect(new PageWorkflowTransitionAppliedEvent(
                 $page,
-                $message->getTransitionName(),
+                $activityTransition,
                 $locale,
                 $workflowTransitionRequest,
             ));
         }
 
         return $page;
+    }
+
+    /**
+     * Rejecting content whose request was never submitted only cancels that request, so it is logged
+     * as the cancel it is. The place has to be read before the transition, which cancels the request.
+     */
+    private function resolveActivityTransition(PageInterface $page, string $transitionName, string $locale): string
+    {
+        $cancelTransition = match ($transitionName) {
+            WorkflowInterface::WORKFLOW_TRANSITION_REJECT => WorkflowInterface::WORKFLOW_TRANSITION_CANCEL_REVIEW,
+            WorkflowInterface::WORKFLOW_TRANSITION_REJECT_DRAFT => WorkflowInterface::WORKFLOW_TRANSITION_CANCEL_REVIEW_DRAFT,
+            default => null,
+        };
+        if (null === $cancelTransition) {
+            return $transitionName;
+        }
+
+        $workflowTransitionRequest = $this->activeWorkflowTransitionRequestProvider?->find(PageInterface::RESOURCE_KEY, $page->getUuid(), $locale);
+
+        return WorkflowTransitionRequestPlaceEnum::CREATED === $workflowTransitionRequest?->getPlace() ? $cancelTransition : $transitionName;
     }
 
     /**

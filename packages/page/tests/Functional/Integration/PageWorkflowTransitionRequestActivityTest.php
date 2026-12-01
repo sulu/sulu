@@ -212,6 +212,31 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
     }
 
     /**
+     * Rejecting the content of a created request only ends a request nobody was asked to review, so it
+     * reads as the cancel it is.
+     */
+    public function testRejectOfACreatedRequestIsLoggedAsCancelReview(): void
+    {
+        $id = $this->createPage('review');
+        $this->requestReview($id);
+
+        $this->rejectContent($id);
+
+        $this->assertCount(1, $this->findActivities('workflow_transition.cancel_review'));
+        $this->assertSame([], $this->findActivities('workflow_transition.reject'));
+    }
+
+    public function testRejectOfAnOpenRequestIsStillLoggedAsReject(): void
+    {
+        $id = $this->createPageInReview('review');
+
+        $this->rejectContent($id);
+
+        $this->assertCount(1, $this->findActivities('workflow_transition.reject'));
+        $this->assertSame([], $this->findActivities('workflow_transition.cancel_review'));
+    }
+
+    /**
      * @param array<string, string> $body
      * @param array<string, string> $query
      */
@@ -323,6 +348,12 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
         $this->assertCount(1, $activities, \sprintf('Expected one "%s" activity.', $type));
 
         return $activities[0];
+    }
+
+    private function rejectContent(string $id): void
+    {
+        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io&action=reject', $id));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
     }
 
     private function createPageInReview(string $template): string

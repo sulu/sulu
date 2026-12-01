@@ -32,6 +32,7 @@ use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionR
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 
 #[CoversClass(ApplyWorkflowTransitionArticleMessageHandler::class)]
 #[CoversClass(ArticleWorkflowTransitionAppliedEvent::class)]
@@ -182,9 +183,53 @@ class ApplyWorkflowTransitionArticleMessageHandlerTest extends TestCase
         $collector = $this->prophesize(DomainEventCollectorInterface::class);
         $collector->collect(Argument::type(ArticleWorkflowTransitionAppliedEvent::class))->shouldBeCalledTimes($expectedEvents);
 
-        $handler = new ApplyWorkflowTransitionArticleMessageHandler($repository->reveal(), $contentWorkflow->reveal(), $collector->reveal(), null);
+        $handler = new ApplyWorkflowTransitionArticleMessageHandler($repository->reveal(), $contentWorkflow->reveal(), $collector->reveal(), $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class)->reveal());
 
         $this->assertSame($article, $handler(new ApplyWorkflowTransitionArticleMessage(['uuid' => 'abc'], 'en', $transition)));
+    }
+
+    #[DataProvider('provideRejects')]
+    public function testLogsARejectOfACreatedRequestAsTheCancelItIs(string $transition, ?WorkflowTransitionRequestPlaceEnum $place, string $expectedActivity): void
+    {
+        $article = $this->prophesize(ArticleInterface::class);
+        $article->getDimensionContents()->willReturn(new ArrayCollection());
+        $article->getUuid()->willReturn('abc');
+        $article = $article->reveal();
+
+        $repository = $this->prophesize(ArticleRepositoryInterface::class);
+        $repository->getOneBy(Argument::cetera())->willReturn($article);
+
+        $request = null;
+        if (null !== $place) {
+            $request = $this->prophesize(WorkflowTransitionRequest::class);
+            $request->getPlace()->willReturn($place);
+            $request = $request->reveal();
+        }
+        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
+        $provider->find(ArticleInterface::RESOURCE_KEY, 'abc', 'en')->willReturn($request);
+
+        $contentWorkflow = $this->prophesize(ContentWorkflowInterface::class);
+        $contentWorkflow->apply($article, ['locale' => 'en'], $transition)->shouldBeCalledOnce();
+
+        $collector = $this->prophesize(DomainEventCollectorInterface::class);
+        $collector->collect(Argument::that(
+            static fn (ArticleWorkflowTransitionAppliedEvent $event): bool => $expectedActivity === $event->getWorkflowTransitionName(),
+        ))->shouldBeCalledOnce();
+
+        $handler = new ApplyWorkflowTransitionArticleMessageHandler($repository->reveal(), $contentWorkflow->reveal(), $collector->reveal(), $provider->reveal());
+        $handler(new ApplyWorkflowTransitionArticleMessage(['uuid' => 'abc'], 'en', $transition));
+    }
+
+    /**
+     * @return iterable<string, array{string, ?WorkflowTransitionRequestPlaceEnum, string}>
+     */
+    public static function provideRejects(): iterable
+    {
+        yield 'reject of a created request' => ['reject', WorkflowTransitionRequestPlaceEnum::CREATED, 'cancel_review'];
+        yield 'reject of a draft with a created request' => ['reject_draft', WorkflowTransitionRequestPlaceEnum::CREATED, 'cancel_review_draft'];
+        yield 'reject of an open request' => ['reject', WorkflowTransitionRequestPlaceEnum::OPEN, 'reject'];
+        yield 'reject of a draft with an open request' => ['reject_draft', WorkflowTransitionRequestPlaceEnum::OPEN, 'reject_draft'];
+        yield 'reject without a request' => ['reject', null, 'reject'];
     }
 
     /**
