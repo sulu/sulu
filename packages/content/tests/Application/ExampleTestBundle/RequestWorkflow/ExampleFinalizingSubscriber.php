@@ -17,9 +17,6 @@ use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionR
 use Sulu\Content\Domain\Exception\InvalidWorkflowTransitionRequestDataException;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
-/**
- * A listener of a bundle for the tests: it refuses the data of the request form when it asks for it.
- */
 class ExampleFinalizingSubscriber implements EventSubscriberInterface
 {
     public static function getSubscribedEvents(): array

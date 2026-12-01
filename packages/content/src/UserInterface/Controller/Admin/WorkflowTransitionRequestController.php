@@ -158,7 +158,6 @@ final class WorkflowTransitionRequestController extends AbstractRestController
                 $id,
                 $this->getValidatorKey($request, $workflowTransitionRequest),
             ),
-            // The body is the data the requester filled into the request form.
             'finalize' => new FinalizeWorkflowTransitionRequestMessage($id, $request->request->all()),
             // An action of a bundle, which the permission match above has already resolved.
             default => new ExecuteWorkflowTransitionRequestActionMessage($id, $action),

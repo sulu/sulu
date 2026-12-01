@@ -30,9 +30,6 @@ use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
-/**
- * Requesting a review creates the request, the admin finalizes it with the data of the overlay.
- */
 #[CoversNothing]
 class WorkflowTransitionRequestFinalizeTest extends SuluTestCase
 {
