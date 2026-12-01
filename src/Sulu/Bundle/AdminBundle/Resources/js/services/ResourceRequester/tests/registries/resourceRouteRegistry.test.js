@@ -143,3 +143,47 @@ test('Throw exception when getting detail url for not existing list url', () => 
     expect(() => resourceRouteRegistry.getUrl('list', 'existing'))
         .toThrow(/no "list" route for the resourceKey "existing"/);
 });
+
+test('Encode semicolons in the query of the generated url', () => {
+    SymfonyRouting.generate.mockReturnValue('/admin/api/contacts.csv?flat=true&delimiter=;&search=Spring;Summer,a');
+
+    resourceRouteRegistry.setEndpoints({
+        contacts: {
+            routes: {
+                list: 'get_contacts',
+            },
+        },
+    });
+
+    expect(resourceRouteRegistry.getUrl('list', 'contacts', {delimiter: ';'}))
+        .toEqual('/admin/api/contacts.csv?flat=true&delimiter=%3B&search=Spring%3BSummer,a');
+});
+
+test('Keep semicolons in the path of the generated url', () => {
+    SymfonyRouting.generate.mockReturnValue('/admin/api/a;b/contacts?delimiter=;');
+
+    resourceRouteRegistry.setEndpoints({
+        contacts: {
+            routes: {
+                list: 'get_contacts',
+            },
+        },
+    });
+
+    expect(resourceRouteRegistry.getUrl('list', 'contacts'))
+        .toEqual('/admin/api/a;b/contacts?delimiter=%3B');
+});
+
+test('Return a url without query unchanged', () => {
+    SymfonyRouting.generate.mockReturnValue('/admin/api/contacts');
+
+    resourceRouteRegistry.setEndpoints({
+        contacts: {
+            routes: {
+                list: 'get_contacts',
+            },
+        },
+    });
+
+    expect(resourceRouteRegistry.getUrl('list', 'contacts')).toEqual('/admin/api/contacts');
+});
