@@ -167,7 +167,6 @@ export default class ReviewWorkflowTransitionRequestToolbarAction extends Abstra
 
         const request = this.resourceFormStore.data.activeWorkflowTransitionRequest;
 
-        // A created request waits for the requester's data, so there is nothing to decide yet.
         if (!request || request.place === 'created') {
             return;
         }

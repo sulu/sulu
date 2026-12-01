@@ -148,13 +148,10 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     }
 
     handleClick(transition: string) {
-        // A second click while the first save runs would create a second request.
         if (this.resourceFormStore.saving) {
             return;
         }
 
-        // The save creates the request. The overlay follows from the saved content, which also
-        // covers the create form that navigates to the edit view.
         this.form.submit({action: transition});
     }
 

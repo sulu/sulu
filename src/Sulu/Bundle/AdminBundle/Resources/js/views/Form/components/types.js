@@ -78,7 +78,6 @@ export type WorkflowTransitionRequestData = {|
     id: string,
     locale: string,
     permissions: WorkflowTransitionRequestPermissions,
-    /** `created` waits for the data of the requester and cannot be reviewed, `open` can. */
     place?: 'created' | 'open',
     requestedAt: string,
     resourceId: string,
