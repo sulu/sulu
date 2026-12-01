@@ -64,6 +64,29 @@ class ResourceTabs extends React.Component<Props> {
         return resourceKey;
     }
 
+    @computed.struct get resourceRequestOptions(): {[string]: mixed} {
+        const {
+            route: {
+                options: {
+                    routerAttributesToResourceRequest = {},
+                },
+            },
+            router: {
+                attributes,
+            },
+        } = this.props;
+
+        const resourceRequestOptions = {};
+        Object.keys(toJS(routerAttributesToResourceRequest)).forEach((key) => {
+            const resourceRequestOptionKey = routerAttributesToResourceRequest[key];
+            const attributeName = isNaN(key) ? key : resourceRequestOptionKey;
+
+            resourceRequestOptions[resourceRequestOptionKey] = attributes[attributeName];
+        });
+
+        return resourceRequestOptions;
+    }
+
     constructor(props: Props) {
         super(props);
 
@@ -89,7 +112,7 @@ class ResourceTabs extends React.Component<Props> {
             this.resourceStore.destroy();
         }
 
-        this.resourceStore = new ResourceStore(this.resourceKey, this.id, options);
+        this.resourceStore = new ResourceStore(this.resourceKey, this.id, options, this.resourceRequestOptions);
     };
 
     disposeCreateResourceStoreOnRouteChange = (route: ?Route) => {

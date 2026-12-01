@@ -62,6 +62,22 @@ class ResourceTabViewBuilder implements ResourceTabViewBuilderInterface
         return $this;
     }
 
+    /**
+     * @param string[] $routerAttributesToResourceRequest
+     */
+    public function addRouterAttributesToResourceRequest(
+        array $routerAttributesToResourceRequest
+    ): ResourceTabViewBuilderInterface {
+        $oldRouterAttributesToResourceRequest = $this->view->getOption('routerAttributesToResourceRequest');
+        $newRouterAttributesToResourceRequest = $oldRouterAttributesToResourceRequest
+            ? \array_merge($oldRouterAttributesToResourceRequest, $routerAttributesToResourceRequest)
+            : $routerAttributesToResourceRequest;
+
+        $this->view->setOption('routerAttributesToResourceRequest', $newRouterAttributesToResourceRequest);
+
+        return $this;
+    }
+
     public function setTitleProperty(string $titleProperty): ResourceTabViewBuilderInterface
     {
         $this->view->setOption('titleProperty', $titleProperty);

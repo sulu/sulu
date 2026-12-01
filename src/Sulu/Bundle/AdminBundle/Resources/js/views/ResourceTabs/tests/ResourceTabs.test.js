@@ -1136,7 +1136,7 @@ test('Should create a new ResourceStore if the resourceKey changes', () => {
 
     const {rerender, unmount} = render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
 
-    expect(ResourceStore).toHaveBeenLastCalledWith('snippets', 5, {});
+    expect(ResourceStore).toHaveBeenLastCalledWith('snippets', 5, {}, {});
 
     const newRoute = {
         children: [],
@@ -1148,7 +1148,7 @@ test('Should create a new ResourceStore if the resourceKey changes', () => {
     rerender(<ResourceTabs route={newRoute} router={router}>{() => null}</ResourceTabs>);
 
     expect(resourceStoreInstances[0].destroy).toHaveBeenCalled();
-    expect(ResourceStore).toHaveBeenLastCalledWith('contacts', 5, {});
+    expect(ResourceStore).toHaveBeenLastCalledWith('contacts', 5, {}, {});
 
     unmount();
 });
@@ -1178,7 +1178,7 @@ test('Should not create a new ResourceStore if the resourceKey changes but the r
 
     const {rerender, unmount} = render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
 
-    expect(ResourceStore).toHaveBeenLastCalledWith('snippets', 5, {});
+    expect(ResourceStore).toHaveBeenLastCalledWith('snippets', 5, {}, {});
 
     const newRoute = {
         children: [],
@@ -1191,7 +1191,7 @@ test('Should not create a new ResourceStore if the resourceKey changes but the r
 
     rerender(<ResourceTabs route={newRoute} router={router}>{() => null}</ResourceTabs>);
 
-    expect(ResourceStore).not.toHaveBeenCalledWith('contacts', 5, {});
+    expect(ResourceStore).not.toHaveBeenCalledWith('contacts', 5, {}, {});
 
     unmount();
 });
@@ -1217,7 +1217,7 @@ test('Should create a new ResourceStore if the ID changes', () => {
     router.addUpdateRouteHook.mockImplementationOnce(() => jest.fn());
     const {unmount} = render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
 
-    expect(ResourceStore).toHaveBeenLastCalledWith('snippets', 5, {});
+    expect(ResourceStore).toHaveBeenLastCalledWith('snippets', 5, {}, {});
 
     act(() => {
         router.attributes = {
@@ -1226,7 +1226,47 @@ test('Should create a new ResourceStore if the ID changes', () => {
     });
 
     expect(resourceStoreInstances[0].destroy).toHaveBeenCalled();
-    expect(ResourceStore).toHaveBeenLastCalledWith('snippets', 6, {});
+    expect(ResourceStore).toHaveBeenLastCalledWith('snippets', 6, {}, {});
+
+    unmount();
+});
+
+test('Should create the ResourceStore with the router attributes configured for its request', () => {
+    mockResourceStore(function() {
+        this.destroy = jest.fn();
+        this.initialized = true;
+        extendObservable(this, {data: {}});
+    });
+
+    const route = {
+        children: [],
+        options: {
+            resourceKey: 'product_variants',
+            routerAttributesToResourceRequest: {productId: 'parentId', '0': 'webspace'},
+        },
+    };
+
+    const router = new Router();
+    router.route = route;
+    router.attributes = {id: 5, productId: 3, webspace: 'sulu_io'};
+
+    router.addUpdateRouteHook.mockImplementationOnce(() => jest.fn());
+    const {unmount} = render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
+
+    expect(ResourceStore).toHaveBeenLastCalledWith('product_variants', 5, {}, {parentId: 3, webspace: 'sulu_io'});
+
+    act(() => {
+        router.attributes = {id: 5, productId: 3, sortColumn: 'title', webspace: 'sulu_io'};
+    });
+
+    expect(ResourceStore).toHaveBeenCalledTimes(1);
+
+    act(() => {
+        router.attributes = {id: 5, productId: 4, webspace: 'sulu_io'};
+    });
+
+    expect(resourceStoreInstances[0].destroy).toHaveBeenCalled();
+    expect(ResourceStore).toHaveBeenLastCalledWith('product_variants', 5, {}, {parentId: 4, webspace: 'sulu_io'});
 
     unmount();
 });

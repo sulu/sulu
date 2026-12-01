@@ -164,6 +164,20 @@ class ResourceTabViewBuilderTest extends TestCase
         $this->assertSame(['de', 'en', 'nl', 'fr'], $view->getOption('locales'));
     }
 
+    public function testBuildResourceTabWithRouterAttributesToResourceRequest(): void
+    {
+        $view = (new ResourceTabViewBuilder('sulu_role.edit_form', '/roles/:id'))
+            ->setResourceKey(RoleInterface::RESOURCE_KEY)
+            ->addRouterAttributesToResourceRequest(['productId' => 'parentId'])
+            ->addRouterAttributesToResourceRequest(['webspace'])
+            ->getView();
+
+        $this->assertSame(
+            ['productId' => 'parentId', 'webspace'],
+            $view->getOption('routerAttributesToResourceRequest')
+        );
+    }
+
     public function testBuildResourceTabWithLocalesWithoutLocalePlaceholder(): void
     {
         $this->expectException(\DomainException::class);
