@@ -51,9 +51,14 @@ class FormOverlay extends React.Component<Props> {
     }
 
     @action componentDidUpdate(prevProps: Props) {
-        const {open} = this.props;
+        const {errorMessage, open} = this.props;
 
         if (prevProps.open === false && open === true) {
+            this.formErrors = [];
+        }
+
+        // The server text is the newer answer, so the older client lines must not stand beside it.
+        if (!prevProps.errorMessage && errorMessage) {
             this.formErrors = [];
         }
     }
@@ -89,6 +94,13 @@ class FormOverlay extends React.Component<Props> {
     };
 
     handleFormError = () => {
+        const {errorMessage, onErrorMessageClose} = this.props;
+
+        // A new invalid submit outdates the server text of the one before.
+        if (errorMessage && onErrorMessageClose) {
+            onErrorMessageClose();
+        }
+
         this.formErrors.push(translate('sulu_admin.form_contains_invalid_values'));
     };
 

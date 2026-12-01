@@ -496,14 +496,39 @@ test('Should show the latest form error and the previous one after closing it', 
     expect(screen.getByRole('alert')).toHaveTextContent('first error');
 });
 
-test('Should show a form error together with the error message of the caller', async() => {
+test('Should show only the error message of the caller once it arrives after a form error', async() => {
     const user = userEvent.setup();
-    renderFormOverlay({errorMessage: 'The request data was refused.'});
+    const {rerender, formStore} = renderFormOverlay();
+
+    await user.click(screen.getByLabelText('form-error'));
+    expect(screen.getByRole('alert')).toHaveTextContent('sulu_admin.form_contains_invalid_values');
+
+    rerender(
+        <FormOverlay
+            confirmDisabled={false}
+            confirmLoading={false}
+            confirmText="confirm-text"
+            errorMessage="The request data was refused."
+            formStore={formStore}
+            onClose={jest.fn()}
+            onConfirm={jest.fn()}
+            open={true}
+            size="small"
+            title="overlay-title"
+        />
+    );
+
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toHaveTextContent('The request data was refused.');
+});
+
+test('Should ask the caller to drop its error message when the form is invalid again', async() => {
+    const user = userEvent.setup();
+    const closeSpy = jest.fn();
+    renderFormOverlay({errorMessage: 'The request data was refused.', onErrorMessageClose: closeSpy});
 
     await user.click(screen.getByLabelText('form-error'));
 
-    const alerts = screen.getAllByRole('alert');
-    expect(alerts).toHaveLength(2);
-    expect(alerts[0]).toHaveTextContent('sulu_admin.form_contains_invalid_values');
-    expect(alerts[1]).toHaveTextContent('The request data was refused.');
+    expect(closeSpy).toHaveBeenCalledTimes(1);
 });
