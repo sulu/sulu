@@ -255,3 +255,27 @@ test('Delete draft when dialog is confirmed', () => {
         expect(deleteDraftToolbarAction.resourceFormStore.dirty).toEqual(false);
     });
 });
+
+test('Delete draft with the options of the form store', () => {
+    ResourceRequester.post.mockReturnValue(Promise.resolve({}));
+
+    const deleteDraftToolbarAction = createDeleteDraftToolbarAction();
+    deleteDraftToolbarAction.resourceFormStore.resourceStore.id = 3;
+    // $FlowFixMe
+    deleteDraftToolbarAction.resourceFormStore.resourceKey = 'product_variants';
+    deleteDraftToolbarAction.resourceFormStore.options.parentId = 7;
+
+    const toolbarItemConfig = deleteDraftToolbarAction.getToolbarItemConfig();
+    if (!toolbarItemConfig || !toolbarItemConfig.onClick) {
+        throw new Error('An onClick callback should be registered on the delete draft option');
+    }
+
+    toolbarItemConfig.onClick();
+    getDialogProps(deleteDraftToolbarAction).onConfirm();
+
+    expect(ResourceRequester.post).toHaveBeenCalledWith(
+        'product_variants',
+        undefined,
+        {action: 'remove_draft', id: 3, locale: deleteDraftToolbarAction.resourceFormStore.locale, parentId: 7}
+    );
+});
