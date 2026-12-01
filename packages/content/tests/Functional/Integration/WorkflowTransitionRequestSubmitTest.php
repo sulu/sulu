@@ -31,7 +31,7 @@ use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 #[CoversNothing]
-class WorkflowTransitionRequestFinalizeTest extends SuluTestCase
+class WorkflowTransitionRequestSubmitTest extends SuluTestCase
 {
     use WorkflowTransitionRequestTrait;
 
@@ -69,15 +69,15 @@ class WorkflowTransitionRequestFinalizeTest extends SuluTestCase
 
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
         $this->assertSame([], $request->getData());
-        $this->assertSame([], $request->getDecisions(), 'The checks start when the request is finalized.');
+        $this->assertSame([], $request->getDecisions(), 'The checks start when the request is submitted.');
         $this->assertSame(WorkflowTransitionRequestStatusEnum::PENDING, $this->resolveRequestStatus($request));
     }
 
-    public function testFinalizeStoresTheDataAndOpensTheRequest(): void
+    public function testSubmitStoresTheDataAndOpensTheRequest(): void
     {
         $request = $this->createCreatedRequest(static::getTestUser());
 
-        $this->postFinalize($request, ['publishAt' => '2026-12-01T10:00:00+00:00']);
+        $this->postSubmit($request, ['publishAt' => '2026-12-01T10:00:00+00:00']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         /** @var array{place: string, status: string, data: array<string, mixed>, checks: list<mixed>} $content */
@@ -97,17 +97,17 @@ class WorkflowTransitionRequestFinalizeTest extends SuluTestCase
         );
     }
 
-    public function testFinalizeIsRefusedForAnotherUser(): void
+    public function testSubmitIsRefusedForAnotherUser(): void
     {
         $request = $this->createCreatedRequest($this->createRequestCreator('somebody_else'));
 
-        $this->postFinalize($request, []);
+        $this->postSubmit($request, []);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->reload($request)->getPlace());
     }
 
-    public function testFinalizeIsRefusedWithoutTheEditPermission(): void
+    public function testSubmitIsRefusedWithoutTheEditPermission(): void
     {
         $this->grantTestUserNoPermissions();
         $request = $this->createCreatedRequest(static::getTestUser());
@@ -115,31 +115,54 @@ class WorkflowTransitionRequestFinalizeTest extends SuluTestCase
         $this->client->setServerParameter('PHP_AUTH_USER', 'creator_without_edit');
         $this->client->setServerParameter('PHP_AUTH_PW', 'test');
 
-        $this->postFinalize($request, []);
+        $this->postSubmit($request, []);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->reload($request)->getPlace());
     }
 
-    public function testFinalizeIsRefusedWhenTheRequestIsNotCreated(): void
+    public function testSubmitIsRefusedWhenTheRequestIsNotCreated(): void
     {
         $request = $this->createCreatedRequest(static::getTestUser());
 
-        $this->postFinalize($request, ['note' => 'first']);
+        $this->postSubmit($request, ['note' => 'first']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->postFinalize($request, ['note' => 'second']);
+        $this->postSubmit($request, ['note' => 'second']);
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
         static::getEntityManager()->clear();
         $this->assertSame(['note' => 'first'], $this->reload($request)->getData());
     }
 
+    public function testASubmitDoesNotOverwriteACancelCommittedAfterTheRequestWasLoaded(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+
+        // The request stays in the unit of work as created, like one a slow handler loaded before the cancel.
+        $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+        static::getEntityManager()->getConnection()->executeStatement(
+            \sprintf('UPDATE %s SET place = :place, active_key = NULL WHERE id = :id', $tableName),
+            ['place' => WorkflowTransitionRequestPlaceEnum::CANCELLED->value, 'id' => $request->getId()],
+        );
+
+        $this->postSubmit($request, ['note' => 'late']);
+
+        $response = $this->client->getResponse();
+        $this->assertHttpStatusCode(409, $response);
+
+        $reloaded = $this->reload($request);
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CANCELLED, $reloaded->getPlace());
+        $this->assertNull($reloaded->getActiveKey());
+        $this->assertSame([], $reloaded->getData());
+        $this->assertSame([], $reloaded->getDecisions());
+    }
+
     public function testAListenerRefusalAnswersWith400AndLeavesTheRequestCreated(): void
     {
         $request = $this->createCreatedRequest(static::getTestUser());
 
-        $this->postFinalize($request, ['reject' => true]);
+        $this->postSubmit($request, ['reject' => true]);
 
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(400, $response);
@@ -231,11 +254,11 @@ class WorkflowTransitionRequestFinalizeTest extends SuluTestCase
     /**
      * @param array<string, mixed> $data
      */
-    private function postFinalize(WorkflowTransitionRequest $request, array $data): void
+    private function postSubmit(WorkflowTransitionRequest $request, array $data): void
     {
         $this->client->request(
             'POST',
-            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=finalize', $request->getId()),
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=submit', $request->getId()),
             [],
             [],
             [],

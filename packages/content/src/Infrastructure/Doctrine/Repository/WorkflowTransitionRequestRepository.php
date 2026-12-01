@@ -160,6 +160,28 @@ final class WorkflowTransitionRequestRepository implements WorkflowTransitionReq
         });
     }
 
+    public function modifyLocked(WorkflowTransitionRequest $workflowTransitionRequest, \Closure $modify): void
+    {
+        $connection = $this->entityManager->getConnection();
+
+        $connection->transactional(function() use ($connection, $workflowTransitionRequest, $modify): void {
+            $connection->createQueryBuilder()
+                ->select('r.id')
+                ->from($this->entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName(), 'r')
+                ->where('r.id = :id')
+                ->setParameter('id', $workflowTransitionRequest->getId())
+                ->forUpdate()
+                ->fetchOne();
+
+            // After the lock, so no snapshot predates it and the entity shows what the last writer committed.
+            $this->entityManager->refresh($workflowTransitionRequest);
+
+            $modify($workflowTransitionRequest);
+
+            $this->entityManager->flush();
+        });
+    }
+
     /**
      * @param list<WorkflowTransitionRequestDecisionMessage> $messages
      */

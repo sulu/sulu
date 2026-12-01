@@ -19,7 +19,7 @@ use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Content\Application\RequestWorkflow\WorkflowTransitionRequestStatusResolverInterface;
-use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizerInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestSubmitter;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
@@ -53,7 +53,7 @@ trait WorkflowTransitionRequestTrait
      *
      * @param array<string, mixed> $data
      */
-    private function finalizeActiveRequest(Example $example, array $data = [], string $locale = 'en'): WorkflowTransitionRequest
+    private function submitActiveRequest(Example $example, array $data = [], string $locale = 'en'): WorkflowTransitionRequest
     {
         /** @var WorkflowTransitionRequestRepositoryInterface $repository */
         $repository = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class);
@@ -64,9 +64,9 @@ trait WorkflowTransitionRequestTrait
             'active' => true,
         ]);
 
-        /** @var WorkflowTransitionRequestFinalizerInterface $finalizer */
-        $finalizer = static::getContainer()->get('sulu_content.workflow_transition_request_finalizer');
-        $finalizer->finalize($request, $data);
+        /** @var WorkflowTransitionRequestSubmitter $submitter */
+        $submitter = static::getContainer()->get('sulu_content.workflow_transition_request_submitter');
+        $submitter->submit($request, $data);
         static::getEntityManager()->flush();
 
         return $request;

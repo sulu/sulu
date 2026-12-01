@@ -21,9 +21,9 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Component\Security\Authorization\SecurityCondition;
 use Sulu\Content\Application\Message\ApproveWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\Message\ExecuteWorkflowTransitionRequestActionMessage;
-use Sulu\Content\Application\Message\FinalizeWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\Message\RejectWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\Message\RetryWorkflowTransitionRequestValidationMessage;
+use Sulu\Content\Application\Message\SubmitWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\RequestWorkflow\WorkflowTransitionRequestStatusResolverInterface;
 use Sulu\Content\Application\Security\WorkflowTransitionRequestSecurityContextResolverInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Action\WorkflowTransitionRequestActionRegistryInterface;
@@ -140,7 +140,7 @@ final class WorkflowTransitionRequestController extends AbstractRestController
         // rather than 403 to whoever happens to lack the permission it would have taken.
         $permission = match ($action) {
             'approve', 'reject' => PermissionTypes::REVIEW,
-            'retry', 'finalize' => PermissionTypes::EDIT,
+            'retry', 'submit' => PermissionTypes::EDIT,
             default => $this->actionRegistry->get($action)?->getPermission()
                 ?? throw new BadRequestHttpException(\sprintf('Unrecognized action "%s".', $action)),
         };
@@ -158,7 +158,7 @@ final class WorkflowTransitionRequestController extends AbstractRestController
                 $id,
                 $this->getValidatorKey($request, $workflowTransitionRequest),
             ),
-            'finalize' => new FinalizeWorkflowTransitionRequestMessage($id, $request->request->all()),
+            'submit' => new SubmitWorkflowTransitionRequestMessage($id, $request->request->all()),
             // An action of a bundle, which the permission match above has already resolved.
             default => new ExecuteWorkflowTransitionRequestActionMessage($id, $action),
         };

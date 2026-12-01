@@ -22,9 +22,9 @@ use Sulu\Content\Application\ContentWorkflow\Subscriber\WorkflowTransitionReques
 use Sulu\Content\Application\ContentWorkflow\Subscriber\WorkflowTransitionRequestTransitionSubscriber;
 use Sulu\Content\Application\MessageHandler\ApproveWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\ExecuteWorkflowTransitionRequestActionMessageHandler;
-use Sulu\Content\Application\MessageHandler\FinalizeWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\RejectWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\RetryWorkflowTransitionRequestValidationMessageHandler;
+use Sulu\Content\Application\MessageHandler\SubmitWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\ValidateWorkflowTransitionRequestFailureListener;
 use Sulu\Content\Application\MessageHandler\ValidateWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\MessageHandler\WorkerState;
@@ -46,10 +46,9 @@ use Sulu\Content\Application\WorkflowTransitionRequest\Action\WorkflowTransition
 use Sulu\Content\Application\WorkflowTransitionRequest\Action\WorkflowTransitionRequestActionRegistryInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProvider;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
-use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizer;
-use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizerInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestReviewBypassChecker;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestReviewBypassCheckerInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestSubmitter;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestViewFactory;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestViewFactoryInterface;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
@@ -221,21 +220,20 @@ return static function(ContainerConfigurator $container) {
         ->tag('messenger.message_handler')
         ->tag('sulu.context', ['context' => 'admin']);
 
-    $services->set('sulu_content.workflow_transition_request_finalizer', WorkflowTransitionRequestFinalizer::class)
+    $services->set('sulu_content.workflow_transition_request_submitter', WorkflowTransitionRequestSubmitter::class)
         ->args([
             new Reference('sulu_content.request_workflow_registry'),
             new Reference('event_dispatcher'),
             new Reference('sulu_message_bus'),
+            new Reference('sulu_content.workflow_transition_request_repository'),
         ])
         ->tag('sulu.context', ['context' => 'admin']);
 
-    $services->alias(WorkflowTransitionRequestFinalizerInterface::class, 'sulu_content.workflow_transition_request_finalizer');
-
-    $services->set('sulu_content.finalize_workflow_transition_request_handler', FinalizeWorkflowTransitionRequestMessageHandler::class)
+    $services->set('sulu_content.submit_workflow_transition_request_handler', SubmitWorkflowTransitionRequestMessageHandler::class)
         ->args([
             new Reference('sulu_content.workflow_transition_request_repository'),
             new Reference('sulu_content.workflow_transition_admin_authorizer'),
-            new Reference('sulu_content.workflow_transition_request_finalizer'),
+            new Reference('sulu_content.workflow_transition_request_submitter'),
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ])
         ->tag('messenger.message_handler')

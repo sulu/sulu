@@ -91,4 +91,13 @@ interface WorkflowTransitionRequestRepositoryInterface
         WorkflowTransitionRequestDecisionStatusEnum $status,
         array $messages,
     ): ?array;
+
+    /**
+     * Locks the row of the request, reloads the entity and runs $modify on it. The unit of work is flushed
+     * before the lock is released, so a writer that waited on the lock sees the result. The request the
+     * caller loaded earlier can be stale, so $modify must read its state only from the argument.
+     *
+     * @param \Closure(WorkflowTransitionRequest): void $modify
+     */
+    public function modifyLocked(WorkflowTransitionRequest $workflowTransitionRequest, \Closure $modify): void;
 }

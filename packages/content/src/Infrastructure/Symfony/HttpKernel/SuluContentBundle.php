@@ -32,9 +32,9 @@ use Sulu\Content\Domain\Exception\UnresolvableSecurityContextException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestActionNotAvailableException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestCancelNotAllowedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
-use Sulu\Content\Domain\Exception\WorkflowTransitionRequestFinalizeNotAllowedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestSubmitNotAllowedException;
 use Sulu\Content\Infrastructure\Doctrine\EventListener\RouteCleanupListener;
 use Sulu\Content\Infrastructure\Sulu\Admin\SaveToolbarActionProviderInterface;
 use Sulu\Content\Infrastructure\Symfony\HttpKernel\Compiler\ExcerptFormPass;
@@ -231,7 +231,7 @@ final class SuluContentBundle extends AbstractBundle
                             MissingAuthenticatedUserException::class => 401,
                             SelfReviewNotAllowedException::class => 403,
                             WorkflowTransitionRequestCancelNotAllowedException::class => 403,
-                            WorkflowTransitionRequestFinalizeNotAllowedException::class => 403,
+                            WorkflowTransitionRequestSubmitNotAllowedException::class => 403,
                             WorkflowTransitionRequestActionNotAvailableException::class => 409,
                             WorkflowTransitionRequestClosedException::class => 409,
                             WorkflowTransitionRequestNotCreatedException::class => 409,

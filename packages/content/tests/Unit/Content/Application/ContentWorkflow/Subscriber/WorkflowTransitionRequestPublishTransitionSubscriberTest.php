@@ -46,7 +46,7 @@ class WorkflowTransitionRequestPublishTransitionSubscriberTest extends TestCase
 
     public function testOnPublishSettlesTheRequestAndDispatchesTheEventWithItsData(): void
     {
-        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->setCreator($this->prophesize(UserInterface::class)->reveal());
         $request->setData(['publishAt' => '2026-12-01T10:00:00+00:00']);
 
@@ -104,7 +104,7 @@ class WorkflowTransitionRequestPublishTransitionSubscriberTest extends TestCase
 
     public function testOnPublishBypassesTheRequestWhenTheCheckerSaysTheReviewIsSkipped(): void
     {
-        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
 
         $subscriber = $this->createSubscriber($this->provide($request), new EventDispatcher(), isBypassingReview: true);
         $subscriber->onPublish(new TransitionEvent($this->createDimensionContent(), new Marking()));
@@ -114,7 +114,7 @@ class WorkflowTransitionRequestPublishTransitionSubscriberTest extends TestCase
 
     public function testOnPublishPublishesTheRequestWhenTheCheckerSaysTheReviewIsNotSkipped(): void
     {
-        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
 
         $subscriber = $this->createSubscriber($this->provide($request), new EventDispatcher(), isBypassingReview: false);
         $subscriber->onPublish(new TransitionEvent($this->createDimensionContent(), new Marking()));

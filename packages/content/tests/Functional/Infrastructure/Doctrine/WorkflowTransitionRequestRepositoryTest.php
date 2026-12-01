@@ -23,6 +23,7 @@ use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionReques
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecision;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
 
 class WorkflowTransitionRequestRepositoryTest extends SuluTestCase
@@ -40,13 +41,13 @@ class WorkflowTransitionRequestRepositoryTest extends SuluTestCase
 
     public function testSettleDecisionCountsOnlyTheChecksOfItsOwnRequest(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('first');
         $request->addValidatorDecision('second');
         $request->addValidatorDecision('third');
         $request->addApproval($this->createRequestCreator('repository-reviewer'));
 
-        $otherRequest = new WorkflowTransitionRequest('pages', 'res-2', 'en', 'default');
+        $otherRequest = new WorkflowTransitionRequest('pages', 'res-2', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $otherRequest->addValidatorDecision('first');
 
         $this->repository->add($request);
@@ -74,7 +75,7 @@ class WorkflowTransitionRequestRepositoryTest extends SuluTestCase
 
     public function testSettleDecisionOfAnAlreadySettledCheckReturnsNull(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('first');
 
         $this->repository->add($request);
@@ -92,7 +93,7 @@ class WorkflowTransitionRequestRepositoryTest extends SuluTestCase
     public function testSettleDecisionOfAClosedRequestWritesNothing(): void
     {
         foreach (['cancel', 'publish'] as $closing) {
-            $request = new WorkflowTransitionRequest('pages', 'res-' . $closing, 'en', 'default');
+            $request = new WorkflowTransitionRequest('pages', 'res-' . $closing, 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
             $request->addValidatorDecision('first');
             $this->repository->add($request);
             static::getEntityManager()->flush();
@@ -121,7 +122,7 @@ class WorkflowTransitionRequestRepositoryTest extends SuluTestCase
 
     public function testSettleDecisionWaitsForTheLockOnTheRequest(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('first');
         $request->addValidatorDecision('second');
 
@@ -156,6 +157,99 @@ class WorkflowTransitionRequestRepositoryTest extends SuluTestCase
                 $this->repository->settleDecision($this->decision($request, 'first'), WorkflowTransitionRequestDecisionStatusEnum::APPROVED, []);
             } finally {
                 $connection->executeStatement($resetTimeout);
+            }
+        } finally {
+            $this->release($otherWorker);
+        }
+    }
+
+    public function testModifyLockedShowsWhatAnotherWriterCommittedSinceTheRequestWasLoaded(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $this->repository->add($request);
+        static::getEntityManager()->flush();
+
+        $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+        static::getEntityManager()->getConnection()->executeStatement(
+            \sprintf('UPDATE %s SET place = :place, active_key = NULL WHERE id = :id', $tableName),
+            ['place' => WorkflowTransitionRequestPlaceEnum::CANCELLED->value, 'id' => $request->getId()],
+        );
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace(), 'The loaded entity is stale.');
+
+        $seen = null;
+        $this->repository->modifyLocked($request, static function(WorkflowTransitionRequest $locked) use (&$seen): void {
+            $seen = $locked->getPlace();
+        });
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CANCELLED, $seen);
+    }
+
+    public function testModifyLockedFlushesTheChangesAndLeavesNothingOpenOnFailure(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $this->repository->add($request);
+        static::getEntityManager()->flush();
+
+        $this->repository->modifyLocked($request, static function(WorkflowTransitionRequest $locked): void {
+            $locked->submit(['note' => 'x']);
+        });
+
+        $connection = static::getEntityManager()->getConnection();
+        $this->assertFalse($connection->isTransactionActive(), 'The lock is released.');
+        $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+        $this->assertSame(
+            WorkflowTransitionRequestPlaceEnum::OPEN->value,
+            $connection->fetchOne(\sprintf('SELECT place FROM %s WHERE id = :id', $tableName), ['id' => $request->getId()]),
+            'The write is committed without a flush by the caller.',
+        );
+
+        try {
+            $this->repository->modifyLocked($request, static function(): void {
+                throw new \RuntimeException('refused');
+            });
+            $this->fail('The exception must reach the caller.');
+        } catch (\RuntimeException) {
+            $this->assertFalse($connection->isTransactionActive());
+        }
+    }
+
+    public function testModifyLockedWaitsForTheLockOnTheRequest(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $this->repository->add($request);
+        static::getEntityManager()->flush();
+
+        $connection = static::getEntityManager()->getConnection();
+        $platform = $connection->getDatabasePlatform();
+        if ($platform instanceof AbstractMySQLPlatform) {
+            $setTimeout = 'SET SESSION innodb_lock_wait_timeout = 1';
+            $resetTimeout = 'SET SESSION innodb_lock_wait_timeout = DEFAULT';
+        } elseif ($platform instanceof PostgreSQLPlatform) {
+            $setTimeout = "SET lock_timeout = '1s'";
+            $resetTimeout = 'RESET lock_timeout';
+        } else {
+            $this->markTestSkipped('The row lock is only observable on MySQL, MariaDB and PostgreSQL.');
+        }
+
+        $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+        $params = $connection->getParams();
+        unset($params['url']);
+        $otherWorker = DriverManager::getConnection($params); // @phpstan-ignore argument.type
+        $otherWorker->beginTransaction();
+
+        try {
+            $otherWorker->fetchOne(\sprintf('SELECT id FROM %s WHERE id = :id FOR UPDATE', $tableName), ['id' => $request->getId()]);
+            $connection->executeStatement($setTimeout);
+
+            $called = false;
+            try {
+                $this->expectException(DriverException::class);
+                $this->repository->modifyLocked($request, static function() use (&$called): void {
+                    $called = true;
+                });
+            } finally {
+                $connection->executeStatement($resetTimeout);
+                $this->assertFalse($called, 'The closure must not run while another writer holds the row.');
             }
         } finally {
             $this->release($otherWorker);

@@ -191,6 +191,27 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
     }
 
     /**
+     * The activity drives the notification, so nobody is told before there is something to review.
+     */
+    public function testRequestForReviewIsLoggedWhenTheRequestIsSubmittedAndNotBefore(): void
+    {
+        $id = $this->createPage('review');
+
+        $requestId = $this->requestReview($id);
+
+        $this->assertSame([], $this->findActivities('workflow_transition.request_for_review'), 'A created request is no ask for a review.');
+
+        $this->submitRequest($requestId);
+
+        $activity = $this->findActivity('workflow_transition.request_for_review');
+        $this->assertSame('pages', $activity->getResourceKey());
+        $this->assertSame($id, $activity->getResourceId());
+        $this->assertSame('en', $activity->getResourceLocale());
+        $this->assertSame('Page In Review', $activity->getResourceTitle());
+        $this->assertSame(self::getTestUser()->getId(), $activity->getUser()?->getId());
+    }
+
+    /**
      * @param array<string, string> $body
      * @param array<string, string> $query
      */
@@ -307,25 +328,35 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
     private function createPageInReview(string $template): string
     {
         $id = $this->createPage($template);
+        $requestId = $this->requestReview($id);
+        $this->submitRequest($requestId);
 
+        return $id;
+    }
+
+    private function requestReview(string $id): string
+    {
         $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review', $id));
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         /** @var array{activeWorkflowTransitionRequest: array{id: string}} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
 
+        return $content['activeWorkflowTransitionRequest']['id'];
+    }
+
+    private function submitRequest(string $requestId): void
+    {
         // The checks and the reviewers only get to the request once it is handed over.
         $this->client->request(
             'POST',
-            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=finalize', $content['activeWorkflowTransitionRequest']['id']),
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=submit', $requestId),
             [],
             [],
             [],
             '{}',
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
-
-        return $id;
     }
 
     private function createPage(string $template = 'review'): string

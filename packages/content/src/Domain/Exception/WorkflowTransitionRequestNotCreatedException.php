@@ -28,7 +28,7 @@ class WorkflowTransitionRequestNotCreatedException extends \RuntimeException imp
         $this->place = $workflowTransitionRequest->getPlace()->value;
 
         parent::__construct(\sprintf(
-            'Workflow transition request "%s" cannot be finalized, it is "%s" and not "created".',
+            'Workflow transition request "%s" cannot be submitted, it is "%s" and not "created".',
             $this->workflowTransitionRequestId,
             $this->place,
         ));

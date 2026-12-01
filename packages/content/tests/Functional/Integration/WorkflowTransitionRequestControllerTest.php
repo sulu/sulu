@@ -18,6 +18,7 @@ use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleWorkflowTransitionRequestAction;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
@@ -473,7 +474,7 @@ class WorkflowTransitionRequestControllerTest extends SuluTestCase
 
     private function persistWorkflowTransitionRequest(string $resourceKey, string $resourceId, string $locale, ?User $creator = null): WorkflowTransitionRequest
     {
-        $workflowTransitionRequest = new WorkflowTransitionRequest($resourceKey, $resourceId, $locale, 'review');
+        $workflowTransitionRequest = new WorkflowTransitionRequest($resourceKey, $resourceId, $locale, 'review', WorkflowTransitionRequestPlaceEnum::OPEN);
         if (null !== $creator) {
             $workflowTransitionRequest->setCreator($creator);
         }

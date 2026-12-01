@@ -19,12 +19,12 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Content\Application\Message\FinalizeWorkflowTransitionRequestMessage;
-use Sulu\Content\Application\MessageHandler\FinalizeWorkflowTransitionRequestMessageHandler;
+use Sulu\Content\Application\Message\SubmitWorkflowTransitionRequestMessage;
+use Sulu\Content\Application\MessageHandler\SubmitWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\Security\WorkflowTransitionAdminAuthorizerInterface;
-use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizerInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestSubmitter;
 use Sulu\Content\Domain\Exception\MissingAuthenticatedUserException;
-use Sulu\Content\Domain\Exception\WorkflowTransitionRequestFinalizeNotAllowedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestSubmitNotAllowedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
@@ -32,12 +32,12 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
-#[CoversClass(FinalizeWorkflowTransitionRequestMessageHandler::class)]
-class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
+#[CoversClass(SubmitWorkflowTransitionRequestMessageHandler::class)]
+class SubmitWorkflowTransitionRequestMessageHandlerTest extends TestCase
 {
     use ProphecyTrait;
 
-    public function testInvokeFinalizesTheRequestOfItsCreator(): void
+    public function testInvokeSubmitsTheRequestOfItsCreator(): void
     {
         $creator = $this->createUser(1);
         $request = $this->createRequest($creator);
@@ -45,50 +45,50 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
         $authorizer = $this->prophesize(WorkflowTransitionAdminAuthorizerInterface::class);
         $authorizer->assertHasPermission('pages', 'res-1', 'en', PermissionTypes::EDIT)->shouldBeCalledOnce();
 
-        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class);
-        $finalizer->finalize($request, ['note' => 'hi'])->shouldBeCalledOnce();
+        $submitter = $this->prophesize(WorkflowTransitionRequestSubmitter::class);
+        $submitter->submit($request, ['note' => 'hi'])->shouldBeCalledOnce();
 
-        $handler = $this->createHandler($request, $authorizer->reveal(), $finalizer->reveal(), $creator);
+        $handler = $this->createHandler($request, $authorizer->reveal(), $submitter->reveal(), $creator);
 
-        $this->assertSame($request, $handler(new FinalizeWorkflowTransitionRequestMessage($request->getId(), ['note' => 'hi'])));
+        $this->assertSame($request, $handler(new SubmitWorkflowTransitionRequestMessage($request->getId(), ['note' => 'hi'])));
     }
 
     public function testInvokeRefusesAnotherUser(): void
     {
         $request = $this->createRequest($this->createUser(1));
 
-        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class);
-        $finalizer->finalize(Argument::cetera())->shouldNotBeCalled();
+        $submitter = $this->prophesize(WorkflowTransitionRequestSubmitter::class);
+        $submitter->submit(Argument::cetera())->shouldNotBeCalled();
 
         $handler = $this->createHandler(
             $request,
             $this->prophesize(WorkflowTransitionAdminAuthorizerInterface::class)->reveal(),
-            $finalizer->reveal(),
+            $submitter->reveal(),
             $this->createUser(2),
         );
 
-        $this->expectException(WorkflowTransitionRequestFinalizeNotAllowedException::class);
+        $this->expectException(WorkflowTransitionRequestSubmitNotAllowedException::class);
 
-        $handler(new FinalizeWorkflowTransitionRequestMessage($request->getId(), []));
+        $handler(new SubmitWorkflowTransitionRequestMessage($request->getId(), []));
     }
 
     public function testInvokeRefusesARequestWhoseCreatorIsGone(): void
     {
         $request = $this->createRequest(null);
 
-        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class);
-        $finalizer->finalize(Argument::cetera())->shouldNotBeCalled();
+        $submitter = $this->prophesize(WorkflowTransitionRequestSubmitter::class);
+        $submitter->submit(Argument::cetera())->shouldNotBeCalled();
 
         $handler = $this->createHandler(
             $request,
             $this->prophesize(WorkflowTransitionAdminAuthorizerInterface::class)->reveal(),
-            $finalizer->reveal(),
+            $submitter->reveal(),
             $this->createUser(1),
         );
 
-        $this->expectException(WorkflowTransitionRequestFinalizeNotAllowedException::class);
+        $this->expectException(WorkflowTransitionRequestSubmitNotAllowedException::class);
 
-        $handler(new FinalizeWorkflowTransitionRequestMessage($request->getId(), []));
+        $handler(new SubmitWorkflowTransitionRequestMessage($request->getId(), []));
     }
 
     public function testInvokeRefusesAUserWithoutTheEditPermission(): void
@@ -100,14 +100,14 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
         $authorizer->assertHasPermission('pages', 'res-1', 'en', PermissionTypes::EDIT)
             ->willThrow(new AccessDeniedException('no'));
 
-        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class);
-        $finalizer->finalize(Argument::cetera())->shouldNotBeCalled();
+        $submitter = $this->prophesize(WorkflowTransitionRequestSubmitter::class);
+        $submitter->submit(Argument::cetera())->shouldNotBeCalled();
 
-        $handler = $this->createHandler($request, $authorizer->reveal(), $finalizer->reveal(), $creator);
+        $handler = $this->createHandler($request, $authorizer->reveal(), $submitter->reveal(), $creator);
 
         $this->expectException(AccessDeniedException::class);
 
-        $handler(new FinalizeWorkflowTransitionRequestMessage($request->getId(), []));
+        $handler(new SubmitWorkflowTransitionRequestMessage($request->getId(), []));
     }
 
     public function testInvokeThrowsWithoutAnAuthenticatedUser(): void
@@ -120,24 +120,24 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
         $tokenStorage = $this->prophesize(TokenStorageInterface::class);
         $tokenStorage->getToken()->willReturn(null);
 
-        $handler = new FinalizeWorkflowTransitionRequestMessageHandler(
+        $handler = new SubmitWorkflowTransitionRequestMessageHandler(
             $repository->reveal(),
             $this->prophesize(WorkflowTransitionAdminAuthorizerInterface::class)->reveal(),
-            $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class)->reveal(),
+            $this->prophesize(WorkflowTransitionRequestSubmitter::class)->reveal(),
             $tokenStorage->reveal(),
         );
 
         $this->expectException(MissingAuthenticatedUserException::class);
 
-        $handler(new FinalizeWorkflowTransitionRequestMessage($request->getId(), []));
+        $handler(new SubmitWorkflowTransitionRequestMessage($request->getId(), []));
     }
 
     private function createHandler(
         WorkflowTransitionRequest $request,
         WorkflowTransitionAdminAuthorizerInterface $authorizer,
-        WorkflowTransitionRequestFinalizerInterface $finalizer,
+        WorkflowTransitionRequestSubmitter $submitter,
         UserInterface $currentUser,
-    ): FinalizeWorkflowTransitionRequestMessageHandler {
+    ): SubmitWorkflowTransitionRequestMessageHandler {
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
         $repository->getOneBy(['id' => $request->getId()])->willReturn($request);
 
@@ -146,10 +146,10 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
         $tokenStorage = $this->prophesize(TokenStorageInterface::class);
         $tokenStorage->getToken()->willReturn($token->reveal());
 
-        return new FinalizeWorkflowTransitionRequestMessageHandler(
+        return new SubmitWorkflowTransitionRequestMessageHandler(
             $repository->reveal(),
             $authorizer,
-            $finalizer,
+            $submitter,
             $tokenStorage->reveal(),
         );
     }

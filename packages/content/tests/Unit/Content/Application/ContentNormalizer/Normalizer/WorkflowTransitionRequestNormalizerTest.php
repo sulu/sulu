@@ -25,6 +25,7 @@ use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionR
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestViewFactoryInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionContent;
 
@@ -148,7 +149,7 @@ class WorkflowTransitionRequestNormalizerTest extends TestCase
 
     public function testEnhanceDelegatesActiveRequestToViewFactory(): void
     {
-        $workflowTransitionRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '7', 'en', 'default');
+        $workflowTransitionRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '7', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $workflowTransitionRequest->setCreator($this->prophesize(UserInterface::class)->reveal());
 
         $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);

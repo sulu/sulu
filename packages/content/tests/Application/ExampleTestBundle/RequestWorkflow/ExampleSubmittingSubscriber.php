@@ -13,21 +13,21 @@ declare(strict_types=1);
 
 namespace Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow;
 
-use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestFinalizingEvent;
+use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestSubmittingEvent;
 use Sulu\Content\Domain\Exception\InvalidWorkflowTransitionRequestDataException;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
-class ExampleFinalizingSubscriber implements EventSubscriberInterface
+class ExampleSubmittingSubscriber implements EventSubscriberInterface
 {
     public static function getSubscribedEvents(): array
     {
-        return [WorkflowTransitionRequestFinalizingEvent::class => 'onFinalizing'];
+        return [WorkflowTransitionRequestSubmittingEvent::class => 'onSubmitting'];
     }
 
-    public function onFinalizing(WorkflowTransitionRequestFinalizingEvent $event): void
+    public function onSubmitting(WorkflowTransitionRequestSubmittingEvent $event): void
     {
         if (true === ($event->getData()['reject'] ?? false)) {
-            throw new InvalidWorkflowTransitionRequestDataException([['key' => 'example.finalize_refused', 'parameters' => []]]);
+            throw new InvalidWorkflowTransitionRequestDataException([['key' => 'example.submit_refused', 'parameters' => []]]);
         }
     }
 }

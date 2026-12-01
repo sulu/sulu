@@ -17,7 +17,9 @@ use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterfa
 use Sulu\Bundle\ActivityBundle\Application\Dispatcher\DomainEventDispatcherInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestActionEvent;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
+use Sulu\Snippet\Domain\Event\SnippetWorkflowTransitionAppliedEvent;
 use Sulu\Snippet\Domain\Event\SnippetWorkflowTransitionRequestEvent;
 use Sulu\Snippet\Domain\Model\SnippetInterface;
 use Sulu\Snippet\Domain\Repository\SnippetRepositoryInterface;
@@ -69,6 +71,16 @@ class SnippetWorkflowTransitionRequestSubscriber implements EventSubscriberInter
             return;
         }
 
+        if (WorkflowTransitionRequestActionEvent::SUBMITTED === $event->getAction()) {
+            // The apply handler holds back the activity of the transition that created the request, so
+            // it is logged when the review is asked for. Search and cache listeners see it then as well.
+            $this->domainEventCollector->collect(
+                new SnippetWorkflowTransitionAppliedEvent($snippet, $this->resolveRequestTransition($snippet, $locale), $locale),
+            );
+
+            return;
+        }
+
         $domainEvent = new SnippetWorkflowTransitionRequestEvent($snippet, $event->getAction(), $locale, $event->getContext());
 
         // The verdicts were written outside the unit of work, so no flush follows that would store a
@@ -80,5 +92,23 @@ class SnippetWorkflowTransitionRequestSubscriber implements EventSubscriberInter
         }
 
         $this->domainEventCollector->collect($domainEvent);
+    }
+
+    /**
+     * The request does not store which transition created it. The place of the content tells: it is
+     * still in review, because a reject or a cancel would have cancelled a created request.
+     */
+    private function resolveRequestTransition(SnippetInterface $snippet, string $locale): string
+    {
+        foreach ($snippet->getDimensionContents() as $dimensionContent) {
+            if (DimensionContentInterface::STAGE_DRAFT === $dimensionContent->getStage()
+                && $locale === $dimensionContent->getLocale()
+                && WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT === $dimensionContent->getWorkflowPlace()
+            ) {
+                return WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT;
+            }
+        }
+
+        return WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW;
     }
 }

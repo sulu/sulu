@@ -59,12 +59,18 @@ final class ApplyWorkflowTransitionArticleMessageHandler
             $message->getTransitionName(),
         );
 
-        $this->domainEventCollector->collect(new ArticleWorkflowTransitionAppliedEvent(
-            $article,
-            $message->getTransitionName(),
-            $locale,
-            $workflowTransitionRequest,
-        ));
+        // A request for review is logged when the requester submits it, not while the request is only created.
+        if (!\in_array($message->getTransitionName(), [
+            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW,
+            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
+        ], true)) {
+            $this->domainEventCollector->collect(new ArticleWorkflowTransitionAppliedEvent(
+                $article,
+                $message->getTransitionName(),
+                $locale,
+                $workflowTransitionRequest,
+            ));
+        }
 
         return $article;
     }

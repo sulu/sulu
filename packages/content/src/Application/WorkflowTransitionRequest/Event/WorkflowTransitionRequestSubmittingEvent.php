@@ -22,10 +22,8 @@ use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionReques
  *
  * A listener refuses the data by throwing {@see InvalidWorkflowTransitionRequestDataException}. The request
  * stays created then, so the requester can correct the form and send it again.
- *
- * @experimental This is an experimental feature and may change in future releases.
  */
-final class WorkflowTransitionRequestFinalizingEvent
+final class WorkflowTransitionRequestSubmittingEvent
 {
     /**
      * @param array<string, mixed> $data

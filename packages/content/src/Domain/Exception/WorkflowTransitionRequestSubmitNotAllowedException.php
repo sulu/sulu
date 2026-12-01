@@ -21,7 +21,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * An `AccessDeniedException` like the cancel one, so it is reported as every other refused permission
  * while keeping its own translated message.
  */
-final class WorkflowTransitionRequestFinalizeNotAllowedException extends AccessDeniedException implements TranslationErrorMessageExceptionInterface
+final class WorkflowTransitionRequestSubmitNotAllowedException extends AccessDeniedException implements TranslationErrorMessageExceptionInterface
 {
     private readonly string $workflowTransitionRequestId;
 
@@ -30,14 +30,14 @@ final class WorkflowTransitionRequestFinalizeNotAllowedException extends AccessD
         $this->workflowTransitionRequestId = $workflowTransitionRequest->getId();
 
         parent::__construct(\sprintf(
-            'Workflow transition request "%s" can only be finalized by the user who created it.',
+            'Workflow transition request "%s" can only be submitted by the user who created it.',
             $this->workflowTransitionRequestId,
         ));
     }
 
     public function getMessageTranslationKey(): string
     {
-        return 'sulu_content.workflow_transition_request.finalize_not_allowed';
+        return 'sulu_content.workflow_transition_request.submit_not_allowed';
     }
 
     public function getMessageTranslationParameters(): array

@@ -212,7 +212,7 @@ class SnippetInReviewTest extends SuluTestCase
         return $version;
     }
 
-    public function testRequestForReviewCreatesARequestThatFinalizeHandsOver(): void
+    public function testRequestForReviewCreatesARequestThatTheSubmitActionOpens(): void
     {
         $id = $this->createSnippet();
 
@@ -231,13 +231,13 @@ class SnippetInReviewTest extends SuluTestCase
         $this->assertSame([], $request->getData());
         $this->assertSame([], $request->getDecisions());
 
-        $this->finalize($requestId, ['message' => 'Please check', 'tags' => ['a', 'b']]);
+        $this->submit($requestId, ['message' => 'Please check', 'tags' => ['a', 'b']]);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        /** @var array{place: string, data: array<string, mixed>} $finalized */
-        $finalized = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('open', $finalized['place']);
-        $this->assertEquals(['message' => 'Please check', 'tags' => ['a', 'b']], $finalized['data']);
+        /** @var array{place: string, data: array<string, mixed>} $submitted */
+        $submitted = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('open', $submitted['place']);
+        $this->assertEquals(['message' => 'Please check', 'tags' => ['a', 'b']], $submitted['data']);
 
         $request = $this->findRequest($requestId);
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $request->getPlace());
@@ -252,7 +252,7 @@ class SnippetInReviewTest extends SuluTestCase
         $this->assertArrayNotHasKey('workflowTransitionRequestData', $draft);
     }
 
-    public function testFinalizeIsRefusedForAnotherUser(): void
+    public function testSubmitIsRefusedForAnotherUser(): void
     {
         $this->createSnippetInReview();
         $requestId = $this->findActiveRequestId();
@@ -272,7 +272,7 @@ class SnippetInReviewTest extends SuluTestCase
 
         $limitedClient->request(
             'POST',
-            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=finalize', $requestId),
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=submit', $requestId),
             [],
             [],
             [],
@@ -283,15 +283,15 @@ class SnippetInReviewTest extends SuluTestCase
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
     }
 
-    public function testFinalizeIsRefusedWhenTheRequestIsAlreadyOpen(): void
+    public function testSubmitIsRefusedWhenTheRequestIsAlreadyOpen(): void
     {
         $this->createSnippetInReview();
         $requestId = $this->findActiveRequestId();
 
-        $this->finalize($requestId, ['message' => 'First']);
+        $this->submit($requestId, ['message' => 'First']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->finalize($requestId, ['message' => 'Second']);
+        $this->submit($requestId, ['message' => 'Second']);
         $this->assertHttpStatusCode(409, $this->client->getResponse());
         $this->assertSame(['message' => 'First'], $this->findRequest($requestId)->getData());
     }
@@ -327,11 +327,11 @@ class SnippetInReviewTest extends SuluTestCase
     /**
      * @param array<string, mixed> $data
      */
-    private function finalize(string $requestId, array $data): void
+    private function submit(string $requestId, array $data): void
     {
         $this->client->request(
             'POST',
-            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=finalize', $requestId),
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=submit', $requestId),
             [],
             [],
             [],

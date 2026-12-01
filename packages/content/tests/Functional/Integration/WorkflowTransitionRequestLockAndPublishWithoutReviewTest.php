@@ -82,7 +82,7 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
-        $this->finalizeActiveRequest($example);
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -129,7 +129,7 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
-        $this->finalizeActiveRequest($example);
+        $this->submitActiveRequest($example);
 
         $this->client->request(
             'PUT',
@@ -170,7 +170,7 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
-        $this->finalizeActiveRequest($example);
+        $this->submitActiveRequest($example);
 
         $this->client->request(
             'POST',
@@ -226,7 +226,7 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
-        $this->finalizeActiveRequest($example);
+        $this->submitActiveRequest($example);
 
         $this->client->request(
             'POST',
@@ -267,7 +267,7 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
-        $this->finalizeActiveRequest($example);
+        $this->submitActiveRequest($example);
 
         $this->client->request(
             'POST',
@@ -313,7 +313,7 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
-        $this->finalizeActiveRequest($example);
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -361,7 +361,7 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
-        $this->finalizeActiveRequest($example);
+        $this->submitActiveRequest($example);
 
         $this->renameTestUserTo('publish_pending_no_live');
         $this->client->setServerParameter('PHP_AUTH_USER', 'publish_pending_no_live');
@@ -397,7 +397,7 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
             WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
         );
         static::getEntityManager()->flush();
-        $this->finalizeActiveRequest($example);
+        $this->submitActiveRequest($example);
 
         $this->renameTestUserTo('bypass_no_live');
         $this->client->setServerParameter('PHP_AUTH_USER', 'bypass_no_live');

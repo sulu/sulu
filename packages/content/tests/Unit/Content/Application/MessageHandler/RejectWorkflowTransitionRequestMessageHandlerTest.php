@@ -159,7 +159,7 @@ class RejectWorkflowTransitionRequestMessageHandlerTest extends TestCase
 
     private function createRequest(): WorkflowTransitionRequest
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->setCreator($this->createUser(1));
 
         return $request;

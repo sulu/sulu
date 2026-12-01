@@ -362,6 +362,6 @@ final class ValidateWorkflowTransitionRequestMessageHandlerTest extends TestCase
 
     private function createRequest(): WorkflowTransitionRequest
     {
-        return new WorkflowTransitionRequest('pages', 'resource-1', 'en', 'default');
+        return new WorkflowTransitionRequest('pages', 'resource-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
     }
 }

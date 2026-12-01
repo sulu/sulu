@@ -51,7 +51,6 @@ final class WorkflowTransitionRequestViewFactory implements WorkflowTransitionRe
             'resourceId' => $request->getResourceId(),
             'locale' => $request->getLocale(),
             'status' => $this->statusResolver->resolve($request)->value,
-            // `created` marks a request that waits for the requester's form data and cannot be reviewed yet.
             'place' => $request->getPlace()->value,
             // The admin gates its buttons on these, so the rules live on the server alone.
             'permissions' => $this->authorizer->getPermissions(
@@ -98,6 +97,11 @@ final class WorkflowTransitionRequestViewFactory implements WorkflowTransitionRe
      */
     private function buildStatusMessage(WorkflowTransitionRequest $request): array
     {
+        // A created request has no data yet, which the actions of a bundle may need to answer.
+        if (!$request->isReviewable()) {
+            return [];
+        }
+
         foreach ($this->actionRegistry->all() as $action) {
             $statusMessage = $action->getStatusMessage($request);
             if (null !== $statusMessage) {

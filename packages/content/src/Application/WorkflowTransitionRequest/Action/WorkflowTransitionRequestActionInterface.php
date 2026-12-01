@@ -33,7 +33,7 @@ interface WorkflowTransitionRequestActionInterface
 {
     /**
      * Unique name that identifies the action in the admin API. Static because the registry indexes
-     * the services by it and stays lazy. The keys `approve`, `reject`, `retry`, `cancel`, `publish` and `finalize`
+     * the services by it and stays lazy. The keys `approve`, `reject`, `retry`, `cancel`, `publish` and `submit`
      * belong to the core and are refused.
      */
     public static function getKey(): string;

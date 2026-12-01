@@ -58,7 +58,7 @@ class WorkflowTransitionRequest implements AuditableInterface
         private readonly string $resourceId,
         private readonly string $locale,
         string $workflowName,
-        WorkflowTransitionRequestPlaceEnum $place = WorkflowTransitionRequestPlaceEnum::OPEN,
+        WorkflowTransitionRequestPlaceEnum $place = WorkflowTransitionRequestPlaceEnum::CREATED,
     ) {
         $this->place = $place;
         $this->id = Uuid::v7()->toRfc4122();
@@ -130,7 +130,7 @@ class WorkflowTransitionRequest implements AuditableInterface
      * each other's verdict. Both thresholds come from the workflow config rather than from the row,
      * so raising or lowering them applies to open requests as well.
      *
-     * The set of validators does not: the rows are written when the request is created, so a
+     * The set of validators does not: the rows are written when the request is submitted, so a
      * validator added to the config afterwards is not checked for requests that are already open.
      * Reading it live instead would leave them waiting on a row nothing can ever settle.
      *
@@ -280,7 +280,7 @@ class WorkflowTransitionRequest implements AuditableInterface
     /**
      * @param array<string, mixed> $data
      */
-    public function finalize(array $data): void
+    public function submit(array $data): void
     {
         if (WorkflowTransitionRequestPlaceEnum::CREATED !== $this->place) {
             throw new WorkflowTransitionRequestNotCreatedException($this);

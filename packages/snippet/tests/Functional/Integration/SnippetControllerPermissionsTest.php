@@ -153,7 +153,7 @@ class SnippetControllerPermissionsTest extends SuluTestCase
             'locale' => 'en',
             'active' => true,
         ]);
-        $request->finalize([]);
+        $request->submit([]);
         $request->addApproval($this->createReviewer(), WorkflowTransitionRequestDecisionMessage::text('looks good'));
         self::getEntityManager()->flush();
 

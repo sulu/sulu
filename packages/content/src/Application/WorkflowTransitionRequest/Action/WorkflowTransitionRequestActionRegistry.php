@@ -26,7 +26,7 @@ final class WorkflowTransitionRequestActionRegistry implements WorkflowTransitio
      * An action of a bundle under one of these keys would never be reached, and the compiler pass
      * {@see \Sulu\Content\Infrastructure\Symfony\HttpKernel\Compiler\ValidateRequestWorkflowsPass} refuses it.
      */
-    public const RESERVED_KEYS = ['approve', 'reject', 'retry', 'cancel', 'publish', 'finalize'];
+    public const RESERVED_KEYS = ['approve', 'reject', 'retry', 'cancel', 'publish', 'submit'];
 
     /**
      * @param ServiceLocator<WorkflowTransitionRequestActionInterface> $actions

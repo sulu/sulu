@@ -40,7 +40,7 @@ class RetryWorkflowTransitionRequestValidationMessageHandlerTest extends TestCas
 
     public function testInvokeDispatchesTheRetriedEventAndTheValidation(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('seo_required');
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
@@ -78,7 +78,7 @@ class RetryWorkflowTransitionRequestValidationMessageHandlerTest extends TestCas
 
     public function testInvokeDispatchesNothingForAnUnknownValidator(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('seo_required');
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
@@ -102,7 +102,7 @@ class RetryWorkflowTransitionRequestValidationMessageHandlerTest extends TestCas
 
     public function testInvokeDispatchesNothingForAClosedRequest(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->cancel();
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
@@ -151,7 +151,7 @@ class RetryWorkflowTransitionRequestValidationMessageHandlerTest extends TestCas
 
     public function testInvokeRefusesAUserWithoutTheEditPermission(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('seo_required');
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
         $repository->getOneBy(['id' => $request->getId()])->willReturn($request);

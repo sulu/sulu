@@ -25,6 +25,7 @@ use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionReques
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionMessage;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -36,7 +37,7 @@ class ValidateWorkflowTransitionRequestFailureListenerTest extends TestCase
 
     public function testRejectsOnlyTheNamedValidatorAndDispatchesValidatedWithTheCountsFromTheDatabase(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('answered');
         $request->addValidatorDecision('first');
         $request->addValidatorDecision('second');
@@ -69,7 +70,7 @@ class ValidateWorkflowTransitionRequestFailureListenerTest extends TestCase
 
     public function testDispatchesNothingWhenTheValidatorAnsweredInTheMeantime(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('first');
         $request->getValidatorDecision('first')?->settle(WorkflowTransitionRequestDecisionStatusEnum::APPROVED, [], new \DateTimeImmutable());
 
@@ -90,7 +91,7 @@ class ValidateWorkflowTransitionRequestFailureListenerTest extends TestCase
 
     public function testDispatchesNothingWhenAnotherWriterClaimedTheRow(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('first');
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
@@ -111,7 +112,7 @@ class ValidateWorkflowTransitionRequestFailureListenerTest extends TestCase
 
     public function testDispatchesNothingWhileAnotherCheckIsStillPending(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('first');
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
@@ -132,7 +133,7 @@ class ValidateWorkflowTransitionRequestFailureListenerTest extends TestCase
 
     public function testDoesNothingWhenTheMessageWillBeRetried(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('first');
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);

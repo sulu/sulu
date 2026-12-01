@@ -104,7 +104,7 @@ class WorkflowTransitionRequestTransitionSubscriberTest extends TestCase
         $tokenStorage = $this->prophesize(TokenStorageInterface::class);
         $tokenStorage->getToken()->willReturn($token->reveal());
 
-        // Validators are configured, but they only get their rows and messages when the request is finalized.
+        // Validators are configured, but they only get their rows and messages when the request is submitted.
         $validator = $this->prophesize(RequestWorkflowValidatorInterface::class)->reveal();
         $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
         $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [

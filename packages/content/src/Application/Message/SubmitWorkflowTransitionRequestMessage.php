@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Sulu\Content\Application\Message;
 
-final class FinalizeWorkflowTransitionRequestMessage
+final class SubmitWorkflowTransitionRequestMessage
 {
     /**
      * @param array<string, mixed> $data what the requester filled into the request form

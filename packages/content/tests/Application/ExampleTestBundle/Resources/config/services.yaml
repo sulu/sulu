@@ -153,8 +153,8 @@ services:
         class: Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleWorkflowTransitionRequestAction
         autoconfigure: true
 
-    example_test.workflow_transition_request_finalizing_subscriber:
-        class: Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleFinalizingSubscriber
+    example_test.workflow_transition_request_submitting_subscriber:
+        class: Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleSubmittingSubscriber
         tags:
             - { name: 'kernel.event_subscriber' }
 

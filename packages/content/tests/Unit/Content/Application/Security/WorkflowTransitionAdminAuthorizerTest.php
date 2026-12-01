@@ -38,8 +38,10 @@ use Sulu\Content\Domain\Exception\UnresolvableSecurityContextException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestCancelNotAllowedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionMessage;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
+use Sulu\Content\Tests\Unit\Content\Application\WorkflowTransitionRequest\Action\DataDependentWorkflowTransitionRequestAction;
 use Sulu\Content\Tests\Unit\Content\Application\WorkflowTransitionRequest\Action\StubWorkflowTransitionRequestAction;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -77,7 +79,7 @@ class WorkflowTransitionAdminAuthorizerTest extends TestCase
     {
         $authorizer = $this->createAuthorizer(
             $this->securityChecker(live: false, edit: true),
-            $this->activeRequest(new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default')),
+            $this->activeRequest(new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN)),
         );
 
         $this->expectException(AccessDeniedException::class);
@@ -197,6 +199,21 @@ class WorkflowTransitionAdminAuthorizerTest extends TestCase
         )->getPermissions(Example::RESOURCE_KEY, '1', 'en');
 
         $this->assertSame(['cancel' => true, 'publish' => false, 'retry' => true, 'review' => true], $permissions);
+    }
+
+    public function testAnActionIsNotAskedToReplacePublishForACreatedRequest(): void
+    {
+        $created = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $securityChecker = $this->securityChecker(live: true, edit: true);
+        $securityChecker->hasPermission(Argument::any(), PermissionTypes::REVIEW)->willReturn(true);
+        $authorizer = $this->createAuthorizer(
+            $securityChecker,
+            $this->activeRequest($created),
+            [new DataDependentWorkflowTransitionRequestAction()],
+        );
+
+        $authorizer->assertCanPublish(Example::RESOURCE_KEY, '1', 'en');
+        $this->assertTrue($authorizer->getPermissions(Example::RESOURCE_KEY, '1', 'en')['publish']);
     }
 
     public function testCanPublishWithTheLivePermissionWhenNoActionTakesTheRequestOver(): void
@@ -422,7 +439,7 @@ class WorkflowTransitionAdminAuthorizerTest extends TestCase
 
     private function approvedRequest(): WorkflowTransitionRequest
     {
-        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $reviewer = $this->prophesize(UserInterface::class);
         $reviewer->getId()->willReturn(2);
         $request->addApproval($reviewer->reveal(), WorkflowTransitionRequestDecisionMessage::text('looks good'));
@@ -444,7 +461,7 @@ class WorkflowTransitionAdminAuthorizerTest extends TestCase
 
     private function openRequest(): WorkflowTransitionRequest
     {
-        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->setCreator($this->prophesize(UserInterface::class)->reveal());
 
         return $request;

@@ -16,16 +16,17 @@ namespace Sulu\Content\Domain\Exception;
 use Sulu\Component\Rest\Exception\TranslationErrorMessagesExceptionInterface;
 
 /**
- * For a listener of `WorkflowTransitionRequestFinalizingEvent` to refuse the data of the request form.
+ * For a listener of `WorkflowTransitionRequestSubmittingEvent` to refuse the data of the request form.
  * The caller answers with 400 and the translated messages.
- *
- * @experimental This is an experimental feature and may change in future releases.
  */
 class InvalidWorkflowTransitionRequestDataException extends \RuntimeException implements TranslationErrorMessagesExceptionInterface
 {
     public const EXCEPTION_CODE_INVALID_DATA = 1109;
 
     /**
+     * Each message is an array with a translation key and its parameters, for example
+     * `[['key' => 'my_bundle.publish_at_required', 'parameters' => []]]`. A plain list of keys is not accepted.
+     *
      * @param list<array{key: string, parameters: array<string, float|int|string>}> $messages translation keys the admin shows the requester
      */
     public function __construct(

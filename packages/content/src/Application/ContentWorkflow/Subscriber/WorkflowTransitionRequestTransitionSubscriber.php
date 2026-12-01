@@ -70,8 +70,7 @@ class WorkflowTransitionRequestTransitionSubscriber implements EventSubscriberIn
             throw new DuplicateActiveWorkflowTransitionRequestException($resourceKey, $resourceId, $locale);
         }
 
-        // Created and not yet open: the requester still has to fill in the form. The data, the check
-        // rows and the validator messages follow when the request is finalized.
+        // The data, the check rows and the validator messages follow when the request is submitted.
         $workflowTransitionRequest = new WorkflowTransitionRequest(
             $resourceKey,
             $resourceId,

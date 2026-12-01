@@ -22,6 +22,7 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
@@ -70,7 +71,7 @@ class WorkflowTransitionRequestWorkflowTest extends SuluTestCase
     {
         $example = $this->createExampleAtDraft();
 
-        $activeRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, (string) $example->getId(), 'en', 'default');
+        $activeRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, (string) $example->getId(), 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $this->workflowTransitionRequestRepository->add($activeRequest);
         static::getEntityManager()->flush();
 
