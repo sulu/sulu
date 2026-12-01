@@ -22,7 +22,7 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Content\Application\Message\FinalizeWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\MessageHandler\FinalizeWorkflowTransitionRequestMessageHandler;
 use Sulu\Content\Application\Security\WorkflowTransitionAdminAuthorizerInterface;
-use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizer;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizerInterface;
 use Sulu\Content\Domain\Exception\MissingAuthenticatedUserException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestFinalizeNotAllowedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
@@ -45,7 +45,7 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
         $authorizer = $this->prophesize(WorkflowTransitionAdminAuthorizerInterface::class);
         $authorizer->assertHasPermission('pages', 'res-1', 'en', PermissionTypes::EDIT)->shouldBeCalledOnce();
 
-        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizer::class);
+        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class);
         $finalizer->finalize($request, ['note' => 'hi'])->shouldBeCalledOnce();
 
         $handler = $this->createHandler($request, $authorizer->reveal(), $finalizer->reveal(), $creator);
@@ -57,7 +57,7 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
     {
         $request = $this->createRequest($this->createUser(1));
 
-        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizer::class);
+        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class);
         $finalizer->finalize(Argument::cetera())->shouldNotBeCalled();
 
         $handler = $this->createHandler(
@@ -76,7 +76,7 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
     {
         $request = $this->createRequest(null);
 
-        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizer::class);
+        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class);
         $finalizer->finalize(Argument::cetera())->shouldNotBeCalled();
 
         $handler = $this->createHandler(
@@ -100,7 +100,7 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
         $authorizer->assertHasPermission('pages', 'res-1', 'en', PermissionTypes::EDIT)
             ->willThrow(new AccessDeniedException('no'));
 
-        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizer::class);
+        $finalizer = $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class);
         $finalizer->finalize(Argument::cetera())->shouldNotBeCalled();
 
         $handler = $this->createHandler($request, $authorizer->reveal(), $finalizer->reveal(), $creator);
@@ -123,7 +123,7 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
         $handler = new FinalizeWorkflowTransitionRequestMessageHandler(
             $repository->reveal(),
             $this->prophesize(WorkflowTransitionAdminAuthorizerInterface::class)->reveal(),
-            $this->prophesize(WorkflowTransitionRequestFinalizer::class)->reveal(),
+            $this->prophesize(WorkflowTransitionRequestFinalizerInterface::class)->reveal(),
             $tokenStorage->reveal(),
         );
 
@@ -135,7 +135,7 @@ class FinalizeWorkflowTransitionRequestMessageHandlerTest extends TestCase
     private function createHandler(
         WorkflowTransitionRequest $request,
         WorkflowTransitionAdminAuthorizerInterface $authorizer,
-        WorkflowTransitionRequestFinalizer $finalizer,
+        WorkflowTransitionRequestFinalizerInterface $finalizer,
         UserInterface $currentUser,
     ): FinalizeWorkflowTransitionRequestMessageHandler {
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);

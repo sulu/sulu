@@ -17,7 +17,7 @@ use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Content\Application\Message\FinalizeWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\Security\WorkflowTransitionAdminAuthorizerInterface;
-use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizer;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizerInterface;
 use Sulu\Content\Domain\Exception\MissingAuthenticatedUserException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestFinalizeNotAllowedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
@@ -32,7 +32,7 @@ final class FinalizeWorkflowTransitionRequestMessageHandler
     public function __construct(
         private readonly WorkflowTransitionRequestRepositoryInterface $workflowTransitionRequestRepository,
         private readonly WorkflowTransitionAdminAuthorizerInterface $workflowTransitionAdminAuthorizer,
-        private readonly WorkflowTransitionRequestFinalizer $finalizer,
+        private readonly WorkflowTransitionRequestFinalizerInterface $finalizer,
         private readonly ?TokenStorageInterface $tokenStorage = null,
     ) {
     }

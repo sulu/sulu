@@ -16,7 +16,6 @@ namespace Sulu\Content\Application\WorkflowTransitionRequest;
 use Sulu\Content\Application\Message\ValidateWorkflowTransitionRequestMessage;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflowRegistryInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestFinalizingEvent;
-use Sulu\Content\Domain\Exception\InvalidWorkflowTransitionRequestDataException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
@@ -26,14 +25,11 @@ use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
- * Hands a created request over: listeners check the data, then the request opens and its validators run.
- * Who may do this is decided by the caller.
- *
  * @final
  *
- * @internal this class is internal and should not be extended from or used in another context
+ * @internal use {@see WorkflowTransitionRequestFinalizerInterface} instead
  */
-class WorkflowTransitionRequestFinalizer
+class WorkflowTransitionRequestFinalizer implements WorkflowTransitionRequestFinalizerInterface
 {
     public function __construct(
         private readonly RequestWorkflowRegistryInterface $requestWorkflowRegistry,
@@ -42,12 +38,6 @@ class WorkflowTransitionRequestFinalizer
     ) {
     }
 
-    /**
-     * @param array<string, mixed> $data
-     *
-     * @throws WorkflowTransitionRequestNotCreatedException when the request is not in the place created
-     * @throws InvalidWorkflowTransitionRequestDataException when a listener refuses the data
-     */
     public function finalize(WorkflowTransitionRequest $workflowTransitionRequest, array $data): void
     {
         // Checked before the listeners run, so they never see data of a request that cannot take it.

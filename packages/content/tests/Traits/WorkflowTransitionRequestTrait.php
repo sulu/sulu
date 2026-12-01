@@ -19,7 +19,7 @@ use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Content\Application\RequestWorkflow\WorkflowTransitionRequestStatusResolverInterface;
-use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizer;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestFinalizerInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
@@ -64,7 +64,7 @@ trait WorkflowTransitionRequestTrait
             'active' => true,
         ]);
 
-        /** @var WorkflowTransitionRequestFinalizer $finalizer */
+        /** @var WorkflowTransitionRequestFinalizerInterface $finalizer */
         $finalizer = static::getContainer()->get('sulu_content.workflow_transition_request_finalizer');
         $finalizer->finalize($request, $data);
         static::getEntityManager()->flush();
