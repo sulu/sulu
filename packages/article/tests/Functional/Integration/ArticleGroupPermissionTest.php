@@ -15,6 +15,7 @@ namespace Sulu\Article\Tests\Functional\Integration;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Sulu\Article\Domain\Model\ArticleInterface;
 use Sulu\Article\Infrastructure\Sulu\Admin\ArticleAdmin;
 use Sulu\Bundle\ContactBundle\Entity\Contact;
 use Sulu\Bundle\SecurityBundle\Entity\Permission;
@@ -22,6 +23,7 @@ use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
+use Sulu\Content\Application\Security\WorkflowTransitionRequestSecurityContextResolverInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
@@ -149,6 +151,18 @@ class ArticleGroupPermissionTest extends SuluTestCase
         $client = $this->request('editor', 'POST', '/admin/api/articles/' . $id . '?locale=en&action=publish');
 
         $this->assertHttpStatusCode(200, $client->getResponse());
+    }
+
+    public function testWorkflowTransitionRequestIsCheckedAgainstTheGroupContext(): void
+    {
+        $groupArticleId = $this->createArticle('blog');
+        $defaultArticleId = $this->createArticle('article', false, 'Default');
+
+        /** @var WorkflowTransitionRequestSecurityContextResolverInterface $resolver */
+        $resolver = self::getContainer()->get('sulu_content.workflow_transition_request_security_context_resolver');
+
+        $this->assertSame(self::GROUP, $resolver->resolve(ArticleInterface::RESOURCE_KEY, $groupArticleId, 'en')->getSecurityContext());
+        $this->assertSame(self::BASE, $resolver->resolve(ArticleInterface::RESOURCE_KEY, $defaultArticleId, 'en')->getSecurityContext());
     }
 
     #[DataProvider('provideLiveActions')]

@@ -11,44 +11,58 @@ declare(strict_types=1);
  * with this source code in the file LICENSE.
  */
 
-namespace Sulu\Article\Infrastructure\Sulu\Security;
+namespace Sulu\Content\Infrastructure\Sulu\Security;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sulu\Article\Domain\Model\ArticleDimensionContentInterface;
-use Sulu\Article\Domain\Model\ArticleInterface;
-use Sulu\Article\Infrastructure\Sulu\Admin\ArticleAdmin;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormGroup;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TypedFormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\GroupProviderInterface;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
+use Sulu\Component\Security\Authorization\SecurityCondition;
+use Sulu\Content\Application\Security\SecurityConditionProviderInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 
 /**
- * Falls back to `sulu.article.articles` for a single group or the default group, like the article admin.
+ * The security contexts of a resource whose templates belong to groups. A single group or the default
+ * group falls back to the base context, like the admin.
  *
  * @internal
  */
-final class ArticleSecurityContextResolver
+final class TemplateGroupSecurityContextResolver implements SecurityConditionProviderInterface
 {
+    /**
+     * @param class-string $dimensionContentClass
+     * @param string $resourceAssociation the association of the dimension content to its resource
+     */
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly GroupProviderInterface $groupProvider,
         private readonly MetadataProviderRegistry $metadataProviderRegistry,
+        private readonly string $dimensionContentClass,
+        private readonly string $resourceAssociation,
+        private readonly string $templateType,
+        private readonly string $securityContext,
     ) {
+    }
+
+    public function resolve(string $resourceId, string $locale): SecurityCondition
+    {
+        // one locale has one draft, and with it one template
+        return new SecurityCondition($this->resolveByContent($resourceId, [$locale])[0] ?? $this->securityContext, $locale);
     }
 
     public function resolveByTemplateKey(?string $templateKey): string
     {
-        return $this->resolveInGroups($this->groupProvider->getGroups(ArticleInterface::TEMPLATE_TYPE), $templateKey);
+        return $this->resolveInGroups($this->groupProvider->getGroups($this->templateType), $templateKey);
     }
 
     /**
-     * The template an article gets without a submitted one, which depends on the configured default type.
+     * The template an object gets without a submitted one, which depends on the configured default type.
      */
     public function resolveByDefaultType(string $locale): string
     {
         $metadata = $this->metadataProviderRegistry->getMetadataProvider('form')
-            ->getMetadata(ArticleInterface::TEMPLATE_TYPE, $locale, []);
+            ->getMetadata($this->templateType, $locale, []);
 
         return $this->resolveByTemplateKey($metadata instanceof TypedFormMetadata ? $metadata->getDefaultType() : null);
     }
@@ -58,29 +72,33 @@ final class ArticleSecurityContextResolver
      */
     public function resolveByGroup(FormGroup $group, array $groups): string
     {
-        return ArticleAdmin::getGroupSecurityContext($groups, $group);
+        if (1 === \count($groups) || GroupProviderInterface::DEFAULT_GROUP === $group->identifier) {
+            return $this->securityContext;
+        }
+
+        return \sprintf('%s_%s', $this->securityContext, $group->identifier);
     }
 
     /**
-     * The template is stored per locale, so an article can sit in more than one group.
+     * The template is stored per locale, so an object can sit in more than one group.
      *
      * @param list<string> $locales all locales if empty
      *
-     * @return list<string> no context if the article has no draft in these locales, the base one for a single group
+     * @return list<string> no context if there is no draft in these locales, the base one for a single group
      */
-    public function resolveByArticle(string $articleId, array $locales = []): array
+    public function resolveByContent(string $resourceId, array $locales = []): array
     {
-        return $this->resolveByDimensionContents($articleId, $locales, DimensionContentInterface::STAGE_DRAFT, DimensionContentInterface::CURRENT_VERSION);
+        return $this->resolveByDimensionContents($resourceId, $locales, DimensionContentInterface::STAGE_DRAFT, DimensionContentInterface::CURRENT_VERSION);
     }
 
     /**
-     * A version keeps the template it had when it was published, so restoring it can move the article to another group.
+     * A version keeps the template it had when it was published, so restoring it can move the object to another group.
      *
-     * @return list<string> no context if the article has no such version, the base one for a single group
+     * @return list<string> no context if there is no such version, the base one for a single group
      */
-    public function resolveByVersion(string $articleId, string $locale, int $version, string $stage = DimensionContentInterface::STAGE_DRAFT): array
+    public function resolveByVersion(string $resourceId, string $locale, int $version, string $stage = DimensionContentInterface::STAGE_DRAFT): array
     {
-        return $this->resolveByDimensionContents($articleId, [$locale], $stage, $version);
+        return $this->resolveByDimensionContents($resourceId, [$locale], $stage, $version);
     }
 
     /**
@@ -88,20 +106,20 @@ final class ArticleSecurityContextResolver
      *
      * @return list<string>
      */
-    private function resolveByDimensionContents(string $articleId, array $locales, string $stage, int $version): array
+    private function resolveByDimensionContents(string $resourceId, array $locales, string $stage, int $version): array
     {
-        $groups = $this->groupProvider->getGroups(ArticleInterface::TEMPLATE_TYPE);
+        $groups = $this->groupProvider->getGroups($this->templateType);
         if (\count($groups) <= 1) {
-            return [ArticleAdmin::SECURITY_CONTEXT];
+            return [$this->securityContext];
         }
 
-        $queryBuilder = $this->entityManager->getRepository(ArticleDimensionContentInterface::class)
+        $queryBuilder = $this->entityManager->getRepository($this->dimensionContentClass)
             ->createQueryBuilder('dimensionContent')
             ->select('DISTINCT dimensionContent.templateKey')
-            ->where('dimensionContent.article = :id')
+            ->where('dimensionContent.' . $this->resourceAssociation . ' = :id')
             ->andWhere('dimensionContent.stage = :stage')
             ->andWhere('dimensionContent.version = :version')
-            ->setParameter('id', $articleId)
+            ->setParameter('id', $resourceId)
             ->setParameter('stage', $stage)
             ->setParameter('version', $version);
 
@@ -133,6 +151,6 @@ final class ArticleSecurityContextResolver
             }
         }
 
-        return ArticleAdmin::SECURITY_CONTEXT;
+        return $this->securityContext;
     }
 }

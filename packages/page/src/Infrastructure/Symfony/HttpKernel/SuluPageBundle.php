@@ -82,6 +82,7 @@ use Sulu\Page\Infrastructure\Sulu\Search\Visitor\WebsitePageReindexTaxonomyEnhan
 use Sulu\Page\Infrastructure\Sulu\Search\WebsitePageIndexListener;
 use Sulu\Page\Infrastructure\Sulu\Search\WebsitePageReindexProvider;
 use Sulu\Page\Infrastructure\Sulu\Security\PageDescendantSecurityListener;
+use Sulu\Page\Infrastructure\Sulu\Security\PageSecurityConditionProvider;
 use Sulu\Page\Infrastructure\Sulu\Security\PageSecurityListener;
 use Sulu\Page\Infrastructure\Sulu\Sitemap\PagesSitemapProvider;
 use Sulu\Page\Infrastructure\Sulu\Trash\PageTrashItemHandler;
@@ -439,6 +440,14 @@ final class SuluPageBundle extends AbstractBundle
                 new Reference('sulu_security.security_checker'),
                 param('sulu_core.is_single_locale'),
             ])
+            ->tag('sulu.context', ['context' => 'admin']);
+
+        $services->set('sulu_page.security_condition_provider')
+            ->class(PageSecurityConditionProvider::class)
+            ->args([
+                new Reference('doctrine.orm.entity_manager'),
+            ])
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => 'pages'])
             ->tag('sulu.context', ['context' => 'admin']);
 
         // Preview service

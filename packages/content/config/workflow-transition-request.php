@@ -259,8 +259,8 @@ return static function(ContainerConfigurator $container) {
 
     $services->set('sulu_content.workflow_transition_request_security_context_resolver', WorkflowTransitionRequestSecurityContextResolver::class)
         ->args([
-            new Reference('doctrine.orm.entity_manager'),
             '%sulu_admin.resources%',
+            tagged_locator('sulu_content.security_condition_provider', 'resource_key'),
         ])
         ->tag('sulu.context', ['context' => 'admin']);
 

@@ -64,8 +64,6 @@ use Sulu\Article\Infrastructure\Sulu\Search\Visitor\WebsiteArticleReindexProvide
 use Sulu\Article\Infrastructure\Sulu\Search\Visitor\WebsiteArticleReindexTaxonomyEnhancer;
 use Sulu\Article\Infrastructure\Sulu\Search\WebsiteArticleIndexListener;
 use Sulu\Article\Infrastructure\Sulu\Search\WebsiteArticleReindexProvider;
-use Sulu\Article\Infrastructure\Sulu\Security\ArticleSecurityContextResolver;
-use Sulu\Article\Infrastructure\Sulu\Security\ArticleWorkflowTransitionRequestSecurityContextResolver;
 use Sulu\Article\Infrastructure\Sulu\Sitemap\ArticlesSitemapProvider;
 use Sulu\Article\Infrastructure\Sulu\Trash\ArticleTrashItemHandler;
 use Sulu\Article\Infrastructure\Symfony\HttpKernel\Compiler\ValidateDefaultMainWebspacePass;
@@ -75,6 +73,7 @@ use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStore;
 use Sulu\Bundle\PersistenceBundle\DependencyInjection\PersistenceExtensionTrait;
 use Sulu\Bundle\PersistenceBundle\PersistenceBundleTrait;
 use Sulu\Content\Infrastructure\Sulu\Preview\ContentObjectProvider;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupSecurityContextResolver;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -522,21 +521,17 @@ final class SuluArticleBundle extends AbstractBundle
             ->tag('kernel.event_listener', ['event' => ArticleTranslationCopiedEvent::class, 'method' => 'onArticleChanged']);
 
         $services->set('sulu_article.security_context_resolver')
-            ->class(ArticleSecurityContextResolver::class)
+            ->class(TemplateGroupSecurityContextResolver::class)
             ->args([
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_admin.metadata_group_provider'),
                 new Reference('sulu_admin.metadata_provider_registry'),
+                ArticleDimensionContentInterface::class,
+                'article',
+                ArticleInterface::TEMPLATE_TYPE,
+                ArticleAdmin::SECURITY_CONTEXT,
             ])
-            ->tag('sulu.context', ['context' => 'admin']);
-
-        $services->set('sulu_article.workflow_transition_request_security_context_resolver')
-            ->class(ArticleWorkflowTransitionRequestSecurityContextResolver::class)
-            ->decorate('sulu_content.workflow_transition_request_security_context_resolver')
-            ->args([
-                new Reference('.inner'),
-                new Reference('sulu_article.security_context_resolver'),
-            ])
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => ArticleInterface::RESOURCE_KEY])
             ->tag('sulu.context', ['context' => 'admin']);
 
         $services->set('sulu_article.admin_article_reindex_provider')

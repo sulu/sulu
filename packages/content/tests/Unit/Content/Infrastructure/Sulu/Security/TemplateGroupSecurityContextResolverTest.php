@@ -11,7 +11,7 @@ declare(strict_types=1);
  * with this source code in the file LICENSE.
  */
 
-namespace Sulu\Article\Tests\Unit\Infrastructure\Sulu\Security;
+namespace Sulu\Content\Tests\Unit\Content\Infrastructure\Sulu\Security;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -19,16 +19,16 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Container\ContainerInterface;
-use Sulu\Article\Domain\Model\ArticleInterface;
-use Sulu\Article\Infrastructure\Sulu\Security\ArticleSecurityContextResolver;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormGroup;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TypedFormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\GroupProviderInterface;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderInterface;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
+use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupSecurityContextResolver;
 
-#[CoversClass(ArticleSecurityContextResolver::class)]
-class ArticleSecurityContextResolverTest extends TestCase
+#[CoversClass(TemplateGroupSecurityContextResolver::class)]
+class TemplateGroupSecurityContextResolverTest extends TestCase
 {
     use ProphecyTrait;
 
@@ -39,9 +39,9 @@ class ArticleSecurityContextResolverTest extends TestCase
     public function testResolveByTemplateKey(array $groups, ?string $templateKey, string $expected): void
     {
         $groupProvider = $this->prophesize(GroupProviderInterface::class);
-        $groupProvider->getGroups(ArticleInterface::TEMPLATE_TYPE)->willReturn($groups);
+        $groupProvider->getGroups('article')->willReturn($groups);
 
-        $resolver = new ArticleSecurityContextResolver(
+        $resolver = $this->createResolver(
             $this->prophesize(EntityManagerInterface::class)->reveal(),
             $groupProvider->reveal(),
             new MetadataProviderRegistry($this->prophesize(ContainerInterface::class)->reveal()),
@@ -58,19 +58,19 @@ class ArticleSecurityContextResolverTest extends TestCase
             'blog' => new FormGroup('blog', 'Blog', ['blog']),
         ];
         $groupProvider = $this->prophesize(GroupProviderInterface::class);
-        $groupProvider->getGroups(ArticleInterface::TEMPLATE_TYPE)->willReturn($groups);
+        $groupProvider->getGroups('article')->willReturn($groups);
 
         $metadata = new TypedFormMetadata();
         if (null !== $defaultType) {
             $metadata->setDefaultType($defaultType);
         }
         $metadataProvider = $this->prophesize(MetadataProviderInterface::class);
-        $metadataProvider->getMetadata(ArticleInterface::TEMPLATE_TYPE, 'en', [])->willReturn($metadata);
+        $metadataProvider->getMetadata('article', 'en', [])->willReturn($metadata);
         $container = $this->prophesize(ContainerInterface::class);
         $container->has('form')->willReturn(true);
         $container->get('form')->willReturn($metadataProvider->reveal());
 
-        $resolver = new ArticleSecurityContextResolver(
+        $resolver = $this->createResolver(
             $this->prophesize(EntityManagerInterface::class)->reveal(),
             $groupProvider->reveal(),
             new MetadataProviderRegistry($container->reveal()),
@@ -89,22 +89,53 @@ class ArticleSecurityContextResolverTest extends TestCase
         yield 'no default type' => [null, 'sulu.article.articles'];
     }
 
-    public function testResolveByArticleOfASingleGroupDoesNotQuery(): void
+    public function testResolveByContentOfASingleGroupDoesNotQuery(): void
     {
         $groupProvider = $this->prophesize(GroupProviderInterface::class);
-        $groupProvider->getGroups(ArticleInterface::TEMPLATE_TYPE)
+        $groupProvider->getGroups('article')
             ->willReturn(['blog' => new FormGroup('blog', 'Blog', ['blog'])]);
         $entityManager = $this->prophesize(EntityManagerInterface::class);
         $entityManager->getRepository(\Prophecy\Argument::any())->shouldNotBeCalled();
 
-        $resolver = new ArticleSecurityContextResolver(
+        $resolver = $this->createResolver(
             $entityManager->reveal(),
             $groupProvider->reveal(),
             new MetadataProviderRegistry($this->prophesize(ContainerInterface::class)->reveal()),
         );
 
-        $this->assertSame(['sulu.article.articles'], $resolver->resolveByArticle('id', ['en']));
+        $this->assertSame(['sulu.article.articles'], $resolver->resolveByContent('id', ['en']));
         $this->assertSame(['sulu.article.articles'], $resolver->resolveByVersion('id', 'en', 1));
+    }
+
+    public function testResolveGivesTheBaseContextForASingleGroup(): void
+    {
+        $groupProvider = $this->prophesize(GroupProviderInterface::class);
+        $groupProvider->getGroups('article')->willReturn(['blog' => new FormGroup('blog', 'Blog', ['blog'])]);
+
+        $condition = $this->createResolver(
+            $this->prophesize(EntityManagerInterface::class)->reveal(),
+            $groupProvider->reveal(),
+            new MetadataProviderRegistry($this->prophesize(ContainerInterface::class)->reveal()),
+        )->resolve('id', 'de');
+
+        $this->assertSame('sulu.article.articles', $condition->getSecurityContext());
+        $this->assertSame('de', $condition->getLocale());
+    }
+
+    private function createResolver(
+        EntityManagerInterface $entityManager,
+        GroupProviderInterface $groupProvider,
+        MetadataProviderRegistry $metadataProviderRegistry,
+    ): TemplateGroupSecurityContextResolver {
+        return new TemplateGroupSecurityContextResolver(
+            $entityManager,
+            $groupProvider,
+            $metadataProviderRegistry,
+            DimensionContentInterface::class,
+            'article',
+            'article',
+            'sulu.article.articles',
+        );
     }
 
     /**
