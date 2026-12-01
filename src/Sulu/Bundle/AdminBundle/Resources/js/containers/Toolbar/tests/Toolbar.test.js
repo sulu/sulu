@@ -316,3 +316,22 @@ test('Remove last error if close button on snackbar is clicked', async() => {
 
     expect(toolbarStoreMock.errors).toHaveLength(0);
 });
+
+test('Do not render the back button in an overlay', () => {
+    toolbarStoreMock.getLocaleConfig.mockReturnValue(undefined);
+    toolbarStoreMock.getBackButtonConfig.mockReturnValue({});
+
+    renderToolbar({behaviour: 'overlay'});
+
+    expect(mockToolbarButtonProps).toEqual([]);
+});
+
+test('Do not render the snackbars in an overlay', () => {
+    toolbarStoreMock.getLocaleConfig.mockReturnValue(undefined);
+    toolbarStoreMock.getBackButtonConfig.mockReturnValue(undefined);
+    toolbarStoreMock.errors.push('Something went wrong');
+
+    renderToolbar({behaviour: 'overlay'});
+
+    expect(screen.queryByTestId('error-snackbar')).not.toBeInTheDocument();
+});
