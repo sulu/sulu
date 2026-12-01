@@ -14,7 +14,7 @@ const UPDATE_ROUTE_HOOK_PRIORITY = 1024;
 export default function withToolbar<P: ViewProps, C: Class<Component<P>>>(
     Component: C,
     toolbar: () => ToolbarConfig,
-    toolbarStoreKey: ?string
+    toolbarStoreKey: string = DEFAULT_STORE_KEY
 ): C {
     const WithToolbarComponent = class extends Component {
         static contextType = viewRendererContext;
@@ -23,7 +23,10 @@ export default function withToolbar<P: ViewProps, C: Class<Component<P>>>(
         withToolbarDisposer: ?() => void;
 
         get withToolbarStoreKey(): string {
-            return toolbarStoreKey || this.context.toolbarStoreKey || DEFAULT_STORE_KEY;
+            // the default store is the one of the page, so an overlay replaces it with its own one
+            return toolbarStoreKey === DEFAULT_STORE_KEY
+                ? this.context.toolbarStoreKey || DEFAULT_STORE_KEY
+                : toolbarStoreKey;
         }
 
         componentDidMount() {

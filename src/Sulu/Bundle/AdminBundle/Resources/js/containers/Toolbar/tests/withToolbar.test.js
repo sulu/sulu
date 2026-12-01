@@ -207,6 +207,22 @@ test('Prefer the passed toolbar store key over the one of the view renderer', ()
     expect(toolbarStorePool.setToolbarConfig).not.toHaveBeenCalledWith('overlay', expect.anything());
 });
 
+test('Use the toolbar store key of the view renderer if the default one is passed', () => {
+    const Component = class Component extends React.Component<*> {
+        render = jest.fn();
+    };
+
+    const ComponentWithToolbar = withToolbar(Component, () => ({items: []}), DEFAULT_STORE_KEY);
+
+    render(
+        <viewRendererContext.Provider value={{sidebarAvailable: false, toolbarStoreKey: 'overlay'}}>
+            <ComponentWithToolbar router={createRouter()} />
+        </viewRendererContext.Provider>
+    );
+
+    expect(toolbarStorePool.setToolbarConfig).toHaveBeenCalledWith('overlay', {items: []});
+});
+
 test('Use the default toolbar store key if neither the view renderer nor the caller passes one', () => {
     const Component = class Component extends React.Component<*> {
         render = jest.fn();
