@@ -309,5 +309,7 @@
     "sulu_admin.filter_attributes": "Attribute filtern...",
     "sulu_admin.hide_empty_attributes": "Leere Attribute ausblenden",
     "sulu_admin.text_part_language_marker": "Sprache: {language}",
-    "sulu_admin.template_group.default": "Standard"
+    "sulu_admin.template_group.default": "Standard",
+    "sulu_admin.applies_to_all_locales": "Gilt für alle Sprachen",
+    "sulu_admin.required_field": "Pflichtfeld"
 }

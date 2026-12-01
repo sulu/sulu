@@ -109,8 +109,44 @@ test('Render field with correct values for grid', () => {
 test('Render a required field with correct field type', () => {
     renderField({schema: {label: 'label1', required: true, type: 'text'}});
 
-    expect(screen.getByText('label1 *')).toBeInTheDocument();
+    expect(screen.getByText('label1')).toHaveTextContent('label1 *');
+    expect(screen.getByLabelText('sulu_admin.required_field')).toBeInTheDocument();
     expect(screen.getByTestId('field-type')).toHaveAttribute('type', 'text');
+});
+
+test('Mark a non multilingual field of a localized form as applying to all languages', () => {
+    const formInspector = new FormInspector(
+        new ResourceFormStore(new ResourceStore('snippets', 1, {locale: observable.box('en')}), 'snippets')
+    );
+    renderField({formInspector, schema: {label: 'label1', multilingual: false, type: 'text'}});
+
+    expect(screen.getByLabelText('sulu_admin.applies_to_all_locales')).toBeInTheDocument();
+});
+
+test('Do not mark a multilingual field of a localized form', () => {
+    const formInspector = new FormInspector(
+        new ResourceFormStore(new ResourceStore('snippets', 1, {locale: observable.box('en')}), 'snippets')
+    );
+    renderField({formInspector, schema: {label: 'label1', multilingual: true, type: 'text'}});
+
+    expect(screen.queryByLabelText('sulu_admin.applies_to_all_locales')).not.toBeInTheDocument();
+});
+
+test('Do not mark a non multilingual field of a form without locales', () => {
+    renderField({schema: {label: 'label1', multilingual: false, type: 'text'}});
+
+    expect(screen.queryByLabelText('sulu_admin.applies_to_all_locales')).not.toBeInTheDocument();
+});
+
+test('Grey out the marker of a non multilingual field while the form is locked', () => {
+    const formInspector = new FormInspector(
+        new ResourceFormStore(new ResourceStore('snippets', 1, {locale: observable.box('en')}), 'snippets')
+    );
+    // $FlowFixMe
+    formInspector.locked = true;
+    renderField({formInspector, schema: {label: 'label1', multilingual: false, type: 'text'}});
+
+    expect(screen.getByLabelText('sulu_admin.applies_to_all_locales').closest('.marker')).toHaveClass('disabled');
 });
 
 test('Render a field without a label', () => {

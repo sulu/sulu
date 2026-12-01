@@ -90,7 +90,7 @@ test('Should render a Dialog', async() => {
     expect(screen.getByTestId('backdrop')).toBeInTheDocument();
     expect(screen.getByText('sulu_admin.ghost_dialog_title')).toBeInTheDocument();
     expect(screen.getByText('sulu_admin.ghost_dialog_description')).toBeInTheDocument();
-    expect(await screen.findByText('Sprache wählen *')).toBeInTheDocument();
+    expect(await screen.findByText('Sprache wählen')).toHaveTextContent('Sprache wählen *');
     expect(screen.getByText('de')).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'sulu_admin.yes'})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'sulu_admin.no'})).toBeInTheDocument();
@@ -113,7 +113,7 @@ test('Should call onConfirm callback with chosen locale if user chooses to copy 
 
     render(<GhostDialog locales={['en', 'de']} onCancel={jest.fn()} onConfirm={confirmSpy} open={true} />);
 
-    expect(await screen.findByText('Sprache wählen *')).toBeInTheDocument();
+    expect(await screen.findByText('Sprache wählen')).toHaveTextContent('Sprache wählen *');
     await user.click(screen.getByLabelText('su-angle-down'));
     await user.click(screen.getByRole('button', {name: 'en'}));
     await user.click(screen.getByRole('button', {name: 'sulu_admin.yes'}));
@@ -139,7 +139,7 @@ test('Should call onConfirm callback with chosen locale if user chooses to copy 
     const confirmSpy = jest.fn();
     render(<GhostDialog locales={['en', 'de']} onCancel={jest.fn()} onConfirm={confirmSpy} open={true} />);
 
-    expect(await screen.findByText('Sprache wählen *')).toBeInTheDocument();
+    expect(await screen.findByText('Sprache wählen')).toHaveTextContent('Sprache wählen *');
     await user.type(screen.getByLabelText('Test'), 'Test 123');
     await user.click(screen.getByLabelText('su-angle-down'));
     await user.click(screen.getByRole('button', {name: 'en'}));
