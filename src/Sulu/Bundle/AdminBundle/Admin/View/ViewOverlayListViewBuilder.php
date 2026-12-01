@@ -76,6 +76,18 @@ class ViewOverlayListViewBuilder implements ViewOverlayListViewBuilderInterface
         return $this;
     }
 
+    public function addRouterAttributesToOverlayView(array $routerAttributesToOverlayView): ViewOverlayListViewBuilderInterface
+    {
+        $oldRouterAttributesToOverlayView = $this->view->getOption('routerAttributesToOverlayView');
+        $newRouterAttributesToOverlayView = $oldRouterAttributesToOverlayView
+            ? \array_merge($oldRouterAttributesToOverlayView, $routerAttributesToOverlayView)
+            : $routerAttributesToOverlayView;
+
+        $this->view->setOption('routerAttributesToOverlayView', $newRouterAttributesToOverlayView);
+
+        return $this;
+    }
+
     public function setTabTitle(string $tabTitle): ViewOverlayListViewBuilderInterface
     {
         $this->setTabTitleToView($this->view, $tabTitle);

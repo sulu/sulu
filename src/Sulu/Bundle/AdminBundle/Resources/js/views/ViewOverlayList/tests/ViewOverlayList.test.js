@@ -55,7 +55,7 @@ jest.mock('../../../utils/Translator', () => ({
     translate: jest.fn((key) => key),
 }));
 
-function renderViewOverlayList(options: Object) {
+function renderViewOverlayList(options: Object, attributes: Object = {}) {
     const route = new Route({
         name: 'test_list',
         options: {
@@ -70,7 +70,7 @@ function renderViewOverlayList(options: Object) {
 
     const router = new Router();
     router.route = route;
-    router.attributes = {};
+    router.attributes = attributes;
 
     render(<ViewOverlayList route={route} router={router} />);
 
@@ -120,6 +120,30 @@ test('Open the add view with the locale and the parent in a small overlay', asyn
         size: 'small',
         title: 'sulu_admin.create',
     }));
+});
+
+test('Pass the router attributes to the add and the edit view', async() => {
+    renderViewOverlayList(
+        {
+            addOverlayView: 'test_add',
+            editOverlayView: 'test_edit',
+            routerAttributesToOverlayView: {id: 'productId', '0': 'webspace'},
+        },
+        {id: 'product-id', locale: 'en', webspace: 'sulu_io'}
+    );
+
+    await userEvent.click(screen.getByText('add-item'));
+
+    expect(getViewOverlayProps().attributes).toEqual(
+        {locale: 'de', parentId: 'parent-id', productId: 'product-id', webspace: 'sulu_io'}
+    );
+
+    await userEvent.click(screen.getByText('close-overlay'));
+    await userEvent.click(screen.getByText('click-item'));
+
+    expect(getViewOverlayProps().attributes).toEqual(
+        {id: 'item-id', locale: 'de', productId: 'product-id', webspace: 'sulu_io'}
+    );
 });
 
 test('Reload the list when the overlay closes', async() => {
