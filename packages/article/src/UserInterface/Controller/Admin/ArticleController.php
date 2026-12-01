@@ -604,7 +604,8 @@ final class ArticleController implements SecuredControllerInterface
             ));
         }
 
-        // a selection field loads its items by id and drops every item the list does not return
+        // a selection field drops every item the list does not return, so filtering by permission here would remove
+        // hidden articles on save
         if ($request->query->has('ids')) {
             return;
         }

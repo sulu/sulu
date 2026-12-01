@@ -551,6 +551,89 @@ class PageControllerPermissionsTest extends SuluTestCase
         $this->assertHttpStatusCode(200, $limitedClient->getResponse());
     }
 
+    public function testCgetActionForIdsReturnsThePagesOfAllWebspaces(): void
+    {
+        self::purgeDatabase();
+
+        $this->createUserWithWebspacePermissions('viewuser', 64); // VIEW
+
+        self::ensureKernelShutdown();
+
+        $ids = [];
+        $homepages = ['sulu-io' => 'Visible homepage', 'blog' => 'Hidden homepage', 'sulu-segments-io' => 'English only homepage'];
+        foreach ($homepages as $webspaceKey => $title) {
+            $ids[$title] = $this->createPage([
+                'en' => [
+                    'live' => [
+                        'template' => 'default',
+                        'title' => $title,
+                        'url' => '/',
+                    ],
+                ],
+            ], $webspaceKey)->getUuid();
+        }
+
+        self::ensureKernelShutdown();
+
+        $client = $this->createClientForUser('viewuser');
+        $allIds = \implode(',', $ids);
+
+        // a selection field loads its selected items by id
+        foreach (['', '&webspace=blog'] as $query) {
+            $client->request('GET', '/admin/api/pages?locale=en&flat=true&ids=' . $allIds . $query);
+            $this->assertHttpStatusCode(200, $client->getResponse());
+            $this->assertContains('Hidden homepage', $this->getListedTitles($client), $query);
+        }
+
+        $client->request('GET', '/admin/api/pages?locale=de&flat=true&ids=' . $allIds);
+        $this->assertHttpStatusCode(200, $client->getResponse());
+        $titles = $this->getListedTitles($client);
+        \sort($titles);
+        $this->assertCount(2, $titles, 'a webspace without the locale stays excluded');
+
+        $client->request('GET', '/admin/api/pages?locale=en&flat=true&ids=');
+        $this->assertHttpStatusCode(200, $client->getResponse());
+        $this->assertSame([], $this->getListedTitles($client), 'no id must not mean every page');
+    }
+
+    public function testCgetActionForIdsReturnsNothingWithoutAnyWebspacePermission(): void
+    {
+        self::purgeDatabase();
+
+        $this->createUserWithWebspacePermissions('nobody', 0);
+
+        self::ensureKernelShutdown();
+
+        $homepage = $this->createPage([
+            'en' => [
+                'live' => [
+                    'template' => 'default',
+                    'title' => 'Homepage',
+                    'url' => '/',
+                ],
+            ],
+        ]);
+
+        self::ensureKernelShutdown();
+
+        $client = $this->createClientForUser('nobody');
+        $client->request('GET', '/admin/api/pages?locale=en&flat=true&ids=' . $homepage->getUuid());
+
+        $this->assertHttpStatusCode(200, $client->getResponse());
+        $this->assertSame([], $this->getListedTitles($client));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getListedTitles(KernelBrowser $client): array
+    {
+        /** @var array{_embedded: array{pages: list<array{title: string}>}} $content */
+        $content = \json_decode((string) $client->getResponse()->getContent(), true);
+
+        return \array_column($content['_embedded']['pages'], 'title');
+    }
+
     private function createUserWithWebspacePermissions(string $username, int $permissions): void
     {
         $entityManager = self::getEntityManager();

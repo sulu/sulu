@@ -2,8 +2,8 @@
 import ResourceRequester from '.';
 
 /**
- * Loads an item to show it as selected. Somebody may be allowed to list an item without being allowed to open it, so a
- * forbidden item is taken from the list.
+ * Loads an item to show it as selected. The multi selection reads its items from the list, while a single item is
+ * loaded by its own request, which may be refused although the list returns it, so the list is asked then.
  */
 export default function getSelectedItem(resourceKey: string, parameters: Object): Promise<Object> {
     return ResourceRequester.get(resourceKey, parameters).catch((error) => {

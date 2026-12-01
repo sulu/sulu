@@ -23,8 +23,9 @@ holding only `sulu.article.articles` therefore gets a `403` on the articles of a
 A role holding only `sulu.article.articles_<group>` can now work on the articles of that group, but not on those of the
 default group. The list contains the articles of the viewable groups only (a `403` if there are none).
 
-A list request for specific `ids`, which selection fields send, also returns the articles of the other groups. Update the
-admin build, because a single article selection and an article link load such an article through that request.
+A list request for specific `ids`, which selection fields send, also returns the articles of the other groups, and the
+pages of the webspaces a role may not view, as long as it may view at least one webspace. Update the admin build, because
+a single selection and a link load such an item through that request.
 
 ### Route defaults providers throw a ResourceNotFoundException
 

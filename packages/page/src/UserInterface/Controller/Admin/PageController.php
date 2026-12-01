@@ -440,12 +440,16 @@ final class PageController implements SecuredControllerInterface, SecuredObjectC
         $webspaceKey = $filters['webspaceKey'] ?? null;
         unset($filters['webspaceKey']);
 
+        // a selection field drops every item the list does not return, so filtering by permission here would remove
+        // hidden pages on save
+        $isSelectionRequest = null !== $listBuilder->getIds() && [] !== $this->getWebspaceKeys();
+
         if ($webspaceKey) {
-            $webspaces = [$this->getWebspaceKey($webspaceKey)];
+            $webspaces = [$isSelectionRequest ? $webspaceKey : $this->getWebspaceKey($webspaceKey)];
         } else {
             /** @var string|null $localeFilter */
             $localeFilter = $parameters['locale'] ?? null;
-            $webspaces = $this->getWebspaceKeys($localeFilter);
+            $webspaces = $this->getWebspaceKeys($localeFilter, !$isSelectionRequest);
         }
 
         // Fall back to a non-matching value for an empty set to avoid an invalid `andWhere('()')`.
@@ -706,7 +710,7 @@ final class PageController implements SecuredControllerInterface, SecuredObjectC
     /**
      * @return string[]
      */
-    private function getWebspaceKeys(?string $locale = null): array
+    private function getWebspaceKeys(?string $locale = null, bool $onlyViewable = true): array
     {
         $webspaceKeys = [];
 
@@ -715,7 +719,7 @@ final class PageController implements SecuredControllerInterface, SecuredObjectC
                 continue;
             }
 
-            if ($this->securityChecker->hasPermission(
+            if (!$onlyViewable || $this->securityChecker->hasPermission(
                 PageAdmin::getPageSecurityContext($webspace->getKey()),
                 PermissionTypes::VIEW,
             )) {
