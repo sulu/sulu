@@ -445,6 +445,39 @@ class ContactSmartContentProviderTest extends SuluTestCase
         $this->assertSame('Alex MultiSkill', $result[0]['title']);
     }
 
+    public function testFindFlatByPaginatesEqualSortValuesWithoutGapsOrDuplicates(): void
+    {
+        $entityManager = self::getEntityManager();
+        $tag = self::createTag(['name' => 'equal-sort-values']);
+        $contacts = [];
+        for ($i = 0; $i < 25; ++$i) {
+            $contacts[] = self::createContact('Equal', 'Name', [$tag]);
+        }
+        $entityManager->flush();
+
+        try {
+            $filters = [...$this->getDefaultFilters(), 'tags' => [$tag->getId()]];
+            $sortBys = ['contact.lastName' => 'asc'];
+
+            $allIds = \array_column($this->smartContentProvider->findFlatBy($filters, $sortBys), 'id');
+
+            $ids = [];
+            for ($offset = 0; $offset < \count($allIds); $offset += 4) {
+                $result = $this->smartContentProvider->findFlatBy([...$filters, 'limit' => 4, 'offset' => $offset], $sortBys);
+                $ids = [...$ids, ...\array_column($result, 'id')];
+            }
+
+            $this->assertCount(25, $allIds);
+            $this->assertSame($allIds, $ids);
+        } finally {
+            foreach ($contacts as $contact) {
+                $entityManager->remove($contact);
+            }
+            $entityManager->remove($tag);
+            $entityManager->flush();
+        }
+    }
+
     /**
      * @return array{
      *     categories: int[],

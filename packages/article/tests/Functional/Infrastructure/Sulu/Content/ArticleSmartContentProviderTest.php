@@ -607,7 +607,7 @@ class ArticleSmartContentProviderTest extends SuluTestCase
 
     public function testFindFlatByPaginatesEqualSortValuesWithoutGapsOrDuplicates(): void
     {
-        $filters = [...$this->getDefaultFilters(), 'locale' => 'en'];
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en', 'templateKeys' => ['article', 'blog', 'news']];
         // the fixtures are created within a second or two, so several share their "created" value
         $sortBys = ['created' => 'asc'];
 
