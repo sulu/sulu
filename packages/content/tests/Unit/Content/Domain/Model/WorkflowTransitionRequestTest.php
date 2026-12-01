@@ -56,7 +56,6 @@ class WorkflowTransitionRequestTest extends TestCase
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
         $this->assertTrue($request->isActive());
         $this->assertFalse($request->isReviewable());
-        $this->assertFalse($request->isOpen());
         $this->assertSame('pages:4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0:en', $request->getActiveKey());
     }
 
@@ -256,7 +255,7 @@ class WorkflowTransitionRequestTest extends TestCase
 
         $this->assertSame(WorkflowTransitionRequestStatusEnum::CANCELLED, $request->getStatus(1));
         $this->assertNull($request->getActiveKey(), 'A cancelled request must not block the next one.');
-        $this->assertFalse($request->isOpen());
+        $this->assertFalse($request->isActive());
     }
 
     public function testCancelOnAlreadyCancelledRequestIsNoOp(): void
@@ -288,7 +287,7 @@ class WorkflowTransitionRequestTest extends TestCase
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::BYPASSED, $request->getPlace());
         $this->assertSame(WorkflowTransitionRequestStatusEnum::BYPASSED, $request->getStatus(1));
         $this->assertNull($request->getActiveKey(), 'A bypassed request must not block the next one.');
-        $this->assertFalse($request->isOpen());
+        $this->assertFalse($request->isReviewable());
     }
 
     public function testBypassOnAClosedRequestIsNoOp(): void

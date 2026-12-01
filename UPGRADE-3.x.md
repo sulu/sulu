@@ -132,8 +132,8 @@ POST /admin/api/workflow-transition-requests/{id}?action=finalize
 The JSON body is the data of the request form. Only the user who created the request may call it, with the
 edit permission on the content. Listeners of the new `WorkflowTransitionRequestFinalizingEvent` check the data
 and refuse it with `InvalidWorkflowTransitionRequestDataException`, which answers 400. Then the request takes the
-data, becomes `open` and starts its checks. `WorkflowTransitionRequest::isOpen()` is true only for `open`. Use
-the new `isActive()` for "created or open". The key `finalize` is reserved for actions.
+data, becomes `open` and starts its checks. `WorkflowTransitionRequest::isOpen()` is removed. Use the new
+`isActive()` for "created or open" and `isReviewable()` for "open". The key `finalize` is reserved for actions.
 
 ### Additional Optional Parameter workflowTransitionRequest for the workflow transition events
 

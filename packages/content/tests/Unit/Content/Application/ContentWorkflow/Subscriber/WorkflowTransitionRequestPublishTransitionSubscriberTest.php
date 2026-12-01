@@ -65,7 +65,7 @@ class WorkflowTransitionRequestPublishTransitionSubscriberTest extends TestCase
         $subscriber = $this->createSubscriber($provider->reveal(), $eventDispatcher);
         $subscriber->onPublish(new TransitionEvent($this->createDimensionContent(), new Marking()));
 
-        $this->assertFalse($request->isOpen());
+        $this->assertFalse($request->isActive());
         $this->assertCount(1, $dispatched);
         $this->assertSame(Example::RESOURCE_KEY, $dispatched[0]->getResourceKey());
         $this->assertSame('1', $dispatched[0]->getResourceId());

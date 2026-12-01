@@ -179,7 +179,7 @@ class WorkflowTransitionRequestRetryValidationTest extends SuluTestCase
         static::getEntityManager()->flush();
 
         $request = $this->findRequest($example);
-        $this->assertFalse($request->isOpen(), 'Publishing has to close the request.');
+        $this->assertFalse($request->isActive(), 'Publishing has to close the request.');
 
         $this->client->request(
             'POST',

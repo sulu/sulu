@@ -75,7 +75,7 @@ class WorkflowTransitionRequestCancelTransitionSubscriberTest extends TestCase
         $subscriber = new WorkflowTransitionRequestCancelTransitionSubscriber($provider->reveal(), $eventDispatcher);
         $subscriber->onLeaveReview(new TransitionEvent($this->createDimensionContent(), new Marking()));
 
-        $this->assertFalse($request->isOpen());
+        $this->assertFalse($request->isActive());
         $this->assertCount(1, $dispatched);
         $this->assertSame(Example::RESOURCE_KEY, $dispatched[0]->getResourceKey());
         $this->assertSame('1', $dispatched[0]->getResourceId());
