@@ -11,6 +11,9 @@
 
 namespace Sulu\Bundle\AdminBundle\Admin\View;
 
+/**
+ * @method ViewOverlayListViewBuilderInterface createViewOverlayListViewBuilder(string $name, string $path)
+ */
 interface ViewBuilderFactoryInterface
 {
     public function createViewBuilder(string $name, string $path, string $type): ViewBuilderInterface;
@@ -18,13 +21,6 @@ interface ViewBuilderFactoryInterface
     public function createListViewBuilder(string $name, string $path): ListViewBuilderInterface;
 
     public function createFormOverlayListViewBuilder(string $name, string $path): FormOverlayListViewBuilderInterface;
-
-    /**
-     * @experimental
-     *
-     * TODO discuss this BC break: every implementation of this interface has to add this method
-     */
-    public function createViewOverlayListViewBuilder(string $name, string $path): ViewOverlayListViewBuilderInterface;
 
     public function createFormViewBuilder(string $name, string $path): FormViewBuilderInterface;
 
