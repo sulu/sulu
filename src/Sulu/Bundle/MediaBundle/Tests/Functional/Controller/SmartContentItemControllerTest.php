@@ -132,21 +132,29 @@ class SmartContentItemControllerTest extends SuluTestCase
         return $media;
     }
 
+    private function addMeta(Media $media, string $title, string $locale): void
+    {
+        $file = $media->getFiles()[0] ?? null;
+        $this->assertInstanceOf(File::class, $file);
+        $fileVersion = $file->getLatestFileVersion();
+        $this->assertInstanceOf(FileVersion::class, $fileVersion);
+        $fileVersionMeta = new FileVersionMeta();
+        $fileVersionMeta->setTitle($title);
+        $fileVersionMeta->setLocale($locale);
+        $fileVersionMeta->setFileVersion($fileVersion);
+        $fileVersion->addMeta($fileVersionMeta);
+    }
+
     public function testGetItemsWithLocaleParameterOverridesRequestLocale(): void
     {
         $collection = $this->createCollection('Test');
 
-        $media1En = $this->createMedia('media-1-en', $collection, 'image/jpeg', 'en');
-        $media2En = $this->createMedia('media-2-en', $collection, 'image/jpeg', 'en');
-
-        $media1De = $this->createMedia('media-1-de', $collection, 'image/jpeg', 'de');
-        $media2De = $this->createMedia('media-2-de', $collection, 'image/jpeg', 'de');
+        $media1 = $this->createMedia('media-1-en', $collection, 'image/jpeg', 'en');
+        $this->addMeta($media1, 'media-1-de', 'de');
+        $media2 = $this->createMedia('media-2-en', $collection, 'image/jpeg', 'en');
+        $this->addMeta($media2, 'media-2-de', 'de');
 
         $this->em->persist($collection);
-        $this->em->persist($media1En);
-        $this->em->persist($media2En);
-        $this->em->persist($media1De);
-        $this->em->persist($media2De);
         $this->em->flush();
 
         // Set the client's default locale to German
