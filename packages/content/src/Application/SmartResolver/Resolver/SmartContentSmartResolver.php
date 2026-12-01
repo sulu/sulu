@@ -108,7 +108,10 @@ class SmartContentSmartResolver implements SmartResolverInterface
         unset($filters['page']);
 
         $filters['offset'] = $maxPerPage ? (($page - 1) * $maxPerPage) : 0;
-        $filters['limit'] = $maxPerPage ?? $limit;
+        // a page never reaches past the total limit
+        $filters['limit'] = $maxPerPage && $limit
+            ? \max(0, \min($maxPerPage, $limit - $filters['offset']))
+            : $maxPerPage ?? $limit;
 
         $resource = $resolvable->getContext()['_resource'] ?? null;
         // TODO compare with the resource key of the provider once it has one: until then match the type or a
@@ -129,7 +132,7 @@ class SmartContentSmartResolver implements SmartResolverInterface
         // count first: with "exclude_duplicates" the provider excludes the ids of the deduplication store,
         // and findFlatBy adds its own results to it
         $fullTotal = $smartContentProvider->countBy($countByFilters, $params);
-        $result = $smartContentProvider->findFlatBy($filters, $sortBys, $params);
+        $result = 0 !== $filters['limit'] ? $smartContentProvider->findFlatBy($filters, $sortBys, $params) : [];
         $total = $limit ? \min($limit, $fullTotal) : $fullTotal;
 
         /** @var array<int|string> $valueTags */
