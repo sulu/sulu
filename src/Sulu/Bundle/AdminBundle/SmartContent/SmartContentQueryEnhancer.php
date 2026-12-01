@@ -26,6 +26,15 @@ final class SmartContentQueryEnhancer
     }
 
     /**
+     * Sorts by the given unique field last, so rows with equal sort values keep the same order on every page.
+     * The field must already be selected when the query uses distinct.
+     */
+    public function addUniqueOrderBy(QueryBuilder $queryBuilder, string $field): void
+    {
+        $queryBuilder->addOrderBy($field, 'ASC');
+    }
+
+    /**
      * If you use distinct in your query, you also need to select all columns used in the orderBy clause.
      */
     public function addOrderBySelects(QueryBuilder $queryBuilder): void

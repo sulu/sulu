@@ -204,6 +204,7 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
             MediaInterface::class,
         );
 
+        $this->smartContentQueryEnhancer->addUniqueOrderBy($queryBuilder, $alias . '.id');
         $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'], $filters['limit']);
 
         /** @var array<array{id: string, title: string}> $queryResult */

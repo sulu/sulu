@@ -233,6 +233,7 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
         $queryBuilder->select('DISTINCT ' . $alias . '.uuid as id');
         $queryBuilder->addSelect('filterDimensionContent.title');
         $this->smartContentQueryEnhancer->addOrderBySelects($queryBuilder);
+        $this->smartContentQueryEnhancer->addUniqueOrderBy($queryBuilder, $alias . '.uuid');
         $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'] ?? 0, $filters['limit'] ?? $this->defaultLimit);
 
         /** @var array{id: string, title: string}[] $result */

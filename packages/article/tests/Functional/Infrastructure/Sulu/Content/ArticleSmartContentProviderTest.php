@@ -605,6 +605,27 @@ class ArticleSmartContentProviderTest extends SuluTestCase
         );
     }
 
+    public function testFindFlatByPaginatesEqualSortValuesWithoutGapsOrDuplicates(): void
+    {
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en'];
+        // the fixtures are created within a second or two, so several share their "created" value
+        $sortBys = ['created' => 'asc'];
+
+        $ids = [];
+        for ($offset = 0; $offset < 15; $offset += 4) {
+            $result = $this->smartContentProvider->findFlatBy([...$filters, 'limit' => 4, 'offset' => $offset], $sortBys);
+            $ids = [...$ids, ...\array_column($result, 'id')];
+        }
+
+        $allIds = \array_column($this->smartContentProvider->findFlatBy([...$filters, 'limit' => 15], $sortBys), 'id');
+        $this->assertSame($allIds, $ids);
+
+        $expectedIds = \array_map(fn (ArticleInterface $article) => $article->getUuid(), \array_values(self::$articles));
+        \sort($expectedIds);
+        \sort($ids);
+        $this->assertSame($expectedIds, $ids);
+    }
+
     /**
      * @return array<string, array{0: array<string, string>, 1: string, 2: string}>
      */

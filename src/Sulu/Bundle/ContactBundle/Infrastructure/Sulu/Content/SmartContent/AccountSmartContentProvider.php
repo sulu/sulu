@@ -116,6 +116,7 @@ readonly class AccountSmartContentProvider implements SmartContentProviderInterf
 
         $this->smartContentQueryEnhancer->addOrderBySelects($queryBuilder);
         $this->enhanceQueryBuilder($queryBuilder, $filters, $sortBys, $alias);
+        $this->smartContentQueryEnhancer->addUniqueOrderBy($queryBuilder, $alias . '.id');
         $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'], $filters['limit']);
 
         /** @var array<array{id: string, title: string}> $result */

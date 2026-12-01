@@ -245,6 +245,7 @@ readonly class PageSmartContentProvider implements SmartContentProviderInterface
         $queryBuilder->addSelect('filterDimensionContent.title');
         $this->smartContentQueryEnhancer->addOrderBySelects($queryBuilder);
         $limit = \is_numeric($filters['limit']) ? (int) $filters['limit'] : null;
+        $this->smartContentQueryEnhancer->addUniqueOrderBy($queryBuilder, 'page.uuid');
         $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'] ?? 0, $limit);
 
         /** @var array{id: string, title: string, webspace: string}[] $queryResult */
