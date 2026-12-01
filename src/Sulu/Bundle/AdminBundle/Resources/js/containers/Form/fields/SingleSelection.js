@@ -220,6 +220,11 @@ class SingleSelection extends React.Component<Props>
             return;
         }
 
+        // an item taken from the list, because it may not be opened, can lack what the view needs
+        if (Object.keys(resultToView).some((resultPath) => !jsonpointer.has(item, '/' + resultPath))) {
+            return;
+        }
+
         router.navigate(
             viewName,
             Object.keys(resultToView).reduce((parameters, resultPath) => {

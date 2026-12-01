@@ -238,6 +238,24 @@ class ArticleGroupPermissionTest extends SuluTestCase
         }
     }
 
+    public function testAListRequestForIdsContainsTheArticlesOfAllGroups(): void
+    {
+        $blogId = $this->createArticle('blog', false, 'Blog article');
+        $defaultId = $this->createArticle('article', false, 'Default article');
+        $this->createUser('blogger', [self::GROUP => self::VIEW], ['en', 'de']);
+        $this->createUser('nobody', [self::BASE => 0, self::GROUP => 0], ['en', 'de']);
+        $ids = '&ids=' . $blogId . ',' . $defaultId;
+
+        foreach (['en', 'de'] as $locale) {
+            // a selection field loads its selected items by id, in de they are ghosts of en
+            $this->assertSame(['Blog article', 'Default article'], $this->listTitles('blogger', $locale, $ids), $locale);
+        }
+        $this->assertSame([], $this->listTitles('blogger', 'en', '&ids='), 'no id must not mean every article');
+
+        $client = $this->request('nobody', 'GET', '/admin/api/articles?locale=en' . $ids);
+        $this->assertStatusCode(403, $client, 'no view permission on any group');
+    }
+
     public function testANewLocaleWithoutTemplateNeedsThePermissionOfTheArticleGroup(): void
     {
         $id = $this->createArticle('blog');
@@ -366,9 +384,9 @@ class ArticleGroupPermissionTest extends SuluTestCase
     /**
      * @return list<string>
      */
-    private function listTitles(string $username, string $locale): array
+    private function listTitles(string $username, string $locale, string $query = ''): array
     {
-        $client = $this->request($username, 'GET', '/admin/api/articles?locale=' . $locale);
+        $client = $this->request($username, 'GET', '/admin/api/articles?locale=' . $locale . $query);
         $this->assertHttpStatusCode(200, $client->getResponse());
 
         /** @var array{_embedded: array{articles: array<array{title: string}>}} $content */

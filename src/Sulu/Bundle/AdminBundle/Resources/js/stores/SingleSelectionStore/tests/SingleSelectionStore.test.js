@@ -5,6 +5,7 @@ import ResourceRequester from '../../../services/ResourceRequester';
 
 jest.mock('../../../services/ResourceRequester', () => ({
     get: jest.fn().mockReturnValue(Promise.resolve({})),
+    getList: jest.fn(),
 }));
 
 test('Should load item when being constructed', () => {
@@ -24,7 +25,7 @@ test('Should load item when being constructed', () => {
         }
     );
 
-    return getPromise.then(() => {
+    return new Promise((resolve) => setTimeout(resolve)).then(() => {
         expect(toJS(singleSelectionStore.item)).toEqual({id: 1});
     });
 });
@@ -73,7 +74,7 @@ test('Should load item when being constructed with additional options', () => {
         }
     );
 
-    return getPromise.then(() => {
+    return new Promise((resolve) => setTimeout(resolve)).then(() => {
         expect(toJS(singleSelectionStore.item)).toEqual({id: 1});
     });
 });
@@ -106,7 +107,7 @@ test('Should load items when being constructed without a locale', () => {
         }
     );
 
-    return getPromise.then(() => {
+    return new Promise((resolve) => setTimeout(resolve)).then(() => {
         expect(toJS(singleSelectionStore.item)).toEqual({id: 1});
     });
 });
@@ -119,4 +120,17 @@ test('Should set all item on the store', () => {
     singleSelectionStore.set({id: 3});
 
     expect(singleSelectionStore.item).toEqual({id: 3});
+});
+
+test('Should take the item from the list when 403 is returned', (done) => {
+    ResourceRequester.get.mockReturnValue(Promise.reject({status: 403}));
+    ResourceRequester.getList.mockReturnValue(Promise.resolve({_embedded: {snippets: [{id: 1}]}}));
+
+    const singleSelectionStore = new SingleSelectionStore('snippets', 1, observable.box('en'));
+
+    setTimeout(() => {
+        expect(toJS(singleSelectionStore.item)).toEqual({id: 1});
+        expect(toJS(singleSelectionStore.loading)).toEqual(false);
+        done();
+    });
 });

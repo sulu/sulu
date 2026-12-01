@@ -1072,6 +1072,45 @@ test('Navigate when SingleItemSelection item is clicked with configured view', (
     expect(router.navigate).toHaveBeenCalledWith('sulu_contact.account_edit_form', {id: 6});
 });
 
+test('Not navigate if the clicked item lacks a property the configured view needs', () => {
+    const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('test'), 'test'));
+    const router = new Router();
+    const fieldTypeOptions = {
+        default_type: 'list_overlay',
+        resource_key: 'pages',
+        view: {
+            name: 'sulu_page.page_edit_form',
+            result_to_view: {
+                id: 'id',
+                webspace: 'webspace',
+            },
+        },
+        types: {
+            list_overlay: {
+                adapter: 'table',
+                display_properties: ['title'],
+                empty_text: 'sulu_page.nothing',
+                icon: 'su-document',
+                overlay_title: 'sulu_page.overlay_title',
+            },
+        },
+    };
+
+    render(
+        <SingleSelection
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            router={router}
+            value={6}
+        />
+    );
+
+    mockSingleSelectionProps.onItemClick(6, {id: 6, webspaceKey: 'example'});
+
+    expect(router.navigate).not.toHaveBeenCalled();
+});
+
 test('Should throw an error if "types" schema option is not a string', () => {
     const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('snippets'), 'pages'));
     const fieldTypeOptions = {

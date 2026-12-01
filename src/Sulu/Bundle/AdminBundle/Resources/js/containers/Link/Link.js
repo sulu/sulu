@@ -8,7 +8,7 @@ import SingleSelect from '../../components/SingleSelect/SingleSelect';
 import Icon from '../../components/Icon';
 import Loader from '../../components/Loader';
 import linkStyles from '../Form/fields/link.scss';
-import {ResourceRequester} from '../../services';
+import getSelectedItem from '../../services/ResourceRequester/getSelectedItem';
 import linkTypeRegistry from './registries/linkTypeRegistry';
 import type {LinkValue} from './types';
 import type {IObservableValue} from 'mobx/lib/mobx';
@@ -92,7 +92,7 @@ class Link extends Component<Props> {
         this.titleParts = [];
 
         this.titleLoading = true;
-        ResourceRequester.get(options.resourceKey, {
+        getSelectedItem(options.resourceKey, {
             id: value.href,
             locale: this.props.locale,
         }).then(action((data) => {

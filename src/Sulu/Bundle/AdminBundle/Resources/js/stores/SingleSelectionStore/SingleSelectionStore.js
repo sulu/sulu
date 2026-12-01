@@ -1,6 +1,6 @@
 // @flow
 import {action, observable} from 'mobx';
-import {ResourceRequester} from '../../services';
+import getSelectedItem from '../../services/ResourceRequester/getSelectedItem';
 import type {IObservableValue} from 'mobx/lib/mobx';
 
 export default class SingleSelectionStore<T, U: {id: T} = Object> {
@@ -43,12 +43,11 @@ export default class SingleSelectionStore<T, U: {id: T} = Object> {
         }
 
         this.setLoading(true);
-        return ResourceRequester
-            .get(this.resourceKey, {
-                ...this.options,
-                id: itemId,
-                locale: this.locale ? this.locale.get() : undefined,
-            })
+        return getSelectedItem(this.resourceKey, {
+            ...this.options,
+            id: itemId,
+            locale: this.locale ? this.locale.get() : undefined,
+        })
             .then(action((data) => {
                 this.item = data;
                 this.setLoading(false);

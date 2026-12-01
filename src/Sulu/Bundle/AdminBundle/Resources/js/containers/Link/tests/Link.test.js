@@ -10,6 +10,7 @@ import type {LinkValue} from '../types';
 
 jest.mock('sulu-admin-bundle/services/ResourceRequester', () => ({
     get: jest.fn(),
+    getList: jest.fn(),
 }));
 
 jest.mock('../../../utils/Translator');
@@ -212,6 +213,17 @@ test('Render Link container incl. loading a selected value', async() => {
         locale: expect.anything(),
     });
     expect(screen.queryByRole('dialog', {name: 'page link'})).not.toBeInTheDocument();
+});
+
+test('Show the title from the list if the selected item may not be opened', async() => {
+    ResourceRequester.get.mockReturnValue(Promise.reject({status: 403}));
+    ResourceRequester.getList.mockReturnValue(
+        Promise.resolve({_embedded: {pages: [{id: '123-asdf-123', title: 'Listed page'}]}})
+    );
+
+    renderLink({value: {href: '123-asdf-123', provider: 'page', locale: 'en'}});
+
+    expect(await screen.findByText('Listed page')).toBeInTheDocument();
 });
 
 test('Open overlay on input click', async() => {

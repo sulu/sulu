@@ -604,6 +604,11 @@ final class ArticleController implements SecuredControllerInterface
             ));
         }
 
+        // a selection field loads its items by id and drops every item the list does not return
+        if ($request->query->has('ids')) {
+            return;
+        }
+
         $listBuilder->in($templateKeyFieldDescriptor, $viewableTemplateKeys);
     }
 }
