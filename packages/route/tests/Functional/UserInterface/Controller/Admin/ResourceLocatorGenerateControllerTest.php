@@ -31,47 +31,47 @@ class ResourceLocatorGenerateControllerTest extends SuluTestCase
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $entityManager->getConnection()->executeStatement('DELETE FROM ro_routes WHERE 1 = 1');
 
-        $homepageEn = new Route('pages', '1', 'en', '/', 'website');
+        $homepageEn = new Route('test_pages', '1', 'en', '/', 'website');
         $entityManager->persist($homepageEn);
-        $homepageDe = new Route('pages', '1', 'de', '/', 'website');
+        $homepageDe = new Route('test_pages', '1', 'de', '/', 'website');
         $entityManager->persist($homepageDe);
-        $homepageFr = new Route('pages', '1', 'fr', $homepageEn->getSlug(), 'website');
+        $homepageFr = new Route('test_pages', '1', 'fr', $homepageEn->getSlug(), 'website');
         $entityManager->persist($homepageFr);
 
-        $parentEn = new Route('pages', '2', 'en', '/parent', 'website', $homepageEn);
+        $parentEn = new Route('test_pages', '2', 'en', '/parent', 'website', $homepageEn);
         $entityManager->persist($parentEn);
-        $parentDe = new Route('pages', '2', 'de', '/eltern', 'website', $homepageDe);
+        $parentDe = new Route('test_pages', '2', 'de', '/eltern', 'website', $homepageDe);
         $entityManager->persist($parentDe);
-        $parentFr = new Route('pages', '2', 'fr', $parentEn->getSlug(), 'website', $homepageFr);
+        $parentFr = new Route('test_pages', '2', 'fr', $parentEn->getSlug(), 'website', $homepageFr);
         $entityManager->persist($parentFr);
 
-        $childAEn = new Route('pages', '3', 'en', '/parent/child-a', 'website', $parentEn);
+        $childAEn = new Route('test_pages', '3', 'en', '/parent/child-a', 'website', $parentEn);
         $entityManager->persist($childAEn);
-        $childADe = new Route('pages', '3', 'de', '/eltern/kind-a', 'website', $parentDe);
+        $childADe = new Route('test_pages', '3', 'de', '/eltern/kind-a', 'website', $parentDe);
         $entityManager->persist($childADe);
-        $childAFr = new Route('pages', '3', 'fr', $childAEn->getSlug(), 'website', $parentFr);
+        $childAFr = new Route('test_pages', '3', 'fr', $childAEn->getSlug(), 'website', $parentFr);
         $entityManager->persist($childAFr);
 
-        $childBEn = new Route('pages', '4', 'en', '/parent/child-b', 'website', $parentEn);
+        $childBEn = new Route('test_pages', '4', 'en', '/parent/child-b', 'website', $parentEn);
         $entityManager->persist($childBEn);
-        $childBDe = new Route('pages', '4', 'de', '/eltern/kind-b', 'website', $parentDe);
+        $childBDe = new Route('test_pages', '4', 'de', '/eltern/kind-b', 'website', $parentDe);
         $entityManager->persist($childBDe);
-        $childBFr = new Route('pages', '4', 'fr', $childBEn->getSlug(), 'website', $parentFr);
+        $childBFr = new Route('test_pages', '4', 'fr', $childBEn->getSlug(), 'website', $parentFr);
         $entityManager->persist($childBFr);
 
-        $otherHomepageEn = new Route('pages', '5', 'en', '/', 'intranet');
+        $otherHomepageEn = new Route('test_pages', '5', 'en', '/', 'intranet');
         $entityManager->persist($otherHomepageEn);
-        $homepageDe = new Route('pages', '5', 'de', '/', 'intranet');
+        $homepageDe = new Route('test_pages', '5', 'de', '/', 'intranet');
         $entityManager->persist($homepageDe);
 
-        $parentEn = new Route('pages', '6', 'en', '/parent', 'intranet', $homepageEn);
+        $parentEn = new Route('test_pages', '6', 'en', '/parent', 'intranet', $homepageEn);
         $entityManager->persist($parentEn);
-        $parentDe = new Route('pages', '6', 'de', '/eltern', 'intranet', $homepageDe);
+        $parentDe = new Route('test_pages', '6', 'de', '/eltern', 'intranet', $homepageDe);
         $entityManager->persist($parentDe);
 
-        $historyRoute1 = new Route(Route::HISTORY_RESOURCE_KEY, 'pages::2', 'en', '/test', 'website');
+        $historyRoute1 = new Route(Route::HISTORY_RESOURCE_KEY, 'test_pages::2', 'en', '/test', 'website');
         $entityManager->persist($historyRoute1);
-        $historyRoute2 = new Route(Route::HISTORY_RESOURCE_KEY, 'pages::3', 'en', '/test/child-a', 'website');
+        $historyRoute2 = new Route(Route::HISTORY_RESOURCE_KEY, 'test_pages::3', 'en', '/test/child-a', 'website');
         $entityManager->persist($historyRoute2);
 
         $entityManager->flush();
@@ -118,7 +118,7 @@ class ResourceLocatorGenerateControllerTest extends SuluTestCase
             'parts' => ['title' => 'Hello World'],
             'locale' => 'en',
             'webspace' => 'website',
-            'resourceKey' => 'pages',
+            'resourceKey' => 'test_pages',
             'resourceId' => null,
             'parentId' => '2',
         ], \JSON_THROW_ON_ERROR));
@@ -138,7 +138,7 @@ class ResourceLocatorGenerateControllerTest extends SuluTestCase
             'parts' => ['title' => 'test'],
             'locale' => 'en',
             'webspace' => 'website',
-            'resourceKey' => 'pages',
+            'resourceKey' => 'test_pages',
             'resourceId' => null,
         ], \JSON_THROW_ON_ERROR));
 
@@ -157,7 +157,7 @@ class ResourceLocatorGenerateControllerTest extends SuluTestCase
             'parts' => ['title' => 'Parent'],
             'locale' => 'en',
             'webspace' => 'website',
-            'resourceKey' => 'pages',
+            'resourceKey' => 'test_pages',
             'resourceId' => null,
         ], \JSON_THROW_ON_ERROR));
 
@@ -176,7 +176,7 @@ class ResourceLocatorGenerateControllerTest extends SuluTestCase
             'parts' => ['title' => 'Child A'],
             'locale' => 'en',
             'webspace' => 'intranet',
-            'resourceKey' => 'pages',
+            'resourceKey' => 'test_pages',
             'resourceId' => null,
             'parentId' => '6',
         ], \JSON_THROW_ON_ERROR));
@@ -196,7 +196,7 @@ class ResourceLocatorGenerateControllerTest extends SuluTestCase
             'parts' => ['title' => 'Parent'],
             'locale' => 'en',
             'webspace' => 'website',
-            'resourceKey' => 'pages',
+            'resourceKey' => 'test_pages',
             'resourceId' => '2',
             'parentId' => '1',
         ], \JSON_THROW_ON_ERROR));
@@ -216,7 +216,7 @@ class ResourceLocatorGenerateControllerTest extends SuluTestCase
             'parts' => ['title' => 'Parent'],
             'locale' => 'en',
             'webspace' => 'website',
-            'resourceKey' => 'pages',
+            'resourceKey' => 'test_pages',
             'resourceId' => '3',
             'parentId' => '1',
         ], \JSON_THROW_ON_ERROR));

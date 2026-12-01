@@ -69,6 +69,7 @@ use Sulu\Page\Infrastructure\Sulu\Content\Visitor\SegmentSmartContentFiltersVisi
 use Sulu\Page\Infrastructure\Sulu\Content\Visitor\WebspaceSmartContentFiltersVisitor;
 use Sulu\Page\Infrastructure\Sulu\HttpCache\EventSubscriber\PageCacheInvalidationSubscriber;
 use Sulu\Page\Infrastructure\Sulu\Reference\PageReferenceRefresher;
+use Sulu\Page\Infrastructure\Sulu\Route\PageResourceLocatorGenerator;
 use Sulu\Page\Infrastructure\Sulu\Route\PageRouteDefaultsProvider;
 use Sulu\Page\Infrastructure\Sulu\Route\PageWebspaceRouteGenerator;
 use Sulu\Page\Infrastructure\Sulu\Search\AdminPageIndexListener;
@@ -454,6 +455,14 @@ final class SuluPageBundle extends AbstractBundle
             ])
             ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu_preview.object_provider', ['provider-key' => 'pages']);
+
+        $services->set('sulu_page.page_resource_locator_generator')
+            ->class(PageResourceLocatorGenerator::class)
+            ->decorate('sulu_route.resource_locator_generator')
+            ->args([
+                new Reference('.inner'),
+                new Reference('sulu_page.page_repository'),
+            ]);
 
         $services->set('sulu_page.page_route_defaults_provider')
             ->class(PageRouteDefaultsProvider::class)

@@ -16,16 +16,21 @@ namespace Sulu\Page\Tests\Functional\Integration;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Page\Application\Message\ApplyWorkflowTransitionPageMessage;
 use Sulu\Page\Application\Message\CopyPageMessage;
 use Sulu\Page\Application\Message\CreatePageMessage;
 use Sulu\Page\Application\Message\ModifyPageMessage;
 use Sulu\Page\Application\Message\MovePageMessage;
+use Sulu\Page\Application\MessageHandler\ApplyWorkflowTransitionPageMessageHandler;
 use Sulu\Page\Application\MessageHandler\CopyPageMessageHandler;
 use Sulu\Page\Application\MessageHandler\CreatePageMessageHandler;
 use Sulu\Page\Application\MessageHandler\ModifyPageMessageHandler;
 use Sulu\Page\Application\MessageHandler\MovePageMessageHandler;
 use Sulu\Page\Domain\Model\PageInterface;
 use Sulu\Page\Domain\Repository\PageRepositoryInterface;
+use Sulu\Route\Application\ResourceLocator\ResourceLocatorGeneratorInterface;
+use Sulu\Route\Application\ResourceLocator\ResourceLocatorRequest;
 use Sulu\Route\Domain\Model\Route;
 use Sulu\Route\Domain\Repository\RouteRepositoryInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -62,6 +67,53 @@ class PageMoveCopyRoutingTest extends SuluTestCase
         $this->move($child->getUuid(), $parentB->getUuid());
 
         $this->assertRouteSlug('/parent-b/child', $child->getUuid(), 'en');
+    }
+
+    public function testMoveToUnpublishedParentDropsParentPath(): void
+    {
+        $homepage = $this->getHomepage();
+        $parentA = $this->createPage($homepage->getUuid(), ['title' => 'Parent A', 'url' => '/parent-a']);
+        $parentB = $this->createPage($homepage->getUuid(), ['title' => 'Parent B', 'url' => '/parent-b'], publish: false);
+        $child = $this->createPage($parentA->getUuid(), ['title' => 'Child', 'url' => '/parent-a/child']);
+
+        $this->move($child->getUuid(), $parentB->getUuid());
+
+        $this->assertRouteSlug('/child', $child->getUuid(), 'en');
+    }
+
+    public function testCopyToUnpublishedParentDropsParentPath(): void
+    {
+        $homepage = $this->getHomepage();
+        $parentA = $this->createPage($homepage->getUuid(), ['title' => 'Parent A', 'url' => '/parent-a']);
+        $parentB = $this->createPage($homepage->getUuid(), ['title' => 'Parent B', 'url' => '/parent-b'], publish: false);
+        $source = $this->createPage($parentA->getUuid(), ['title' => 'Source', 'url' => '/parent-a/source']);
+
+        $target = $this->copy($source->getUuid(), $parentB->getUuid());
+
+        $this->assertRouteSlug('/source', $target->getUuid(), 'en');
+    }
+
+    public function testGenerateDropsParentPathOnlyInLocalesWhereParentIsUnpublished(): void
+    {
+        $homepage = $this->getHomepage();
+        $parent = $this->createPage($homepage->getUuid(), ['title' => 'Parent', 'url' => '/parent']);
+        $this->translatePage($parent->getUuid(), ['title' => 'Eltern', 'url' => '/eltern'], publish: false);
+
+        /** @var ResourceLocatorGeneratorInterface $generator */
+        $generator = self::getContainer()->get('sulu_route.resource_locator_generator');
+
+        foreach (['en' => '/parent/child', 'de' => '/child'] as $locale => $expectedSlug) {
+            $this->assertSame($expectedSlug, $generator->generate(new ResourceLocatorRequest(
+                ['title' => 'Child'],
+                $locale,
+                'sulu-io',
+                PageInterface::RESOURCE_KEY,
+                null,
+                $parent->getUuid(),
+                PageInterface::RESOURCE_KEY,
+                null,
+            )));
+        }
     }
 
     public function testMoveToRootUsesHomepageSlug(): void
@@ -413,7 +465,7 @@ class PageMoveCopyRoutingTest extends SuluTestCase
     /**
      * @param array<string, mixed> $data
      */
-    private function createPage(string $parentId, array $data): PageInterface
+    private function createPage(string $parentId, array $data, bool $publish = true): PageInterface
     {
         $data = \array_merge(['locale' => 'en', 'template' => 'default'], $data);
 
@@ -423,6 +475,11 @@ class PageMoveCopyRoutingTest extends SuluTestCase
         self::getEntityManager()->flush();
         self::getEntityManager()->clear();
 
+        if ($publish) {
+            self::assertIsString($data['locale']);
+            $this->publish($page->getUuid(), $data['locale']);
+        }
+
         return $this->pageRepository->getOneBy(['uuid' => $page->getUuid()]);
     }
 
@@ -431,13 +488,27 @@ class PageMoveCopyRoutingTest extends SuluTestCase
      *
      * @param array<string, mixed> $data
      */
-    private function translatePage(string $uuid, array $data): void
+    private function translatePage(string $uuid, array $data, bool $publish = true): void
     {
         $data = \array_merge(['locale' => 'de', 'template' => 'default'], $data);
 
         /** @var ModifyPageMessageHandler $handler */
         $handler = self::getContainer()->get('sulu_page.modify_page_handler');
         $handler(new ModifyPageMessage(['uuid' => $uuid], $data));
+        self::getEntityManager()->flush();
+        self::getEntityManager()->clear();
+
+        if ($publish) {
+            self::assertIsString($data['locale']);
+            $this->publish($uuid, $data['locale']);
+        }
+    }
+
+    private function publish(string $uuid, string $locale): void
+    {
+        /** @var ApplyWorkflowTransitionPageMessageHandler $handler */
+        $handler = self::getContainer()->get('sulu_page.apply_workflow_transition_page_handler');
+        $handler(new ApplyWorkflowTransitionPageMessage(['uuid' => $uuid], $locale, WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH));
         self::getEntityManager()->flush();
         self::getEntityManager()->clear();
     }
