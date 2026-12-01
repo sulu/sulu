@@ -310,6 +310,6 @@
     "sulu_admin.hide_empty_attributes": "Hide empty attributes",
     "sulu_admin.text_part_language_marker": "Language: {language}",
     "sulu_admin.template_group.default": "Default",
-    "sulu_admin.applies_to_all_locales": "Applies to all languages",
-    "sulu_admin.required_field": "Required field"
+    "sulu_admin.applies_to_all_locales": "This field is language-independent.",
+    "sulu_admin.required_field": "This field is required."
 }

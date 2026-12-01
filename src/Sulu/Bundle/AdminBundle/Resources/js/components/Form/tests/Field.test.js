@@ -79,6 +79,19 @@ test('Show a tooltip on the asterisk of a required label', async() => {
     expect(screen.getByText('sulu_admin.required_field')).toBeInTheDocument();
 });
 
+test('Show the tooltip of the asterisk on keyboard focus', async() => {
+    const user = userEvent.setup();
+    render(
+        <Field label="Testlabel" required={true}>
+            <div>Test</div>
+        </Field>
+    );
+
+    await user.tab();
+    expect(screen.getByLabelText('sulu_admin.required_field')).toHaveFocus();
+    expect(screen.getByText('sulu_admin.required_field')).toBeInTheDocument();
+});
+
 test('Display a globe marker with a tooltip for a non multilingual field', async() => {
     const user = userEvent.setup();
     render(

@@ -630,6 +630,7 @@ class Form extends React.Component<Props> {
             <div className={formStyles.form}>
                 {titleVisible && title && <h1>{title}</h1>}
                 <FormContainer
+                    locales={this.locales}
                     onError={this.handleError}
                     onMissingTypeCancel={this.handleMissingTypeCancel}
                     onSubmit={this.handleSubmit}

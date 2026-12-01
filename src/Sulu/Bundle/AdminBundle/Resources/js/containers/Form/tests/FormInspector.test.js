@@ -39,6 +39,18 @@ test('Should return the resourceKey from the ResourceFormStore', () => {
     expect(formInspector.resourceKey).toEqual('test');
 });
 
+test.each([
+    [['en', 'de'], observable.box('de'), true],
+    [['de'], observable.box('de'), false],
+    [undefined, observable.box('de'), false],
+    [['en', 'de'], undefined, false],
+])('Should return if the locale is switchable for locales %j', (locales, locale, expected) => {
+    const formStore = new ResourceFormStore(new ResourceStore('test', 1, {locale}), 'test');
+    const formInspector = new FormInspector(formStore, locales);
+
+    expect(formInspector.localeSwitchable).toBe(expected);
+});
+
 test('Should return the locale from the ResourceFormStore', () => {
     const formStore = new ResourceFormStore(new ResourceStore('test', 1, {locale: observable.box('de')}), 'test');
     const formInspector = new FormInspector(formStore);

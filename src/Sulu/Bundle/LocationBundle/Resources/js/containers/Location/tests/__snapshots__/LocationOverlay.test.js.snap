@@ -62,6 +62,7 @@ exports[`Component should render with a given initial-value 1`] = `
               >
                 <span
                   aria-label="sulu_admin.required_field"
+                  tabindex="0"
                 >
                   *
                 </span>
@@ -96,6 +97,7 @@ exports[`Component should render with a given initial-value 1`] = `
               >
                 <span
                   aria-label="sulu_admin.required_field"
+                  tabindex="0"
                 >
                   *
                 </span>
@@ -130,6 +132,7 @@ exports[`Component should render with a given initial-value 1`] = `
               >
                 <span
                   aria-label="sulu_admin.required_field"
+                  tabindex="0"
                 >
                   *
                 </span>
@@ -385,6 +388,7 @@ exports[`Component should render without a given initial-value 1`] = `
               >
                 <span
                   aria-label="sulu_admin.required_field"
+                  tabindex="0"
                 >
                   *
                 </span>
@@ -419,6 +423,7 @@ exports[`Component should render without a given initial-value 1`] = `
               >
                 <span
                   aria-label="sulu_admin.required_field"
+                  tabindex="0"
                 >
                   *
                 </span>
@@ -453,6 +458,7 @@ exports[`Component should render without a given initial-value 1`] = `
               >
                 <span
                   aria-label="sulu_admin.required_field"
+                  tabindex="0"
                 >
                   *
                 </span>

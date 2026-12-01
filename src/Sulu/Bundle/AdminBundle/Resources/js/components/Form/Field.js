@@ -148,7 +148,9 @@ class Field<T: string | number> extends React.Component<Props<T>> {
                                 <Fragment>
                                     {' '}
                                     <Tooltip label={translate('sulu_admin.required_field')}>
-                                        <span aria-label={translate('sulu_admin.required_field')}>*</span>
+                                        <span aria-label={translate('sulu_admin.required_field')} tabIndex={0}>
+                                            *
+                                        </span>
                                     </Tooltip>
                                 </Fragment>
                             }

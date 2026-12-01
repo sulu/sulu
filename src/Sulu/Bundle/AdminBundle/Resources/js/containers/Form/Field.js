@@ -230,7 +230,7 @@ class Field extends React.Component<Props> {
                 error={errorKeyword ? translate('sulu_admin.error_' + errorKeyword.toLowerCase()) : undefined}
                 id={dataPath}
                 label={label}
-                multilingual={!formInspector.locale || schema.multilingual !== false}
+                multilingual={!formInspector.localeSwitchable || schema.multilingual !== false}
                 required={required}
                 spaceAfter={schema.spaceAfter}
             >
