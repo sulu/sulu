@@ -89,6 +89,7 @@ class ViewOverlayListViewBuilderTest extends TestCase
 
     /**
      * @param string[] $listAdapters
+     * @param 'small'|'large' $overlaySize
      * @param array<string, mixed> $requestParameters
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('provideBuildViewOverlayListView')]

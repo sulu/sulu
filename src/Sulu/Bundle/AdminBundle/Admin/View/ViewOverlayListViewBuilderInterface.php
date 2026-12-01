@@ -100,6 +100,9 @@ interface ViewOverlayListViewBuilderInterface extends ViewBuilderInterface
      */
     public function addRequestParameters(array $requestParameters): self;
 
+    /**
+     * @param 'small'|'large' $overlaySize
+     */
     public function setOverlaySize(string $overlaySize): self;
 
     /**
