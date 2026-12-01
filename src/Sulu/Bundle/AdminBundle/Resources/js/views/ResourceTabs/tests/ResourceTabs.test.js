@@ -1116,6 +1116,71 @@ test('Should create a ResourceStore on mount and destroy it on unmount', () => {
     expect(resourceStoreInstances[0].destroy).toHaveBeenCalled();
 });
 
+test('Should create the ResourceStore with the id from the router attribute of the idRouterAttribute option', () => {
+    mockResourceStore(function() {
+        this.initialized = true;
+        extendObservable(this, {data: {}});
+    });
+
+    const route = {
+        children: [],
+        options: {
+            idRouterAttribute: 'webspace',
+            resourceKey: 'webspace_setting',
+        },
+    };
+
+    const router = new Router();
+    router.attributes = {webspace: 'sulu_io'};
+    router.route = route;
+
+    render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
+    expect(ResourceStore.mock.calls[0][0]).toEqual('webspace_setting');
+    expect(ResourceStore.mock.calls[0][1]).toEqual('sulu_io');
+});
+
+test('Should reload ResourceStore if route changes to another child route with the same idRouterAttribute', () => {
+    mockResourceStore(function() {
+        this.initialized = true;
+        this.reload = jest.fn();
+        extendObservable(this, {data: {}});
+    });
+
+    const childRoute1 = {
+        name: 'route1',
+        options: {},
+    };
+    const childRoute2 = {
+        name: 'route2',
+        options: {},
+    };
+    const route = {
+        options: {
+            idRouterAttribute: 'webspace',
+            resourceKey: 'webspace_setting',
+        },
+        children: [
+            childRoute1,
+            childRoute2,
+        ],
+    };
+
+    const attributes = {
+        webspace: 'sulu_io',
+    };
+
+    const router = new Router();
+    router.attributes = attributes;
+    router.route = childRoute2;
+
+    const ref = createResourceTabsRef();
+    render(<ResourceTabs ref={ref} route={route} router={router}>{() => null}</ResourceTabs>);
+
+    router.addUpdateRouteHook.mock.calls[1][0](childRoute1, attributes);
+
+    expect(ref.current.resourceStore.reload).toHaveBeenCalledWith();
+});
+
 test('Should create a new ResourceStore if the resourceKey changes', () => {
     mockResourceStore(function() {
         this.destroy = jest.fn();

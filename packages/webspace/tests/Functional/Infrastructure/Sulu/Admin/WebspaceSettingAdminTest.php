@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sulu\Webspace\Tests\Functional\Infrastructure\Sulu\Admin;
 
+use Sulu\Bundle\AdminBundle\Admin\View\ListItemAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewRegistry;
 use Sulu\Bundle\AdminBundle\Exception\ViewNotFoundException;
@@ -47,7 +48,7 @@ class WebspaceSettingAdminTest extends SuluTestCase
         $this->assertSame(4096, $tabsView->getOption('tabOrder'));
         $this->assertSame('!__webspace || __webspace.key == "sulu-io"', $tabsView->getOption('tabCondition'));
         $this->assertSame('sulu_page.page_tabs', $tabsView->getType());
-        $this->assertTrue($tabsView->getOption('idFromWebspace'));
+        $this->assertSame('webspace', $tabsView->getOption('idRouterAttribute'));
     }
 
     public function testFormViewIsTheFirstTabAndPassesTheWebspaceToTheMetadata(): void
@@ -69,6 +70,19 @@ class WebspaceSettingAdminTest extends SuluTestCase
             WebspaceSettingAdmin::TABS_VIEW,
             $this->getViewRegistry()->findViewByName(WebspaceSettingAdmin::ACTIVITY_VIEW)->getParent(),
         );
+    }
+
+    public function testVersionsAndActivityIdentifyTheSettingByTheWebspace(): void
+    {
+        $versionsView = $this->getViewRegistry()->findViewByName(WebspaceSettingAdmin::VERSIONS_VIEW);
+        $this->assertSame(['webspace' => 'id'], $versionsView->getOption('routerAttributesToListRequest'));
+
+        /** @var ListItemAction[] $itemActions */
+        $itemActions = $versionsView->getOption('itemActions');
+        $this->assertSame('webspace', $itemActions[0]->getOptions()['id_router_attribute']);
+
+        $activityView = $this->getViewRegistry()->findViewByName(WebspaceSettingAdmin::ACTIVITY_VIEW);
+        $this->assertSame(['webspace' => 'resourceId'], $activityView->getOption('routerAttributesToListRequest'));
     }
 
     public function testChildTabsInheritAConditionWhichMatchesWithoutAWebspace(): void

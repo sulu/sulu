@@ -74,7 +74,7 @@ class WebspaceSettingAdmin extends Admin
             $this->viewBuilderFactory
                 ->createViewBuilder(self::TABS_VIEW, '/setting/:locale', 'sulu_page.page_tabs')
                 ->setOption('resourceKey', $resourceKey)
-                ->setOption('idFromWebspace', true)
+                ->setOption('idRouterAttribute', 'webspace')
                 ->setOption('titleProperty', '')
                 ->setOption('tabTitle', 'sulu_webspace.webspace_setting_tab')
                 ->setOption('tabOrder', 4096)
@@ -116,9 +116,9 @@ class WebspaceSettingAdmin extends Admin
                 ->disableSelection()
                 ->disableColumnOptions()
                 ->disableFiltering()
-                ->addRouterAttributesToListRequest(['id', 'webspace'])
+                ->addRouterAttributesToListRequest(['webspace' => 'id'])
                 ->addItemActions([
-                    new ListItemAction('restore_version', ['success_view' => self::TABS_VIEW]),
+                    new ListItemAction('restore_version', ['success_view' => self::TABS_VIEW, 'id_router_attribute' => 'webspace']),
                 ])
                 ->setParent(self::TABS_VIEW),
         );
@@ -126,7 +126,7 @@ class WebspaceSettingAdmin extends Admin
         if ($this->activityViewBuilderFactory->hasActivityListPermission()) {
             $viewCollection->add(
                 $this->activityViewBuilderFactory
-                    ->createActivityListViewBuilder(self::ACTIVITY_VIEW, '/activities', $resourceKey)
+                    ->createActivityListViewBuilder(self::ACTIVITY_VIEW, '/activities', $resourceKey, 'webspace')
                     ->setTabOrder(3072)
                     ->setParent(self::TABS_VIEW),
             );

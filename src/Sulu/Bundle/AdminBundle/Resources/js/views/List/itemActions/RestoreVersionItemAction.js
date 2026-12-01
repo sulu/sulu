@@ -20,12 +20,17 @@ export default class RestoreVersionItemAction extends AbstractListItemAction {
     };
 
     @action handleDialogConfirm = () => {
-        const {success_view: successView} = this.options;
-        const {id, locale, webspace} = this.router.attributes;
+        const {id_router_attribute: idRouterAttribute = 'id', success_view: successView} = this.options;
 
         if (typeof successView !== 'string') {
             throw new Error('The "success_view" option cannot be null and must contain a string value!');
         }
+
+        if (typeof idRouterAttribute !== 'string') {
+            throw new Error('The "id_router_attribute" option must be a string!');
+        }
+
+        const {[idRouterAttribute]: id, locale, webspace} = this.router.attributes;
 
         this.restoring = true;
         ResourceRequester
@@ -40,7 +45,7 @@ export default class RestoreVersionItemAction extends AbstractListItemAction {
                 this.restoring = false;
                 this.versionToBeRestored = undefined;
 
-                this.router.navigate(successView, {id, locale, webspace});
+                this.router.navigate(successView, {[idRouterAttribute]: id, locale, webspace});
             }));
     };
 
