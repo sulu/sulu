@@ -122,6 +122,10 @@ class CollectionManager implements CollectionManagerInterface
 
     public function get($locale, $filter = [], $limit = null, $offset = null, $sortBy = [])
     {
+        if (isset($filter['permission']) && !\array_key_exists('user', $filter)) {
+            $filter['user'] = $this->getCurrentUser();
+        }
+
         $collectionEntities = $this->collectionRepository->findCollections($filter, $limit, $offset, $sortBy);
         $this->count = $collectionEntities instanceof Paginator ?
             $collectionEntities->count() : \count($collectionEntities);

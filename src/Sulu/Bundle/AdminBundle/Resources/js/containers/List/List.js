@@ -61,6 +61,7 @@ type Props = {|
     orderable: boolean,
     paginated: boolean,
     searchable: boolean,
+    searchPlaceholder?: string,
     selectable: boolean,
     showColumnOptions: boolean,
     store: ListStore,
@@ -717,7 +718,11 @@ class List extends React.Component<Props> {
                     <div className={toolbarClass}>
                         <div className={listStyles.toolbarLeft}>
                             {searchable &&
-                                <Search onSearch={this.handleSearch} value={store.searchTerm.get()} />
+                                <Search
+                                    onSearch={this.handleSearch}
+                                    placeholder={this.props.searchPlaceholder}
+                                    value={store.searchTerm.get()}
+                                />
                             }
                             {filterable &&
                                 <FieldFilter

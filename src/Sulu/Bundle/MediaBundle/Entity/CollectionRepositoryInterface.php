@@ -79,6 +79,11 @@ interface CollectionRepositoryInterface
     /**
      * finds all collections, can be filtered with parent and depth.
      *
+     * If a search is given, the whole subtree of the parent (or all collections if no parent is given) is
+     * searched by title, and the depth is ignored. The optional locale defines which title is searched.
+     * For a search, system collections are excluded if "systemCollections" is false, and the access control is
+     * applied if a "permission" (and optionally a "user") is given.
+     *
      * @param array $filter
      * @param int $limit
      * @param int $offset

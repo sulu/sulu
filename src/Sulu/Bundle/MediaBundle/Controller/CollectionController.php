@@ -176,6 +176,10 @@ class CollectionController extends AbstractRestController implements SecuredCont
                     [
                         'depth' => $depth,
                         'parent' => $parentId,
+                        'search' => $search,
+                        'locale' => $locale,
+                        'systemCollections' => $this->securityChecker->hasPermission('sulu.media.system_collections', 'view'),
+                        'permission' => $this->permissions[PermissionTypes::VIEW],
                     ],
                     $limit,
                     $offset,

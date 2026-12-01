@@ -36,6 +36,7 @@ jest.mock('sulu-admin-bundle/containers/List/stores/ListStore', () => {
         this.destroy = jest.fn();
         this.clearSelection = jest.fn();
         this.clear = jest.fn();
+        this.search = jest.fn();
         this.sort = jest.fn();
 
         mockExtendObservable(this, {
@@ -362,6 +363,8 @@ test('The collectionId should be update along with the content when a collection
     expect(mediaListStore.clear).toHaveBeenCalled();
     expect(collectionListStore.clearSelection).toHaveBeenCalled();
     expect(collectionListStore.clear).toHaveBeenCalled();
+    expect(collectionListStore.search).toHaveBeenCalledWith(undefined);
+    expect(mediaListStore.search).not.toHaveBeenCalled();
 });
 
 test('Delete overlay should be shown when delete button is clicked', async() => {

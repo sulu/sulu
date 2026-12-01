@@ -162,10 +162,11 @@ class CollectionRepository extends NestedTreeRepository implements CollectionRep
 
     public function findCollections($filter = [], $limit = null, $offset = null, $sortBy = [])
     {
-        list($parent, $depth, $search) = [
+        list($parent, $depth, $search, $locale) = [
             isset($filter['parent']) ? $filter['parent'] : null,
             isset($filter['depth']) ? $filter['depth'] : null,
-            isset($filter['search']) ? $filter['search'] : null,
+            isset($filter['search']) && '' !== $filter['search'] ? $filter['search'] : null,
+            isset($filter['locale']) ? $filter['locale'] : null,
         ];
 
         try {
@@ -192,7 +193,49 @@ class CollectionRepository extends NestedTreeRepository implements CollectionRep
             }
             $qb->addOrderBy('collection.id', 'ASC');
 
-            if (null !== $parent) {
+            if (null !== $search) {
+                // a search looks through the whole subtree of the parent (or all collections without a parent)
+                if (null !== $parent) {
+                    $parentCollection = $this->find($parent);
+                    if (!$parentCollection instanceof CollectionInterface) {
+                        return [];
+                    }
+
+                    $qb->andWhere('collection.lft > :parentLft AND collection.rgt < :parentRgt');
+                    $qb->setParameter('parentLft', $parentCollection->getLft());
+                    $qb->setParameter('parentRgt', $parentCollection->getRgt());
+                }
+
+                // use a separate join, so that the fetch joined collectionMeta is not reduced to the matching rows
+                if (null !== $locale) {
+                    $qb->leftJoin('collection.meta', 'searchMeta', Join::WITH, 'searchMeta.locale = :searchLocale');
+                    $qb->setParameter('searchLocale', $locale);
+                    // match the title which is displayed, which falls back to the default meta
+                    $qb->andWhere('LOWER(COALESCE(searchMeta.title, defaultMeta.title)) LIKE LOWER(:search)');
+                } else {
+                    $qb->leftJoin('collection.meta', 'searchMeta');
+                    $qb->andWhere('LOWER(searchMeta.title) LIKE LOWER(:search)');
+                }
+                $qb->setParameter('search', '%' . $search . '%');
+
+                // a search reaches collections deep in the tree, therefore respect the permissions like the tree does
+                if (\array_key_exists('systemCollections', $filter) && !$filter['systemCollections']) {
+                    $qb->andWhere('type.key != :systemType');
+                }
+                if (isset($filter['permission'])) {
+                    /** @var int $permission */
+                    $permission = $filter['permission'];
+                    $user = $filter['user'] ?? null;
+
+                    $this->accessControlQueryEnhancer->enhance(
+                        $qb,
+                        $user instanceof UserInterface ? $user : null,
+                        $permission,
+                        CollectionEntity::class,
+                        'collection'
+                    );
+                }
+            } elseif (null !== $parent) {
                 $qb->andWhere('parent.id = :parent');
                 $qb->setParameter('parent', $parent);
             } elseif (null !== $depth) {
@@ -200,10 +243,6 @@ class CollectionRepository extends NestedTreeRepository implements CollectionRep
                 $qb->andWhere('collection.depth <= :depth');
                 /** @var int|string $depth */
                 $qb->setParameter('depth', \intval($depth));
-            }
-            if (null !== $search) {
-                $qb->andWhere('LOWER(collectionMeta.title) LIKE LOWER(:search)');
-                $qb->setParameter('search', '%' . $search . '%');
             }
             if (null !== $offset) {
                 $qb->setFirstResult($offset);

@@ -335,7 +335,8 @@ class CollectionSection extends React.Component<Props> {
                 <List
                     adapters={['folder']}
                     onItemClick={this.handleCollectionClick}
-                    searchable={false}
+                    searchable={true}
+                    searchPlaceholder={translate('sulu_media.search_collections')}
                     store={listStore}
                 />
                 <CollectionFormOverlay

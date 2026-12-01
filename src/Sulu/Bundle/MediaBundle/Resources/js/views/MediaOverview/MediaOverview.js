@@ -142,6 +142,8 @@ class MediaOverview extends React.Component<ViewProps> {
 
     @action handleCollectionNavigate = (collectionId: ?string | number) => {
         this.clearLists();
+        // the search for collections would otherwise filter the children of the newly opened collection
+        this.collectionListStore.search(undefined);
         this.mediaPage.set(1);
         this.collectionPage.set(1);
         this.collectionId.set(collectionId);

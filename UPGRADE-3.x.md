@@ -2,6 +2,18 @@
 
 ## 3.1.0
 
+### Searching collections in the flat collection list covers the whole subtree
+
+When the `search` parameter is combined with `flat=true`, the collection API (`GET /admin/api/collections`) used to
+ignore the search. It now searches the titles of all collections below the given `parentId` (or of all collections
+without a `parentId`) in the requested locale, and the `depth` parameter is ignored. Like the tree mode, the search
+excludes system collections for users without the `sulu.media.system_collections` permission and respects the
+permissions of the collections.
+
+The same applies to `CollectionRepositoryInterface::findCollections` and `CollectionManagerInterface::get` when the
+filter contains a non-empty `search`: the `parent` filter then means the whole subtree instead of the direct
+children. The new optional filter keys `locale`, `systemCollections`, `permission` and `user` are used for the search.
+
 ### Content resolvers declare their type and output path on the interface
 
 `ResolverInterface` gained two methods that every implementation must now provide:
