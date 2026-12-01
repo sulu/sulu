@@ -1,6 +1,6 @@
 // @flow
 import React from 'react';
-import {render} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
 import Section from '../Section';
 
 test('Render section with given colSpan', () => {
@@ -46,4 +46,15 @@ test('Render section with description but without label', () => {
         </Section>
     );
     expect(container).toMatchSnapshot();
+});
+
+test('Do not render the children of a collapsed section', () => {
+    render(
+        <Section expanded={false} label="Test" onCollapse={jest.fn()} onExpand={jest.fn()}>
+            <p>Content</p>
+        </Section>
+    );
+
+    expect(screen.getByRole('button', {name: 'Test'})).toBeInTheDocument();
+    expect(screen.queryByText('Content')).not.toBeInTheDocument();
 });

@@ -16,3 +16,19 @@ A `description` is shown centered below the `Divider`.
 ```
 <Divider description="Additional information about the following section">I am the mighty Divider</Divider>
 ```
+
+Passing `onCollapse` and `onExpand` turns the whole row into a toggle with a chevron, aligned left together with the
+`description`. The `expanded` prop controls the state, and a collapsed `Divider` hides its `description`.
+
+```
+const [expanded, setExpanded] = React.useState(true);
+
+<Divider
+    description="Additional information about the following section"
+    expanded={expanded}
+    onCollapse={() => setExpanded(false)}
+    onExpand={() => setExpanded(true)}
+>
+    I am the mighty collapsible Divider
+</Divider>
+```

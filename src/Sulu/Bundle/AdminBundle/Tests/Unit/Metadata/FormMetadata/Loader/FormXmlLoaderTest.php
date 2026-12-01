@@ -536,9 +536,11 @@ class FormXmlLoaderTest extends TestCase
         $this->assertCount(2, $formMetadata->getItems());
         $this->assertEquals('logo', $formMetadata->getItems()['logo']->getName());
         $this->assertEquals(4, $formMetadata->getItems()['logo']->getColSpan());
+        $this->assertNull($formMetadata->getItems()['logo']->getCollapsable());
         $this->assertCount(1, $formMetadata->getItems()['logo']->getItems());
         $this->assertEquals('name', $formMetadata->getItems()['name']->getName());
         $this->assertEquals(8, $formMetadata->getItems()['name']->getColSpan());
+        $this->assertEquals('close', $formMetadata->getItems()['name']->getCollapsable());
         $this->assertCount(1, $formMetadata->getItems()['name']->getItems());
     }
 

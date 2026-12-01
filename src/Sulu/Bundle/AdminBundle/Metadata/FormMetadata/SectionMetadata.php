@@ -21,6 +21,11 @@ class SectionMetadata extends ItemMetadata
     protected $type = 'section';
 
     /**
+     * @var 'open'|'close'|null
+     */
+    protected ?string $collapsable = null;
+
+    /**
      * @return ItemMetadata[]
      */
     public function getItems(): array
@@ -31,6 +36,22 @@ class SectionMetadata extends ItemMetadata
     public function addItem(ItemMetadata $item): void
     {
         $this->items[$item->getName()] = $item;
+    }
+
+    /**
+     * @return 'open'|'close'|null
+     */
+    public function getCollapsable(): ?string
+    {
+        return $this->collapsable;
+    }
+
+    /**
+     * @param 'open'|'close'|null $collapsable
+     */
+    public function setCollapsable(?string $collapsable): void
+    {
+        $this->collapsable = $collapsable;
     }
 
     /**

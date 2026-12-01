@@ -39,3 +39,40 @@
     margin-bottom: 30px;
     text-align: center;
 }
+
+.collapsible-divider {
+    display: flex;
+    align-items: center;
+    gap: $dividerToggleGap;
+    width: 100%;
+    margin: $dividerTopMargin 0 30px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: $dividerTitleColor;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 28px;
+    text-align: left;
+
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        margin-left: $dividerCollapsibleSpacing - $dividerToggleGap;
+        background: $dividerBackgroundColor;
+    }
+}
+
+.toggle-icon {
+    color: $dividerToggleIconColor;
+    font-size: 16px;
+}
+
+.collapsible-description {
+    color: $dividerDescriptionColor;
+    font-size: 12px;
+    line-height: 24px;
+    margin-bottom: 30px;
+}
