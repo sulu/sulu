@@ -498,7 +498,7 @@ test('Do not open the overlay for an open request', () => {
 test('Leave the opening to the edit view on the create form, which navigates away after the save', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
-    toolbarAction.router.route = {options: {editView: 'sulu_page.edit_form'}};
+    (toolbarAction.router: any).route = {options: {editView: 'sulu_page.edit_form'}};
     showCreatedRequest(toolbarAction);
 
     expect(toolbarAction.open).toBe(false);
