@@ -231,6 +231,27 @@ class WorkflowTransitionRequestTest extends TestCase
         $request->addApproval($this->createUser());
     }
 
+    public function testClosedExceptionPointsAtTheClosedTextForACancelledRequest(): void
+    {
+        $request = $this->createRequest();
+        $request->cancel();
+
+        $this->assertSame(
+            'sulu_content.workflow_transition_request.closed',
+            (new WorkflowTransitionRequestClosedException($request))->getMessageTranslationKey(),
+        );
+    }
+
+    public function testClosedExceptionPointsAtTheNotSubmittedTextForACreatedRequest(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $this->assertSame(
+            'sulu_content.workflow_transition_request.not_submitted',
+            (new WorkflowTransitionRequestClosedException($request))->getMessageTranslationKey(),
+        );
+    }
+
     public function testCreatorCannotApproveOwnRequest(): void
     {
         $creator = $this->createUser();

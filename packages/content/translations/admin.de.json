@@ -63,6 +63,7 @@
     "sulu_content.workflow_transition_request.cancel_request_action": "Abbrechen",
     "sulu_content.workflow_transition_request.closed": "Diese Veröffentlichungsanfrage ist bereits abgeschlossen und kann nicht mehr bearbeitet werden.",
     "sulu_content.workflow_transition_request.not_created": "Diese Anfrage wartet nicht mehr auf ihre Angaben und kann nicht erneut eingereicht werden.",
+    "sulu_content.workflow_transition_request.not_submitted": "Diese Anfrage wurde noch nicht eingereicht und kann nicht entschieden werden.",
     "sulu_content.workflow_transition_request.submit_not_allowed": "Nur die Person, die die Veröffentlichung angefragt hat, kann die Anfrage einreichen.",
     "sulu_content.workflow_transition_request.action_not_available": "Die Aktion \"{actionKey}\" ist für diese Anfrage nicht verfügbar.",
     "sulu_content.workflow_transition_request.duplicate_active": "Für diesen Inhalt existiert bereits eine aktive Veröffentlichungsanfrage.",
