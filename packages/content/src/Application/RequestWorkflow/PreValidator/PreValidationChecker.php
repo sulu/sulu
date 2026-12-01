@@ -22,9 +22,6 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 /**
- * Runs the pre-validators of the request workflow that covers a content. Kept out of the transition
- * subscriber so the loop has one home.
- *
  * @final
  *
  * @internal use {@see PreValidationCheckerInterface} instead

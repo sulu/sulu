@@ -36,7 +36,7 @@ interface PreValidationCheckerInterface
      * @template T of DimensionContentInterface
      *
      * @param T $dimensionContent the dimension the transition runs on
-     * @param DimensionContentCollectionInterface<T>|null $dimensionContentCollection
+     * @param DimensionContentCollectionInterface<T>|null $dimensionContentCollection without it, only `$dimensionContent` is checked
      *
      * @throws WorkflowTransitionRequestPreValidationFailedException when a pre-validator refuses the content
      */
