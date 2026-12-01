@@ -285,7 +285,7 @@ test('Open no overlay when the checks are red, because no request was created', 
     expect(ResourceRequester.post).not.toHaveBeenCalled();
 });
 
-test('Finalize at once without an overlay when the request form has no fields', () => {
+test('Submit at once without an overlay when the request form has no fields', () => {
     ResourceRequester.post.mockReturnValue(new Promise(() => {}));
     const toolbarAction = createToolbarActionForDraft();
 
@@ -293,10 +293,10 @@ test('Finalize at once without an overlay when the request form has no fields', 
 
     expect(toolbarAction.open).toBe(false);
     expect(ResourceRequester.post)
-        .toHaveBeenCalledWith('workflow_transition_requests', {}, {id: 'request-1', action: 'finalize'});
+        .toHaveBeenCalledWith('workflow_transition_requests', {}, {id: 'request-1', action: 'submit'});
 });
 
-test('Tell the user when the finalize without an overlay fails', async() => {
+test('Tell the user when the submit without an overlay fails', async() => {
     ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(403, {detail: 'Not allowed.'})));
     const toolbarAction = createToolbarActionForDraft();
 
@@ -324,7 +324,7 @@ function createActionWithOverlay(data = {message: 'Please check'}) {
     return toolbarAction;
 }
 
-test('Send the data of the overlay to finalize and close it after the success', async() => {
+test('Send the data of the overlay to submit and close it after the success', async() => {
     ResourceRequester.post.mockReturnValue(Promise.resolve({place: 'open'}));
     const toolbarAction = createActionWithOverlay();
 
@@ -333,7 +333,7 @@ test('Send the data of the overlay to finalize and close it after the success', 
     expect(ResourceRequester.post).toHaveBeenCalledWith(
         'workflow_transition_requests',
         {message: 'Please check'},
-        {id: 'request-1', action: 'finalize'}
+        {id: 'request-1', action: 'submit'}
     );
     expect(toolbarAction.open).toBe(false);
     expect(toolbarAction.resourceFormStore.resourceStore.reload).toHaveBeenCalledTimes(1);
@@ -368,7 +368,7 @@ test.each([
     await toolbarAction.handleConfirm();
 
     expect(toolbarAction.open).toBe(true);
-    expect(toolbarAction.finalizing).toBe(false);
+    expect(toolbarAction.submitting).toBe(false);
     expect(toolbarAction.errorMessage).toBe(text);
     expect(toolbarAction.requestFormStore.data).toEqual({message: 'Please check'});
     expect(toolbarAction.resourceFormStore.resourceStore.reload).not.toHaveBeenCalled();
@@ -381,7 +381,7 @@ test('Close the overlay, reload and tell the user once when the request was hand
     await toolbarAction.handleConfirm();
 
     expect(toolbarAction.open).toBe(false);
-    expect(toolbarAction.finalizing).toBe(false);
+    expect(toolbarAction.submitting).toBe(false);
     expect(toolbarAction.requestId).toBeUndefined();
     expect(toolbarAction.errorMessage).toBeUndefined();
     expect(toolbarAction.requestFormStore.data).toEqual({});
@@ -421,7 +421,7 @@ test('Ignore a second confirm while the first one runs', () => {
     toolbarAction.handleConfirm();
     toolbarAction.handleConfirm();
 
-    expect(toolbarAction.finalizing).toBe(true);
+    expect(toolbarAction.submitting).toBe(true);
     expect(ResourceRequester.post).toHaveBeenCalledTimes(1);
 });
 

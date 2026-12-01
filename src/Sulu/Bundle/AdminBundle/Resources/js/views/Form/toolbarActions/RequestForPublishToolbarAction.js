@@ -41,7 +41,7 @@ function readErrorText(error: mixed): Promise<string> {
 export default class RequestForPublishToolbarAction extends AbstractFormToolbarAction {
     @observable open: boolean = false;
     @observable requestId: ?string = undefined;
-    @observable finalizing: boolean = false;
+    @observable submitting: boolean = false;
     @observable errorMessage: ?string = undefined;
     @observable requestFormStore = MemoryFormStoreFactory.createFromFormKey(REQUEST_FORM_KEY);
 
@@ -159,7 +159,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     }
 
     handlePendingRequest = (id: ?string) => {
-        if (!id || id === this.dismissedRequestId || this.open || this.finalizing) {
+        if (!id || id === this.dismissedRequestId || this.open || this.submitting) {
             return;
         }
 
@@ -184,7 +184,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 this.requestId = id;
 
                 if (Object.keys(this.requestFormStore.schema).length === 0) {
-                    this.finalize({}, true);
+                    this.submit({}, true);
 
                     return;
                 }
@@ -194,19 +194,19 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
         );
     };
 
-    @action finalize(data: Object, withoutOverlay: boolean = false) {
+    @action submit(data: Object, withoutOverlay: boolean = false) {
         const id = this.requestId;
 
-        if (this.finalizing || !id) {
+        if (this.submitting || !id) {
             return Promise.resolve();
         }
 
-        this.finalizing = true;
+        this.submitting = true;
         this.errorMessage = undefined;
 
-        return ResourceRequester.post('workflow_transition_requests', data, {id, action: 'finalize'})
+        return ResourceRequester.post('workflow_transition_requests', data, {id, action: 'submit'})
             .then(action(() => {
-                this.finalizing = false;
+                this.submitting = false;
                 this.open = false;
                 this.requestId = undefined;
                 this.dismissedRequestId = id;
@@ -215,7 +215,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 this.resourceFormStore.resourceStore.reload();
             }))
             .catch((error) => readErrorText(error).then(action((text) => {
-                this.finalizing = false;
+                this.submitting = false;
 
                 // The request left created in the meantime, so another confirm would fail the same way.
                 if (error?.status === 409 && !withoutOverlay) {
@@ -246,7 +246,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     }
 
     handleConfirm = () => {
-        return this.finalize(toJS(this.requestFormStore.data));
+        return this.submit(toJS(this.requestFormStore.data));
     };
 
     @action handleErrorMessageClose = () => {
@@ -266,7 +266,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     getNode(index: ?number) {
         return (
             <FormOverlay
-                confirmLoading={this.finalizing}
+                confirmLoading={this.submitting}
                 confirmText={translate('sulu_admin.confirm')}
                 errorMessage={this.errorMessage}
                 formStore={this.requestFormStore}
