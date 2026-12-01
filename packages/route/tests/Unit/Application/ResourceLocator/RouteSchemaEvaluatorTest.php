@@ -128,6 +128,26 @@ class RouteSchemaEvaluatorTest extends TestCase
         $this->assertSame('/blog/2024/my-great-article', $result);
     }
 
+    public function testProcessReplacesSlashInPartsButKeepsSchemaSlashes(): void
+    {
+        $request = new ResourceLocatorRequest(
+            parts: ['title' => '2026/2027'],
+            locale: 'en',
+            webspace: null,
+            resourceKey: 'articles',
+            resourceId: '123',
+            parentResourceId: null,
+            parentResourceKey: null,
+            routeSchema: '/blog/{object[\'title\']}/{object.title}/{implode(\'-\', object)}',
+        );
+
+        $this->pathCleanup->cleanup('2026-2027', 'en')->willReturn('2026-2027');
+
+        $result = $this->processor->evaluate($request);
+
+        $this->assertSame('/blog/2026-2027/2026-2027/2026-2027', $result);
+    }
+
     public function testProcessInvalidSyntaxThrowsException(): void
     {
         $request = new ResourceLocatorRequest(
