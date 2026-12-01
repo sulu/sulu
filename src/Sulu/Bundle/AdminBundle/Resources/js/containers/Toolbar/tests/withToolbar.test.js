@@ -223,6 +223,23 @@ test('Use the toolbar store key of the view renderer if the default one is passe
     expect(toolbarStorePool.setToolbarConfig).toHaveBeenCalledWith('overlay', {items: []});
 });
 
+test('Keep the own toolbar store key of every layer if wrapped twice', () => {
+    const Component = class Component extends React.Component<*> {
+        render = jest.fn();
+    };
+
+    const ComponentWithToolbar = withToolbar(
+        withToolbar(Component, () => ({items: []})),
+        () => ({disableAll: true}),
+        'other'
+    );
+
+    render(<ComponentWithToolbar router={createRouter()} />);
+
+    expect(toolbarStorePool.setToolbarConfig).toHaveBeenCalledWith(DEFAULT_STORE_KEY, {items: []});
+    expect(toolbarStorePool.setToolbarConfig).toHaveBeenCalledWith('other', {disableAll: true});
+});
+
 test('Use the default toolbar store key if neither the view renderer nor the caller passes one', () => {
     const Component = class Component extends React.Component<*> {
         render = jest.fn();

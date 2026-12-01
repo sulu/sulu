@@ -16,18 +16,17 @@ export default function withToolbar<P: ViewProps, C: Class<Component<P>>>(
     toolbar: () => ToolbarConfig,
     toolbarStoreKey: string = DEFAULT_STORE_KEY
 ): C {
+    // the default store is the one of the page, so an overlay replaces it with its own one
+    // not a method, because wrapping a component twice would override it with the one of the outer layer
+    const getStoreKey = (contextStoreKey: ?string): string => toolbarStoreKey === DEFAULT_STORE_KEY
+        ? contextStoreKey || DEFAULT_STORE_KEY
+        : toolbarStoreKey;
+
     const WithToolbarComponent = class extends Component {
         static contextType = viewRendererContext;
 
         updateRouteHookDisposer: () => void;
         withToolbarDisposer: ?() => void;
-
-        get withToolbarStoreKey(): string {
-            // the default store is the one of the page, so an overlay replaces it with its own one
-            return toolbarStoreKey === DEFAULT_STORE_KEY
-                ? this.context.toolbarStoreKey || DEFAULT_STORE_KEY
-                : toolbarStoreKey;
-        }
 
         componentDidMount() {
             if (super.componentDidMount) {
@@ -35,7 +34,7 @@ export default function withToolbar<P: ViewProps, C: Class<Component<P>>>(
             }
 
             const {router} = this.props;
-            const storeKey = this.withToolbarStoreKey;
+            const storeKey = getStoreKey(this.context.toolbarStoreKey);
 
             const toolbarDisposer = this.withToolbarDisposer = autorun(() => {
                 const toolbarConfig = toolbar.call(this);
@@ -66,7 +65,7 @@ export default function withToolbar<P: ViewProps, C: Class<Component<P>>>(
                 this.withToolbarDisposer();
             }
 
-            toolbarStorePool.setToolbarConfig(this.withToolbarStoreKey, {});
+            toolbarStorePool.setToolbarConfig(getStoreKey(this.context.toolbarStoreKey), {});
         }
     };
 
