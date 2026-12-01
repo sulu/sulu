@@ -218,7 +218,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 this.submitting = false;
 
                 // The request left created in the meantime, so another confirm would fail the same way.
-                if (error?.status === 409 && !withoutOverlay) {
+                if (error?.status === 409) {
                     this.open = false;
                     this.requestId = undefined;
                     this.dismissedRequestId = id;

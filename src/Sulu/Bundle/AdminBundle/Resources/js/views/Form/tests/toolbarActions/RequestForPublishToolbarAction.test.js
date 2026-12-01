@@ -306,6 +306,21 @@ test('Tell the user when the submit without an overlay fails', async() => {
     expect(snackbarStore.add).toHaveBeenCalledWith({text: 'Not allowed.', type: 'error'}, 4000);
 });
 
+test('Reload, reset and tell the user once when the request was handed over meanwhile without an overlay', async() => {
+    ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(409, {detail: 'Already handed over.'})));
+    const toolbarAction = createToolbarActionForDraft();
+
+    showCreatedRequest(toolbarAction);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(toolbarAction.open).toBe(false);
+    expect(toolbarAction.requestId).toBeUndefined();
+    expect(toolbarAction.dismissedRequestId).toBe('request-1');
+    expect(toolbarAction.resourceFormStore.resourceStore.reload).toHaveBeenCalledTimes(1);
+    expect(snackbarStore.add).toHaveBeenCalledTimes(1);
+    expect(snackbarStore.add).toHaveBeenCalledWith({text: 'Already handed over.', type: 'error'}, 4000);
+});
+
 // The Requester rejects with the raw Response, so the body has to be read from it.
 function createResponse(status, body) {
     return {
