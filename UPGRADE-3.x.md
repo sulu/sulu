@@ -264,6 +264,16 @@ used as it is, the value is not appended:
 </transformer>
 ```
 
+### The error prop of the form field component is deprecated
+
+The `error` prop of the `Form.Field` component (`components/Form/Field.js`) is deprecated. Use `errors` instead, a list of objects with a `message`, so that a field can show several messages:
+
+```js
+<Form.Field errors={[{message: 'The name is taken.'}, {message: 'Choose another one.'}]} label="Name">
+    {/* ... */}
+</Form.Field>
+```
+
 ### BC breaks
 
 - `SnippetDimensionContentInterface` now also extends `Sulu\Content\Domain\Model\ShadowInterface`. A
