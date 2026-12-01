@@ -97,8 +97,10 @@ class Toolbar extends React.Component<ToolbarProps> {
     }
 
     render() {
-        const {hideBackButton, hideSnackbars, onNavigationButtonClick, navigationOpen} = this.props;
+        const {behaviour, onNavigationButtonClick, navigationOpen} = this.props;
         const {showSuccess} = this.toolbarStore;
+        // an overlay has its own close button and renders the snackbars below the toolbar itself
+        const isInOverlay = behaviour === 'overlay';
 
         const iconsConfig = this.toolbarStore.getIconsConfig();
         const itemsConfig = this.toolbarStore.getItemsConfig();
@@ -106,7 +108,7 @@ class Toolbar extends React.Component<ToolbarProps> {
 
         return (
             <Fragment>
-                {!hideSnackbars && <ToolbarSnackbars toolbarStore={this.toolbarStore} />}
+                {!isInOverlay && <ToolbarSnackbars toolbarStore={this.toolbarStore} />}
                 <ToolbarComponent>
                     <ToolbarComponent.Controls grow={true}>
                         {!!onNavigationButtonClick &&
@@ -123,7 +125,7 @@ class Toolbar extends React.Component<ToolbarProps> {
                                 success={showSuccess}
                             />
                         }
-                        {!hideBackButton && !!this.backButtonConfig &&
+                        {!isInOverlay && !!this.backButtonConfig &&
                             <ToolbarComponent.Button
                                 {...this.backButtonConfig}
                                 icon={!onNavigationButtonClick && showSuccess ? SUCCESS_ICON : 'su-angle-left'}

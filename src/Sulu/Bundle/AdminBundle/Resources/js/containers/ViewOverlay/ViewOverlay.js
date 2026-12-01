@@ -160,7 +160,7 @@ class ViewOverlay extends React.Component<Props> {
                 size={size}
                 snackbar={<ToolbarSnackbars toolbarStore={toolbarStore} />}
                 title={title}
-                toolbar={<Toolbar hideBackButton={true} hideSnackbars={true} storeKey={this.toolbarStoreKey} />}
+                toolbar={<Toolbar behaviour="overlay" storeKey={this.toolbarStoreKey} />}
             >
                 {!!this.router.route &&
                     <ViewRenderer
