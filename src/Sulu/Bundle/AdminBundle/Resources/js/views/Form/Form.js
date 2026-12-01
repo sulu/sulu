@@ -11,6 +11,7 @@ import {default as FormContainer, ResourceFormStore, resourceFormStoreFactory} f
 import {withToolbar} from '../../containers/Toolbar';
 import ResourceStore from '../../stores/ResourceStore';
 import CollaborationStore from '../../stores/CollaborationStore';
+import userStore from '../../stores/userStore';
 import getWorkflowDots from '../../utils/getWorkflowDots';
 import {translate} from '../../utils/Translator';
 import {Route} from '../../services/Router';
@@ -745,7 +746,13 @@ export default withToolbar(Form, function() {
     }
     warnings.push(...this.warnings);
 
-    if (this.resourceFormStore.locked) {
+    const requestInCreation = formData.activeWorkflowTransitionRequest;
+    const userId = userStore.user?.id;
+    // Only the creator can still confirm or cancel a request in created, for others there is nothing to act on.
+    const hiddenFromUser = !!requestInCreation && requestInCreation.place === 'created'
+        && String(requestInCreation.createdBy?.id) !== String(userId);
+
+    if (this.resourceFormStore.locked && !hiddenFromUser) {
         const activeWorkflowTransitionRequest = formData.activeWorkflowTransitionRequest;
         const status = activeWorkflowTransitionRequest && activeWorkflowTransitionRequest.status;
 
