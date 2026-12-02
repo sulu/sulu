@@ -2650,27 +2650,10 @@ test('Should title the banner of a request that is still open as a review', () =
     expect(banner.title).toBe('sulu_content.workflow_transition_request.banner_title');
 });
 
-test('Should show the locked banner of a request in created only to its creator', () => {
-    const userStore = require('../../../stores/userStore').default;
-    userStore.user = {id: 7};
-
+test('Should not show the banner of a request in created, even if the content is flagged locked', () => {
     const banner = renderLockedReviewForm({
         createdBy: {id: 7},
         permissions: {cancel: true, publish: false, retry: true, review: false},
-        place: 'created',
-        status: 'open',
-    });
-
-    expect(banner.message).toBe('sulu_content.workflow_transition_request.banner_pending');
-});
-
-test('Should not show the locked banner of a request in created to another user', () => {
-    const userStore = require('../../../stores/userStore').default;
-    userStore.user = {id: 8};
-
-    const banner = renderLockedReviewForm({
-        createdBy: {id: 7},
-        permissions: {cancel: false, publish: false, retry: false, review: true},
         place: 'created',
         status: 'open',
     });
@@ -2679,9 +2662,6 @@ test('Should not show the locked banner of a request in created to another user'
 });
 
 test('Should show the locked banner of an open request to another user', () => {
-    const userStore = require('../../../stores/userStore').default;
-    userStore.user = {id: 8};
-
     const banner = renderLockedReviewForm({
         createdBy: {id: 7},
         permissions: {cancel: false, publish: false, retry: false, review: true},

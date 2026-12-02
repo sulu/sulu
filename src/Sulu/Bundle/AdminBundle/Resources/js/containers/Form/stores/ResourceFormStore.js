@@ -335,9 +335,12 @@ export default class ResourceFormStore extends AbstractFormStore implements Form
         this.resourceStore.dirty = dirty;
     }
 
-    /** True when the backend marked this resource read-only, e.g. by an active transition request. */
+    /**
+     * True when the backend marked this resource read-only, e.g. by an open transition request.
+     * A request in created waits for its data only, so it never locks even if the flag says so.
+     */
     @computed get locked(): boolean {
-        return !!this.data._locked;
+        return !!this.data._locked && this.data.activeWorkflowTransitionRequest?.place !== 'created';
     }
 
     @action setSchemaLoading(schemaLoading: boolean) {
