@@ -30,6 +30,13 @@ test('Should take a forbidden item from the list', async() => {
         .toHaveBeenCalledWith('articles', {ids: 'a', limit: undefined, locale: 'en', page: 1});
 });
 
+test('Should match the id of a link, which is a string, with the numeric id of the list', async() => {
+    ResourceRequester.get.mockReturnValue(Promise.reject({status: 403}));
+    ResourceRequester.getList.mockReturnValue(Promise.resolve({_embedded: {media: [{id: 11}, {id: 10}]}}));
+
+    await expect(getSelectedItem('media', {id: '10', locale: 'en'})).resolves.toEqual({id: 10});
+});
+
 test('Should keep the error if the list does not contain the forbidden item', async() => {
     const error = {status: 403};
     ResourceRequester.get.mockReturnValue(Promise.reject(error));

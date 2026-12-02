@@ -16,7 +16,7 @@ export default function getSelectedItem(resourceKey: string, parameters: Object)
         const rejectWithError = () => Promise.reject(error);
 
         return ResourceRequester.getList(resourceKey, {...options, ids: id, limit: undefined, page: 1}).then(
-            (data) => data._embedded[resourceKey].find((item) => item.id === id) || rejectWithError(),
+            (data) => data._embedded[resourceKey].find((item) => String(item.id) === String(id)) || rejectWithError(),
             rejectWithError
         );
     });
