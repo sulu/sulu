@@ -446,7 +446,7 @@ final class ArticleController implements SecuredControllerInterface
 
         if ('copy_locale' === $action) {
             $srcLocale = (string) ($request->query->get('src') ?: $this->getLocale($request));
-            $destLocales = \array_filter(\array_map('trim', \explode(',', (string) $request->query->get('dest'))));
+            $destLocales = $this->getDestinationLocales($request);
 
             $result = null;
             foreach ($destLocales as $destLocale) {
@@ -500,6 +500,14 @@ final class ArticleController implements SecuredControllerInterface
         /** @see \Sulu\Article\Application\MessageHandler\ApplyWorkflowTransitionArticleMessageHandler */
         /** @var null */
         return $this->handle(new Envelope($message, [new EnableFlushStamp()]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getDestinationLocales(Request $request): array
+    {
+        return \array_values(\array_filter(\array_map('trim', \explode(',', (string) $request->query->get('dest')))));
     }
 
     /**
@@ -593,10 +601,15 @@ final class ArticleController implements SecuredControllerInterface
 
                 break;
             case 'copy_locale':
-                $contexts = $this->getArticleContexts($id, [(string) ($request->query->get('src') ?: $locale), $request->query->getString('dest')]);
+                $destLocales = $this->getDestinationLocales($request);
+                $contexts = $this->getArticleContexts($id, [(string) ($request->query->get('src') ?: $locale), ...$destLocales]);
                 $this->checkPermission($request, PermissionTypes::EDIT, $contexts);
-                // the copy creates content in the destination locale, which has its own permissions
-                $this->checkPermission($request, PermissionTypes::EDIT, $contexts, $request->query->getString('dest') ?: null);
+                // the copy creates content in the destination locales, which have their own permissions
+                foreach ($destLocales as $destLocale) {
+                    $this->checkPermission($request, PermissionTypes::EDIT, $contexts, $destLocale);
+                }
+                // the response shows the request locale, which the copy may neither read nor write
+                $this->checkPermission($request, PermissionTypes::VIEW, $this->securityContextResolver->resolveByArticle($id, [$locale]));
 
                 break;
             case 'restore':

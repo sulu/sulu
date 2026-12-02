@@ -255,6 +255,29 @@ class ArticleGroupPermissionTest extends SuluTestCase
         $this->assertStatusCode(403, $client, 'no permission in de');
     }
 
+    public function testCopyLocaleChecksEveryDestinationLocaleOfAList(): void
+    {
+        $id = $this->createArticle('blog');
+        $this->createUser('blogger', [self::GROUP => self::ALL], ['en', 'de']);
+        $uri = '/admin/api/articles/' . $id . '?locale=en&action=copy_locale&src=en&dest=';
+
+        $client = $this->request('blogger', 'POST', $uri . 'de,fr');
+        $this->assertStatusCode(403, $client, 'no permission in fr');
+
+        $client = $this->request('blogger', 'POST', $uri . 'de,de');
+        $this->assertStatusCode(200, $client, 'permission in every destination');
+    }
+
+    public function testCopyLocaleDoesNotReturnAnArticleOfAGroupWithoutViewPermission(): void
+    {
+        $id = $this->createArticle('blog');
+        $this->createUser('writer', [self::BASE => self::ALL], ['en', 'de']);
+
+        $client = $this->request('writer', 'POST', '/admin/api/articles/' . $id . '?locale=en&action=copy_locale&src=de&dest=');
+
+        $this->assertStatusCode(403, $client, 'the returned locale is in the blog group');
+    }
+
     #[DataProvider('provideCopyActions')]
     public function testCopyNeedsThePermissionOfTheCopiedLocales(string $method, string $query): void
     {
