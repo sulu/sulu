@@ -321,7 +321,8 @@
                     "onInvalid": null,
                     "tags": []
                 }
-            }
+            },
+            "collapsable": null
         }
     },
     "schema": {

@@ -45,7 +45,8 @@
                     "onInvalid": null,
                     "tags": []
                 }
-            }
+            },
+            "collapsable": null
         },
         "contact": {
             "disabledCondition": null,
@@ -272,6 +273,7 @@
                             "tags": []
                         }
                     },
+                    "collapsable": null,
                     "label": "Contact details"
                 },
                 "addresses": {
@@ -297,6 +299,7 @@
                             "tags": []
                         }
                     },
+                    "collapsable": null,
                     "label": "Addresses"
                 },
                 "bankAccounts": {
@@ -322,6 +325,7 @@
                             "tags": []
                         }
                     },
+                    "collapsable": null,
                     "label": "Bank accounts"
                 },
                 "taxonomies": {
@@ -365,9 +369,11 @@
                             "label": "Categories"
                         }
                     },
+                    "collapsable": null,
                     "label": "Taxonomies"
                 }
-            }
+            },
+            "collapsable": null
         }
     },
     "schema": {

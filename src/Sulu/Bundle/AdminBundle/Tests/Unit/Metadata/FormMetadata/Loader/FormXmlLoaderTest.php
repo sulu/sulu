@@ -22,6 +22,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\Parser\PropertiesXmlParser;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\Parser\SchemaXmlParser;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\Parser\TagXmlParser;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapper\BlockPropertyMetadataMapper;
 use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegistry;
 use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\SchemaMetadata;
@@ -536,11 +537,15 @@ class FormXmlLoaderTest extends TestCase
         $this->assertCount(2, $formMetadata->getItems());
         $this->assertEquals('logo', $formMetadata->getItems()['logo']->getName());
         $this->assertEquals(4, $formMetadata->getItems()['logo']->getColSpan());
-        $this->assertNull($formMetadata->getItems()['logo']->getCollapsable());
+        $logoSection = $formMetadata->getItems()['logo'];
+        $this->assertInstanceOf(SectionMetadata::class, $logoSection);
+        $this->assertNull($logoSection->getCollapsable());
         $this->assertCount(1, $formMetadata->getItems()['logo']->getItems());
         $this->assertEquals('name', $formMetadata->getItems()['name']->getName());
         $this->assertEquals(8, $formMetadata->getItems()['name']->getColSpan());
-        $this->assertEquals('close', $formMetadata->getItems()['name']->getCollapsable());
+        $nameSection = $formMetadata->getItems()['name'];
+        $this->assertInstanceOf(SectionMetadata::class, $nameSection);
+        $this->assertEquals('close', $nameSection->getCollapsable());
         $this->assertCount(1, $formMetadata->getItems()['name']->getItems());
     }
 
