@@ -69,7 +69,7 @@ jobs:
             - name: Install and configure PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: '8.2'
+                  php-version: '8.4'
                   tools: 'composer:v2'
                   ini-values: memory_limit=-1
                   coverage: none
@@ -146,7 +146,7 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    - php-version: '8.2'
+                    - php-version: '8.4'
                       database: mysql-57
                       dependency-versions: 'lowest'
                       php-extensions: 'ctype, iconv, mysql, gd'
@@ -155,7 +155,7 @@ jobs:
                           SYMFONY_DEPRECATIONS_HELPER: disabled
                           DATABASE_URL: mysql://root@127.0.0.1:3306/sulu_test?serverVersion=5.7&charset=utf8mb4
 
-                    - php-version: '8.2'
+                    - php-version: '8.4'
                       database: mariadb-114
                       dependency-versions: 'highest'
                       php-extensions: 'ctype, iconv, mysql, imagick'
@@ -164,7 +164,7 @@ jobs:
                           SYMFONY_DEPRECATIONS_HELPER: weak
                           DATABASE_URL: mysql://root:ChangeMe@127.0.0.1:3306/sulu_test?serverVersion=11.4.4-MariaDB&charset=utf8mb4
 
-                    - php-version: '8.3'
+                    - php-version: '8.4'
                       database: postgres-14
                       dependency-versions: 'highest'
                       php-extensions: 'ctype, iconv, mysql, gd'

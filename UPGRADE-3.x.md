@@ -2,6 +2,15 @@
 
 ## 3.1.0
 
+### PHP 8.4 upgrade
+
+Before upgrading to Sulu 3.1, ensure that your project's code and dependencies
+are already compatible with PHP 8.4. Support for PHP 8.2 and PHP 8.3 was dropped.
+
+We recommend performing the PHP upgrade as a separate step before updating to
+Sulu 3.1. This will make it easier for you to identify any bugs that may occur
+in the project code with PHP 8.4.
+
 ### Content resolvers declare their type and output path on the interface
 
 `ResolverInterface` gained two methods that every implementation must now provide:
