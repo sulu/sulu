@@ -31,6 +31,11 @@ final class WorkflowTransitionRequestStatusResolver implements WorkflowTransitio
 
     public function resolve(WorkflowTransitionRequest $workflowTransitionRequest): WorkflowTransitionRequestStatusEnum
     {
+        // A closed request has its status stored, so it needs no workflow config.
+        if (!$workflowTransitionRequest->isOpen()) {
+            return $workflowTransitionRequest->getStatus(0);
+        }
+
         $workflowName = $workflowTransitionRequest->getWorkflowName();
 
         // A workflow can be renamed or removed while requests are open. Answering `unknown` keeps a

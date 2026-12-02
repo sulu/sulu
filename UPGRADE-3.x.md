@@ -115,6 +115,24 @@ bin/console doctrine:migrations:migrate
 `ContentWorkflowInterface::apply()` gained a fourth argument, `array $workflowTransitionRequestData = []`.
 Implementations of the interface must add it, callers can omit it.
 
+### Additional Optional Parameter workflowTransitionRequest for the workflow transition events
+
+`PageWorkflowTransitionAppliedEvent`, `ArticleWorkflowTransitionAppliedEvent` and
+`SnippetWorkflowTransitionAppliedEvent` gained an optional `?WorkflowTransitionRequest $workflowTransitionRequest`
+argument. Code that creates one of these events for a publish should pass the request for publishing which was open
+before the publish, so that a skipped review is recorded.
+
+A publish which skips a pending review is recorded as `workflow_transition.publish_without_review` instead of
+`workflow_transition.publish`, and its request is closed with the status `bypassed` instead of `published`.
+
+Projects with custom entities based on the content bundle have to adjust these too. Their requests are closed as
+`bypassed` as well, but their activity stays a plain publish until their own transition event returns
+`workflow_transition.publish_without_review` for such a request, with the translation keys
+`sulu_activity.description.<resourceKey>.workflow_transition.publish_without_review` and, for notifications,
+`sulu_notifier.subject.<resourceKey>.workflow_transition.publish_without_review`.
+To get the request for the event, they can use `ActiveWorkflowTransitionRequestProviderInterface::find()` and
+`WorkflowTransitionRequest::getPlace()`.
+
 ### Media content locales table
 
 Media files can record the locales their content is in, which are stored in the
