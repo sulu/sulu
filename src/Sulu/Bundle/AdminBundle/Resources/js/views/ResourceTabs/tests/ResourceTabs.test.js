@@ -1231,18 +1231,28 @@ test('Should create a new ResourceStore if the ID changes', () => {
     unmount();
 });
 
-test('Should create the ResourceStore with the router attributes configured for its request', () => {
+test('Should load the resource with the form request attributes of the tab about to be opened', () => {
     mockResourceStore(function() {
-        this.destroy = jest.fn();
         this.initialized = true;
         extendObservable(this, {data: {}});
     });
 
+    const settingsRoute = {
+        name: 'settings',
+        options: {tabOrder: 1},
+    };
+    const detailsRoute = {
+        name: 'details',
+        options: {
+            tabOrder: 2,
+            tabPriority: 1024,
+            routerAttributesToFormRequest: {productId: 'parentId', '0': 'webspace'},
+        },
+    };
     const route = {
-        children: [],
+        children: [settingsRoute, detailsRoute],
         options: {
             resourceKey: 'product_variants',
-            routerAttributesToResourceRequest: {productId: 'parentId', '0': 'webspace'},
         },
     };
 
@@ -1250,25 +1260,86 @@ test('Should create the ResourceStore with the router attributes configured for 
     router.route = route;
     router.attributes = {id: 5, productId: 3, webspace: 'sulu_io'};
 
-    router.addUpdateRouteHook.mockImplementationOnce(() => jest.fn());
     const {unmount} = render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
 
     expect(ResourceStore).toHaveBeenLastCalledWith('product_variants', 5, {}, {parentId: 3, webspace: 'sulu_io'});
 
-    act(() => {
-        router.attributes = {id: 5, productId: 3, sortColumn: 'title', webspace: 'sulu_io'};
+    unmount();
+});
+
+test('Should not load the resource with the form request attributes of a tab with its own resourceKey', () => {
+    mockResourceStore(function() {
+        this.initialized = true;
+        extendObservable(this, {data: {}});
     });
 
-    expect(ResourceStore).toHaveBeenCalledTimes(1);
+    const accountRoute = {
+        name: 'account',
+        options: {
+            resourceKey: 'users',
+            routerAttributesToFormRequest: {id: 'contactId'},
+        },
+    };
+    const route = {
+        children: [accountRoute],
+        options: {
+            resourceKey: 'contacts',
+        },
+    };
 
-    act(() => {
-        router.attributes = {id: 5, productId: 4, webspace: 'sulu_io'};
-    });
+    const router = new Router();
+    router.route = accountRoute;
+    router.attributes = {id: 5};
 
-    expect(resourceStoreInstances[0].destroy).toHaveBeenCalled();
-    expect(ResourceStore).toHaveBeenLastCalledWith('product_variants', 5, {}, {parentId: 4, webspace: 'sulu_io'});
+    const {unmount} = render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
+
+    expect(ResourceStore).toHaveBeenLastCalledWith('contacts', 5, {}, {});
 
     unmount();
+});
+
+test('Should reload the resource with the form request attributes of the tab the route changes to', () => {
+    mockResourceStore(function() {
+        this.initialized = true;
+        this.reload = jest.fn();
+        extendObservable(this, {data: {}});
+    });
+
+    const detailsRoute = {
+        name: 'details',
+        options: {
+            routerAttributesToFormRequest: {productId: 'parentId'},
+        },
+    };
+    const settingsRoute = {
+        name: 'settings',
+        options: {},
+    };
+    const route = {
+        children: [detailsRoute, settingsRoute],
+        options: {
+            resourceKey: 'product_variants',
+        },
+    };
+
+    const attributes = {id: 5, productId: 3};
+    const router = new Router();
+    router.route = detailsRoute;
+    router.attributes = attributes;
+
+    const ref = createResourceTabsRef();
+    render(<ResourceTabs ref={ref} route={route} router={router}>{() => null}</ResourceTabs>);
+
+    expect(ResourceStore).toHaveBeenLastCalledWith('product_variants', 5, {}, {parentId: 3});
+
+    router.addUpdateRouteHook.mock.calls[1][0](settingsRoute, attributes);
+    expect(ref.current.resourceStore.loadOptions).toEqual({});
+    expect(ref.current.resourceStore.reload).toHaveBeenCalledTimes(1);
+
+    router.route = settingsRoute;
+    router.addUpdateRouteHook.mock.calls[1][0](detailsRoute, attributes);
+    expect(ref.current.resourceStore.loadOptions).toEqual({parentId: 3});
+    expect(ref.current.resourceStore.reload).toHaveBeenCalledTimes(2);
 });
 
 test('Should create a ResourceStore with locale on mount if locales have been passed in route options', () => {

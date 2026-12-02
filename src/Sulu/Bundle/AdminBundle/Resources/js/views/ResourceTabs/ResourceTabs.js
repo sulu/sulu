@@ -1,6 +1,6 @@
 // @flow
 import React from 'react';
-import {autorun, computed, observable, toJS} from 'mobx';
+import {autorun, computed, observable, toJS, untracked} from 'mobx';
 import {observer} from 'mobx-react';
 import jexl from 'jexl';
 import Loader from '../../components/Loader';
@@ -64,24 +64,29 @@ class ResourceTabs extends React.Component<Props> {
         return resourceKey;
     }
 
-    @computed.struct get resourceRequestOptions(): {[string]: mixed} {
+    getResourceRequestOptions(route: ?Route, attributes: AttributeMap): {[string]: mixed} {
+        // Before the tabs redirect to a tab, the resource is loaded for the tab they will open
+        const tabRoute = this.route.children.includes(route) ? route : this.tabRouteWithHighestPriority;
+        if (!tabRoute) {
+            return {};
+        }
+
         const {
-            route: {
-                options: {
-                    routerAttributesToResourceRequest = {},
-                },
-            },
-            router: {
-                attributes,
-            },
-        } = this.props;
+            resourceKey,
+            routerAttributesToFormRequest = {},
+        } = tabRoute.options;
+
+        if (resourceKey && resourceKey !== this.resourceKey) {
+            // A form with a resourceKey of its own loads its resource itself
+            return {};
+        }
 
         const resourceRequestOptions = {};
-        Object.keys(toJS(routerAttributesToResourceRequest)).forEach((key) => {
-            const resourceRequestOptionKey = routerAttributesToResourceRequest[key];
-            const attributeName = isNaN(key) ? key : resourceRequestOptionKey;
+        Object.keys(toJS(routerAttributesToFormRequest)).forEach((key) => {
+            const formOptionKey = routerAttributesToFormRequest[key];
+            const attributeName = isNaN(key) ? key : formOptionKey;
 
-            resourceRequestOptions[resourceRequestOptionKey] = attributes[attributeName];
+            resourceRequestOptions[formOptionKey] = attributes[attributeName];
         });
 
         return resourceRequestOptions;
@@ -112,7 +117,12 @@ class ResourceTabs extends React.Component<Props> {
             this.resourceStore.destroy();
         }
 
-        this.resourceStore = new ResourceStore(this.resourceKey, this.id, options, this.resourceRequestOptions);
+        this.resourceStore = new ResourceStore(
+            this.resourceKey,
+            this.id,
+            options,
+            untracked(() => this.getResourceRequestOptions(this.router.route, this.router.attributes))
+        );
     };
 
     disposeCreateResourceStoreOnRouteChange = (route: ?Route) => {
@@ -137,6 +147,8 @@ class ResourceTabs extends React.Component<Props> {
 
         // This only works for the first level of childs
         if (this.route.children.includes(route) || this.route === route) {
+            const routeAttributes = attributes || this.router.attributes;
+            this.resourceStore.loadOptions = this.getResourceRequestOptions(route, routeAttributes);
             this.resourceStore.reload();
         }
 
@@ -190,6 +202,15 @@ class ResourceTabs extends React.Component<Props> {
 
                 return tabOrder1 - tabOrder2;
             });
+    }
+
+    @computed get tabRouteWithHighestPriority(): ?Route {
+        return this.sortedTabRoutes.reduce((prioritizedRoute, route) => {
+            const {tabPriority: highestTabPriority = 0} = prioritizedRoute ? prioritizedRoute.options : {};
+            const {tabPriority = 0} = route.options;
+
+            return prioritizedRoute && highestTabPriority >= tabPriority ? prioritizedRoute : route;
+        }, undefined);
     }
 
     @computed get visibleTabRoutes(): Array<Object> {

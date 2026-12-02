@@ -11,9 +11,6 @@
 
 namespace Sulu\Bundle\AdminBundle\Admin\View;
 
-/**
- * @method ResourceTabViewBuilderInterface addRouterAttributesToResourceRequest(string[] $routerAttributesToResourceRequest)
- */
 interface ResourceTabViewBuilderInterface extends ViewBuilderInterface
 {
     public function setResourceKey(string $resourceKey): self;
