@@ -17,8 +17,8 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
+use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
 use Sulu\Content\Domain\Exception\InvalidWorkflowTransitionRequestDataException;
-use Sulu\Content\Domain\Exception\UnavailableContentTransitionException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
@@ -206,13 +206,15 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
         $this->assertSame([], $content['actions']);
     }
 
-    public function testACreatedRequestLocksTheContentAndBlocksASecondRequest(): void
+    public function testACreatedRequestDoesNotLockTheContentAndAnOpenOneBlocksASecondRequest(): void
     {
         $example = $this->createExampleAtDraft(self::CONFIGURED_TEMPLATE);
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition($example, $dimensionAttributes, WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT);
-        static::getEntityManager()->flush();
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=request_for_review_draft&locale=en', $example->getId()));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        static::getEntityManager()->clear();
+        $request = $this->findActiveRequest($example);
 
         $this->client->request(
             'PUT',
@@ -222,13 +224,16 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
             [],
             (string) \json_encode(['template' => self::CONFIGURED_TEMPLATE, 'title' => 'Edited', 'url' => '/edited']),
         );
-        $this->assertHttpStatusCode(409, $this->client->getResponse());
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        // Refused like it is while a request is open: the content is in review already.
+        $this->client->request('POST', \sprintf('/admin/api/workflow-transition-requests/%s.json?action=submit', $request->getId()), [], [], [], (string) \json_encode(['message' => 'Please check']));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        // Refused while the request is open: the content is in review.
         try {
             $this->contentManager->applyTransition($example, $dimensionAttributes, WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT);
             $this->fail('A second request must be blocked.');
-        } catch (UnavailableContentTransitionException) {
+        } catch (DuplicateActiveWorkflowTransitionRequestException) {
             $this->assertCount(1, $this->workflowTransitionRequestRepository->findBy(['resourceKey' => Example::RESOURCE_KEY, 'resourceId' => (string) $example->getId(), 'locale' => 'en']));
         }
     }

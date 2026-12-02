@@ -223,6 +223,18 @@ class ContentWorkflow implements ContentWorkflowInterface
                 WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT,
                 WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT
             ))
+            // A created request does not lock the content, so a new request may replace it. The subscriber
+            // of the request refuses it while another one is open.
+            ->addTransition(new Transition(
+                WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW,
+                WorkflowInterface::WORKFLOW_PLACE_REVIEW,
+                WorkflowInterface::WORKFLOW_PLACE_REVIEW
+            ))
+            ->addTransition(new Transition(
+                WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
+                WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT,
+                WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT
+            ))
             // Create a draft out of a published
             ->addTransition(new Transition(
                 WorkflowInterface::WORKFLOW_TRANSITION_EDIT,

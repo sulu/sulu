@@ -78,6 +78,12 @@ interface WorkflowTransitionRequestRepositoryInterface
     public function add(WorkflowTransitionRequest $workflowTransitionRequest): void;
 
     /**
+     * Deletes the request and flushes at once. A request that replaces it takes the same active key, and
+     * Doctrine inserts before it deletes, so the delete cannot wait for the flush of the new one.
+     */
+    public function remove(WorkflowTransitionRequest $workflowTransitionRequest): void;
+
+    /**
      * Claims a pending check row, writes its verdict in one statement (the first writer wins) and counts
      * the request's checks by status. Both happen under a lock on the request, so of several checks
      * settling on different workers the last one counts all the others as settled.

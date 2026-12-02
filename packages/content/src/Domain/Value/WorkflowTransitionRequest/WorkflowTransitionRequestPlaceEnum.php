@@ -29,7 +29,7 @@ enum WorkflowTransitionRequestPlaceEnum: string
     case BYPASSED = 'bypassed';
 
     /**
-     * Whether the request still holds its content: it blocks edits and a second request.
+     * Whether the request is unfinished. It holds the active key, so a content and locale has one at most.
      */
     public function isActive(): bool
     {
@@ -37,7 +37,8 @@ enum WorkflowTransitionRequestPlaceEnum: string
     }
 
     /**
-     * Whether validators and reviewers may act on it. A created request has not been handed over yet.
+     * Whether validators and reviewers may act on it and it locks the content. A created request has not
+     * been handed over yet, so the content stays editable and a new request replaces it.
      */
     public function isReviewable(): bool
     {

@@ -294,6 +294,9 @@ class PageInReviewTest extends SuluTestCase
         $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review_draft', $id));
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
+        $this->submit($this->findActiveRequestId(), ['message' => 'Please check']);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
         $this->client->request(
             'POST',
             \sprintf('/admin/api/pages/%s?locale=en&action=restore&version=%s', $id, $this->latestVersion($id)),
@@ -450,7 +453,7 @@ class PageInReviewTest extends SuluTestCase
         /** @var array{workflowPlace: string, _locked: bool, title: string, activeWorkflowTransitionRequest: mixed} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('review', $content['workflowPlace']);
-        $this->assertTrue($content['_locked']);
+        $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
         $this->assertSame('Created And Sent To Review', $content['title']);
         $this->assertNotNull($content['activeWorkflowTransitionRequest']);
     }
@@ -469,7 +472,7 @@ class PageInReviewTest extends SuluTestCase
         /** @var array{workflowPlace: string, _locked: bool, title: string, activeWorkflowTransitionRequest: mixed} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('review_draft', $content['workflowPlace']);
-        $this->assertTrue($content['_locked']);
+        $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
         $this->assertSame('Reworked Draft', $content['title'], 'The save has to run before the transition.');
         $this->assertNotNull($content['activeWorkflowTransitionRequest']);
 
@@ -503,7 +506,7 @@ class PageInReviewTest extends SuluTestCase
         /** @var array{workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{id: string, place: string}} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('review', $content['workflowPlace']);
-        $this->assertTrue($content['_locked'], 'A created request locks the content like an open one.');
+        $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
         $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
         $requestId = $content['activeWorkflowTransitionRequest']['id'];
 
@@ -535,7 +538,7 @@ class PageInReviewTest extends SuluTestCase
 
     public function testSubmitIsRefusedForAnotherUser(): void
     {
-        $this->createPageInReview();
+        $this->createPageWithCreatedRequest();
         $requestId = $this->findActiveRequestId();
         $this->createUserWithoutLivePermission();
 
@@ -566,7 +569,7 @@ class PageInReviewTest extends SuluTestCase
 
     public function testSubmitIsRefusedWhenTheRequestIsAlreadyOpen(): void
     {
-        $this->createPageInReview();
+        $this->createPageWithCreatedRequest();
         $requestId = $this->findActiveRequestId();
 
         $this->submit($requestId, ['message' => 'First']);
@@ -577,17 +580,232 @@ class PageInReviewTest extends SuluTestCase
         $this->assertSame(['message' => 'First'], $this->findRequest($requestId)->getData());
     }
 
-    public function testASecondRequestForReviewIsRefusedWhileTheRequestIsCreated(): void
+    public function testASecondRequestForReviewIsRefusedWhileTheRequestIsOpen(): void
     {
         $id = $this->createPageInReview();
+        $requestId = $this->findActiveRequestId();
 
         $this->put($id, ['action' => 'request_for_review'], 'Again');
 
-        // The edit lock of the created request refuses the save that comes with the second request, as it does for an open one.
+        // The edit lock of the open request refuses the save that comes with the second request.
         $this->assertSame(409, $this->client->getResponse()->getStatusCode());
-        $this->assertEquals(1, self::getEntityManager()->getConnection()->fetchOne(
-            \sprintf('SELECT COUNT(*) FROM %s', self::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName()),
+        $this->assertSame([$requestId], $this->findRequestIds());
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $this->findRequest($requestId)->getPlace());
+    }
+
+    public function testACreatedRequestDoesNotLockTheContent(): void
+    {
+        $id = $this->createPageWithCreatedRequest();
+
+        $this->put($id, ['action' => 'draft'], 'Edited While Created');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{title: string, workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{place: string}} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('Edited While Created', $content['title']);
+        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertFalse($content['_locked']);
+        $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
+    }
+
+    public function testPublishIsAllowedWhileTheRequestIsCreated(): void
+    {
+        $id = $this->createPageWithCreatedRequest();
+
+        $this->trigger($id, 'publish');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: mixed} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('published', $content['workflowPlace']);
+        $this->assertFalse($content['_locked']);
+        $this->assertNull($content['activeWorkflowTransitionRequest'], 'The request that was never submitted is settled by the publish.');
+    }
+
+    public function testCancelReviewIsAllowedWhileTheRequestIsCreated(): void
+    {
+        $id = $this->createPageWithCreatedRequest();
+
+        $this->trigger($id, 'cancel_review');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{workflowPlace: string, activeWorkflowTransitionRequest: mixed} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('unpublished', $content['workflowPlace']);
+        $this->assertNull($content['activeWorkflowTransitionRequest']);
+    }
+
+    public function testANewRequestForReviewReplacesTheCreatedRequest(): void
+    {
+        $id = $this->createPageWithCreatedRequest();
+        $oldRequestId = $this->findActiveRequestId();
+
+        $this->put($id, ['action' => 'request_for_review'], 'Requested Again');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{title: string, workflowPlace: string, activeWorkflowTransitionRequest: array{id: string, place: string}} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('Requested Again', $content['title']);
+        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
+        $this->assertNotSame($oldRequestId, $content['activeWorkflowTransitionRequest']['id']);
+
+        $this->assertSame([$content['activeWorkflowTransitionRequest']['id']], $this->findRequestIds(), 'The old request leaves no row behind.');
+    }
+
+    public function testANewRequestForReviewOfAnotherUserTakesOverTheCreatedRequest(): void
+    {
+        $id = $this->createPageWithCreatedRequest();
+        $oldRequestId = $this->findActiveRequestId();
+        $this->createUserWithoutLivePermission();
+
+        self::ensureKernelShutdown();
+
+        $otherClient = $this->createAuthenticatedClient(
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_ACCEPT' => 'application/json',
+                'PHP_AUTH_USER' => 'limiteduser',
+                'PHP_AUTH_PW' => 'test',
+            ],
+        );
+
+        $otherClient->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review&webspace=sulu-io', $id));
+        $this->assertHttpStatusCode(200, $otherClient->getResponse());
+
+        /** @var array{activeWorkflowTransitionRequest: array{id: string, place: string, createdBy: array{username?: string, fullName?: string}|null}} $content */
+        $content = \json_decode((string) $otherClient->getResponse()->getContent(), true);
+        $newRequestId = $content['activeWorkflowTransitionRequest']['id'];
+        $this->assertNotSame($oldRequestId, $newRequestId);
+        $this->assertSame([$newRequestId], $this->findRequestIds());
+
+        $creatorUsername = self::getEntityManager()->getConnection()->fetchOne(
+            \sprintf(
+                'SELECT u.username FROM %s r INNER JOIN se_users u ON u.id = r.creator_id WHERE r.id = :id',
+                self::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName(),
+            ),
+            ['id' => $newRequestId],
+        );
+        $this->assertSame('limiteduser', $creatorUsername);
+    }
+
+    public function testARedCheckKeepsTheCreatedRequest(): void
+    {
+        $id = $this->createSeoPage('Seo Page', true);
+
+        $this->putSeo($id, 'request_for_review', 'Seo Page', true);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $requestId = $this->findActiveRequestId();
+
+        $this->putSeo($id, 'request_for_review', 'Without Seo', false);
+        $this->assertSame(422, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+
+        $this->assertSame([$requestId], $this->findRequestIds(), 'Nothing new arises, so the created request stays.');
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
+    }
+
+    public function testSubmitRunsThePreValidatorsAgainAndKeepsTheRequestCreated(): void
+    {
+        $id = $this->createSeoPage('Seo Page', true);
+
+        $this->putSeo($id, 'request_for_review', 'Seo Page', true);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $requestId = $this->findActiveRequestId();
+
+        // The content stays editable while the request is created, so the check can turn red.
+        $this->putSeo($id, 'draft', 'Seo Removed', false);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->submit($requestId, ['message' => 'Please check']);
+
+        $response = $this->client->getResponse();
+        $this->assertSame(422, $response->getStatusCode(), (string) $response->getContent());
+
+        /** @var array{code?: int, preValidationResults?: list<array{key: string, passed: bool}>} $content */
+        $content = \json_decode((string) $response->getContent(), true);
+        $this->assertSame(1108, $content['code'] ?? null);
+        $this->assertSame([['key' => 'seo_required', 'passed' => false]], \array_map(
+            static fn (array $result) => ['key' => $result['key'], 'passed' => $result['passed']],
+            $content['preValidationResults'] ?? [],
         ));
+
+        $request = $this->findRequest($requestId);
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
+        $this->assertSame([], $request->getData());
+    }
+
+    public function testSubmitOpensTheRequestWhenThePreValidatorsPassAgain(): void
+    {
+        $id = $this->createSeoPage('Seo Page', true);
+
+        $this->putSeo($id, 'request_for_review', 'Seo Page', true);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $requestId = $this->findActiveRequestId();
+
+        $this->putSeo($id, 'draft', 'Seo Changed', true);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->submit($requestId, ['message' => 'Please check']);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $this->findRequest($requestId)->getPlace());
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function findRequestIds(): array
+    {
+        $entityManager = self::getEntityManager();
+        $tableName = $entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+
+        /** @var list<string> $ids */
+        $ids = $entityManager->getConnection()->fetchFirstColumn(\sprintf('SELECT id FROM %s ORDER BY id', $tableName));
+
+        return $ids;
+    }
+
+    private function createSeoPage(string $title, bool $withSeo): string
+    {
+        $homepage = $this->createHomepage();
+
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/pages?locale=en&parentId=%s&webspace=sulu-io', $homepage->getId()),
+            [],
+            [],
+            [],
+            $this->seoPayload($title, $withSeo),
+        );
+        $this->assertHttpStatusCode(201, $this->client->getResponse());
+
+        /** @var array{id: string} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        return $content['id'];
+    }
+
+    private function putSeo(string $id, string $action, string $title, bool $withSeo): void
+    {
+        $this->client->request(
+            'PUT',
+            \sprintf('/admin/api/pages/%s?%s', $id, \http_build_query(['webspace' => 'sulu-io', 'action' => $action, 'locale' => 'en'])),
+            [],
+            [],
+            [],
+            $this->seoPayload($title, $withSeo),
+        );
+    }
+
+    private function seoPayload(string $title, bool $withSeo): string
+    {
+        return (string) \json_encode([
+            'template' => 'review-seo',
+            'title' => $title,
+            'url' => '/page-in-review',
+            'seo' => $withSeo ? ['title' => 'Seo Title', 'description' => 'Seo Description'] : [],
+        ]);
     }
 
     private function putRequestForReview(string $id, string $title): void
@@ -695,7 +913,7 @@ class PageInReviewTest extends SuluTestCase
         return $content['id'];
     }
 
-    private function createPageInReview(): string
+    private function createPageWithCreatedRequest(): string
     {
         $id = $this->createPage();
 
@@ -705,10 +923,27 @@ class PageInReviewTest extends SuluTestCase
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        /** @var array{workflowPlace: string, _locked: bool} $content */
+        /** @var array{workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{place: string}|null} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('review', $content['workflowPlace']);
-        $this->assertTrue($content['_locked'], 'A workflow must be configured for pages in this kernel.');
+        $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place'] ?? null, 'A workflow must be configured for pages in this kernel.');
+        $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
+
+        return $id;
+    }
+
+    private function createPageInReview(): string
+    {
+        $id = $this->createPageWithCreatedRequest();
+
+        $this->submit($this->findActiveRequestId(), ['message' => 'Please check']);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->client->request('GET', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io', $id));
+
+        /** @var array{_locked: bool} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertTrue($content['_locked'], 'An open request locks the content.');
 
         return $id;
     }

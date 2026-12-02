@@ -298,7 +298,7 @@ class ContentWorkflowTest extends TestCase
                 'cancel_review_draft' => false,
             ],
             'review' => [
-                'request_for_review' => false,
+                'request_for_review' => true,
                 'reject' => true,
                 'cancel_review' => true,
                 'publish' => true,
@@ -341,7 +341,7 @@ class ContentWorkflowTest extends TestCase
                 'unpublish' => false,
                 'edit' => true,
                 'remove_draft' => false,
-                'request_for_review_draft' => false,
+                'request_for_review_draft' => true,
                 'reject_draft' => true,
                 'cancel_review_draft' => true,
             ],

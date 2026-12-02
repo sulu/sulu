@@ -111,7 +111,7 @@ class WorkflowTransitionRequest implements AuditableInterface
 
     /**
      * Whether the request is handed over and waits for its verdict. A request that is only created
-     * is active, but not reviewable.
+     * is active, but not reviewable and does not lock the content.
      *
      * @experimental This is an experimental feature and may change in future releases.
      */

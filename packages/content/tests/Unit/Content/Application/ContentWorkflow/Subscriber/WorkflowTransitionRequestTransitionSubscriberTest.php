@@ -130,17 +130,18 @@ class WorkflowTransitionRequestTransitionSubscriberTest extends TestCase
         $this->assertSame([], $request->getDecisions());
     }
 
-    public function testOnRequestForReviewRefusesASecondRequestWhileOneIsCreated(): void
+    public function testOnRequestForReviewRefusesASecondRequestWhileOneIsOpen(): void
     {
         $dimensionContent = $this->createDimensionContent($this->createExample('1'), 'en');
 
-        $created = new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $open = new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
         $repository->add(Argument::any())->shouldNotBeCalled();
+        $repository->remove(Argument::any())->shouldNotBeCalled();
 
         $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
-        $provider->find('examples', '1', 'en')->willReturn($created);
+        $provider->find('examples', '1', 'en')->willReturn($open);
 
         $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
         $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [], 1));
@@ -155,6 +156,91 @@ class WorkflowTransitionRequestTransitionSubscriberTest extends TestCase
         $this->expectException(DuplicateActiveWorkflowTransitionRequestException::class);
 
         $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking()));
+    }
+
+    /**
+     * The active key is unique and Doctrine inserts before it deletes, so the old request has to be
+     * gone before the new one is added.
+     */
+    public function testOnRequestForReviewReplacesACreatedRequest(): void
+    {
+        $dimensionContent = $this->createDimensionContent($this->createExample('1'), 'en');
+
+        $created = new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+
+        /** @var list<string> $calls */
+        $calls = [];
+        $added = null;
+        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
+        $repository->remove($created)->will(static function() use (&$calls): void {
+            $calls[] = 'remove';
+        })->shouldBeCalledOnce();
+        $repository->add(Argument::type(WorkflowTransitionRequest::class))->will(static function(array $args) use (&$calls, &$added): void {
+            $calls[] = 'add';
+            $added = $args[0];
+        })->shouldBeCalledOnce();
+
+        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
+        $provider->find('examples', '1', 'en')->willReturn($created);
+
+        $user = $this->prophesize(UserInterface::class)->reveal();
+        $token = $this->prophesize(TokenInterface::class);
+        $token->getUser()->willReturn($user);
+        $tokenStorage = $this->prophesize(TokenStorageInterface::class);
+        $tokenStorage->getToken()->willReturn($token->reveal());
+
+        $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
+        $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [], 1));
+
+        $subscriber = new WorkflowTransitionRequestTransitionSubscriber(
+            $repository->reveal(),
+            $provider->reveal(),
+            $tokenStorage->reveal(),
+            $resolver->reveal(),
+        );
+
+        $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking()));
+
+        $this->assertSame(['remove', 'add'], $calls);
+        $this->assertInstanceOf(WorkflowTransitionRequest::class, $added);
+        $this->assertNotSame($created, $added);
+        $this->assertSame($user, $added->getCreator());
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $added->getPlace());
+    }
+
+    /**
+     * Without a user the new request cannot be created, so the old one must stay.
+     */
+    public function testOnRequestForReviewKeepsTheCreatedRequestWhenTheNewOneCannotBeCreated(): void
+    {
+        $dimensionContent = $this->createDimensionContent($this->createExample('1'), 'en');
+
+        $created = new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+
+        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
+
+        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
+        $provider->find('examples', '1', 'en')->willReturn($created);
+
+        $tokenStorage = $this->prophesize(TokenStorageInterface::class);
+        $tokenStorage->getToken()->willReturn(null);
+
+        $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
+        $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [], 1));
+
+        $subscriber = new WorkflowTransitionRequestTransitionSubscriber(
+            $repository->reveal(),
+            $provider->reveal(),
+            $tokenStorage->reveal(),
+            $resolver->reveal(),
+        );
+
+        try {
+            $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking()));
+            $this->fail('The missing user has to stop the request.');
+        } catch (MissingAuthenticatedUserException) {
+            $repository->remove(Argument::any())->shouldNotHaveBeenCalled();
+        }
     }
 
     private function createExample(string $id): Example

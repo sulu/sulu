@@ -66,8 +66,17 @@ class WorkflowTransitionRequestTransitionSubscriber implements EventSubscriberIn
             throw new NoRequestWorkflowException($resourceKey, $resourceId, $locale);
         }
 
-        if (null !== $this->activeWorkflowTransitionRequestProvider->find($resourceKey, $resourceId, $locale)) {
+        $activeRequest = $this->activeWorkflowTransitionRequestProvider->find($resourceKey, $resourceId, $locale);
+        if (null !== $activeRequest && $activeRequest->isReviewable()) {
             throw new DuplicateActiveWorkflowTransitionRequestException($resourceKey, $resourceId, $locale);
+        }
+
+        $creator = $this->resolveUser();
+
+        // The pre-validators of this click have passed, so the new request replaces the created one. The old one
+        // has no data, decisions or activity, so nothing is lost. It goes first, because the active key is unique.
+        if (null !== $activeRequest) {
+            $this->workflowTransitionRequestRepository->remove($activeRequest);
         }
 
         // The data, the check rows and the validator messages follow when the request is submitted.
@@ -78,7 +87,7 @@ class WorkflowTransitionRequestTransitionSubscriber implements EventSubscriberIn
             $workflow->name,
             WorkflowTransitionRequestPlaceEnum::CREATED,
         );
-        $workflowTransitionRequest->setCreator($this->resolveUser());
+        $workflowTransitionRequest->setCreator($creator);
 
         // No flush: the row and the workflow marking must land in one transaction, and Symfony
         // writes the marking only after these events return.

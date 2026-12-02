@@ -130,6 +130,12 @@ final class WorkflowTransitionRequestRepository implements WorkflowTransitionReq
         $this->entityManager->persist($workflowTransitionRequest);
     }
 
+    public function remove(WorkflowTransitionRequest $workflowTransitionRequest): void
+    {
+        $this->entityManager->remove($workflowTransitionRequest);
+        $this->entityManager->flush();
+    }
+
     public function settleDecision(
         WorkflowTransitionRequestDecision $decision,
         WorkflowTransitionRequestDecisionStatusEnum $status,
