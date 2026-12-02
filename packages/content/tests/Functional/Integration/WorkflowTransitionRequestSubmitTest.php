@@ -457,6 +457,7 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
             'example' => $example->getId(),
             'stage' => DimensionContentInterface::STAGE_DRAFT,
             'locale' => 'en',
+            'version' => DimensionContentInterface::CURRENT_VERSION,
         ]);
 
         return $draft->getWorkflowPlace();

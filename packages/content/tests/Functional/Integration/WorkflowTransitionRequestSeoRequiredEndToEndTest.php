@@ -213,6 +213,7 @@ class WorkflowTransitionRequestSeoRequiredEndToEndTest extends SuluTestCase
             'example' => $example->getId(),
             'stage' => DimensionContentInterface::STAGE_DRAFT,
             'locale' => 'en',
+            'version' => DimensionContentInterface::CURRENT_VERSION,
         ]);
         $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_DRAFT, $draft->getWorkflowPlace());
     }
