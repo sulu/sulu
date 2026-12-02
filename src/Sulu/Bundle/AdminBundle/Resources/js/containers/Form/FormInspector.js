@@ -8,9 +8,11 @@ export default class FormInspector {
     formStore: FormStoreInterface;
     saveHandlers: Array<SaveHandler> = [];
     finishFieldHandlers: Array<FinishFieldHandler> = [];
+    locales: ?Array<string>;
 
-    constructor(formStore: FormStoreInterface) {
+    constructor(formStore: FormStoreInterface, locales: ?Array<string>) {
         this.formStore = formStore;
+        this.locales = locales;
     }
 
     @computed get resourceKey(): ?string {
@@ -19,6 +21,10 @@ export default class FormInspector {
 
     @computed get locale(): ?IObservableValue<string> {
         return this.formStore.locale;
+    }
+
+    @computed get localeSwitchable(): boolean {
+        return !!this.locale && !!this.locales && this.locales.length > 1;
     }
 
     @computed get options(): Object {

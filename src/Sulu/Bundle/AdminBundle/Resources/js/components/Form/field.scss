@@ -55,6 +55,21 @@ $errorLabelHeight: 20px;
     }
 }
 
+.marker {
+    margin-left: 6px;
+
+    &.disabled {
+        color: $silverChalice;
+    }
+}
+
+.marker-icon {
+    display: inline-block;
+    font-size: 14px;
+    line-height: 1;
+    vertical-align: -1px;
+}
+
 .description-label,
 .error-label {
     display: block;

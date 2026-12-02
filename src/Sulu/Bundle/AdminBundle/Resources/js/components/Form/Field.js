@@ -1,11 +1,13 @@
 // @flow
-import React from 'react';
+import React, {Fragment} from 'react';
 import {observer} from 'mobx-react';
 import {action, computed, observable} from 'mobx';
 import classNames from 'classnames';
 import ArrowMenu from '../ArrowMenu';
 import Grid from '../Grid';
 import Icon from '../Icon';
+import Tooltip from '../Tooltip';
+import {translate} from '../../utils/Translator';
 import fieldStyles from './field.scss';
 import gridStyles from './grid.scss';
 import type {ColSpan} from '../Grid';
@@ -16,9 +18,11 @@ type Props<T: string | number> = {|
     children: Node,
     colSpan: ColSpan,
     description?: string,
+    disabled: boolean,
     error?: string,
     id?: string,
     label?: string,
+    multilingual: boolean,
     onTypeChange?: (type: T) => void,
     required: boolean,
     skin?: 'light' | 'dark',
@@ -31,6 +35,8 @@ type Props<T: string | number> = {|
 class Field<T: string | number> extends React.Component<Props<T>> {
     static defaultProps = {
         colSpan: 12,
+        disabled: false,
+        multilingual: true,
         required: false,
         spaceAfter: 0,
     };
@@ -86,9 +92,11 @@ class Field<T: string | number> extends React.Component<Props<T>> {
             children,
             colSpan,
             description,
+            disabled,
             error,
             id,
             label,
+            multilingual,
             required,
             skin,
             spaceAfter,
@@ -136,7 +144,29 @@ class Field<T: string | number> extends React.Component<Props<T>> {
                                     </ArrowMenu.SingleItemSection>
                                 </ArrowMenu>
                             }
-                            {required && ' *'}
+                            {required &&
+                                <Fragment>
+                                    {' '}
+                                    <Tooltip label={translate('sulu_admin.required_field')}>
+                                        <span aria-label={translate('sulu_admin.required_field')} tabIndex={0}>
+                                            *
+                                        </span>
+                                    </Tooltip>
+                                </Fragment>
+                            }
+                            {!multilingual &&
+                                <span className={classNames(fieldStyles.marker, {[fieldStyles.disabled]: disabled})}>
+                                    <Tooltip label={translate('sulu_admin.applies_to_all_locales')}>
+                                        <span
+                                            aria-label={translate('sulu_admin.applies_to_all_locales')}
+                                            className={fieldStyles.markerIcon}
+                                            tabIndex={0}
+                                        >
+                                            <Icon aria-hidden={true} name="su-globe" />
+                                        </span>
+                                    </Tooltip>
+                                </span>
+                            }
                         </label>
                     }
                     {children}

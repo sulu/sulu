@@ -14,6 +14,7 @@ import MissingTypeDialog from './MissingTypeDialog';
 import type {ChangeContext, FormStoreInterface} from './types';
 
 type Props = {|
+    locales?: ?Array<string>,
     onError?: (errors: Object) => void,
     onFieldFinish?: (dataPath: string, schemaPath: string) => void,
     onMissingTypeCancel?: () => void,
@@ -58,7 +59,7 @@ class Form extends React.Component<Props> {
     }
 
     @computed get formInspector(): FormInspector {
-        return new FormInspector(this.props.store);
+        return new FormInspector(this.props.store, this.props.locales);
     }
 
     /** @public */

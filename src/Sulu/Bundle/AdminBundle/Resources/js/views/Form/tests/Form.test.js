@@ -274,6 +274,29 @@ test('Should create a new resourceStore if the passed resourceKey differs with o
     expect(formResourceStore.locale.get()).toEqual(undefined);
 });
 
+test('Should pass the locales of the route to the form container', () => {
+    const Form = require('../Form').default;
+    const ResourceStore = require('../../../stores/ResourceStore').default;
+    const resourceStore = new ResourceStore('snippets', 10, {locale: observable.box('en')});
+    const route = {
+        options: {
+            formKey: 'snippets',
+            locales: ['de', 'en'],
+            toolbarActions: [],
+        },
+    };
+    const router = {
+        addUpdateRouteHook: jest.fn(),
+        attributes: {},
+        bind: jest.fn(),
+        route,
+    };
+
+    renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
+
+    expect(mockFormContainerProps.locales).toEqual(['de', 'en']);
+});
+
 test('Should create a new resourceStore if the passed resourceKey differs with own locales including locale', () => {
     const Form = require('../Form').default;
     const ResourceStore = require('../../../stores/ResourceStore').default;
