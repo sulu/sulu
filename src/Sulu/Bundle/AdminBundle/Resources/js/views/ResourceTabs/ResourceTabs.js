@@ -64,9 +64,18 @@ class ResourceTabs extends React.Component<Props> {
         return resourceKey;
     }
 
-    getResourceRequestOptions(route: ?Route, attributes: AttributeMap): {[string]: mixed} {
+    getTabRoute(route: ?Route): ?Route {
+        let tabRoute = route;
+        while (tabRoute && !this.route.children.includes(tabRoute)) {
+            tabRoute = tabRoute.parent;
+        }
+
         // Before the tabs redirect to a tab, the resource is loaded for the tab they will open
-        const tabRoute = this.route.children.includes(route) ? route : this.tabRouteWithHighestPriority;
+        return tabRoute || this.tabRouteWithHighestPriority;
+    }
+
+    getResourceRequestOptions(route: ?Route, attributes: AttributeMap): {[string]: mixed} {
+        const tabRoute = this.getTabRoute(route);
         if (!tabRoute) {
             return {};
         }
@@ -142,18 +151,24 @@ class ResourceTabs extends React.Component<Props> {
         }
 
         if (this.router.route === this.route || this.router.route === route) {
+            // The tab the tabs redirect to might be another one than the resource was loaded for
+            this.updateLoadOptions(route, attributes);
+
             return true;
         }
 
         // This only works for the first level of childs
         if (this.route.children.includes(route) || this.route === route) {
-            const routeAttributes = attributes || this.router.attributes;
-            this.resourceStore.loadOptions = this.getResourceRequestOptions(route, routeAttributes);
+            this.updateLoadOptions(route, attributes);
             this.resourceStore.reload();
         }
 
         return true;
     };
+
+    updateLoadOptions(route: ?Route, attributes: ?AttributeMap) {
+        this.resourceStore.loadOptions = this.getResourceRequestOptions(route, attributes || this.router.attributes);
+    }
 
     componentWillUnmount() {
         this.resourceStore.destroy();

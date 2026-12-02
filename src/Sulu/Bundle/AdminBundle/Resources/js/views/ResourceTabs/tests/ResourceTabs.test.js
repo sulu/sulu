@@ -1264,7 +1264,94 @@ test('Should load the resource with the form request attributes of the tab about
 
     expect(ResourceStore).toHaveBeenLastCalledWith('product_variants', 5, {}, {parentId: 3, webspace: 'sulu_io'});
 
+    act(() => {
+        router.attributes = {id: 5, productId: 3, sortColumn: 'title', webspace: 'sulu_io'};
+    });
+
+    expect(ResourceStore).toHaveBeenCalledTimes(1);
+
     unmount();
+});
+
+test('Should load the resource with the form request attributes of the tab holding the shown route', () => {
+    mockResourceStore(function() {
+        this.initialized = true;
+        extendObservable(this, {data: {}});
+    });
+
+    const contentRoute = {
+        name: 'content',
+        options: {
+            tabPriority: 1024,
+            routerAttributesToFormRequest: {productId: 'parentId'},
+        },
+    };
+    const insightsRoute = {
+        name: 'insights',
+        options: {},
+    };
+    const activityRoute = {
+        name: 'activity',
+        options: {},
+        parent: insightsRoute,
+    };
+    const route = {
+        children: [contentRoute, insightsRoute],
+        options: {
+            resourceKey: 'product_variants',
+        },
+    };
+
+    const router = new Router();
+    router.route = activityRoute;
+    router.attributes = {id: 5, productId: 3};
+
+    const {unmount} = render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
+
+    expect(ResourceStore).toHaveBeenLastCalledWith('product_variants', 5, {}, {});
+
+    unmount();
+});
+
+test('Should take the form request attributes of the tab the tabs redirect to without reloading', () => {
+    mockResourceStore(function() {
+        this.initialized = true;
+        this.reload = jest.fn();
+        extendObservable(this, {data: {}});
+    });
+
+    const detailsRoute = {
+        name: 'details',
+        options: {
+            tabPriority: 1024,
+            routerAttributesToFormRequest: {productId: 'parentId'},
+        },
+    };
+    const settingsRoute = {
+        name: 'settings',
+        options: {},
+    };
+    const route = {
+        children: [detailsRoute, settingsRoute],
+        options: {
+            resourceKey: 'product_variants',
+        },
+    };
+
+    const attributes = {id: 5, productId: 3};
+    const router = new Router();
+    router.route = route;
+    router.attributes = attributes;
+
+    const ref = createResourceTabsRef();
+    render(<ResourceTabs ref={ref} route={route} router={router}>{() => null}</ResourceTabs>);
+
+    expect(ResourceStore).toHaveBeenLastCalledWith('product_variants', 5, {}, {parentId: 3});
+
+    router.addUpdateRouteHook.mock.calls[1][0](settingsRoute, attributes);
+
+    expect(ref.current.resourceStore.loadOptions).toEqual({});
+    expect(ref.current.resourceStore.reload).not.toHaveBeenCalled();
 });
 
 test('Should not load the resource with the form request attributes of a tab with its own resourceKey', () => {
