@@ -52,7 +52,11 @@ class ViewOverlayList extends React.Component<ViewProps> {
         const {addOverlayTitle, addOverlayView} = this.props.route.options;
 
         this.openedOverlay = {
-            attributes: {...this.getRouterAttributesToOverlayView(), locale: this.locale.get(), parentId},
+            attributes: {
+                ...this.getRouterAttributesToOverlayView(),
+                locale: this.locale.get(),
+                ...(parentId !== undefined ? {parentId} : {}),
+            },
             title: translate(addOverlayTitle || 'sulu_admin.create'),
             view: addOverlayView,
         };

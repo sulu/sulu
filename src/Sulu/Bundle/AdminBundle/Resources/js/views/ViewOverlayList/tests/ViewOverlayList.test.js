@@ -26,6 +26,9 @@ jest.mock('../../List', () => {
                 {props.onItemAdd &&
                     <button onClick={() => props.onItemAdd('parent-id')} type="button">add-item</button>
                 }
+                {props.onItemAdd &&
+                    <button onClick={() => props.onItemAdd()} type="button">add-item-without-parent</button>
+                }
                 {props.onItemClick &&
                     <button onClick={() => props.onItemClick('item-id')} type="button">click-item</button>
                 }
@@ -144,6 +147,17 @@ test('Pass the router attributes to the add and the edit view', async() => {
     expect(getViewOverlayProps().attributes).toEqual(
         {id: 'item-id', locale: 'de', productId: 'product-id', webspace: 'sulu_io'}
     );
+});
+
+test('Keep a router attribute passed as parentId when an item is added without a parent', async() => {
+    renderViewOverlayList(
+        {addOverlayView: 'test_add', routerAttributesToOverlayView: {id: 'parentId'}},
+        {id: 'product-id'}
+    );
+
+    await userEvent.click(screen.getByText('add-item-without-parent'));
+
+    expect(getViewOverlayProps().attributes).toEqual({locale: 'de', parentId: 'product-id'});
 });
 
 test('Reload the list when the overlay closes', async() => {
