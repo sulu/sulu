@@ -152,6 +152,7 @@ final class SuluRouteBundle extends AbstractBundle
             ->args([
                 new Reference('sulu_route.route_repository'),
                 new Reference('sulu_route.route_generator'),
+                new Reference('request_stack'),
             ])
             ->tag('sulu_route.route_defaults_provider');
 
