@@ -82,7 +82,7 @@ class WorkflowTransitionRequestPublishTransitionSubscriberTest extends TestCase
         $provider->findForContent(Argument::any())->willReturn($request);
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
-        $repository->remove($request)->shouldBeCalledOnce();
+        $repository->remove($request, false)->shouldBeCalledOnce();
 
         $dispatched = [];
         $eventDispatcher = new EventDispatcher();
