@@ -130,7 +130,7 @@ jobs:
               run: npm run depcruise
 
     php:
-        name: "PHP ${{ matrix.php-version }} (${{ matrix.database }}, ${{ matrix.dependency-versions }}${{ matrix.symfony-version && format(', Symfony {0}', matrix.symfony-version) }})"
+        name: "PHP ${{ matrix.php-version }} (${{ matrix.database }}, ${{ matrix.dependency-versions }})"
         runs-on: ubuntu-22.04
         timeout-minutes: 30
 
@@ -149,6 +149,7 @@ jobs:
                     - php-version: '8.4'
                       database: mysql-57
                       dependency-versions: 'lowest'
+                      symfony-version: '6.4.*'
                       php-extensions: 'ctype, iconv, mysql, gd'
                       tools: 'composer:v2'
                       env:
@@ -158,6 +159,7 @@ jobs:
                     - php-version: '8.4'
                       database: mariadb-114
                       dependency-versions: 'highest'
+                      symfony-version: '6.4.*'
                       php-extensions: 'ctype, iconv, mysql, imagick'
                       tools: 'composer:v2'
                       env:
@@ -238,8 +240,9 @@ jobs:
             - name: Set Symfony version
               if: ${{ matrix.symfony-version }}
               run: |
-                  sed -i -E 's/"(\^6\.4 \|\| )?\^7\.1 \|\| \^8\.0"/"${{ matrix.symfony-version }}"/' composer.json
-                  grep -F '"symfony/framework-bundle": "${{ matrix.symfony-version }}"' composer.json
+                  composer global config --no-plugins allow-plugins.symfony/flex true
+                  composer global require symfony/flex
+                  composer config extra.symfony.require "${{ matrix.symfony-version }}"
 
             - name: Install composer dependencies
               uses: ramsey/composer-install@v3
