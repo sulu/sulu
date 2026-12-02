@@ -60,6 +60,7 @@ use Sulu\Snippet\Infrastructure\Sulu\Content\SnippetSmartContentProvider;
 use Sulu\Snippet\Infrastructure\Sulu\HttpCache\EventSubscriber\SnippetAreaCacheInvalidationSubscriber;
 use Sulu\Snippet\Infrastructure\Sulu\HttpCache\EventSubscriber\SnippetCacheInvalidationSubscriber;
 use Sulu\Snippet\Infrastructure\Sulu\Reference\SnippetReferenceRefresher;
+use Sulu\Snippet\Infrastructure\Sulu\RequestWorkflow\SnippetSubmitPreValidationSubscriber;
 use Sulu\Snippet\Infrastructure\Sulu\Search\AdminSnippetIndexListener;
 use Sulu\Snippet\Infrastructure\Sulu\Search\AdminSnippetReindexProvider;
 use Sulu\Snippet\Infrastructure\Sulu\Search\Visitor\AdminSnippetReindexProviderEnhancerInterface;
@@ -459,6 +460,16 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_activity.domain_event_dispatcher'),
             ])
             ->tag('kernel.event_subscriber');
+
+        $services->set('sulu_snippet.snippet_submit_pre_validation_subscriber')
+            ->class(SnippetSubmitPreValidationSubscriber::class)
+            ->args([
+                new Reference('sulu_content.pre_validation_checker'),
+                new Reference('sulu_content.content_metadata_inspector'),
+                new Reference('sulu_snippet.snippet_repository'),
+            ])
+            ->tag('kernel.event_subscriber')
+            ->tag('sulu.context', ['context' => 'admin']);
 
         // Trash services
         /** @var array<string, class-string> $bundles */
