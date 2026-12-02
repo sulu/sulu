@@ -22,7 +22,6 @@ use Sulu\Article\Application\Message\RestoreArticleVersionMessage;
 use Sulu\Article\Domain\Exception\ArticleNotFoundException;
 use Sulu\Article\Domain\Model\ArticleInterface;
 use Sulu\Article\Domain\Repository\ArticleRepositoryInterface;
-use Sulu\Article\Infrastructure\Sulu\Security\ArticleSecurityContextResolver;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormGroup;
 use Sulu\Bundle\AdminBundle\Metadata\GroupProviderInterface;
 use Sulu\Component\Rest\Exception\EntityNotFoundException;
@@ -40,6 +39,7 @@ use Sulu\Content\Application\ContentManager\ContentManagerInterface;
 use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupSecurityContextResolver;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -79,7 +79,7 @@ final class ArticleController implements SecuredControllerInterface
         private DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private RestHelperInterface $restHelper,
         private SecurityCheckerInterface $securityChecker,
-        private ArticleSecurityContextResolver $securityContextResolver,
+        private TemplateGroupSecurityContextResolver $securityContextResolver,
         private bool $isSingleLocale = false,
     ) {
         $this->messageBus = $messageBus;
@@ -314,7 +314,7 @@ final class ArticleController implements SecuredControllerInterface
         $data = $this->getData($request);
 
         $locale = $this->getLocale($request);
-        $storedContexts = $this->securityContextResolver->resolveByArticle($id, [$locale]);
+        $storedContexts = $this->securityContextResolver->resolveByContent($id, [$locale]);
         $submittedTemplateKey = $this->getTemplateKey($data);
         if (null !== $submittedTemplateKey) {
             $targetContexts = [$this->securityContextResolver->resolveByTemplateKey($submittedTemplateKey)];
@@ -326,7 +326,7 @@ final class ArticleController implements SecuredControllerInterface
         }
 
         // a new locale belongs to the groups of the other locales, a new template can move the article to another group
-        $articleContexts = [] === $storedContexts ? $this->securityContextResolver->resolveByArticle($id) : $storedContexts;
+        $articleContexts = [] === $storedContexts ? $this->securityContextResolver->resolveByContent($id) : $storedContexts;
         $contexts = $this->withDefault(\array_values(\array_unique(\array_merge($articleContexts, $targetContexts))));
 
         $this->checkPermission($request, PermissionTypes::EDIT, $contexts);
@@ -538,7 +538,7 @@ final class ArticleController implements SecuredControllerInterface
      */
     private function getArticleContexts(string $id, array $locales): array
     {
-        return $this->withDefault($this->securityContextResolver->resolveByArticle($id, $locales));
+        return $this->withDefault($this->securityContextResolver->resolveByContent($id, $locales));
     }
 
     /**
@@ -609,7 +609,7 @@ final class ArticleController implements SecuredControllerInterface
                     $this->checkPermission($request, PermissionTypes::EDIT, $contexts, $destLocale);
                 }
                 // the response shows the request locale, which the copy may neither read nor write
-                $this->checkPermission($request, PermissionTypes::VIEW, $this->securityContextResolver->resolveByArticle($id, [$locale]));
+                $this->checkPermission($request, PermissionTypes::VIEW, $this->securityContextResolver->resolveByContent($id, [$locale]));
 
                 break;
             case 'restore':
