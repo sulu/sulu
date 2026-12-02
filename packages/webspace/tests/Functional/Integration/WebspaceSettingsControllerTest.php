@@ -130,15 +130,33 @@ class WebspaceSettingsControllerTest extends SuluTestCase
         $this->assertTrue($content['publishedState']);
     }
 
-    public function testRequestFormDataIsStoredOnTheRequestAndNotOnTheSettings(): void
+    public function testRequestForReviewSavesTheSettingsAndOnlyCreatesTheRequest(): void
+    {
+        $content = $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=request_for_review', [
+            'companyName' => 'Sulu GmbH',
+        ]);
+
+        $this->assertSame('unpublished', $content['workflowPlace'], 'the place changes when the request is submitted');
+        $this->assertSame('Sulu GmbH', $content['companyName']);
+        $this->assertFalse($content['_locked']);
+        $this->assertIsArray($content['activeWorkflowTransitionRequest']);
+        $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
+
+        $request = self::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class)->getOneBy([
+            'resourceKey' => WebspaceSettingsInterface::RESOURCE_KEY,
+            'resourceId' => 'sulu-io',
+            'active' => true,
+        ]);
+        $this->assertSame([], $request->getData());
+    }
+
+    public function testTheRequestFormDataIsNotReadFromTheSaveAnymore(): void
     {
         $content = $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=request_for_review', [
             'companyName' => 'Sulu GmbH',
             'workflowTransitionRequestData' => ['message' => 'Please check'],
         ]);
 
-        $this->assertSame('review', $content['workflowPlace']);
-        $this->assertSame('Sulu GmbH', $content['companyName']);
         $this->assertArrayNotHasKey('workflowTransitionRequestData', $content);
 
         $request = self::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class)->getOneBy([
@@ -146,22 +164,7 @@ class WebspaceSettingsControllerTest extends SuluTestCase
             'resourceId' => 'sulu-io',
             'active' => true,
         ]);
-        $this->assertSame(['message' => 'Please check'], $request->getData());
-    }
-
-    public function testMalformedRequestFormDataIsRefusedBeforeAnythingIsSaved(): void
-    {
-        $this->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en', ['companyName' => 'Sulu GmbH']);
-
-        $this->client->request('PUT', '/admin/api/webspace-settings/sulu-io?locale=en&action=request_for_review', [], [], [], (string) \json_encode([
-            'companyName' => 'Should Not Be Saved',
-            'workflowTransitionRequestData' => 'not an array',
-        ]));
-        $this->assertHttpStatusCode(400, $this->client->getResponse());
-
-        $content = $this->request('GET', '/admin/api/webspace-settings/sulu-io?locale=en');
-        $this->assertSame('Sulu GmbH', $content['companyName']);
-        $this->assertNotSame('review', $content['workflowPlace']);
+        $this->assertSame([], $request->getData(), 'the data comes with the submit of the request');
     }
 
     public function testGetOtherLocaleIsAGhost(): void

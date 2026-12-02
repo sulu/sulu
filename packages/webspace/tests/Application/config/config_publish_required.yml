@@ -1,0 +1,5 @@
+# Loaded by the kernel of the environment `test_publish_required`. Its only webspace has a settings form that
+# opts into the `publish_required` workflow, so the other tests keep the webspaces they count.
+sulu_core:
+    webspace:
+        config_dir: '%kernel.project_dir%/config/webspaces_publish_required'

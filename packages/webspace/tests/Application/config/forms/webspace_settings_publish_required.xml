@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<form xmlns="http://schemas.sulu.io/template/template"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://schemas.sulu.io/template/template http://schemas.sulu.io/template/form-1.0.xsd">
+
+    <key>webspace_settings_publish_required</key>
+
+    <tag name="sulu_content.request_workflow" workflow="publish_required"/>
+
+    <properties>
+        <property name="companyName" type="text_line">
+            <meta>
+                <title lang="en">Company name</title>
+                <title lang="de">Firmenname</title>
+            </meta>
+        </property>
+
+        <property name="email" type="email">
+            <meta>
+                <title lang="en">Email</title>
+                <title lang="de">E-Mail</title>
+            </meta>
+
+            <tag name="sulu_content.publish_required_pre_validator"/>
+        </property>
+    </properties>
+</form>

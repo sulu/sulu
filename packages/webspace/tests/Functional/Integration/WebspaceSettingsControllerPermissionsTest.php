@@ -290,6 +290,19 @@ class WebspaceSettingsControllerPermissionsTest extends SuluTestCase
         $client->request('POST', '/admin/api/webspace-settings/sulu-io?locale=en&action=request_for_review');
 
         $this->assertHttpStatusCode(200, $client->getResponse());
+
+        /** @var array{activeWorkflowTransitionRequest: array{id: string}} $content */
+        $content = \json_decode((string) $client->getResponse()->getContent(), true);
+        $client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=submit', $content['activeWorkflowTransitionRequest']['id']),
+            [],
+            [],
+            [],
+            (string) \json_encode([]),
+        );
+
+        $this->assertHttpStatusCode(200, $client->getResponse());
     }
 
     /**
