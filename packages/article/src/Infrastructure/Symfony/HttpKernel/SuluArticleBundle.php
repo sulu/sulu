@@ -62,7 +62,6 @@ use Sulu\Article\Infrastructure\Sulu\Search\Visitor\WebsiteArticleReindexProvide
 use Sulu\Article\Infrastructure\Sulu\Search\Visitor\WebsiteArticleReindexTaxonomyEnhancer;
 use Sulu\Article\Infrastructure\Sulu\Search\WebsiteArticleIndexListener;
 use Sulu\Article\Infrastructure\Sulu\Search\WebsiteArticleReindexProvider;
-use Sulu\Article\Infrastructure\Sulu\Security\ArticleSecurityContextResolver;
 use Sulu\Article\Infrastructure\Sulu\Sitemap\ArticlesSitemapProvider;
 use Sulu\Article\Infrastructure\Sulu\Trash\ArticleTrashItemHandler;
 use Sulu\Article\Infrastructure\Symfony\HttpKernel\Compiler\ValidateDefaultMainWebspacePass;
@@ -72,6 +71,8 @@ use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStore;
 use Sulu\Bundle\PersistenceBundle\DependencyInjection\PersistenceExtensionTrait;
 use Sulu\Bundle\PersistenceBundle\PersistenceBundleTrait;
 use Sulu\Content\Infrastructure\Sulu\Preview\ContentObjectProvider;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupPermissionChecker;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupSecurityContextResolver;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -319,8 +320,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_core.list_builder.field_descriptor_factory'),
                 new Reference('sulu_core.doctrine_list_builder_factory'),
                 new Reference('sulu_core.doctrine_rest_helper'),
-                new Reference('sulu_security.security_checker'),
-                new Reference('sulu_article.security_context_resolver'),
+                new Reference('sulu_article.permission_checker'),
                 param('sulu_core.is_single_locale'),
             ])
             ->tag('sulu.context', ['context' => 'admin']);
@@ -508,11 +508,23 @@ final class SuluArticleBundle extends AbstractBundle
             ->tag('kernel.event_listener', ['event' => ArticleTranslationCopiedEvent::class, 'method' => 'onArticleChanged']);
 
         $services->set('sulu_article.security_context_resolver')
-            ->class(ArticleSecurityContextResolver::class)
+            ->class(TemplateGroupSecurityContextResolver::class)
             ->args([
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_admin.metadata_group_provider'),
                 new Reference('sulu_admin.metadata_provider_registry'),
+                ArticleDimensionContentInterface::class,
+                'article',
+                ArticleInterface::TEMPLATE_TYPE,
+                ArticleAdmin::SECURITY_CONTEXT,
+            ])
+            ->tag('sulu.context', ['context' => 'admin']);
+
+        $services->set('sulu_article.permission_checker')
+            ->class(TemplateGroupPermissionChecker::class)
+            ->args([
+                new Reference('sulu_security.security_checker'),
+                new Reference('sulu_article.security_context_resolver'),
             ])
             ->tag('sulu.context', ['context' => 'admin']);
 
