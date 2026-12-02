@@ -130,7 +130,7 @@ test('Pass the router attributes to the add and the edit view', async() => {
         {
             addOverlayView: 'test_add',
             editOverlayView: 'test_edit',
-            routerAttributesToOverlayView: {id: 'productId', '0': 'webspace'},
+            routerAttributesToOverlayFormRequest: {id: 'productId', '0': 'webspace'},
         },
         {id: 'product-id', locale: 'en', webspace: 'sulu_io'}
     );
@@ -151,7 +151,7 @@ test('Pass the router attributes to the add and the edit view', async() => {
 
 test('Keep a router attribute passed as parentId when an item is added without a parent', async() => {
     renderViewOverlayList(
-        {addOverlayView: 'test_add', routerAttributesToOverlayView: {id: 'parentId'}},
+        {addOverlayView: 'test_add', routerAttributesToOverlayFormRequest: {id: 'parentId'}},
         {id: 'product-id'}
     );
 

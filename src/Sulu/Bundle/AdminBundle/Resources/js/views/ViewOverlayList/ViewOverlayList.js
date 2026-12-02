@@ -25,11 +25,11 @@ class ViewOverlayList extends React.Component<ViewProps> {
 
     @observable openedOverlay: ?OpenedOverlay;
 
-    getRouterAttributesToOverlayView(): AttributeMap {
+    getRouterAttributesToOverlayFormRequest(): AttributeMap {
         const {
             route: {
                 options: {
-                    routerAttributesToOverlayView = {},
+                    routerAttributesToOverlayFormRequest = {},
                 },
             },
             router: {
@@ -38,8 +38,8 @@ class ViewOverlayList extends React.Component<ViewProps> {
         } = this.props;
 
         const overlayViewAttributes = {};
-        Object.keys(toJS(routerAttributesToOverlayView)).forEach((key) => {
-            const overlayViewAttributeName = routerAttributesToOverlayView[key];
+        Object.keys(toJS(routerAttributesToOverlayFormRequest)).forEach((key) => {
+            const overlayViewAttributeName = routerAttributesToOverlayFormRequest[key];
             const attributeName = isNaN(key) ? key : overlayViewAttributeName;
 
             overlayViewAttributes[overlayViewAttributeName] = attributes[attributeName];
@@ -53,7 +53,7 @@ class ViewOverlayList extends React.Component<ViewProps> {
 
         this.openedOverlay = {
             attributes: {
-                ...this.getRouterAttributesToOverlayView(),
+                ...this.getRouterAttributesToOverlayFormRequest(),
                 locale: this.locale.get(),
                 ...(parentId !== undefined ? {parentId} : {}),
             },
@@ -66,7 +66,7 @@ class ViewOverlayList extends React.Component<ViewProps> {
         const {editOverlayTitle, editOverlayView} = this.props.route.options;
 
         this.openedOverlay = {
-            attributes: {...this.getRouterAttributesToOverlayView(), id: itemId, locale: this.locale.get()},
+            attributes: {...this.getRouterAttributesToOverlayFormRequest(), id: itemId, locale: this.locale.get()},
             title: translate(editOverlayTitle || 'sulu_admin.edit'),
             view: editOverlayView,
         };

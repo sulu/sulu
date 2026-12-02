@@ -76,14 +76,15 @@ class ViewOverlayListViewBuilder implements ViewOverlayListViewBuilderInterface
         return $this;
     }
 
-    public function addRouterAttributesToOverlayView(array $routerAttributesToOverlayView): ViewOverlayListViewBuilderInterface
+    public function addRouterAttributesToOverlayFormRequest(array $routerAttributesToOverlayFormRequest): ViewOverlayListViewBuilderInterface
     {
-        $oldRouterAttributesToOverlayView = $this->view->getOption('routerAttributesToOverlayView');
-        $newRouterAttributesToOverlayView = $oldRouterAttributesToOverlayView
-            ? \array_merge($oldRouterAttributesToOverlayView, $routerAttributesToOverlayView)
-            : $routerAttributesToOverlayView;
+        /** @var string[]|null $oldRouterAttributesToOverlayFormRequest */
+        $oldRouterAttributesToOverlayFormRequest = $this->view->getOption('routerAttributesToOverlayFormRequest');
+        $newRouterAttributesToOverlayFormRequest = $oldRouterAttributesToOverlayFormRequest
+            ? \array_merge($oldRouterAttributesToOverlayFormRequest, $routerAttributesToOverlayFormRequest)
+            : $routerAttributesToOverlayFormRequest;
 
-        $this->view->setOption('routerAttributesToOverlayView', $newRouterAttributesToOverlayView);
+        $this->view->setOption('routerAttributesToOverlayFormRequest', $newRouterAttributesToOverlayFormRequest);
 
         return $this;
     }

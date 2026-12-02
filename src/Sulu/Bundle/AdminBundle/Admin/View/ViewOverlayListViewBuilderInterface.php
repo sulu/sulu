@@ -27,9 +27,9 @@ interface ViewOverlayListViewBuilderInterface extends ViewBuilderInterface
     public function setEditOverlayView(string $editOverlayView): self;
 
     /**
-     * @param string[] $routerAttributesToOverlayView
+     * @param string[] $routerAttributesToOverlayFormRequest
      */
-    public function addRouterAttributesToOverlayView(array $routerAttributesToOverlayView): self;
+    public function addRouterAttributesToOverlayFormRequest(array $routerAttributesToOverlayFormRequest): self;
 
     public function setTabTitle(string $tabTitle): self;
 

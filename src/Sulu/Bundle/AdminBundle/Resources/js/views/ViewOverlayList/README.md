@@ -13,7 +13,7 @@ adding and editing items. The page URL and the toolbar of the page do not change
 |                                      | clicked. It gets the `locale` and the `parentId` as attributes.               |
 | editOverlayView                      | Name of the view that is rendered in the overlay when an item of the list is  |
 |                                      | clicked. It gets the `id` and the `locale` as attributes.                     |
-| routerAttributesToOverlayView        | Array of attributes that are passed from the [`Router`](#router) to the add   |
+| routerAttributesToOverlayFormRequest | Array of attributes that are passed from the [`Router`](#router) to the add   |
 |                                      | and the edit view, e.g. the id of the resource the list belongs to.           |
 | addOverlayTitle                      | Title (or translation key) that is displayed in the add overlay.              |
 | editOverlayTitle                     | Title (or translation key) that is displayed in the edit overlay.             |

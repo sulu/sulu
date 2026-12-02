@@ -268,19 +268,19 @@ class ViewOverlayListViewBuilderTest extends TestCase
         );
     }
 
-    public function testBuildListWithRouterAttributesToOverlayView(): void
+    public function testBuildListWithRouterAttributesToOverlayFormRequest(): void
     {
         $route = (new ViewOverlayListViewBuilder('sulu_role.list', '/roles'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->setListKey('roles')
             ->addListAdapters(['table'])
-            ->addRouterAttributesToOverlayView(['id' => 'productId'])
-            ->addRouterAttributesToOverlayView(['webspace'])
+            ->addRouterAttributesToOverlayFormRequest(['id' => 'productId'])
+            ->addRouterAttributesToOverlayFormRequest(['webspace'])
             ->getView();
 
         $this->assertSame(
             ['id' => 'productId', 'webspace'],
-            $route->getOption('routerAttributesToOverlayView')
+            $route->getOption('routerAttributesToOverlayFormRequest')
         );
     }
 
