@@ -113,6 +113,8 @@ Projects with custom entities based on the content bundle have to adjust these t
 `workflow_transition.publish_without_review` for such a request, with the translation keys
 `sulu_activity.description.<resourceKey>.workflow_transition.publish_without_review` and, for notifications,
 `sulu_notifier.subject.<resourceKey>.workflow_transition.publish_without_review`.
+To get the request for the event, they can use `ActiveWorkflowTransitionRequestProviderInterface::find()` and
+`WorkflowTransitionRequest::getPlace()`.
 
 ### Media content locales table
 

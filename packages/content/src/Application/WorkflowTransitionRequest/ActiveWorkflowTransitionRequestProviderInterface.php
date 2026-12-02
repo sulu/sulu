@@ -19,8 +19,6 @@ use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionReques
 /**
  * Owns the one filter that answers "is this content in review": at most one request is active per
  * resource and locale, and every caller has to ask the same question the same way.
- *
- * @internal this interface is internal and should not be implemented or used in another context
  */
 interface ActiveWorkflowTransitionRequestProviderInterface
 {

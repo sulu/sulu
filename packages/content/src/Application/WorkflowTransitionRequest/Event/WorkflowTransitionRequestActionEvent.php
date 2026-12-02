@@ -61,9 +61,6 @@ final class WorkflowTransitionRequestActionEvent
         return $this->workflowTransitionRequest->getLocale();
     }
 
-    /**
-     * @internal the request entity is not part of the public surface, use the getters above
-     */
     public function getWorkflowTransitionRequest(): WorkflowTransitionRequest
     {
         return $this->workflowTransitionRequest;
