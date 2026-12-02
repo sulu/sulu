@@ -19,6 +19,7 @@ use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Content\Application\RequestWorkflow\WorkflowTransitionRequestStatusResolverInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestSubmitter;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
@@ -67,6 +68,20 @@ trait WorkflowTransitionRequestTrait
         /** @var WorkflowTransitionRequestSubmitter $submitter */
         $submitter = static::getContainer()->get('sulu_content.workflow_transition_request_submitter');
         $submitter->submit($request, $data);
+        static::getEntityManager()->flush();
+
+        return $request;
+    }
+
+    /**
+     * The click on "Request for publish": creates the request in the place created. The place of the
+     * content stays, and it changes when {@see submitActiveRequest} hands the request over.
+     */
+    private function requestForReview(Example $example, string $locale = 'en'): WorkflowTransitionRequest
+    {
+        /** @var WorkflowTransitionRequestCreator $creator */
+        $creator = static::getContainer()->get('sulu_content.workflow_transition_request_creator');
+        $request = $creator->create($example, $locale);
         static::getEntityManager()->flush();
 
         return $request;

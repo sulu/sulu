@@ -15,9 +15,6 @@ namespace Sulu\Content\Tests\Functional\Application\ContentWorkflow;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
-use Sulu\Content\Application\ContentManager\ContentManagerInterface;
-use Sulu\Content\Domain\Model\DimensionContentInterface;
-use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
@@ -44,15 +41,12 @@ class WorkflowTransitionRequestValidationRetryTest extends SuluTestCase
 
     private const THROWING_TEMPLATE = 'example-throwing-workflow';
 
-    private ContentManagerInterface $contentManager;
-
     private WorkflowTransitionRequestRepositoryInterface $workflowTransitionRequestRepository;
 
     protected function setUp(): void
     {
         self::purgeDatabase();
 
-        $this->contentManager = static::getContainer()->get(ContentManagerInterface::class);
         $this->workflowTransitionRequestRepository = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class);
         $this->authenticateAsRequestCreator('retry-author');
     }
@@ -132,11 +126,7 @@ class WorkflowTransitionRequestValidationRetryTest extends SuluTestCase
     {
         $example = $this->createExampleAtDraft(self::THROWING_TEMPLATE);
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
         $this->submitActiveRequest($example);
 

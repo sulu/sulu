@@ -14,19 +14,25 @@ declare(strict_types=1);
 namespace Sulu\Content\Application\WorkflowTransitionRequest;
 
 use Sulu\Content\Application\ContentMetadataInspector\ContentMetadataInspectorInterface;
-use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationCheckerInterface;
+use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestSubmittingEvent;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedException;
 use Sulu\Content\Domain\Model\ContentRichEntityInterface;
 use Sulu\Content\Domain\Model\DimensionContentCollection;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\ShadowInterface;
+use Sulu\Content\Domain\Model\WorkflowInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Runs the pre-validators again when a created request is submitted, because the content can have
- * changed since the click that created it. The check runs ahead of the other listeners of the
- * event, so a red check leaves the request created and nothing stored.
+ * Moves the content into review when its created request is submitted. The place of the content did
+ * not change when the request was created, so a publish, an unpublish or a removed draft in between
+ * can have left it where no transition to review exists.
+ *
+ * The transition runs the pre-validators again, because the content can have changed since the click.
+ * It runs ahead of the other listeners of the event, so a red check leaves the request created and
+ * the place unchanged.
  *
  * The content package does not know how a resource is loaded, so each package extends this class.
  *
@@ -34,10 +40,10 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  *
  * @internal this class is internal and should not be extended from or used in another context
  */
-abstract class AbstractSubmitPreValidationSubscriber implements EventSubscriberInterface
+abstract class AbstractSubmitTransitionSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private readonly PreValidationCheckerInterface $preValidationChecker,
+        private readonly ContentWorkflowInterface $contentWorkflow,
         private readonly ContentMetadataInspectorInterface $contentMetadataInspector,
     ) {
     }
@@ -54,6 +60,7 @@ abstract class AbstractSubmitPreValidationSubscriber implements EventSubscriberI
     abstract protected function load(string $resourceId, array $locales): ?ContentRichEntityInterface;
 
     /**
+     * @throws WorkflowTransitionRequestNotCreatedException when the content has no place to enter review from
      * @throws WorkflowTransitionRequestPreValidationFailedException
      */
     public function onSubmitting(WorkflowTransitionRequestSubmittingEvent $event): void
@@ -86,7 +93,20 @@ abstract class AbstractSubmitPreValidationSubscriber implements EventSubscriberI
             return;
         }
 
-        $this->preValidationChecker->check($draft, $collection);
+        $transitionName = match ($draft instanceof WorkflowInterface ? $draft->getWorkflowPlace() : null) {
+            WorkflowInterface::WORKFLOW_PLACE_UNPUBLISHED => WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW,
+            WorkflowInterface::WORKFLOW_PLACE_DRAFT => WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
+            default => null,
+        };
+        if (null === $transitionName) {
+            // The request stays created, the next click replaces it.
+            throw new WorkflowTransitionRequestNotCreatedException(
+                $event->getWorkflowTransitionRequest(),
+                'The content changed its place since the request was created, so it cannot enter review.',
+            );
+        }
+
+        $this->contentWorkflow->apply($entity, ['locale' => $locale], $transitionName);
     }
 
     /**

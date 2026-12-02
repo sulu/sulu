@@ -224,7 +224,7 @@ class SnippetInReviewTest extends SuluTestCase
 
         /** @var array{workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{id: string, place: string}} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace'], 'The click leaves the place as it is.');
         $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
         $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
         $requestId = $content['activeWorkflowTransitionRequest']['id'];
@@ -252,6 +252,8 @@ class SnippetInReviewTest extends SuluTestCase
         /** @var array<string, mixed> $draft */
         $draft = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('Requested', $draft['title'] ?? null);
+        $this->assertSame('review', $draft['workflowPlace'] ?? null, 'The submit moves the content into review.');
+        $this->assertTrue($draft['_locked'] ?? false);
         $this->assertArrayNotHasKey('workflowTransitionRequestData', $draft);
     }
 
@@ -322,7 +324,7 @@ class SnippetInReviewTest extends SuluTestCase
         /** @var array{title: string, workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{place: string}} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('Edited While Created', $content['title']);
-        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertFalse($content['_locked']);
         $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
     }
@@ -341,6 +343,64 @@ class SnippetInReviewTest extends SuluTestCase
         $this->assertNull($content['activeWorkflowTransitionRequest'], 'The request that was never submitted is settled by the publish.');
     }
 
+    /**
+     * The snippet is not in review, so there is no review to cancel.
+     */
+    public function testCancelReviewIsNotAvailableWhileTheRequestIsCreated(): void
+    {
+        $id = $this->createSnippetWithCreatedRequest();
+        $requestId = $this->findActiveRequestId();
+
+        $this->trigger($id, 'cancel_review');
+        $this->assertGreaterThanOrEqual(400, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
+    }
+
+    public function testRemoveDraftStaysAvailableWhileTheRequestIsCreated(): void
+    {
+        $id = $this->createDraftWithCreatedRequest();
+
+        $this->trigger($id, 'remove_draft');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{workflowPlace: string} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('published', $content['workflowPlace']);
+    }
+
+    public function testSubmitAfterThePlaceDriftedAnswersWith409AndKeepsTheRequest(): void
+    {
+        $id = $this->createDraftWithCreatedRequest();
+        $requestId = $this->findActiveRequestId();
+
+        $this->trigger($id, 'remove_draft');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->submit($requestId, ['message' => 'Too late']);
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
+    }
+
+    private function createDraftWithCreatedRequest(): string
+    {
+        $id = $this->createSnippet();
+        $this->trigger($id, 'publish');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->put($id, ['action' => 'draft'], 'Draft Of A Published Snippet');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->trigger($id, 'request_for_review_draft');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{workflowPlace: string} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('draft', $content['workflowPlace']);
+
+        return $id;
+    }
+
     public function testANewRequestForReviewReplacesTheCreatedRequest(): void
     {
         $id = $this->createSnippetWithCreatedRequest();
@@ -352,7 +412,7 @@ class SnippetInReviewTest extends SuluTestCase
         /** @var array{title: string, workflowPlace: string, activeWorkflowTransitionRequest: array{id: string, place: string}} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('Requested Again', $content['title']);
-        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
         $this->assertNotSame($oldRequestId, $content['activeWorkflowTransitionRequest']['id']);
 
@@ -619,7 +679,7 @@ class SnippetInReviewTest extends SuluTestCase
 
         /** @var array{workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{place: string}|null} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place'] ?? null, 'A workflow must be configured for snippets in this kernel.');
         $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
 

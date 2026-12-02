@@ -14,9 +14,9 @@ namespace Sulu\Snippet\Application\MessageHandler;
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
-use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 use Sulu\Snippet\Application\Message\ApplyWorkflowTransitionSnippetMessage;
 use Sulu\Snippet\Domain\Event\SnippetWorkflowTransitionAppliedEvent;
@@ -34,6 +34,7 @@ final class ApplyWorkflowTransitionSnippetMessageHandler
         private ContentWorkflowInterface $contentWorkflow,
         private DomainEventCollectorInterface $domainEventCollector,
         private ?ActiveWorkflowTransitionRequestProviderInterface $activeWorkflowTransitionRequestProvider,
+        private ?WorkflowTransitionRequestCreator $workflowTransitionRequestCreator,
     ) {
     }
 
@@ -49,53 +50,41 @@ final class ApplyWorkflowTransitionSnippetMessageHandler
             $snippet = $this->loadSnippet($message, [$locale, ...$relatedLocales]);
         }
 
-        $activityTransition = $this->resolveActivityTransition($snippet, $message->getTransitionName(), $locale);
+        $transitionName = $message->getTransitionName();
+        $isRequestForReview = \in_array($transitionName, [
+            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW,
+            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
+        ], true);
+
+        // The content enters review when the request is submitted, which also logs the activity. The click
+        // only creates the request. Without the admin context there is no request, so the transition applies.
+        if ($isRequestForReview && null !== $this->workflowTransitionRequestCreator) {
+            $this->workflowTransitionRequestCreator->create($snippet, $locale);
+
+            return $snippet;
+        }
 
         // The publish closes the request, so it is looked up before and read again afterwards.
-        $workflowTransitionRequest = WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH === $message->getTransitionName()
+        $workflowTransitionRequest = WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH === $transitionName
             ? $this->activeWorkflowTransitionRequestProvider?->find(SnippetInterface::RESOURCE_KEY, (string) $snippet->getId(), $locale)
             : null;
 
         $this->contentWorkflow->apply(
             $snippet,
             ['locale' => $locale],
-            $message->getTransitionName(),
+            $transitionName,
         );
 
-        // A request for review is logged when the requester submits it, not while the request is only created.
-        if (!\in_array($message->getTransitionName(), [
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        ], true)) {
+        if (!$isRequestForReview) {
             $this->domainEventCollector->collect(new SnippetWorkflowTransitionAppliedEvent(
                 $snippet,
-                $activityTransition,
+                $transitionName,
                 $locale,
                 $workflowTransitionRequest,
             ));
         }
 
         return $snippet;
-    }
-
-    /**
-     * Rejecting content whose request was never submitted only cancels that request, so it is logged
-     * as the cancel it is. The place has to be read before the transition, which cancels the request.
-     */
-    private function resolveActivityTransition(SnippetInterface $snippet, string $transitionName, string $locale): string
-    {
-        $cancelTransition = match ($transitionName) {
-            WorkflowInterface::WORKFLOW_TRANSITION_REJECT => WorkflowInterface::WORKFLOW_TRANSITION_CANCEL_REVIEW,
-            WorkflowInterface::WORKFLOW_TRANSITION_REJECT_DRAFT => WorkflowInterface::WORKFLOW_TRANSITION_CANCEL_REVIEW_DRAFT,
-            default => null,
-        };
-        if (null === $cancelTransition) {
-            return $transitionName;
-        }
-
-        $workflowTransitionRequest = $this->activeWorkflowTransitionRequestProvider?->find(SnippetInterface::RESOURCE_KEY, $snippet->getUuid(), $locale);
-
-        return WorkflowTransitionRequestPlaceEnum::CREATED === $workflowTransitionRequest?->getPlace() ? $cancelTransition : $transitionName;
     }
 
     /**

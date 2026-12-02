@@ -23,7 +23,9 @@ use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
+use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Domain\Exception\ContentInReviewException;
+use Sulu\Content\Domain\Exception\UnavailableContentTransitionException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
@@ -424,7 +426,7 @@ class PageInReviewTest extends SuluTestCase
         return $version;
     }
 
-    public function testCreateWithRequestForReviewSendsTheNewPageToReview(): void
+    public function testCreateWithRequestForReviewCreatesTheRequestForTheNewPage(): void
     {
         $homepage = $this->createHomepage();
 
@@ -452,7 +454,7 @@ class PageInReviewTest extends SuluTestCase
 
         /** @var array{workflowPlace: string, _locked: bool, title: string, activeWorkflowTransitionRequest: mixed} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
         $this->assertSame('Created And Sent To Review', $content['title']);
         $this->assertNotNull($content['activeWorkflowTransitionRequest']);
@@ -471,9 +473,9 @@ class PageInReviewTest extends SuluTestCase
 
         /** @var array{workflowPlace: string, _locked: bool, title: string, activeWorkflowTransitionRequest: mixed} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('review_draft', $content['workflowPlace']);
+        $this->assertSame('draft', $content['workflowPlace']);
         $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
-        $this->assertSame('Reworked Draft', $content['title'], 'The save has to run before the transition.');
+        $this->assertSame('Reworked Draft', $content['title'], 'The save has to run before the request is created.');
         $this->assertNotNull($content['activeWorkflowTransitionRequest']);
 
         $page = self::getContainer()->get(PageRepositoryInterface::class)->getOneBy(['uuid' => $id]);
@@ -505,7 +507,7 @@ class PageInReviewTest extends SuluTestCase
 
         /** @var array{workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{id: string, place: string}} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
         $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
         $requestId = $content['activeWorkflowTransitionRequest']['id'];
@@ -522,6 +524,12 @@ class PageInReviewTest extends SuluTestCase
         $submitted = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('open', $submitted['place']);
         $this->assertEquals(['message' => 'Please check', 'tags' => ['a', 'b']], $submitted['data']);
+
+        $this->client->request('GET', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io', $id));
+        /** @var array{workflowPlace: string, _locked: bool} $page */
+        $page = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('review', $page['workflowPlace'], 'The submit moves the page into review.');
+        $this->assertTrue($page['_locked']);
 
         $request = $this->findRequest($requestId);
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $request->getPlace());
@@ -603,7 +611,7 @@ class PageInReviewTest extends SuluTestCase
         /** @var array{title: string, workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{place: string}} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('Edited While Created', $content['title']);
-        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertFalse($content['_locked']);
         $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
     }
@@ -622,17 +630,77 @@ class PageInReviewTest extends SuluTestCase
         $this->assertNull($content['activeWorkflowTransitionRequest'], 'The request that was never submitted is settled by the publish.');
     }
 
-    public function testCancelReviewIsAllowedWhileTheRequestIsCreated(): void
+    /**
+     * The page is not in review, so there is no review to cancel. The request goes with the next
+     * click, the publish or its own cancel.
+     */
+    public function testCancelReviewIsNotAvailableWhileTheRequestIsCreated(): void
     {
         $id = $this->createPageWithCreatedRequest();
+        $requestId = $this->findActiveRequestId();
 
         $this->trigger($id, 'cancel_review');
+        $this->assertGreaterThanOrEqual(400, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
+    }
+
+    public function testUnpublishAndRemoveDraftStayAvailableWhileTheRequestIsCreated(): void
+    {
+        $id = $this->createPage();
+        $this->trigger($id, 'publish');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->put($id, ['action' => 'draft'], 'Draft Of A Published Page');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        /** @var array{workflowPlace: string, activeWorkflowTransitionRequest: mixed} $content */
+        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review_draft', $id));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        /** @var array{workflowPlace: string} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('unpublished', $content['workflowPlace']);
-        $this->assertNull($content['activeWorkflowTransitionRequest']);
+        $this->assertSame('draft', $content['workflowPlace']);
+
+        $this->trigger($id, 'remove_draft');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        /** @var array{workflowPlace: string} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('published', $content['workflowPlace']);
+    }
+
+    public function testSubmitAfterThePlaceDriftedAnswersWith409AndKeepsTheRequest(): void
+    {
+        $id = $this->createPage();
+        $this->trigger($id, 'publish');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->put($id, ['action' => 'draft'], 'Draft Of A Published Page');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review_draft', $id));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $requestId = $this->findActiveRequestId();
+
+        $this->trigger($id, 'remove_draft');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->submit($requestId, ['message' => 'Too late']);
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
+        $this->client->request('GET', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io', $id));
+        /** @var array{workflowPlace: string} $page */
+        $page = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('published', $page['workflowPlace']);
+    }
+
+    public function testTheTransitionOfARequestForReviewNeedsACreatedRequest(): void
+    {
+        $id = $this->createPage();
+        $page = self::getContainer()->get(PageRepositoryInterface::class)->getOneBy(
+            ['uuid' => $id],
+            [PageRepositoryInterface::SELECT_PAGE_CONTENT => ['dimensionAttributes' => ['locale' => 'en', 'stage' => [DimensionContentInterface::STAGE_DRAFT, DimensionContentInterface::STAGE_LIVE]]]],
+        );
+
+        $this->expectException(UnavailableContentTransitionException::class);
+
+        self::getContainer()->get(ContentWorkflowInterface::class)->apply($page, ['locale' => 'en'], 'request_for_review');
     }
 
     public function testANewRequestForReviewReplacesTheCreatedRequest(): void
@@ -646,7 +714,7 @@ class PageInReviewTest extends SuluTestCase
         /** @var array{title: string, workflowPlace: string, activeWorkflowTransitionRequest: array{id: string, place: string}} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('Requested Again', $content['title']);
-        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place']);
         $this->assertNotSame($oldRequestId, $content['activeWorkflowTransitionRequest']['id']);
 
@@ -925,7 +993,7 @@ class PageInReviewTest extends SuluTestCase
 
         /** @var array{workflowPlace: string, _locked: bool, activeWorkflowTransitionRequest: array{place: string}|null} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('review', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace'], 'The click leaves the place as it is.');
         $this->assertSame('created', $content['activeWorkflowTransitionRequest']['place'] ?? null, 'A workflow must be configured for pages in this kernel.');
         $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
 

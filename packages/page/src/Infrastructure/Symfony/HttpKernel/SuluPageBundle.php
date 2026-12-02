@@ -70,7 +70,7 @@ use Sulu\Page\Infrastructure\Sulu\Content\Visitor\SegmentSmartContentFiltersVisi
 use Sulu\Page\Infrastructure\Sulu\Content\Visitor\WebspaceSmartContentFiltersVisitor;
 use Sulu\Page\Infrastructure\Sulu\HttpCache\EventSubscriber\PageCacheInvalidationSubscriber;
 use Sulu\Page\Infrastructure\Sulu\Reference\PageReferenceRefresher;
-use Sulu\Page\Infrastructure\Sulu\RequestWorkflow\PageSubmitPreValidationSubscriber;
+use Sulu\Page\Infrastructure\Sulu\RequestWorkflow\PageSubmitTransitionSubscriber;
 use Sulu\Page\Infrastructure\Sulu\Route\PageRouteDefaultsProvider;
 use Sulu\Page\Infrastructure\Sulu\Route\PageWebspaceRouteGenerator;
 use Sulu\Page\Infrastructure\Sulu\Search\AdminPageIndexListener;
@@ -212,6 +212,7 @@ final class SuluPageBundle extends AbstractBundle
                 new Reference('sulu_content.content_workflow'),
                 new Reference('sulu_activity.domain_event_collector'),
                 new Reference('sulu_content.active_workflow_transition_request_provider', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference('sulu_content.workflow_transition_request_creator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->tag('messenger.message_handler');
 
@@ -742,10 +743,10 @@ final class SuluPageBundle extends AbstractBundle
             ])
             ->tag('kernel.event_subscriber');
 
-        $services->set('sulu_page.page_submit_pre_validation_subscriber')
-            ->class(PageSubmitPreValidationSubscriber::class)
+        $services->set('sulu_page.page_submit_transition_subscriber')
+            ->class(PageSubmitTransitionSubscriber::class)
             ->args([
-                new Reference('sulu_content.pre_validation_checker'),
+                new Reference('sulu_content.content_workflow'),
                 new Reference('sulu_content.content_metadata_inspector'),
                 new Reference('sulu_page.page_repository'),
             ])

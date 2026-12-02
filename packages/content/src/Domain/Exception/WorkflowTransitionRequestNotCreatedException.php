@@ -22,12 +22,12 @@ class WorkflowTransitionRequestNotCreatedException extends \RuntimeException imp
 
     private readonly string $place;
 
-    public function __construct(WorkflowTransitionRequest $workflowTransitionRequest)
+    public function __construct(WorkflowTransitionRequest $workflowTransitionRequest, ?string $message = null)
     {
         $this->workflowTransitionRequestId = $workflowTransitionRequest->getId();
         $this->place = $workflowTransitionRequest->getPlace()->value;
 
-        parent::__construct(\sprintf(
+        parent::__construct($message ?? \sprintf(
             'Workflow transition request "%s" cannot be submitted, it is "%s" and not "created".',
             $this->workflowTransitionRequestId,
             $this->place,

@@ -16,9 +16,7 @@ namespace Sulu\Content\Tests\Functional\Application\ContentWorkflow;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\ActivityBundle\Domain\Model\ActivityInterface;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
-use Sulu\Content\Application\ContentManager\ContentManagerInterface;
-use Sulu\Content\Domain\Model\DimensionContentInterface;
-use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
@@ -40,13 +38,10 @@ class WorkflowTransitionRequestActivityTest extends SuluTestCase
 {
     use WorkflowTransitionRequestTrait;
 
-    private ContentManagerInterface $contentManager;
-
     protected function setUp(): void
     {
         self::purgeDatabase();
 
-        $this->contentManager = static::getContainer()->get(ContentManagerInterface::class);
         $this->authenticateAsRequestCreator('activity-author');
     }
 
@@ -62,21 +57,19 @@ class WorkflowTransitionRequestActivityTest extends SuluTestCase
         $this->assertNull($activity->getUser(), 'Nobody is signed in on a worker.');
     }
 
-    public function testSendingForReviewCommitsNothingBeforeTheCallersFlush(): void
+    public function testCreatingTheRequestCommitsNothingBeforeTheCallersFlush(): void
     {
         $example = $this->createExampleAtDraft('example-configured-workflow');
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        /** @var WorkflowTransitionRequestCreator $creator */
+        $creator = static::getContainer()->get('sulu_content.workflow_transition_request_creator');
+        $creator->create($example, 'en');
 
         $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
         $this->assertEquals(
             0,
             static::getEntityManager()->getConnection()->fetchOne(\sprintf('SELECT COUNT(*) FROM %s', $tableName)),
-            'The request row has to land with the caller\'s flush, in one transaction with the workflow marking.',
+            'The request row has to land with the caller\'s flush.',
         );
     }
 
@@ -184,11 +177,7 @@ class WorkflowTransitionRequestActivityTest extends SuluTestCase
     {
         $example = $this->createExampleAtDraft($template);
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
         $this->submitActiveRequest($example);
 

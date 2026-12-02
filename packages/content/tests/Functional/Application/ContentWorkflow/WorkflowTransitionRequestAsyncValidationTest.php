@@ -15,10 +15,7 @@ namespace Sulu\Content\Tests\Functional\Application\ContentWorkflow;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
-use Sulu\Content\Application\ContentManager\ContentManagerInterface;
 use Sulu\Content\Application\Message\ValidateWorkflowTransitionRequestMessage;
-use Sulu\Content\Domain\Model\DimensionContentInterface;
-use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
@@ -44,15 +41,12 @@ class WorkflowTransitionRequestAsyncValidationTest extends SuluTestCase
 
     private const MULTIPLE_VALIDATORS_TEMPLATE = 'example-multiple-validators-workflow';
 
-    private ContentManagerInterface $contentManager;
-
     private WorkflowTransitionRequestRepositoryInterface $workflowTransitionRequestRepository;
 
     protected function setUp(): void
     {
         self::purgeDatabase();
 
-        $this->contentManager = static::getContainer()->get(ContentManagerInterface::class);
         $this->workflowTransitionRequestRepository = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class);
         $this->authenticateAsRequestCreator('async-author');
     }
@@ -163,11 +157,7 @@ class WorkflowTransitionRequestAsyncValidationTest extends SuluTestCase
 
     private function sendForReview(Example $example): Example
     {
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
         $this->submitActiveRequest($example);
 

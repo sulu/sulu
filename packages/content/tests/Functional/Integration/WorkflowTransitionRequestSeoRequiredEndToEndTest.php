@@ -20,8 +20,10 @@ use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedEx
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
+use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionContent;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -65,11 +67,7 @@ class WorkflowTransitionRequestSeoRequiredEndToEndTest extends SuluTestCase
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
         try {
-            $this->contentManager->applyTransition(
-                $example,
-                $dimensionAttributes,
-                WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-            );
+            $this->requestForReview($example);
             $this->fail('Expected the pre-validators to abort the transition.');
         } catch (WorkflowTransitionRequestPreValidationFailedException $exception) {
             $this->assertSame(
@@ -163,16 +161,68 @@ class WorkflowTransitionRequestSeoRequiredEndToEndTest extends SuluTestCase
         );
     }
 
+    /**
+     * The checks of the click can go stale, so the submit runs them again. The place moves with the
+     * transition, so a red check leaves the content where it is and the request created.
+     */
+    public function testSubmitReturns422WhenTheSeoWasRemovedAfterTheClick(): void
+    {
+        $example = $this->createExampleWithSeoAndExcerptTitle();
+        $request = $this->requestForReview($example);
+        $request->setCreator(static::getTestUser());
+        static::getEntityManager()->flush();
+
+        $this->client->request(
+            'PUT',
+            \sprintf('/admin/api/examples/%d?locale=en', $example->getId()),
+            [],
+            [],
+            [],
+            (string) \json_encode([
+                'template' => self::SEO_TEMPLATE,
+                'title' => 'Draft Title',
+                'url' => '/draft-title-seo',
+                'seo' => ['title' => '', 'description' => ''],
+                'excerpt' => ['title' => ''],
+            ]),
+        );
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=submit', $request->getId()),
+            [],
+            [],
+            [],
+            (string) \json_encode([]),
+        );
+
+        $response = $this->client->getResponse();
+        $this->assertHttpStatusCode(422, $response);
+
+        /** @var array{code?: int} $content */
+        $content = \json_decode((string) $response->getContent(), true);
+        $this->assertSame(WorkflowTransitionRequestPreValidationFailedException::EXCEPTION_CODE_PRE_VALIDATION_FAILED, $content['code'] ?? null);
+
+        static::getEntityManager()->clear();
+        $reloaded = $this->workflowTransitionRequestRepository->getOneBy(['id' => $request->getId()]);
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $reloaded->getPlace());
+
+        /** @var ExampleDimensionContent $draft */
+        $draft = static::getEntityManager()->getRepository(ExampleDimensionContent::class)->findOneBy([
+            'example' => $example->getId(),
+            'stage' => DimensionContentInterface::STAGE_DRAFT,
+            'locale' => 'en',
+        ]);
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_DRAFT, $draft->getWorkflowPlace());
+    }
+
     public function testPublishSucceedsWhenSeoFilledAtPublishTime(): void
     {
         $example = $this->createExampleWithSeoAndExcerptTitle();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
         $this->submitActiveRequest($example);
 

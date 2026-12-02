@@ -22,6 +22,7 @@ services:
             - '@sulu_content.content_manager'
             - '@doctrine.orm.entity_manager'
             - '@example_test.example_repository'
+            - '@sulu_content.workflow_transition_request_creator'
         tags:
             - { name: sulu.context, context: admin }
 
@@ -155,6 +156,15 @@ services:
 
     example_test.workflow_transition_request_submitting_subscriber:
         class: Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleSubmittingSubscriber
+        tags:
+            - { name: 'kernel.event_subscriber' }
+
+    example_test.workflow_transition_request_submit_transition_subscriber:
+        class: Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleSubmitTransitionSubscriber
+        arguments:
+            - '@sulu_content.content_workflow'
+            - '@sulu_content.content_metadata_inspector'
+            - '@example_test.example_repository'
         tags:
             - { name: 'kernel.event_subscriber' }
 

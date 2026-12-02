@@ -212,17 +212,18 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
     }
 
     /**
-     * Rejecting the content of a created request only ends a request nobody was asked to review, so it
-     * reads as the cancel it is.
+     * The page is not in review while the request is created, so there is nothing to reject and
+     * nothing to log.
      */
-    public function testRejectOfACreatedRequestIsLoggedAsCancelReview(): void
+    public function testRejectIsNotAvailableWhileTheRequestIsCreated(): void
     {
         $id = $this->createPage('review');
         $this->requestReview($id);
 
-        $this->rejectContent($id);
+        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io&action=reject', $id));
+        $this->assertGreaterThanOrEqual(400, $this->client->getResponse()->getStatusCode());
 
-        $this->assertCount(1, $this->findActivities('workflow_transition.cancel_review'));
+        $this->assertSame([], $this->findActivities('workflow_transition.cancel_review'));
         $this->assertSame([], $this->findActivities('workflow_transition.reject'));
     }
 

@@ -25,6 +25,7 @@ use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
 use Sulu\Component\Rest\RestHelperInterface;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
@@ -46,6 +47,7 @@ class ExampleController extends AbstractRestController
         private ContentManagerInterface $contentManager,
         private EntityManagerInterface $entityManager,
         private ExampleRepository $exampleRepository,
+        private WorkflowTransitionRequestCreator $workflowTransitionRequestCreator,
     ) {
         parent::__construct($viewHandler, $tokenStorage);
     }
@@ -252,6 +254,14 @@ class ExampleController extends AbstractRestController
                 return $this->handleView($this->view($this->normalize($example, $dimensionContent)));
             case WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW:
             case WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT:
+                $this->workflowTransitionRequestCreator->create($example, (string) $dimensionAttributes['locale']);
+
+                $this->entityManager->flush();
+
+                return $this->handleView($this->view($this->normalize(
+                    $example,
+                    $this->contentManager->resolve($example, $dimensionAttributes),
+                )));
             case WorkflowInterface::WORKFLOW_TRANSITION_CANCEL_REVIEW:
             case WorkflowInterface::WORKFLOW_TRANSITION_CANCEL_REVIEW_DRAFT:
                 $dimensionContent = $this->contentManager->applyTransition(

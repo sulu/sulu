@@ -23,6 +23,7 @@ use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
@@ -154,6 +155,7 @@ class ApplyWorkflowTransitionPageMessageHandlerTest extends TestCase
             $this->contentWorkflow->reveal(),
             $this->domainEventCollector->reveal(),
             $requestProvider,
+            null,
         );
     }
 
@@ -168,11 +170,9 @@ class ApplyWorkflowTransitionPageMessageHandlerTest extends TestCase
     }
 
     #[DataProvider('provideTransitions')]
-    public function testCollectsTheAppliedEventUnlessTheTransitionOnlyCreatesARequest(string $transition, int $expectedEvents): void
+    public function testCollectsTheAppliedEventForEveryOtherTransition(string $transition): void
     {
-        $page = $this->prophesize(PageInterface::class);
-        $page->getDimensionContents()->willReturn(new ArrayCollection());
-        $page = $page->reveal();
+        $page = $this->createPage();
 
         $repository = $this->prophesize(PageRepositoryInterface::class);
         $repository->getOneBy(Argument::cetera())->willReturn($page);
@@ -180,68 +180,92 @@ class ApplyWorkflowTransitionPageMessageHandlerTest extends TestCase
         $contentWorkflow = $this->prophesize(ContentWorkflowInterface::class);
         $contentWorkflow->apply($page, ['locale' => 'en'], $transition)->shouldBeCalledOnce();
 
-        $collector = $this->prophesize(DomainEventCollectorInterface::class);
-        $collector->collect(Argument::type(PageWorkflowTransitionAppliedEvent::class))->shouldBeCalledTimes($expectedEvents);
+        $creator = $this->prophesize(WorkflowTransitionRequestCreator::class);
+        $creator->create(Argument::cetera())->shouldNotBeCalled();
 
-        $handler = new ApplyWorkflowTransitionPageMessageHandler($repository->reveal(), $contentWorkflow->reveal(), $collector->reveal(), $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class)->reveal());
+        $collector = $this->prophesize(DomainEventCollectorInterface::class);
+        $collector->collect(Argument::that(
+            static fn (PageWorkflowTransitionAppliedEvent $event): bool => $transition === $event->getWorkflowTransitionName(),
+        ))->shouldBeCalledOnce();
+
+        $handler = new ApplyWorkflowTransitionPageMessageHandler($repository->reveal(), $contentWorkflow->reveal(), $collector->reveal(), null, $creator->reveal());
 
         $this->assertSame($page, $handler(new ApplyWorkflowTransitionPageMessage(['uuid' => 'abc'], 'en', $transition)));
     }
 
-    #[DataProvider('provideRejects')]
-    public function testLogsARejectOfACreatedRequestAsTheCancelItIs(string $transition, ?WorkflowTransitionRequestPlaceEnum $place, string $expectedActivity): void
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideTransitions(): iterable
     {
-        $page = $this->prophesize(PageInterface::class);
-        $page->getDimensionContents()->willReturn(new ArrayCollection());
-        $page->getUuid()->willReturn('abc');
-        $page = $page->reveal();
+        yield 'publish' => [WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH];
+        yield 'cancel review' => [WorkflowInterface::WORKFLOW_TRANSITION_CANCEL_REVIEW];
+        yield 'reject' => [WorkflowInterface::WORKFLOW_TRANSITION_REJECT];
+        yield 'reject of a draft' => [WorkflowInterface::WORKFLOW_TRANSITION_REJECT_DRAFT];
+    }
+
+    /**
+     * The place changes when the request is submitted, which also logs the activity.
+     */
+    #[DataProvider('provideRequestsForReview')]
+    public function testARequestForReviewOnlyCreatesTheRequest(string $transition): void
+    {
+        $page = $this->createPage();
 
         $repository = $this->prophesize(PageRepositoryInterface::class);
         $repository->getOneBy(Argument::cetera())->willReturn($page);
 
-        $request = null;
-        if (null !== $place) {
-            $request = $this->prophesize(WorkflowTransitionRequest::class);
-            $request->getPlace()->willReturn($place);
-            $request = $request->reveal();
-        }
-        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
-        $provider->find(PageInterface::RESOURCE_KEY, 'abc', 'en')->willReturn($request);
+        $contentWorkflow = $this->prophesize(ContentWorkflowInterface::class);
+        $contentWorkflow->apply(Argument::cetera())->shouldNotBeCalled();
+
+        $creator = $this->prophesize(WorkflowTransitionRequestCreator::class);
+        $creator->create($page, 'en')
+            ->willReturn(new WorkflowTransitionRequest('pages', 'abc', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED))
+            ->shouldBeCalledOnce();
+
+        $collector = $this->prophesize(DomainEventCollectorInterface::class);
+        $collector->collect(Argument::cetera())->shouldNotBeCalled();
+
+        $handler = new ApplyWorkflowTransitionPageMessageHandler($repository->reveal(), $contentWorkflow->reveal(), $collector->reveal(), null, $creator->reveal());
+
+        $this->assertSame($page, $handler(new ApplyWorkflowTransitionPageMessage(['uuid' => 'abc'], 'en', $transition)));
+    }
+
+    /**
+     * Without the admin there is no request that is submitted later, so the transition applies as before.
+     */
+    #[DataProvider('provideRequestsForReview')]
+    public function testARequestForReviewAppliesTheTransitionWithoutTheAdmin(string $transition): void
+    {
+        $page = $this->createPage();
+
+        $repository = $this->prophesize(PageRepositoryInterface::class);
+        $repository->getOneBy(Argument::cetera())->willReturn($page);
 
         $contentWorkflow = $this->prophesize(ContentWorkflowInterface::class);
         $contentWorkflow->apply($page, ['locale' => 'en'], $transition)->shouldBeCalledOnce();
 
         $collector = $this->prophesize(DomainEventCollectorInterface::class);
-        $collector->collect(Argument::that(
-            static fn (PageWorkflowTransitionAppliedEvent $event): bool => $expectedActivity === $event->getWorkflowTransitionName(),
-        ))->shouldBeCalledOnce();
+        $collector->collect(Argument::cetera())->shouldNotBeCalled();
 
-        $handler = new ApplyWorkflowTransitionPageMessageHandler($repository->reveal(), $contentWorkflow->reveal(), $collector->reveal(), $provider->reveal());
+        $handler = new ApplyWorkflowTransitionPageMessageHandler($repository->reveal(), $contentWorkflow->reveal(), $collector->reveal(), null, null);
         $handler(new ApplyWorkflowTransitionPageMessage(['uuid' => 'abc'], 'en', $transition));
     }
 
     /**
-     * @return iterable<string, array{string, ?WorkflowTransitionRequestPlaceEnum, string}>
+     * @return iterable<string, array{string}>
      */
-    public static function provideRejects(): iterable
+    public static function provideRequestsForReview(): iterable
     {
-        yield 'reject of a created request' => ['reject', WorkflowTransitionRequestPlaceEnum::CREATED, 'cancel_review'];
-        yield 'reject of a draft with a created request' => ['reject_draft', WorkflowTransitionRequestPlaceEnum::CREATED, 'cancel_review_draft'];
-        yield 'reject of an open request' => ['reject', WorkflowTransitionRequestPlaceEnum::OPEN, 'reject'];
-        yield 'reject of a draft with an open request' => ['reject_draft', WorkflowTransitionRequestPlaceEnum::OPEN, 'reject_draft'];
-        yield 'reject without a request' => ['reject', null, 'reject'];
+        yield 'request for review' => [WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW];
+        yield 'request for review of a draft' => [WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT];
     }
 
-    /**
-     * A request for review is logged when its request is submitted, which the request workflow does.
-     *
-     * @return iterable<string, array{string, int}>
-     */
-    public static function provideTransitions(): iterable
+    private function createPage(): PageInterface
     {
-        yield 'request for review' => [WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW, 0];
-        yield 'request for review of a draft' => [WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT, 0];
-        yield 'publish' => [WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH, 1];
-        yield 'cancel review' => [WorkflowInterface::WORKFLOW_TRANSITION_CANCEL_REVIEW, 1];
+        $page = $this->prophesize(PageInterface::class);
+        $page->getDimensionContents()->willReturn(new ArrayCollection());
+
+        return $page->reveal();
     }
 }

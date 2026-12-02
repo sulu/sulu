@@ -11,44 +11,44 @@ declare(strict_types=1);
  * with this source code in the file LICENSE.
  */
 
-namespace Sulu\Article\Infrastructure\Sulu\RequestWorkflow;
+namespace Sulu\Page\Infrastructure\Sulu\RequestWorkflow;
 
-use Sulu\Article\Domain\Model\ArticleDimensionContentInterface;
-use Sulu\Article\Domain\Model\ArticleInterface;
-use Sulu\Article\Domain\Repository\ArticleRepositoryInterface;
 use Sulu\Content\Application\ContentMetadataInspector\ContentMetadataInspectorInterface;
-use Sulu\Content\Application\RequestWorkflow\PreValidator\PreValidationCheckerInterface;
-use Sulu\Content\Application\WorkflowTransitionRequest\AbstractSubmitPreValidationSubscriber;
+use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\AbstractSubmitTransitionSubscriber;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
+use Sulu\Page\Domain\Model\PageDimensionContentInterface;
+use Sulu\Page\Domain\Model\PageInterface;
+use Sulu\Page\Domain\Repository\PageRepositoryInterface;
 
 /**
- * @extends AbstractSubmitPreValidationSubscriber<ArticleDimensionContentInterface>
+ * @extends AbstractSubmitTransitionSubscriber<PageDimensionContentInterface>
  *
  * @internal No BC promise is given for this class. Create your own event subscriber or use the
  * Symfony DependencyInjection container to override this service.
  */
-class ArticleSubmitPreValidationSubscriber extends AbstractSubmitPreValidationSubscriber
+class PageSubmitTransitionSubscriber extends AbstractSubmitTransitionSubscriber
 {
     public function __construct(
-        PreValidationCheckerInterface $preValidationChecker,
+        ContentWorkflowInterface $contentWorkflow,
         ContentMetadataInspectorInterface $contentMetadataInspector,
-        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly PageRepositoryInterface $pageRepository,
     ) {
-        parent::__construct($preValidationChecker, $contentMetadataInspector);
+        parent::__construct($contentWorkflow, $contentMetadataInspector);
     }
 
     protected function getResourceKey(): string
     {
-        return ArticleInterface::RESOURCE_KEY;
+        return PageInterface::RESOURCE_KEY;
     }
 
-    protected function load(string $resourceId, array $locales): ?ArticleInterface
+    protected function load(string $resourceId, array $locales): ?PageInterface
     {
-        return $this->articleRepository->findOneBy(
+        return $this->pageRepository->findOneBy(
             ['uuid' => $resourceId],
             [
-                ArticleRepositoryInterface::SELECT_ARTICLE_CONTENT => [
+                PageRepositoryInterface::SELECT_PAGE_CONTENT => [
                     'selects' => [DimensionContentQueryEnhancer::GROUP_SELECT_CONTENT_ADMIN => true],
                     'dimensionAttributes' => [
                         'locale' => $locales,

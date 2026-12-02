@@ -14,11 +14,15 @@ declare(strict_types=1);
 namespace Sulu\Content\Tests\Functional\Integration;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
+use Sulu\Bundle\ActivityBundle\Domain\Model\ActivityInterface;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestSettledEvent;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
 use Sulu\Content\Domain\Exception\InvalidWorkflowTransitionRequestDataException;
+use Sulu\Content\Domain\Exception\UnavailableContentTransitionException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
@@ -27,6 +31,7 @@ use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionReques
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
+use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionContent;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -43,6 +48,8 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
 
     private WorkflowTransitionRequestRepositoryInterface $workflowTransitionRequestRepository;
 
+    private WorkflowTransitionRequestCreator $workflowTransitionRequestCreator;
+
     protected function setUp(): void
     {
         $this->client = $this->createAuthenticatedClient(
@@ -54,6 +61,9 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
 
         $this->contentManager = static::getContainer()->get(ContentManagerInterface::class);
         $this->workflowTransitionRequestRepository = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class);
+        /** @var WorkflowTransitionRequestCreator $creator */
+        $creator = static::getContainer()->get('sulu_content.workflow_transition_request_creator');
+        $this->workflowTransitionRequestCreator = $creator;
         $this->authenticateAsRequestCreator();
     }
 
@@ -64,8 +74,13 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
         $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=request_for_review_draft&locale=en', $example->getId()));
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
+        /** @var array{workflowPlace: string} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_DRAFT, $content['workflowPlace'], 'The click leaves the place as it is.');
+
         static::getEntityManager()->clear();
         $request = $this->findActiveRequest($example);
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_DRAFT, $this->draftPlace($example));
 
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
         $this->assertSame([], $request->getData());
@@ -90,6 +105,7 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
         static::getEntityManager()->clear();
         $reloaded = $this->workflowTransitionRequestRepository->getOneBy(['id' => $request->getId()]);
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $reloaded->getPlace());
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT, $this->draftPlace($this->exampleOf($request)), 'The submit moves the content into review.');
         $this->assertSame(['publishAt' => '2026-12-01T10:00:00+00:00'], $reloaded->getData());
         $this->assertSame(
             WorkflowTransitionRequestDecisionStatusEnum::PENDING,
@@ -231,21 +247,156 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
 
         // Refused while the request is open: the content is in review.
         try {
-            $this->contentManager->applyTransition($example, $dimensionAttributes, WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT);
+            $this->workflowTransitionRequestCreator->create($example, 'en');
             $this->fail('A second request must be blocked.');
         } catch (DuplicateActiveWorkflowTransitionRequestException) {
             $this->assertCount(1, $this->workflowTransitionRequestRepository->findBy(['resourceKey' => Example::RESOURCE_KEY, 'resourceId' => (string) $example->getId(), 'locale' => 'en']));
         }
     }
 
-    public function testCancellingTheReviewClosesACreatedRequest(): void
+    public function testTheClickLeavesTheContentOutOfReviewSoItsTransitionsStayAvailable(): void
     {
         $example = $this->createExampleAtDraft(self::CONFIGURED_TEMPLATE);
-        $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition($example, $dimensionAttributes, WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT);
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=request_for_review_draft&locale=en', $example->getId()));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=unpublish&locale=en', $example->getId()));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        static::getEntityManager()->clear();
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_UNPUBLISHED, $this->draftPlace($example));
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findActiveRequest($example)->getPlace());
+    }
+
+    public function testASecondClickReplacesTheCreatedRequest(): void
+    {
+        $example = $this->createExampleAtDraft(self::CONFIGURED_TEMPLATE);
+
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=request_for_review_draft&locale=en', $example->getId()));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        static::getEntityManager()->clear();
+        $first = $this->findActiveRequest($example);
+
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=request_for_review_draft&locale=en', $example->getId()));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        static::getEntityManager()->clear();
+        $second = $this->findActiveRequest($example);
+
+        $this->assertNotSame($first->getId(), $second->getId());
+        $this->assertCount(1, $this->workflowTransitionRequestRepository->findBy(['resourceKey' => Example::RESOURCE_KEY, 'resourceId' => (string) $example->getId(), 'locale' => 'en']));
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_DRAFT, $this->draftPlace($example));
+    }
+
+    public function testPublishingRemovesACreatedRequestWithoutSettlingIt(): void
+    {
+        $example = $this->createExampleAtDraft(self::CONFIGURED_TEMPLATE);
+        $this->workflowTransitionRequestCreator->create($example, 'en');
         static::getEntityManager()->flush();
-        $request = $this->findActiveRequest($example);
+
+        $settled = 0;
+        static::getContainer()->get('event_dispatcher')->addListener(
+            WorkflowTransitionRequestSettledEvent::class,
+            static function() use (&$settled): void {
+                ++$settled;
+            },
+        );
+
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=publish&locale=en', $example->getId()));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        static::getEntityManager()->clear();
+        $this->assertSame([], $this->workflowTransitionRequestRepository->findBy(['resourceKey' => Example::RESOURCE_KEY, 'resourceId' => (string) $example->getId(), 'locale' => 'en']));
+        $this->assertSame(0, $settled);
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_PUBLISHED, $this->draftPlace($example));
+    }
+
+    public function testSubmitMovesTheContentIntoReviewAndLocksIt(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+        $example = $this->exampleOf($request);
+
+        $this->postSubmit($request, []);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        static::getEntityManager()->clear();
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT, $this->draftPlace($example));
+
+        $this->client->request(
+            'PUT',
+            \sprintf('/admin/api/examples/%d?locale=en', $example->getId()),
+            [],
+            [],
+            [],
+            (string) \json_encode(['template' => self::CONFIGURED_TEMPLATE, 'title' => 'Edited', 'url' => '/edited']),
+        );
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+    }
+
+    public function testSubmitLogsTheRequestForReviewOnce(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+
+        $this->postSubmit($request, []);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        static::getEntityManager()->clear();
+        $this->assertCount(1, static::getEntityManager()->getRepository(ActivityInterface::class)->findBy(['type' => 'workflow_transition_request.submitted']));
+    }
+
+    public function testSubmitAfterTheContentWasUnpublishedMovesItIntoReviewFromThere(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+        $example = $this->exampleOf($request);
+
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=unpublish&locale=en', $example->getId()));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->postSubmit($request, []);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        static::getEntityManager()->clear();
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_REVIEW, $this->draftPlace($example));
+    }
+
+    public function testSubmitAfterThePlaceDriftedAnswersWith409AndKeepsTheRequest(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+        $example = $this->exampleOf($request);
+
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=remove_draft&locale=en', $example->getId()));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->postSubmit($request, []);
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+
+        $reloaded = $this->reload($request);
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $reloaded->getPlace());
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_PUBLISHED, $this->draftPlace($example));
+    }
+
+    public function testTheTransitionIsRefusedWithoutACreatedRequest(): void
+    {
+        $example = $this->createExampleAtDraft(self::CONFIGURED_TEMPLATE);
+
+        try {
+            $this->contentManager->applyTransition(
+                $example,
+                ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
+                WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
+            );
+            $this->fail('The transition needs a created request.');
+        } catch (UnavailableContentTransitionException) {
+            static::getEntityManager()->clear();
+            $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_DRAFT, $this->draftPlace($example));
+        }
+    }
+
+    public function testCancellingTheReviewClosesTheRequestOfContentInReview(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+        $example = $this->exampleOf($request);
+        $this->postSubmit($request, []);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=cancel_review_draft&locale=en', $example->getId()));
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -254,6 +405,18 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
         $cancelled = $this->reload($request);
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CANCELLED, $cancelled->getPlace());
         $this->assertNull($cancelled->getActiveKey());
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_DRAFT, $this->draftPlace($example));
+    }
+
+    public function testACreatedRequestCannotBeCancelledThroughTheContentTransition(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+        $example = $this->exampleOf($request);
+
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=cancel_review_draft&locale=en', $example->getId()));
+        $this->assertGreaterThanOrEqual(400, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->reload($request)->getPlace());
     }
 
     /**
@@ -275,18 +438,33 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
     {
         $example = $this->createExampleAtDraft(self::CONFIGURED_TEMPLATE);
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
-        static::getEntityManager()->flush();
-
-        $request = $this->findActiveRequest($example);
+        $request = $this->workflowTransitionRequestCreator->create($example, 'en');
         $request->setCreator($creator);
         static::getEntityManager()->flush();
 
         return $request;
+    }
+
+    private function exampleOf(WorkflowTransitionRequest $request): Example
+    {
+        /** @var Example $example */
+        $example = static::getEntityManager()->getReference(Example::class, (int) $request->getResourceId());
+
+        return $example;
+    }
+
+    private function draftPlace(Example $example): ?string
+    {
+        static::getEntityManager()->clear();
+
+        /** @var ExampleDimensionContent $draft */
+        $draft = static::getEntityManager()->getRepository(ExampleDimensionContent::class)->findOneBy([
+            'example' => $example->getId(),
+            'stage' => DimensionContentInterface::STAGE_DRAFT,
+            'locale' => 'en',
+        ]);
+
+        return $draft->getWorkflowPlace();
     }
 
     private function findActiveRequest(Example $example): WorkflowTransitionRequest

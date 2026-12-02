@@ -46,6 +46,7 @@ use Sulu\Content\Application\WorkflowTransitionRequest\Action\WorkflowTransition
 use Sulu\Content\Application\WorkflowTransitionRequest\Action\WorkflowTransitionRequestActionRegistryInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProvider;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestReviewBypassChecker;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestReviewBypassCheckerInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestSubmitter;
@@ -148,10 +149,7 @@ return static function(ContainerConfigurator $container) {
 
     $services->set('sulu_content.workflow_transition_request_transition_subscriber', WorkflowTransitionRequestTransitionSubscriber::class)
         ->args([
-            new Reference('sulu_content.workflow_transition_request_repository'),
             new Reference('sulu_content.active_workflow_transition_request_provider'),
-            new Reference('security.token_storage'),
-            new Reference('sulu_content.request_workflow_resolver'),
         ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
@@ -165,6 +163,17 @@ return static function(ContainerConfigurator $container) {
         ->tag('sulu.context', ['context' => 'admin']);
 
     $services->alias(PreValidationCheckerInterface::class, 'sulu_content.pre_validation_checker');
+
+    $services->set('sulu_content.workflow_transition_request_creator', WorkflowTransitionRequestCreator::class)
+        ->args([
+            new Reference('sulu_content.workflow_transition_request_repository'),
+            new Reference('sulu_content.active_workflow_transition_request_provider'),
+            new Reference('security.token_storage'),
+            new Reference('sulu_content.request_workflow_resolver'),
+            new Reference('sulu_content.pre_validation_checker'),
+            new Reference('sulu_content.content_metadata_inspector'),
+        ])
+        ->tag('sulu.context', ['context' => 'admin']);
 
     $services->set('sulu_content.request_workflow_pre_validation_subscriber', RequestWorkflowPreValidationSubscriber::class)
         ->args([
@@ -186,6 +195,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.active_workflow_transition_request_provider'),
             new Reference('event_dispatcher'),
             new Reference('sulu_content.workflow_transition_request_review_bypass_checker'),
+            new Reference('sulu_content.workflow_transition_request_repository'),
         ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
