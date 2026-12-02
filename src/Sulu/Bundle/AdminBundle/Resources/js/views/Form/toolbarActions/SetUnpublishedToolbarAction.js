@@ -97,9 +97,7 @@ export default class SetUnpublishedToolbarAction extends AbstractFormToolbarActi
         const {
             id,
             locale,
-            options: {
-                webspace,
-            },
+            options,
             resourceKey,
         } = this.resourceFormStore;
 
@@ -115,10 +113,10 @@ export default class SetUnpublishedToolbarAction extends AbstractFormToolbarActi
             resourceKey,
             undefined,
             {
+                ...options,
                 action: 'unpublish',
                 locale,
                 id,
-                webspace,
             }
         ).then(action((response) => {
             this.unpublishing = false;

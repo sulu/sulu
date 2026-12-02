@@ -1,6 +1,6 @@
 // @flow
 import React from 'react';
-import {autorun, computed, observable, toJS} from 'mobx';
+import {autorun, computed, observable, toJS, untracked} from 'mobx';
 import {observer} from 'mobx-react';
 import jexl from 'jexl';
 import Loader from '../../components/Loader';
@@ -64,6 +64,43 @@ class ResourceTabs extends React.Component<Props> {
         return resourceKey;
     }
 
+    getTabRoute(route: ?Route): ?Route {
+        let tabRoute = route;
+        while (tabRoute && !this.route.children.includes(tabRoute)) {
+            tabRoute = tabRoute.parent;
+        }
+
+        // Before the tabs redirect to a tab, the resource is loaded for the tab they will open
+        return tabRoute || this.tabRouteWithHighestPriority;
+    }
+
+    getResourceRequestOptions(route: ?Route, attributes: AttributeMap): {[string]: mixed} {
+        const tabRoute = this.getTabRoute(route);
+        if (!tabRoute) {
+            return {};
+        }
+
+        const {
+            resourceKey,
+            routerAttributesToFormRequest = {},
+        } = tabRoute.options;
+
+        if (resourceKey && resourceKey !== this.resourceKey) {
+            // A form with a resourceKey of its own loads its resource itself
+            return {};
+        }
+
+        const resourceRequestOptions = {};
+        Object.keys(toJS(routerAttributesToFormRequest)).forEach((key) => {
+            const formOptionKey = routerAttributesToFormRequest[key];
+            const attributeName = isNaN(key) ? key : formOptionKey;
+
+            resourceRequestOptions[formOptionKey] = attributes[attributeName];
+        });
+
+        return resourceRequestOptions;
+    }
+
     constructor(props: Props) {
         super(props);
 
@@ -89,7 +126,12 @@ class ResourceTabs extends React.Component<Props> {
             this.resourceStore.destroy();
         }
 
-        this.resourceStore = new ResourceStore(this.resourceKey, this.id, options);
+        this.resourceStore = new ResourceStore(
+            this.resourceKey,
+            this.id,
+            options,
+            untracked(() => this.getResourceRequestOptions(this.router.route, this.router.attributes))
+        );
     };
 
     disposeCreateResourceStoreOnRouteChange = (route: ?Route) => {
@@ -109,16 +151,24 @@ class ResourceTabs extends React.Component<Props> {
         }
 
         if (this.router.route === this.route || this.router.route === route) {
+            // The tab the tabs redirect to might be another one than the resource was loaded for
+            this.updateLoadOptions(route, attributes);
+
             return true;
         }
 
         // This only works for the first level of childs
         if (this.route.children.includes(route) || this.route === route) {
+            this.updateLoadOptions(route, attributes);
             this.resourceStore.reload();
         }
 
         return true;
     };
+
+    updateLoadOptions(route: ?Route, attributes: ?AttributeMap) {
+        this.resourceStore.loadOptions = this.getResourceRequestOptions(route, attributes || this.router.attributes);
+    }
 
     componentWillUnmount() {
         this.resourceStore.destroy();
@@ -167,6 +217,15 @@ class ResourceTabs extends React.Component<Props> {
 
                 return tabOrder1 - tabOrder2;
             });
+    }
+
+    @computed get tabRouteWithHighestPriority(): ?Route {
+        return this.sortedTabRoutes.reduce((prioritizedRoute, route) => {
+            const {tabPriority: highestTabPriority = 0} = prioritizedRoute ? prioritizedRoute.options : {};
+            const {tabPriority = 0} = route.options;
+
+            return prioritizedRoute && highestTabPriority >= tabPriority ? prioritizedRoute : route;
+        }, undefined);
     }
 
     @computed get visibleTabRoutes(): Array<Object> {

@@ -1,7 +1,7 @@
 // @flow
 import React, {Fragment} from 'react';
 import {observer} from 'mobx-react';
-import {action, observable} from 'mobx';
+import {action, observable, toJS} from 'mobx';
 import {translate} from '../../utils/Translator';
 import ViewOverlay from '../../containers/ViewOverlay';
 import List from '../List';
@@ -25,11 +25,38 @@ class ViewOverlayList extends React.Component<ViewProps> {
 
     @observable openedOverlay: ?OpenedOverlay;
 
+    getRouterAttributesToOverlayFormRequest(): AttributeMap {
+        const {
+            route: {
+                options: {
+                    routerAttributesToOverlayFormRequest = {},
+                },
+            },
+            router: {
+                attributes,
+            },
+        } = this.props;
+
+        const overlayViewAttributes = {};
+        Object.keys(toJS(routerAttributesToOverlayFormRequest)).forEach((key) => {
+            const overlayViewAttributeName = routerAttributesToOverlayFormRequest[key];
+            const attributeName = isNaN(key) ? key : overlayViewAttributeName;
+
+            overlayViewAttributes[overlayViewAttributeName] = attributes[attributeName];
+        });
+
+        return overlayViewAttributes;
+    }
+
     @action handleItemAdd = (parentId: ?string | number) => {
         const {addOverlayTitle, addOverlayView} = this.props.route.options;
 
         this.openedOverlay = {
-            attributes: {locale: this.locale.get(), parentId},
+            attributes: {
+                ...this.getRouterAttributesToOverlayFormRequest(),
+                locale: this.locale.get(),
+                ...(parentId !== undefined ? {parentId} : {}),
+            },
             title: translate(addOverlayTitle || 'sulu_admin.create'),
             view: addOverlayView,
         };
@@ -39,7 +66,7 @@ class ViewOverlayList extends React.Component<ViewProps> {
         const {editOverlayTitle, editOverlayView} = this.props.route.options;
 
         this.openedOverlay = {
-            attributes: {id: itemId, locale: this.locale.get()},
+            attributes: {...this.getRouterAttributesToOverlayFormRequest(), id: itemId, locale: this.locale.get()},
             title: translate(editOverlayTitle || 'sulu_admin.edit'),
             view: editOverlayView,
         };

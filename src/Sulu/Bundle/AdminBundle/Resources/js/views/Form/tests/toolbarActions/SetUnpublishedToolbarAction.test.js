@@ -268,3 +268,27 @@ test('Unpublish page when dialog is confirmed', () => {
         expect(setUnpublishedToolbarAction.resourceFormStore.dirty).toEqual(false);
     });
 });
+
+test('Unpublish with the options of the form store', () => {
+    ResourceRequester.post.mockReturnValue(Promise.resolve({}));
+
+    const setUnpublishedToolbarAction = createSetUnpublishedToolbarAction();
+    setUnpublishedToolbarAction.resourceFormStore.resourceStore.id = 3;
+    // $FlowFixMe
+    setUnpublishedToolbarAction.resourceFormStore.resourceKey = 'product_variants';
+    setUnpublishedToolbarAction.resourceFormStore.options.parentId = 7;
+
+    const toolbarItemConfig = setUnpublishedToolbarAction.getToolbarItemConfig();
+    if (!toolbarItemConfig || !toolbarItemConfig.onClick) {
+        throw new Error('A onClick callback should be registered on the unpublish option');
+    }
+
+    toolbarItemConfig.onClick();
+    getDialogProps(setUnpublishedToolbarAction).onConfirm();
+
+    expect(ResourceRequester.post).toHaveBeenCalledWith(
+        'product_variants',
+        undefined,
+        {action: 'unpublish', id: 3, locale: setUnpublishedToolbarAction.resourceFormStore.locale, parentId: 7}
+    );
+});

@@ -97,9 +97,7 @@ export default class DeleteDraftToolbarAction extends AbstractFormToolbarAction 
         const {
             id,
             locale,
-            options: {
-                webspace,
-            },
+            options,
             resourceKey,
         } = this.resourceFormStore;
 
@@ -115,10 +113,10 @@ export default class DeleteDraftToolbarAction extends AbstractFormToolbarAction 
             resourceKey,
             undefined,
             {
+                ...options,
                 action: 'remove_draft',
                 locale,
                 id,
-                webspace,
             }
         ).then(action((response) => {
             this.deletingDraft = false;
