@@ -31,15 +31,12 @@ use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineFieldDescri
 use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
 use Sulu\Component\Rest\RestHelperInterface;
-use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Sulu\Component\Security\Authorization\SecurityCondition;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
 use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
-use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupSecurityContextResolver;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupPermissionChecker;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,7 +44,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\HandleTrait;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
@@ -59,15 +55,6 @@ final class ArticleController implements SecuredControllerInterface
 {
     use HandleTrait;
 
-    /**
-     * Publishing is left to the content workflow, which also lets an approved transition request through.
-     */
-    private const ACTION_PERMISSIONS = [
-        WorkflowInterface::WORKFLOW_TRANSITION_UNPUBLISH => PermissionTypes::LIVE,
-        WorkflowInterface::WORKFLOW_TRANSITION_REMOVE_DRAFT => PermissionTypes::LIVE,
-        'copy' => PermissionTypes::ADD,
-    ];
-
     public function __construct(
         private ArticleRepositoryInterface $articleRepository,
         MessageBusInterface $messageBus,
@@ -78,8 +65,7 @@ final class ArticleController implements SecuredControllerInterface
         private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private RestHelperInterface $restHelper,
-        private SecurityCheckerInterface $securityChecker,
-        private TemplateGroupSecurityContextResolver $securityContextResolver,
+        private TemplateGroupPermissionChecker $permissionChecker,
         private bool $isSingleLocale = false,
     ) {
         $this->messageBus = $messageBus;
@@ -133,7 +119,7 @@ final class ArticleController implements SecuredControllerInterface
             $listBuilder->addSelectField($fieldDescriptors['ghostLocale']);
         }
         $listBuilder->setParameter('locale', $this->getLocale($request));
-        $this->restrictToViewableGroups($request, $listBuilder, $fieldDescriptors['templateKey'], $groups);
+        $this->permissionChecker->restrictToViewableGroups($listBuilder, $fieldDescriptors['templateKey'], $groups, $this->getLocale($request));
 
         $templateFilterRequested = [] !== $groupIdentifiers || [] !== $requestedTemplateKeys;
         // the requested groups/templateKeys did not resolve to any known template key, so the
@@ -173,7 +159,7 @@ final class ArticleController implements SecuredControllerInterface
     public function getVersionsAction(Request $request, string $id): JsonResponse
     {
         $locale = $this->getLocale($request);
-        $this->checkPermission($request, PermissionTypes::VIEW, $this->getArticleContexts($id, [$locale]));
+        $this->permissionChecker->checkView($id, $locale);
 
         /** @var DoctrineFieldDescriptorInterface[] $fieldDescriptors */
         $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('articles_versions');
@@ -262,11 +248,7 @@ final class ArticleController implements SecuredControllerInterface
         }
 
         if ($checkViewPermission) {
-            $this->checkPermission(
-                $request,
-                PermissionTypes::VIEW,
-                [$this->securityContextResolver->resolveByTemplateKey($templateKey)],
-            );
+            $this->permissionChecker->checkViewOfTemplate($templateKey, $this->getLocale($request));
         }
 
         $normalizedContent = $this->contentManager->normalize($dimensionContent);
@@ -288,12 +270,7 @@ final class ArticleController implements SecuredControllerInterface
     {
         $data = $this->getData($request);
         $templateKey = $this->getTemplateKey($data);
-        // without a template the mapper falls back to the default type, which can belong to a group
-        $contexts = [null !== $templateKey
-            ? $this->securityContextResolver->resolveByTemplateKey($templateKey)
-            : $this->securityContextResolver->resolveByDefaultType($this->getLocale($request))];
-        $this->checkPermission($request, PermissionTypes::ADD, $contexts);
-        $this->checkActionPermission($request, $contexts);
+        $this->permissionChecker->checkCreate($request, $this->getLocale($request), $templateKey);
 
         $message = new CreateArticleMessage($data);
 
@@ -313,29 +290,13 @@ final class ArticleController implements SecuredControllerInterface
     {
         $data = $this->getData($request);
 
-        $locale = $this->getLocale($request);
-        $storedContexts = $this->securityContextResolver->resolveByContent($id, [$locale]);
-        $submittedTemplateKey = $this->getTemplateKey($data);
-        if (null !== $submittedTemplateKey) {
-            $targetContexts = [$this->securityContextResolver->resolveByTemplateKey($submittedTemplateKey)];
-        } elseif ([] === $storedContexts && true !== ($data['shadowOn'] ?? false)) {
-            // a new locale without a template gets the default type
-            $targetContexts = [$this->securityContextResolver->resolveByDefaultType($locale)];
-        } else {
-            $targetContexts = [];
-        }
-
-        // a new locale belongs to the groups of the other locales, a new template can move the article to another group
-        $articleContexts = [] === $storedContexts ? $this->securityContextResolver->resolveByContent($id) : $storedContexts;
-        $contexts = $this->withDefault(\array_values(\array_unique(\array_merge($articleContexts, $targetContexts))));
-
-        $this->checkPermission($request, PermissionTypes::EDIT, $contexts);
-        $this->checkActionPermission(
+        $this->permissionChecker->checkModify(
             $request,
-            $contexts,
-            [] !== $targetContexts ? \array_values(\array_diff($storedContexts, $targetContexts)) : [],
+            $id,
+            $this->getLocale($request),
+            $this->getTemplateKey($data),
+            true === ($data['shadowOn'] ?? false),
         );
-        $this->checkSourcePermission($request, $id);
 
         $message = new ModifyArticleMessage(['uuid' => $id], $data);
         /** @see \Sulu\Article\Application\MessageHandler\ModifyArticleMessageHandler */
@@ -348,13 +309,7 @@ final class ArticleController implements SecuredControllerInterface
 
     public function postTriggerAction(Request $request, string $id): Response
     {
-        // the copy actions are checked on the locales they read, the request locale may have no content yet
-        if (!\in_array($request->query->getString('action'), ['copy', 'copy_locale'], true)) {
-            $contexts = $this->getArticleContexts($id, [$this->getLocale($request)]);
-            $this->checkPermission($request, PermissionTypes::EDIT, $contexts);
-            $this->checkActionPermission($request, $contexts);
-        }
-        $this->checkSourcePermission($request, $id);
+        $this->permissionChecker->checkTrigger($request, $id, $this->getLocale($request));
 
         $result = $this->handleAction($request, $id);
 
@@ -366,7 +321,7 @@ final class ArticleController implements SecuredControllerInterface
         $deleteLocale = $request->query->getBoolean('deleteLocale', false);
         $locale = $this->getLocale($request);
 
-        $this->checkPermission($request, PermissionTypes::DELETE, $this->getArticleContexts($id, $deleteLocale ? [$locale] : []));
+        $this->permissionChecker->checkDelete($id, $locale, $deleteLocale);
 
         if ($deleteLocale) {
             $message = new RemoveArticleTranslationMessage(['uuid' => $id], $locale);
@@ -529,144 +484,5 @@ final class ArticleController implements SecuredControllerInterface
         $templateKey = $data['template'] ?? null;
 
         return \is_string($templateKey) ? $templateKey : null;
-    }
-
-    /**
-     * @param list<string> $locales all locales if empty
-     *
-     * @return non-empty-list<string>
-     */
-    private function getArticleContexts(string $id, array $locales): array
-    {
-        return $this->withDefault($this->securityContextResolver->resolveByContent($id, $locales));
-    }
-
-    /**
-     * An article without a draft in the locale has no group, so the default one applies.
-     *
-     * @param list<string> $contexts
-     *
-     * @return non-empty-list<string>
-     */
-    private function withDefault(array $contexts): array
-    {
-        return [] === $contexts ? [$this->securityContextResolver->resolveByTemplateKey(null)] : $contexts;
-    }
-
-    /**
-     * @param list<string> $contexts
-     */
-    private function checkPermission(Request $request, string $permission, array $contexts, ?string $locale = null): void
-    {
-        foreach ($contexts as $context) {
-            $this->securityChecker->checkPermission(
-                new SecurityCondition($context, $locale ?? $this->getLocale($request)),
-                $permission,
-            );
-        }
-    }
-
-    /**
-     * @param list<string> $contexts
-     * @param list<string> $leftContexts the contexts the article leaves with a new template
-     */
-    private function checkActionPermission(Request $request, array $contexts, array $leftContexts = []): void
-    {
-        $action = $request->query->getString('action');
-        $permission = self::ACTION_PERMISSIONS[$action] ?? null;
-
-        if (null !== $permission) {
-            $this->checkPermission($request, $permission, $contexts);
-        }
-
-        // publishing replaces the live content of the group the article leaves
-        if (WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH === $action) {
-            $this->checkPermission($request, PermissionTypes::LIVE, $leftContexts);
-        }
-    }
-
-    /**
-     * The copy and restore actions take content from other locales or versions than the request locale, and with it
-     * their groups. `putAction` and `postTriggerAction` both run these actions, so both check them here.
-     */
-    private function checkSourcePermission(Request $request, string $id): void
-    {
-        $locale = $this->getLocale($request);
-
-        switch ($request->query->getString('action')) {
-            case 'copy':
-                $contexts = $this->getArticleContexts($id, []); // copies every locale
-                $this->checkPermission($request, PermissionTypes::EDIT, $contexts);
-                $this->checkActionPermission($request, $contexts);
-
-                break;
-            case 'copy_locale':
-                $destLocales = $this->getDestinationLocales($request);
-                $contexts = $this->getArticleContexts($id, [(string) ($request->query->get('src') ?: $locale), ...$destLocales]);
-                $this->checkPermission($request, PermissionTypes::EDIT, $contexts);
-                // the copy creates content in the destination locales, which have their own permissions
-                foreach ($destLocales as $destLocale) {
-                    $this->checkPermission($request, PermissionTypes::EDIT, $contexts, $destLocale);
-                }
-                // the response shows the request locale, which the copy may neither read nor write
-                $this->checkPermission($request, PermissionTypes::VIEW, $this->securityContextResolver->resolveByContent($id, [$locale]));
-
-                break;
-            case 'restore':
-                $this->checkPermission($request, PermissionTypes::EDIT, $this->securityContextResolver->resolveByVersion(
-                    $id,
-                    $locale,
-                    (int) $request->query->get('version'),
-                    $request->query->getString('stage') ?: DimensionContentInterface::STAGE_DRAFT,
-                ));
-
-                break;
-        }
-    }
-
-    /**
-     * Articles of a template in no group are only listed to a user who may view everything.
-     *
-     * @param array<string, FormGroup> $groups
-     */
-    private function restrictToViewableGroups(
-        Request $request,
-        DoctrineListBuilder $listBuilder,
-        DoctrineFieldDescriptorInterface $templateKeyFieldDescriptor,
-        array $groups,
-    ): void {
-        $defaultCondition = new SecurityCondition(
-            $this->securityContextResolver->resolveByTemplateKey(null),
-            $this->getLocale($request),
-        );
-        $isRestricted = !$this->securityChecker->hasPermission($defaultCondition, PermissionTypes::VIEW);
-
-        $viewableTemplateKeys = [];
-        foreach ($groups as $group) {
-            $condition = new SecurityCondition(
-                $this->securityContextResolver->resolveByGroup($group, $groups),
-                $this->getLocale($request),
-            );
-
-            if ($this->securityChecker->hasPermission($condition, PermissionTypes::VIEW)) {
-                $viewableTemplateKeys = \array_merge($viewableTemplateKeys, $group->templates);
-            } else {
-                $isRestricted = true;
-            }
-        }
-
-        if (!$isRestricted) {
-            return;
-        }
-
-        if ([] === $viewableTemplateKeys) {
-            throw new AccessDeniedException(\sprintf(
-                'Permission "%s" for context "%s" not granted',
-                PermissionTypes::VIEW,
-                $defaultCondition->getSecurityContext(),
-            ));
-        }
-
-        $listBuilder->in($templateKeyFieldDescriptor, $viewableTemplateKeys);
     }
 }

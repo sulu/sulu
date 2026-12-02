@@ -16,6 +16,8 @@ namespace Sulu\Snippet\Infrastructure\Symfony\HttpKernel;
 use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStore;
 use Sulu\Bundle\PersistenceBundle\DependencyInjection\PersistenceExtensionTrait;
 use Sulu\Bundle\PersistenceBundle\PersistenceBundleTrait;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupPermissionChecker;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupSecurityContextResolver;
 use Sulu\Snippet\Application\Mapper\SnippetContentMapper;
 use Sulu\Snippet\Application\Mapper\SnippetMapperInterface;
 use Sulu\Snippet\Application\MessageHandler\ApplyWorkflowTransitionSnippetMessageHandler;
@@ -308,6 +310,28 @@ final class SuluSnippetBundle extends AbstractBundle
 
         $services->alias(SnippetAreaRepositoryInterface::class, 'sulu_snippet.snippet_area_repository');
 
+        $services->set('sulu_snippet.security_context_resolver')
+            ->class(TemplateGroupSecurityContextResolver::class)
+            ->args([
+                new Reference('doctrine.orm.entity_manager'),
+                new Reference('sulu_admin.metadata_group_provider'),
+                new Reference('sulu_admin.metadata_provider_registry'),
+                SnippetDimensionContentInterface::class,
+                'snippet',
+                SnippetInterface::TEMPLATE_TYPE,
+                SnippetAdmin::SECURITY_CONTEXT,
+            ])
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => SnippetInterface::RESOURCE_KEY])
+            ->tag('sulu.context', ['context' => 'admin']);
+
+        $services->set('sulu_snippet.permission_checker')
+            ->class(TemplateGroupPermissionChecker::class)
+            ->args([
+                new Reference('sulu_security.security_checker'),
+                new Reference('sulu_snippet.security_context_resolver'),
+            ])
+            ->tag('sulu.context', ['context' => 'admin']);
+
         // Controllers services
         $services->set('sulu_snippet.admin_snippet_controller')
             ->class(SnippetController::class)
@@ -322,7 +346,7 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_core.list_builder.field_descriptor_factory'),
                 new Reference('sulu_core.doctrine_list_builder_factory'),
                 new Reference('sulu_core.doctrine_rest_helper'),
-                new Reference('sulu_security.security_checker'),
+                new Reference('sulu_snippet.permission_checker'),
                 param(SnippetAreaCompilerPass::SNIPPET_AREA_PARAM),
                 param('sulu_core.is_single_locale'),
             ])

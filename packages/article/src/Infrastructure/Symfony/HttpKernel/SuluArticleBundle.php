@@ -73,6 +73,7 @@ use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStore;
 use Sulu\Bundle\PersistenceBundle\DependencyInjection\PersistenceExtensionTrait;
 use Sulu\Bundle\PersistenceBundle\PersistenceBundleTrait;
 use Sulu\Content\Infrastructure\Sulu\Preview\ContentObjectProvider;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupPermissionChecker;
 use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupSecurityContextResolver;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -321,8 +322,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_core.list_builder.field_descriptor_factory'),
                 new Reference('sulu_core.doctrine_list_builder_factory'),
                 new Reference('sulu_core.doctrine_rest_helper'),
-                new Reference('sulu_security.security_checker'),
-                new Reference('sulu_article.security_context_resolver'),
+                new Reference('sulu_article.permission_checker'),
                 param('sulu_core.is_single_locale'),
             ])
             ->tag('sulu.context', ['context' => 'admin']);
@@ -532,6 +532,14 @@ final class SuluArticleBundle extends AbstractBundle
                 ArticleAdmin::SECURITY_CONTEXT,
             ])
             ->tag('sulu_content.security_condition_provider', ['resource_key' => ArticleInterface::RESOURCE_KEY])
+            ->tag('sulu.context', ['context' => 'admin']);
+
+        $services->set('sulu_article.permission_checker')
+            ->class(TemplateGroupPermissionChecker::class)
+            ->args([
+                new Reference('sulu_security.security_checker'),
+                new Reference('sulu_article.security_context_resolver'),
+            ])
             ->tag('sulu.context', ['context' => 'admin']);
 
         $services->set('sulu_article.admin_article_reindex_provider')

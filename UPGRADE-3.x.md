@@ -432,6 +432,16 @@ holding only `sulu.article.articles` therefore gets a `403` on the articles of a
 The reverse also applies: a role holding only `sulu.article.articles_<group>` no longer works on the articles of the
 default group, and the list contains the articles of the viewable groups only (a `403` if there are none).
 
+### Snippet endpoints check the permissions of the snippet group
+
+The snippet REST endpoints check the permissions of the group the template of the snippet belongs to (with the same
+fallback to `sulu.snippet.snippets` as the admin), no longer `sulu.snippet.snippets` alone. A role holding only
+`sulu.snippet.snippets` therefore gets a `403` on the snippets of a custom group. Grant the permissions (including `live`
+and `review`) on `sulu.snippet.snippets_<group>` to every role that works on those snippets.
+
+The reverse also applies: a role holding only `sulu.snippet.snippets_<group>` no longer works on the snippets of the
+default group, and the list contains the snippets of the viewable groups only (a `403` if there are none).
+
 ### Additional Optional Parameter contentNormalizer for ContentObjectProvider
 
 The `ContentObjectProvider` gained an optional `$contentNormalizer` argument, which it uses to keep the
