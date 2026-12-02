@@ -36,6 +36,7 @@ use Sulu\Webspace\Infrastructure\Sulu\Admin\MetadataLoader\WebspaceSettingsFormM
 use Sulu\Webspace\Infrastructure\Sulu\Admin\WebspaceSettingsAdmin;
 use Sulu\Webspace\Infrastructure\Sulu\HttpCache\EventSubscriber\WebspaceSettingsCacheInvalidationSubscriber;
 use Sulu\Webspace\Infrastructure\Sulu\Reference\WebspaceSettingsReferenceRefresher;
+use Sulu\Webspace\Infrastructure\Sulu\RequestWorkflow\WebspaceSettingsSubmitTransitionSubscriber;
 use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingsIndexListener;
 use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingsReindexProvider;
 use Sulu\Webspace\Infrastructure\Sulu\Security\WebspaceSettingsSecurityConditionProvider;
@@ -142,6 +143,7 @@ final class SuluWebspaceBundle extends AbstractBundle
                 new Reference('sulu_webspace.webspace_settings_repository'),
                 new Reference('sulu_content.content_workflow'),
                 new Reference('sulu_activity.domain_event_collector'),
+                new Reference('sulu_content.workflow_transition_request_creator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->tag('messenger.message_handler');
 
@@ -233,6 +235,16 @@ final class SuluWebspaceBundle extends AbstractBundle
                 new Reference('sulu_activity.domain_event_dispatcher'),
             ])
             ->tag('kernel.event_subscriber');
+
+        $services->set('sulu_webspace.webspace_settings_submit_transition_subscriber')
+            ->class(WebspaceSettingsSubmitTransitionSubscriber::class)
+            ->args([
+                new Reference('sulu_content.content_workflow'),
+                new Reference('sulu_content.content_metadata_inspector'),
+                new Reference('sulu_webspace.webspace_settings_repository'),
+            ])
+            ->tag('kernel.event_subscriber')
+            ->tag('sulu.context', ['context' => 'admin']);
 
         $services->set('sulu_webspace.webspace_settings_reference_refresher')
             ->class(WebspaceSettingsReferenceRefresher::class)
