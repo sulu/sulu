@@ -130,7 +130,7 @@ jobs:
               run: npm run depcruise
 
     php:
-        name: "PHP ${{ matrix.php-version }} (${{ matrix.database }}, ${{ matrix.dependency-versions }})"
+        name: "PHP ${{ matrix.php-version }} (${{ matrix.database }}, ${{ matrix.dependency-versions }}${{ matrix.symfony-version && format(', Symfony {0}', matrix.symfony-version) }})"
         runs-on: ubuntu-22.04
         timeout-minutes: 30
 
@@ -167,6 +167,7 @@ jobs:
                     - php-version: '8.4'
                       database: postgres-14
                       dependency-versions: 'highest'
+                      symfony-version: '7.4.*'
                       php-extensions: 'ctype, iconv, mysql, gd'
                       tools: 'composer:v2'
                       env:
@@ -233,6 +234,12 @@ jobs:
             - name: Set composer stability
               if: ${{ matrix.composer-stability }}
               run: composer config minimum-stability ${{ matrix.composer-stability }}
+
+            - name: Set Symfony version
+              if: ${{ matrix.symfony-version }}
+              run: |
+                  sed -i -E 's/"(\^6\.4 \|\| )?\^7\.1 \|\| \^8\.0"/"${{ matrix.symfony-version }}"/' composer.json
+                  grep -F '"symfony/framework-bundle": "${{ matrix.symfony-version }}"' composer.json
 
             - name: Install composer dependencies
               uses: ramsey/composer-install@v3
