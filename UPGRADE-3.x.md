@@ -13,6 +13,16 @@ sulu_article:
         default_limit: 500
 ```
 
+### Article endpoints check the permissions of the article group
+
+The article REST endpoints check the permissions of the group the template of the article belongs to (with the same
+fallback to the umbrella permission as the admin), no longer the umbrella `sulu.article.articles` permission alone. A role
+holding only `sulu.article.articles` therefore gets a `403` on the articles of a custom group. Grant the permissions
+(including `live`) on `sulu.article.articles_<group>` to every role that works on those articles.
+
+A role holding only `sulu.article.articles_<group>` can now work on the articles of that group, but not on those of the
+default group. The list contains the articles of the viewable groups only (a `403` if there are none).
+
 ### Route defaults providers throw a ResourceNotFoundException
 
 `PageRouteDefaultsProvider` and `ArticleRouteDefaultsProvider` throw a `ResourceNotFoundException` instead of a
