@@ -8,6 +8,7 @@ import snackbarStore from '../../../stores/snackbarStore';
 import userStore from '../../../stores/userStore';
 import FormOverlay from '../../../containers/FormOverlay';
 import MemoryFormStoreFactory from '../../../containers/Form/stores/memoryFormStoreFactory';
+import {ERROR_CODE_PRE_VALIDATION_FAILED} from '../../../constants';
 import AbstractFormToolbarAction from './AbstractFormToolbarAction';
 
 // A bundle adds its fields by extending this form. Without fields no overlay opens.
@@ -21,20 +22,20 @@ const PLACE_TO_TRANSITION = {
 };
 
 // The Requester rejects with the raw Response, whose body holds the text the server translated.
-function readErrorText(error: mixed): Promise<string> {
+function readError(error: mixed): Promise<{body: ?Object, text: string}> {
     const fallback = translate('sulu_admin.form_save_server_error');
 
     if (!error || typeof (error: any).json !== 'function') {
-        return Promise.resolve(fallback);
+        return Promise.resolve({body: undefined, text: fallback});
     }
 
     return (error: any).json().then(
-        (data) => {
-            const text = data?.detail || data?.title || data?.message;
+        (body) => {
+            const text = body?.detail || body?.title || body?.message;
 
-            return typeof text === 'string' && text ? text : fallback;
+            return {body, text: typeof text === 'string' && text ? text : fallback};
         },
-        () => fallback
+        () => ({body: undefined, text: fallback})
     );
 }
 
@@ -156,7 +157,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     }
 
     handlePendingRequest = (id: ?string) => {
-        if (!id || id === this.dismissedRequestId || this.open || this.submitting) {
+        if (!id || id === this.dismissedRequestId || this.open || this.submitting || this.resourceFormStore.dirty) {
             return;
         }
 
@@ -174,7 +175,12 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
             action(() => {
                 this.formLoadDisposer = undefined;
 
-                if (this.pendingRequestId !== id || id === this.dismissedRequestId || this.open) {
+                if (
+                    this.pendingRequestId !== id
+                    || id === this.dismissedRequestId
+                    || this.open
+                    || this.resourceFormStore.dirty
+                ) {
                     return;
                 }
 
@@ -208,20 +214,31 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 this.requestId = undefined;
                 this.dismissedRequestId = id;
                 this.resetRequestFormStore();
-                // The banner reads the request from the content, which still says created.
+                // The request is open now and locks the content, which the reload shows.
                 this.resourceFormStore.resourceStore.reload();
             }))
-            .catch((error) => readErrorText(error).then(action((text) => {
+            .catch((error) => readError(error).then(action(({body, text}) => {
                 this.submitting = false;
 
-                // The request left created in the meantime, so another confirm would fail the same way.
-                if (error?.status === 409) {
-                    this.open = false;
-                    this.requestId = undefined;
-                    this.dismissedRequestId = id;
-                    this.resetRequestFormStore();
+                // The submit checks the pre-validators again, so the content can have turned red since
+                // the save. The request stays created and the overlay of the form lists the checks.
+                if (error?.status === 422 && body?.code === ERROR_CODE_PRE_VALIDATION_FAILED) {
+                    this.closeRequest(id);
+                    this.form.handleTransitionError(body);
+
+                    return;
+                }
+
+                // The request left created or a newer click deleted it, so another confirm would fail the same way.
+                if (error?.status === 409 || error?.status === 404) {
+                    this.closeRequest(id);
                     this.resourceFormStore.resourceStore.reload();
-                    snackbarStore.add({text, type: 'error'}, 4000);
+                    snackbarStore.add({
+                        text: error.status === 404
+                            ? translate('sulu_content.workflow_transition_request.request_replaced')
+                            : text,
+                        type: 'error',
+                    }, 4000);
 
                     return;
                 }
@@ -236,6 +253,14 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 // The overlay stays open with its values, so the user can fix them and send again.
                 this.errorMessage = text;
             })));
+    }
+
+    @action closeRequest(id: string) {
+        this.open = false;
+        this.requestId = undefined;
+        this.errorMessage = undefined;
+        this.dismissedRequestId = id;
+        this.resetRequestFormStore();
     }
 
     @action resetRequestFormStore() {
@@ -256,8 +281,6 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
         this.requestId = undefined;
         this.errorMessage = undefined;
         this.resetRequestFormStore();
-        // The request stays created and locks the content, so the form has to show that state.
-        this.resourceFormStore.resourceStore.reload();
     };
 
     getNode(index: ?number) {

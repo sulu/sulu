@@ -81,6 +81,7 @@ jest.mock('../../../../services/Router', () => jest.fn());
 jest.mock('../../../../views/Form', () => jest.fn(function() {
     this.submit = jest.fn();
     this.submitAndContinue = jest.fn();
+    this.handleTransitionError = jest.fn();
 }));
 
 function createRequestForPublishToolbarAction(options = {}, id = 'saved-id') {
@@ -405,6 +406,52 @@ test('Close the overlay, reload and tell the user once when the request was hand
     expect(snackbarStore.add).toHaveBeenCalledWith({text: 'Already handed over.', type: 'error'}, 4000);
 });
 
+test('Close the overlay, reload and tell the user once when a newer click deleted the request', async() => {
+    ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(404, {detail: 'Not Found'})));
+    const toolbarAction = createActionWithOverlay();
+
+    await toolbarAction.handleConfirm();
+
+    expect(toolbarAction.open).toBe(false);
+    expect(toolbarAction.submitting).toBe(false);
+    expect(toolbarAction.requestId).toBeUndefined();
+    expect(toolbarAction.dismissedRequestId).toBe('request-1');
+    expect(toolbarAction.requestFormStore.data).toEqual({});
+    expect(toolbarAction.resourceFormStore.resourceStore.reload).toHaveBeenCalledTimes(1);
+    expect(snackbarStore.add).toHaveBeenCalledTimes(1);
+    expect(snackbarStore.add).toHaveBeenCalledWith({
+        text: 'sulu_content.workflow_transition_request.request_replaced',
+        type: 'error',
+    }, 4000);
+});
+
+test('Hand the checks of a refused submit to the form and close the overlay', async() => {
+    const body = {code: 1108, preValidationResults: [{key: 'seo_required', messages: [], passed: false}]};
+    ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(422, body)));
+    const toolbarAction = createActionWithOverlay();
+
+    await toolbarAction.handleConfirm();
+
+    expect(toolbarAction.form.handleTransitionError).toHaveBeenCalledWith(body);
+    expect(toolbarAction.open).toBe(false);
+    expect(toolbarAction.submitting).toBe(false);
+    expect(toolbarAction.requestId).toBeUndefined();
+    expect(toolbarAction.dismissedRequestId).toBe('request-1');
+    expect(toolbarAction.requestFormStore.data).toEqual({});
+    expect(snackbarStore.add).not.toHaveBeenCalled();
+});
+
+test('Keep the overlay open with the server text on a 422 that is no pre-validation failure', async() => {
+    ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(422, {code: 1, detail: 'Invalid.'})));
+    const toolbarAction = createActionWithOverlay();
+
+    await toolbarAction.handleConfirm();
+
+    expect(toolbarAction.form.handleTransitionError).not.toHaveBeenCalled();
+    expect(toolbarAction.open).toBe(true);
+    expect(toolbarAction.errorMessage).toBe('Invalid.');
+});
+
 test('Do not open the overlay again for the request after a 409 and the reload', async() => {
     ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(409, {detail: 'Already handed over.'})));
     const toolbarAction = createActionWithOverlay();
@@ -440,14 +487,14 @@ test('Ignore a second confirm while the first one runs', () => {
     expect(ResourceRequester.post).toHaveBeenCalledTimes(1);
 });
 
-test('Leave the request alone and reload the content when the overlay is closed', () => {
+test('Leave the request alone when the overlay is closed, because it does not lock the content', () => {
     const toolbarAction = createActionWithOverlay();
 
     toolbarAction.handleClose();
 
     expect(toolbarAction.open).toBe(false);
     expect(ResourceRequester.post).not.toHaveBeenCalled();
-    expect(toolbarAction.resourceFormStore.resourceStore.reload).toHaveBeenCalledTimes(1);
+    expect(toolbarAction.resourceFormStore.resourceStore.reload).not.toHaveBeenCalled();
     expect(toolbarAction.requestFormStore.data).toEqual({});
 });
 
@@ -498,6 +545,15 @@ test('Do not open the overlay when the request carries no creator', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
     showCreatedRequest(toolbarAction, {id: 'request-1', place: 'created', status: 'pending'});
+
+    expect(toolbarAction.open).toBe(false);
+});
+
+test('Do not open the overlay while the user has unsaved changes', () => {
+    mockSchema = {message: {}};
+    const toolbarAction = createToolbarActionForDraft();
+    toolbarAction.resourceFormStore.resourceStore.dirty = true;
+    showCreatedRequest(toolbarAction);
 
     expect(toolbarAction.open).toBe(false);
 });
