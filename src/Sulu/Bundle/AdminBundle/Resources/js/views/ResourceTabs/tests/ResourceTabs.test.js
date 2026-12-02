@@ -1126,7 +1126,7 @@ test('Should create the ResourceStore with the id from the router attribute of t
         children: [],
         options: {
             idRouterAttribute: 'webspace',
-            resourceKey: 'webspace_setting',
+            resourceKey: 'webspace_settings',
         },
     };
 
@@ -1135,7 +1135,7 @@ test('Should create the ResourceStore with the id from the router attribute of t
     router.route = route;
 
     render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
-    expect(ResourceStore.mock.calls[0][0]).toEqual('webspace_setting');
+    expect(ResourceStore.mock.calls[0][0]).toEqual('webspace_settings');
     expect(ResourceStore.mock.calls[0][1]).toEqual('sulu_io');
 });
 
@@ -1157,7 +1157,7 @@ test('Should reload ResourceStore if route changes to another child route with t
     const route = {
         options: {
             idRouterAttribute: 'webspace',
-            resourceKey: 'webspace_setting',
+            resourceKey: 'webspace_settings',
         },
         children: [
             childRoute1,

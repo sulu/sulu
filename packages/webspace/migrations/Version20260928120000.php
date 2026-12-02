@@ -20,21 +20,21 @@ use Doctrine\Migrations\AbstractMigration;
 
 final class Version20260928120000 extends AbstractMigration
 {
-    private const SETTING_TABLE = 'we_webspace_setting';
+    private const SETTINGS_TABLE = 'we_webspace_settings';
 
-    private const DIMENSION_CONTENTS_TABLE = 'we_webspace_setting_contents';
+    private const DIMENSION_CONTENTS_TABLE = 'we_webspace_settings_contents';
 
     private const USERS_TABLE = 'se_users';
 
     public function getDescription(): string
     {
-        return 'Create the webspace setting tables';
+        return 'Create the webspace settings tables';
     }
 
     public function up(Schema $schema): void
     {
-        if (!$schema->hasTable(self::SETTING_TABLE)) {
-            $this->createSettingTable($schema);
+        if (!$schema->hasTable(self::SETTINGS_TABLE)) {
+            $this->createSettingsTable($schema);
         }
 
         if (!$schema->hasTable(self::DIMENSION_CONTENTS_TABLE)) {
@@ -44,19 +44,19 @@ final class Version20260928120000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        foreach ([self::DIMENSION_CONTENTS_TABLE, self::SETTING_TABLE] as $table) {
+        foreach ([self::DIMENSION_CONTENTS_TABLE, self::SETTINGS_TABLE] as $table) {
             if ($schema->hasTable($table)) {
                 $schema->dropTable($table);
             }
         }
     }
 
-    private function createSettingTable(Schema $schema): void
+    private function createSettingsTable(Schema $schema): void
     {
-        $table = $schema->createTable(self::SETTING_TABLE);
+        $table = $schema->createTable(self::SETTINGS_TABLE);
 
         $table->addColumn('webspaceKey', Types::STRING, ['length' => 64]);
-        $this->addAuditableColumns($table, 'IDX_49DD5B2BDBF11E1D', 'IDX_49DD5B2B30D07CD5', 'FK_49DD5B2BDBF11E1D', 'FK_49DD5B2B30D07CD5');
+        $this->addAuditableColumns($table, 'IDX_B7FBEB10DBF11E1D', 'IDX_B7FBEB1030D07CD5', 'FK_B7FBEB10DBF11E1D', 'FK_B7FBEB1030D07CD5');
 
         $table->setPrimaryKey(['webspaceKey']);
     }
@@ -77,7 +77,7 @@ final class Version20260928120000 extends AbstractMigration
         $table->addColumn('templateData', Types::JSON, ['platformOptions' => ['jsonb' => true]]);
         $table->addColumn('workflowPlace', Types::STRING, ['length' => 31, 'notnull' => false]);
         $table->addColumn('workflowPublished', Types::DATETIME_IMMUTABLE, ['notnull' => false]);
-        $this->addAuditableColumns($table, 'IDX_70919ED8DBF11E1D', 'IDX_70919ED830D07CD5', 'FK_70919ED8DBF11E1D', 'FK_70919ED830D07CD5');
+        $this->addAuditableColumns($table, 'IDX_89F662BFDBF11E1D', 'IDX_89F662BF30D07CD5', 'FK_89F662BFDBF11E1D', 'FK_89F662BF30D07CD5');
 
         $table->setPrimaryKey(['id']);
         $table->addIndex(['stage', 'locale'], $prefix . 'dimension');
@@ -90,14 +90,14 @@ final class Version20260928120000 extends AbstractMigration
         $table->addIndex(['webspaceKey', 'stage', 'version', 'locale', 'templateKey'], $prefix . 'resource_template_lookup');
         $table->addIndex(['workflowPlace'], $prefix . 'workflow_place');
         $table->addIndex(['workflowPublished'], $prefix . 'workflow_published');
-        $table->addIndex(['webspaceKey'], 'IDX_70919ED86B2C34DA');
+        $table->addIndex(['webspaceKey'], 'IDX_89F662BF6B2C34DA');
 
         $table->addForeignKeyConstraint(
-            self::SETTING_TABLE,
+            self::SETTINGS_TABLE,
             ['webspaceKey'],
             ['webspaceKey'],
             ['onDelete' => 'CASCADE'],
-            'FK_70919ED86B2C34DA',
+            'FK_89F662BF6B2C34DA',
         );
     }
 

@@ -27,7 +27,7 @@
         <excluded-template>template2</excluded-template>
     </excluded-templates>
 
-    <setting-form>website_setting</setting-form>
+    <settings-form>website_setting</settings-form>
 
     <navigation>
         <contexts>

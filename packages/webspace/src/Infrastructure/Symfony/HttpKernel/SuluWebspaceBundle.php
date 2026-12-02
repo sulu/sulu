@@ -16,31 +16,31 @@ namespace Sulu\Webspace\Infrastructure\Symfony\HttpKernel;
 use Sulu\Bundle\PersistenceBundle\DependencyInjection\PersistenceExtensionTrait;
 use Sulu\Bundle\PersistenceBundle\PersistenceBundleTrait;
 use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
-use Sulu\Webspace\Application\Mapper\WebspaceSettingContentMapper;
-use Sulu\Webspace\Application\Mapper\WebspaceSettingMapperInterface;
-use Sulu\Webspace\Application\MessageHandler\ApplyWorkflowTransitionWebspaceSettingMessageHandler;
-use Sulu\Webspace\Application\MessageHandler\CopyLocaleWebspaceSettingMessageHandler;
-use Sulu\Webspace\Application\MessageHandler\CreateOrModifyWebspaceSettingMessageHandler;
-use Sulu\Webspace\Application\MessageHandler\RestoreWebspaceSettingVersionMessageHandler;
-use Sulu\Webspace\Domain\Event\WebspaceSettingCreatedEvent;
-use Sulu\Webspace\Domain\Event\WebspaceSettingModifiedEvent;
-use Sulu\Webspace\Domain\Event\WebspaceSettingTranslationCopiedEvent;
-use Sulu\Webspace\Domain\Model\WebspaceSetting;
-use Sulu\Webspace\Domain\Model\WebspaceSettingDimensionContent;
-use Sulu\Webspace\Domain\Model\WebspaceSettingDimensionContentInterface;
-use Sulu\Webspace\Domain\Model\WebspaceSettingInterface;
-use Sulu\Webspace\Domain\Repository\WebspaceSettingRepositoryInterface;
-use Sulu\Webspace\Infrastructure\Doctrine\Repository\WebspaceSettingRepository;
-use Sulu\Webspace\Infrastructure\Sulu\Activity\WebspaceSettingWorkflowTransitionRequestSubscriber;
-use Sulu\Webspace\Infrastructure\Sulu\Admin\MetadataLoader\WebspaceSettingFormMetadataLoader;
-use Sulu\Webspace\Infrastructure\Sulu\Admin\WebspaceSettingAdmin;
-use Sulu\Webspace\Infrastructure\Sulu\HttpCache\EventSubscriber\WebspaceSettingCacheInvalidationSubscriber;
-use Sulu\Webspace\Infrastructure\Sulu\Reference\WebspaceSettingReferenceRefresher;
-use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingIndexListener;
-use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingReindexProvider;
-use Sulu\Webspace\Infrastructure\Sulu\Security\WebspaceSettingSecurityConditionProvider;
-use Sulu\Webspace\Infrastructure\Symfony\Twig\Extension\WebspaceSettingTwigExtension;
-use Sulu\Webspace\UserInterface\Controller\Admin\WebspaceSettingController;
+use Sulu\Webspace\Application\Mapper\WebspaceSettingsContentMapper;
+use Sulu\Webspace\Application\Mapper\WebspaceSettingsMapperInterface;
+use Sulu\Webspace\Application\MessageHandler\ApplyWorkflowTransitionWebspaceSettingsMessageHandler;
+use Sulu\Webspace\Application\MessageHandler\CopyLocaleWebspaceSettingsMessageHandler;
+use Sulu\Webspace\Application\MessageHandler\CreateOrModifyWebspaceSettingsMessageHandler;
+use Sulu\Webspace\Application\MessageHandler\RestoreWebspaceSettingsVersionMessageHandler;
+use Sulu\Webspace\Domain\Event\WebspaceSettingsCreatedEvent;
+use Sulu\Webspace\Domain\Event\WebspaceSettingsModifiedEvent;
+use Sulu\Webspace\Domain\Event\WebspaceSettingsTranslationCopiedEvent;
+use Sulu\Webspace\Domain\Model\WebspaceSettings;
+use Sulu\Webspace\Domain\Model\WebspaceSettingsDimensionContent;
+use Sulu\Webspace\Domain\Model\WebspaceSettingsDimensionContentInterface;
+use Sulu\Webspace\Domain\Model\WebspaceSettingsInterface;
+use Sulu\Webspace\Domain\Repository\WebspaceSettingsRepositoryInterface;
+use Sulu\Webspace\Infrastructure\Doctrine\Repository\WebspaceSettingsRepository;
+use Sulu\Webspace\Infrastructure\Sulu\Activity\WebspaceSettingsWorkflowTransitionRequestSubscriber;
+use Sulu\Webspace\Infrastructure\Sulu\Admin\MetadataLoader\WebspaceSettingsFormMetadataLoader;
+use Sulu\Webspace\Infrastructure\Sulu\Admin\WebspaceSettingsAdmin;
+use Sulu\Webspace\Infrastructure\Sulu\HttpCache\EventSubscriber\WebspaceSettingsCacheInvalidationSubscriber;
+use Sulu\Webspace\Infrastructure\Sulu\Reference\WebspaceSettingsReferenceRefresher;
+use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingsIndexListener;
+use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingsReindexProvider;
+use Sulu\Webspace\Infrastructure\Sulu\Security\WebspaceSettingsSecurityConditionProvider;
+use Sulu\Webspace\Infrastructure\Symfony\Twig\Extension\WebspaceSettingsTwigExtension;
+use Sulu\Webspace\UserInterface\Controller\Admin\WebspaceSettingsController;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -73,16 +73,16 @@ final class SuluWebspaceBundle extends AbstractBundle
                 ->arrayNode('objects')
                     ->addDefaultsIfNotSet()
                     ->children()
-                        ->arrayNode('webspace_setting')
+                        ->arrayNode('webspace_settings')
                             ->addDefaultsIfNotSet()
                             ->children()
-                                ->scalarNode('model')->defaultValue(WebspaceSetting::class)->end()
+                                ->scalarNode('model')->defaultValue(WebspaceSettings::class)->end()
                             ->end()
                         ->end()
-                        ->arrayNode('webspace_setting_content')
+                        ->arrayNode('webspace_settings_content')
                             ->addDefaultsIfNotSet()
                             ->children()
-                                ->scalarNode('model')->defaultValue(WebspaceSettingDimensionContent::class)->end()
+                                ->scalarNode('model')->defaultValue(WebspaceSettingsDimensionContent::class)->end()
                             ->end()
                         ->end()
                     ->end()
@@ -93,8 +93,8 @@ final class SuluWebspaceBundle extends AbstractBundle
     /**
      * @param array{
      *     objects: array{
-     *         webspace_setting: array{model: class-string},
-     *         webspace_setting_content: array{model: class-string},
+     *         webspace_settings: array{model: class-string},
+     *         webspace_settings_content: array{model: class-string},
      *     },
      * } $config
      *
@@ -104,67 +104,67 @@ final class SuluWebspaceBundle extends AbstractBundle
     {
         $this->configurePersistence($config['objects'], $builder);
 
-        $builder->registerForAutoconfiguration(WebspaceSettingMapperInterface::class)
-            ->addTag('sulu_webspace.webspace_setting_mapper');
+        $builder->registerForAutoconfiguration(WebspaceSettingsMapperInterface::class)
+            ->addTag('sulu_webspace.webspace_settings_mapper');
 
         $services = $container->services();
 
-        $services->set('sulu_webspace.webspace_setting_repository')
-            ->class(WebspaceSettingRepository::class)
+        $services->set('sulu_webspace.webspace_settings_repository')
+            ->class(WebspaceSettingsRepository::class)
             ->args([
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_content.dimension_content_query_enhancer'),
             ]);
 
-        $services->alias(WebspaceSettingRepositoryInterface::class, 'sulu_webspace.webspace_setting_repository');
+        $services->alias(WebspaceSettingsRepositoryInterface::class, 'sulu_webspace.webspace_settings_repository');
 
-        $services->set('sulu_webspace.webspace_setting_content_mapper')
-            ->class(WebspaceSettingContentMapper::class)
+        $services->set('sulu_webspace.webspace_settings_content_mapper')
+            ->class(WebspaceSettingsContentMapper::class)
             ->args([
                 new Reference('sulu_content.content_persister'),
             ])
-            ->tag('sulu_webspace.webspace_setting_mapper');
+            ->tag('sulu_webspace.webspace_settings_mapper');
 
-        $services->set('sulu_webspace.create_or_modify_webspace_setting_handler')
-            ->class(CreateOrModifyWebspaceSettingMessageHandler::class)
+        $services->set('sulu_webspace.create_or_modify_webspace_settings_handler')
+            ->class(CreateOrModifyWebspaceSettingsMessageHandler::class)
             ->args([
-                new Reference('sulu_webspace.webspace_setting_repository'),
+                new Reference('sulu_webspace.webspace_settings_repository'),
                 new Reference('sulu_core.webspace.webspace_manager'),
-                tagged_iterator('sulu_webspace.webspace_setting_mapper'),
+                tagged_iterator('sulu_webspace.webspace_settings_mapper'),
                 new Reference('sulu_activity.domain_event_collector'),
                 new Reference('sulu_content.content_hash_checker'),
             ])
             ->tag('messenger.message_handler');
 
-        $services->set('sulu_webspace.apply_workflow_transition_webspace_setting_handler')
-            ->class(ApplyWorkflowTransitionWebspaceSettingMessageHandler::class)
+        $services->set('sulu_webspace.apply_workflow_transition_webspace_settings_handler')
+            ->class(ApplyWorkflowTransitionWebspaceSettingsMessageHandler::class)
             ->args([
-                new Reference('sulu_webspace.webspace_setting_repository'),
+                new Reference('sulu_webspace.webspace_settings_repository'),
                 new Reference('sulu_content.content_workflow'),
                 new Reference('sulu_activity.domain_event_collector'),
             ])
             ->tag('messenger.message_handler');
 
-        $services->set('sulu_webspace.copy_locale_webspace_setting_handler')
-            ->class(CopyLocaleWebspaceSettingMessageHandler::class)
+        $services->set('sulu_webspace.copy_locale_webspace_settings_handler')
+            ->class(CopyLocaleWebspaceSettingsMessageHandler::class)
             ->args([
-                new Reference('sulu_webspace.webspace_setting_repository'),
+                new Reference('sulu_webspace.webspace_settings_repository'),
                 new Reference('sulu_content.content_copier'),
                 new Reference('sulu_activity.domain_event_collector'),
             ])
             ->tag('messenger.message_handler');
 
-        $services->set('sulu_webspace.restore_webspace_setting_version_handler')
-            ->class(RestoreWebspaceSettingVersionMessageHandler::class)
+        $services->set('sulu_webspace.restore_webspace_settings_version_handler')
+            ->class(RestoreWebspaceSettingsVersionMessageHandler::class)
             ->args([
-                new Reference('sulu_webspace.webspace_setting_repository'),
+                new Reference('sulu_webspace.webspace_settings_repository'),
                 new Reference('sulu_content.content_copier'),
                 new Reference('sulu_activity.domain_event_collector'),
             ])
             ->tag('messenger.message_handler');
 
-        $services->set('sulu_webspace.webspace_setting_admin')
-            ->class(WebspaceSettingAdmin::class)
+        $services->set('sulu_webspace.webspace_settings_admin')
+            ->class(WebspaceSettingsAdmin::class)
             ->args([
                 new Reference('sulu_admin.view_builder_factory'),
                 new Reference('sulu_content.content_view_builder_factory'),
@@ -175,24 +175,24 @@ final class SuluWebspaceBundle extends AbstractBundle
             ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu.admin');
 
-        $services->set('sulu_webspace.webspace_setting_security_condition_provider')
-            ->class(WebspaceSettingSecurityConditionProvider::class)
+        $services->set('sulu_webspace.webspace_settings_security_condition_provider')
+            ->class(WebspaceSettingsSecurityConditionProvider::class)
             ->tag('sulu.context', ['context' => 'admin'])
-            ->tag('sulu_content.security_condition_provider', ['resource_key' => WebspaceSettingInterface::RESOURCE_KEY]);
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => WebspaceSettingsInterface::RESOURCE_KEY]);
 
-        $services->set('sulu_webspace.webspace_setting_form_metadata_loader')
-            ->class(WebspaceSettingFormMetadataLoader::class)
+        $services->set('sulu_webspace.webspace_settings_form_metadata_loader')
+            ->class(WebspaceSettingsFormMetadataLoader::class)
             ->args([
                 new Reference('sulu_core.webspace.webspace_manager'),
                 new Reference('sulu_admin.xml_form_metadata_loader'),
             ])
             ->tag('sulu_admin.form_metadata_loader', ['priority' => 256]);
 
-        $services->set('sulu_webspace.admin_webspace_setting_controller')
-            ->class(WebspaceSettingController::class)
+        $services->set('sulu_webspace.admin_webspace_settings_controller')
+            ->class(WebspaceSettingsController::class)
             ->public()
             ->args([
-                new Reference('sulu_webspace.webspace_setting_repository'),
+                new Reference('sulu_webspace.webspace_settings_repository'),
                 new Reference('sulu_message_bus'),
                 new Reference('serializer'),
                 new Reference('sulu_content.content_manager'),
@@ -205,10 +205,10 @@ final class SuluWebspaceBundle extends AbstractBundle
             ])
             ->tag('sulu.context', ['context' => 'admin']);
 
-        $services->set('sulu_webspace.webspace_setting_twig_extension')
-            ->class(WebspaceSettingTwigExtension::class)
+        $services->set('sulu_webspace.webspace_settings_twig_extension')
+            ->class(WebspaceSettingsTwigExtension::class)
             ->args([
-                new Reference('sulu_webspace.webspace_setting_repository'),
+                new Reference('sulu_webspace.webspace_settings_repository'),
                 new Reference('sulu_content.content_aggregator'),
                 new Reference('sulu_content.content_resolver'),
                 new Reference('sulu_core.webspace.request_analyzer'),
@@ -218,24 +218,24 @@ final class SuluWebspaceBundle extends AbstractBundle
             ->tag('twig.extension')
             ->tag('kernel.reset', ['method' => 'reset']);
 
-        $services->set('sulu_webspace.webspace_setting_cache_invalidation_subscriber')
-            ->class(WebspaceSettingCacheInvalidationSubscriber::class)
+        $services->set('sulu_webspace.webspace_settings_cache_invalidation_subscriber')
+            ->class(WebspaceSettingsCacheInvalidationSubscriber::class)
             ->args([
                 new Reference('sulu_http_cache.cache_manager', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->tag('kernel.event_subscriber');
 
-        $services->set('sulu_webspace.webspace_setting_workflow_transition_request_subscriber')
-            ->class(WebspaceSettingWorkflowTransitionRequestSubscriber::class)
+        $services->set('sulu_webspace.webspace_settings_workflow_transition_request_subscriber')
+            ->class(WebspaceSettingsWorkflowTransitionRequestSubscriber::class)
             ->args([
-                new Reference('sulu_webspace.webspace_setting_repository'),
+                new Reference('sulu_webspace.webspace_settings_repository'),
                 new Reference('sulu_activity.domain_event_collector'),
                 new Reference('sulu_activity.domain_event_dispatcher'),
             ])
             ->tag('kernel.event_subscriber');
 
-        $services->set('sulu_webspace.webspace_setting_reference_refresher')
-            ->class(WebspaceSettingReferenceRefresher::class)
+        $services->set('sulu_webspace.webspace_settings_reference_refresher')
+            ->class(WebspaceSettingsReferenceRefresher::class)
             ->args([
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_reference.reference_repository'),
@@ -244,17 +244,17 @@ final class SuluWebspaceBundle extends AbstractBundle
             ])
             ->tag('sulu_reference.refresher');
 
-        $services->set('sulu_webspace.admin_webspace_setting_index_listener')
-            ->class(AdminWebspaceSettingIndexListener::class)
+        $services->set('sulu_webspace.admin_webspace_settings_index_listener')
+            ->class(AdminWebspaceSettingsIndexListener::class)
             ->args([
                 new Reference('sulu_message_bus'),
             ])
-            ->tag('kernel.event_listener', ['event' => WebspaceSettingCreatedEvent::class, 'method' => 'onWebspaceSettingChanged'])
-            ->tag('kernel.event_listener', ['event' => WebspaceSettingModifiedEvent::class, 'method' => 'onWebspaceSettingChanged'])
-            ->tag('kernel.event_listener', ['event' => WebspaceSettingTranslationCopiedEvent::class, 'method' => 'onWebspaceSettingChanged']);
+            ->tag('kernel.event_listener', ['event' => WebspaceSettingsCreatedEvent::class, 'method' => 'onWebspaceSettingsChanged'])
+            ->tag('kernel.event_listener', ['event' => WebspaceSettingsModifiedEvent::class, 'method' => 'onWebspaceSettingsChanged'])
+            ->tag('kernel.event_listener', ['event' => WebspaceSettingsTranslationCopiedEvent::class, 'method' => 'onWebspaceSettingsChanged']);
 
-        $services->set('sulu_webspace.admin_webspace_setting_reindex_provider')
-            ->class(AdminWebspaceSettingReindexProvider::class)
+        $services->set('sulu_webspace.admin_webspace_settings_reindex_provider')
+            ->class(AdminWebspaceSettingsReindexProvider::class)
             ->args([
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_core.webspace.webspace_manager'),
@@ -277,19 +277,19 @@ final class SuluWebspaceBundle extends AbstractBundle
                         ],
                     ],
                     'resources' => [
-                        WebspaceSettingInterface::RESOURCE_KEY => [
+                        WebspaceSettingsInterface::RESOURCE_KEY => [
                             'routes' => [
-                                'detail' => 'sulu_webspace.get_webspace_setting',
+                                'detail' => 'sulu_webspace.get_webspace_settings',
                             ],
                             'views' => [
-                                'detail' => WebspaceSettingAdmin::TABS_VIEW,
+                                'detail' => WebspaceSettingsAdmin::TABS_VIEW,
                             ],
-                            'security_context' => 'sulu.webspaces.#webspace#.webspace-setting',
+                            'security_context' => 'sulu.webspaces.#webspace#.webspace-settings',
                         ],
-                        WebspaceSettingInterface::RESOURCE_KEY . '_versions' => [
+                        WebspaceSettingsInterface::RESOURCE_KEY . '_versions' => [
                             'routes' => [
-                                'list' => 'sulu_webspace.get_webspace_setting_versions',
-                                'detail' => 'sulu_webspace.get_webspace_setting',
+                                'list' => 'sulu_webspace.get_webspace_settings_versions',
+                                'detail' => 'sulu_webspace.get_webspace_settings',
                             ],
                         ],
                     ],
@@ -334,11 +334,11 @@ final class SuluWebspaceBundle extends AbstractBundle
                 [
                     'admin' => [
                         'resources' => [
-                            WebspaceSettingInterface::RESOURCE_KEY => [
-                                'name' => 'sulu_webspace.webspace_setting_tab',
+                            WebspaceSettingsInterface::RESOURCE_KEY => [
+                                'name' => 'sulu_webspace.webspace_settings_tab',
                                 'icon' => 'su-cog',
                                 'route' => [
-                                    'name' => WebspaceSettingAdmin::TABS_VIEW,
+                                    'name' => WebspaceSettingsAdmin::TABS_VIEW,
                                     'resultToRoute' => [
                                         'resourceId' => 'id',
                                         'locale' => 'locale',
@@ -368,8 +368,8 @@ final class SuluWebspaceBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $this->buildPersistence([
-            WebspaceSettingInterface::class => 'sulu.model.webspace_setting.class',
-            WebspaceSettingDimensionContentInterface::class => 'sulu.model.webspace_setting_content.class',
+            WebspaceSettingsInterface::class => 'sulu.model.webspace_settings.class',
+            WebspaceSettingsDimensionContentInterface::class => 'sulu.model.webspace_settings_content.class',
         ], $container);
     }
 }

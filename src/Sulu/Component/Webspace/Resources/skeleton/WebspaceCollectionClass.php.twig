@@ -72,7 +72,7 @@ class {{ cache_class }} extends {{ base_class }}
 {% endfor %}
 {% for template in webspace.excludedTemplates %}        $webspace->addExcludedTemplate('{{ template }}');
 {% endfor %}
-{% if webspace.settingForm %}        $webspace->setSettingForm('{{ webspace.settingForm }}');
+{% if webspace.settingsForm %}        $webspace->setSettingsForm('{{ webspace.settingsForm }}');
 {% endif %}
 
         // add navigation

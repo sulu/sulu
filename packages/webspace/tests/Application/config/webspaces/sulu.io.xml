@@ -26,7 +26,7 @@
         <template type="search">search/search</template>
     </templates>
 
-    <setting-form>webspace_setting_sulu_io</setting-form>
+    <settings-form>webspace_settings_sulu_io</settings-form>
 
     <navigation>
         <contexts>

@@ -147,7 +147,7 @@ test('Send the router attribute of "id_router_attribute" as id and keep its name
     const postPromise = Promise.resolve();
     ResourceRequester.post.mockReturnValue(postPromise);
 
-    const itemAction = createItemAction({id_router_attribute: 'webspace', success_view: 'sulu_webspace.setting'});
+    const itemAction = createItemAction({id_router_attribute: 'webspace', success_view: 'sulu_webspace.settings'});
     itemAction.router.attributes = {locale: 'de', webspace: 'sulu'};
     const {rerender} = render(itemAction.getNode());
 
@@ -165,7 +165,7 @@ test('Send the router attribute of "id_router_attribute" as id and keep its name
     });
 
     expect(itemAction.router.navigate)
-        .toHaveBeenCalledWith('sulu_webspace.setting', {locale: 'de', webspace: 'sulu'});
+        .toHaveBeenCalledWith('sulu_webspace.settings', {locale: 'de', webspace: 'sulu'});
 });
 
 test('Throw error when dialog is confirmed if given "success_view" option is not a string', () => {
