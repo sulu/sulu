@@ -627,7 +627,8 @@ class PageInReviewTest extends SuluTestCase
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('published', $content['workflowPlace']);
         $this->assertFalse($content['_locked']);
-        $this->assertNull($content['activeWorkflowTransitionRequest'], 'The request that was never submitted is settled by the publish.');
+        $this->assertNull($content['activeWorkflowTransitionRequest']);
+        $this->assertSame([], $this->findRequestIds(), 'The request that was never submitted is removed by the publish.');
     }
 
     /**
@@ -640,27 +641,32 @@ class PageInReviewTest extends SuluTestCase
         $requestId = $this->findActiveRequestId();
 
         $this->trigger($id, 'cancel_review');
-        $this->assertGreaterThanOrEqual(400, $this->client->getResponse()->getStatusCode());
+        $this->assertSame(500, $this->client->getResponse()->getStatusCode(), 'The transition is unavailable, which no exception map covers.');
 
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
     }
 
-    public function testUnpublishAndRemoveDraftStayAvailableWhileTheRequestIsCreated(): void
+    public function testUnpublishStaysAvailableWhileTheRequestIsCreated(): void
     {
-        $id = $this->createPage();
-        $this->trigger($id, 'publish');
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
-        $this->put($id, ['action' => 'draft'], 'Draft Of A Published Page');
+        $id = $this->createDraftWithCreatedRequest();
+        $requestId = $this->findActiveRequestId();
+
+        $this->trigger($id, 'unpublish');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review_draft', $id));
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
         /** @var array{workflowPlace: string} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('draft', $content['workflowPlace']);
+        $this->assertSame('unpublished', $content['workflowPlace']);
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
+    }
+
+    public function testRemoveDraftStaysAvailableWhileTheRequestIsCreated(): void
+    {
+        $id = $this->createDraftWithCreatedRequest();
 
         $this->trigger($id, 'remove_draft');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
+
         /** @var array{workflowPlace: string} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('published', $content['workflowPlace']);
@@ -668,13 +674,7 @@ class PageInReviewTest extends SuluTestCase
 
     public function testSubmitAfterThePlaceDriftedAnswersWith409AndKeepsTheRequest(): void
     {
-        $id = $this->createPage();
-        $this->trigger($id, 'publish');
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
-        $this->put($id, ['action' => 'draft'], 'Draft Of A Published Page');
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
-        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review_draft', $id));
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $id = $this->createDraftWithCreatedRequest();
         $requestId = $this->findActiveRequestId();
 
         $this->trigger($id, 'remove_draft');
@@ -684,10 +684,25 @@ class PageInReviewTest extends SuluTestCase
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
-        $this->client->request('GET', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io', $id));
-        /** @var array{workflowPlace: string} $page */
-        $page = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertSame('published', $page['workflowPlace']);
+        $this->assertSame('published', $this->workflowPlace($id));
+    }
+
+    private function createDraftWithCreatedRequest(): string
+    {
+        $id = $this->createPage();
+        $this->trigger($id, 'publish');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->put($id, ['action' => 'draft'], 'Draft Of A Published Page');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review_draft', $id));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{workflowPlace: string} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('draft', $content['workflowPlace']);
+
+        return $id;
     }
 
     public function testTheTransitionOfARequestForReviewNeedsACreatedRequest(): void
@@ -801,6 +816,7 @@ class PageInReviewTest extends SuluTestCase
         $request = $this->findRequest($requestId);
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
         $this->assertSame([], $request->getData());
+        $this->assertSame('unpublished', $this->workflowPlace($id), 'A red check leaves the place as it is.');
     }
 
     public function testSubmitOpensTheRequestWhenThePreValidatorsPassAgain(): void
@@ -905,6 +921,16 @@ class PageInReviewTest extends SuluTestCase
             [],
             (string) \json_encode($data),
         );
+    }
+
+    private function workflowPlace(string $id): string
+    {
+        $this->client->request('GET', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io', $id));
+
+        /** @var array{workflowPlace: string} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        return $content['workflowPlace'];
     }
 
     private function findActiveRequestId(): string

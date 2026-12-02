@@ -21,6 +21,8 @@ use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
+use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
+use Sulu\Content\Domain\Exception\UnavailableContentTransitionException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
@@ -340,7 +342,8 @@ class SnippetInReviewTest extends SuluTestCase
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame('published', $content['workflowPlace']);
         $this->assertFalse($content['_locked']);
-        $this->assertNull($content['activeWorkflowTransitionRequest'], 'The request that was never submitted is settled by the publish.');
+        $this->assertNull($content['activeWorkflowTransitionRequest']);
+        $this->assertSame([], $this->findRequestIds(), 'The request that was never submitted is removed by the publish.');
     }
 
     /**
@@ -352,8 +355,22 @@ class SnippetInReviewTest extends SuluTestCase
         $requestId = $this->findActiveRequestId();
 
         $this->trigger($id, 'cancel_review');
-        $this->assertGreaterThanOrEqual(400, $this->client->getResponse()->getStatusCode());
+        $this->assertSame(500, $this->client->getResponse()->getStatusCode(), 'The transition is unavailable, which no exception map covers.');
 
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
+    }
+
+    public function testUnpublishStaysAvailableWhileTheRequestIsCreated(): void
+    {
+        $id = $this->createDraftWithCreatedRequest();
+        $requestId = $this->findActiveRequestId();
+
+        $this->trigger($id, 'unpublish');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{workflowPlace: string} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('unpublished', $content['workflowPlace']);
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $this->findRequest($requestId)->getPlace());
     }
 
@@ -399,6 +416,19 @@ class SnippetInReviewTest extends SuluTestCase
         $this->assertSame('draft', $content['workflowPlace']);
 
         return $id;
+    }
+
+    public function testTheTransitionOfARequestForReviewNeedsACreatedRequest(): void
+    {
+        $id = $this->createSnippet();
+        $snippet = self::getContainer()->get(SnippetRepositoryInterface::class)->getOneBy(
+            ['uuid' => $id],
+            [SnippetRepositoryInterface::SELECT_SNIPPET_CONTENT => ['dimensionAttributes' => ['locale' => 'en', 'stage' => [DimensionContentInterface::STAGE_DRAFT, DimensionContentInterface::STAGE_LIVE]]]],
+        );
+
+        $this->expectException(UnavailableContentTransitionException::class);
+
+        self::getContainer()->get(ContentWorkflowInterface::class)->apply($snippet, ['locale' => 'en'], 'request_for_review');
     }
 
     public function testANewRequestForReviewReplacesTheCreatedRequest(): void
@@ -499,6 +529,7 @@ class SnippetInReviewTest extends SuluTestCase
         $request = $this->findRequest($requestId);
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
         $this->assertSame([], $request->getData());
+        $this->assertSame('unpublished', $this->workflowPlace($id), 'A red check leaves the place as it is.');
     }
 
     public function testSubmitOpensTheRequestWhenThePreValidatorsPassAgain(): void
@@ -599,6 +630,16 @@ class SnippetInReviewTest extends SuluTestCase
             [],
             (string) \json_encode($data),
         );
+    }
+
+    private function workflowPlace(string $id): string
+    {
+        $this->client->request('GET', \sprintf('/admin/api/snippets/%s?locale=en', $id));
+
+        /** @var array{workflowPlace: string} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        return $content['workflowPlace'];
     }
 
     private function findActiveRequestId(): string

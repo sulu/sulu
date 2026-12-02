@@ -221,7 +221,7 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
         $this->requestReview($id);
 
         $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io&action=reject', $id));
-        $this->assertGreaterThanOrEqual(400, $this->client->getResponse()->getStatusCode());
+        $this->assertSame(500, $this->client->getResponse()->getStatusCode(), 'The transition is unavailable, which no exception map covers.');
 
         $this->assertSame([], $this->findActivities('workflow_transition.cancel_review'));
         $this->assertSame([], $this->findActivities('workflow_transition.reject'));

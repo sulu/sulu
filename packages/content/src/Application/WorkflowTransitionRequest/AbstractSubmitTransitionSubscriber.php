@@ -60,7 +60,7 @@ abstract class AbstractSubmitTransitionSubscriber implements EventSubscriberInte
     abstract protected function load(string $resourceId, array $locales): ?ContentRichEntityInterface;
 
     /**
-     * @throws WorkflowTransitionRequestNotCreatedException when the content has no place to enter review from
+     * @throws WorkflowTransitionRequestNotCreatedException when the content is gone or has no place to enter review from
      * @throws WorkflowTransitionRequestPreValidationFailedException
      */
     public function onSubmitting(WorkflowTransitionRequestSubmittingEvent $event): void
@@ -73,7 +73,7 @@ abstract class AbstractSubmitTransitionSubscriber implements EventSubscriberInte
 
         $entity = $this->load($event->getResourceId(), [$locale]);
         if (null === $entity) {
-            return;
+            throw $this->createGoneException($event);
         }
 
         // The shadow source and dependent locales are only known once this locale is loaded.
@@ -90,7 +90,7 @@ abstract class AbstractSubmitTransitionSubscriber implements EventSubscriberInte
 
         $draft = $collection->getDimensionContent($collection->getDimensionAttributes());
         if (null === $draft) {
-            return;
+            throw $this->createGoneException($event);
         }
 
         $transitionName = match ($draft instanceof WorkflowInterface ? $draft->getWorkflowPlace() : null) {
@@ -107,6 +107,17 @@ abstract class AbstractSubmitTransitionSubscriber implements EventSubscriberInte
         }
 
         $this->contentWorkflow->apply($entity, ['locale' => $locale], $transitionName);
+    }
+
+    /**
+     * A request that opens for content that cannot enter review would lock nothing and review nothing.
+     */
+    private function createGoneException(WorkflowTransitionRequestSubmittingEvent $event): WorkflowTransitionRequestNotCreatedException
+    {
+        return new WorkflowTransitionRequestNotCreatedException(
+            $event->getWorkflowTransitionRequest(),
+            'The content of the request is gone, so it cannot enter review.',
+        );
     }
 
     /**

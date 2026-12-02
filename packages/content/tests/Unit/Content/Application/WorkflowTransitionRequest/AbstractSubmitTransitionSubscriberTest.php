@@ -107,16 +107,19 @@ class AbstractSubmitTransitionSubscriberTest extends TestCase
         $this->assertSame([], $subscriber->loaded);
     }
 
-    public function testAppliesNothingForContentThatIsGone(): void
+    public function testARequestForContentThatIsGoneCannotBeSubmitted(): void
     {
         $contentWorkflow = $this->prophesize(ContentWorkflowInterface::class);
         $contentWorkflow->apply(Argument::cetera())->shouldNotBeCalled();
 
         $subscriber = $this->createSubscriber($contentWorkflow->reveal(), null);
+
+        $this->expectException(WorkflowTransitionRequestNotCreatedException::class);
+
         $subscriber->onSubmitting($this->createEvent('examples', 'en'));
     }
 
-    public function testAppliesNothingWithoutADraftOfTheLocale(): void
+    public function testARequestWithoutADraftOfTheLocaleCannotBeSubmitted(): void
     {
         $example = new Example();
         $this->addDimensionContent($example, DimensionContentInterface::STAGE_DRAFT, 'de');
@@ -125,6 +128,9 @@ class AbstractSubmitTransitionSubscriberTest extends TestCase
         $contentWorkflow->apply(Argument::cetera())->shouldNotBeCalled();
 
         $subscriber = $this->createSubscriber($contentWorkflow->reveal(), $example);
+
+        $this->expectException(WorkflowTransitionRequestNotCreatedException::class);
+
         $subscriber->onSubmitting($this->createEvent('examples', 'en'));
     }
 
