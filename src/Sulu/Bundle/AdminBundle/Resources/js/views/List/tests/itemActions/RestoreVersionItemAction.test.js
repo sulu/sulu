@@ -142,6 +142,32 @@ test('Send request and navigate to "success_view" if dialog is confirmed', async
     );
 });
 
+test('Send the router attribute of "id_router_attribute" as id and keep its name when navigating', async() => {
+    const user = userEvent.setup();
+    const postPromise = Promise.resolve();
+    ResourceRequester.post.mockReturnValue(postPromise);
+
+    const itemAction = createItemAction({id_router_attribute: 'webspace', success_view: 'sulu_webspace.settings'});
+    itemAction.router.attributes = {locale: 'de', webspace: 'sulu'};
+    const {rerender} = render(itemAction.getNode());
+
+    openDialog(itemAction, rerender);
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.ok'}));
+
+    expect(ResourceRequester.post).toHaveBeenCalledWith(
+        'list-resource-key',
+        {},
+        {action: 'restore', version: 1234567, id: 'sulu', locale: 'de', webspace: 'sulu'}
+    );
+
+    await act(async() => {
+        await postPromise;
+    });
+
+    expect(itemAction.router.navigate)
+        .toHaveBeenCalledWith('sulu_webspace.settings', {locale: 'de', webspace: 'sulu'});
+});
+
 test('Throw error when dialog is confirmed if given "success_view" option is not a string', () => {
     const itemAction = createItemAction({});
     const onClick = itemAction.getItemActionConfig({version: 1234567}).onClick;

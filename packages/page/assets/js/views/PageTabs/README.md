@@ -5,3 +5,5 @@ locales being passed using the options from the defined route, it will be loaded
 It then overrides the locales of the [`ResourceTabs`](#resourcetabs) using `props`, and pass all the other props as
 well. This way it behaves exactly the same, except for the fact that it loads the `locales` using an instance of a
 `webspace`.
+
+The title is taken from the `title` property of the resource, unless the route sets another `titleProperty` option.

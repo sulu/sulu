@@ -32,17 +32,31 @@ class ResourceTabs extends React.Component<Props> {
         return this.props.route;
     }
 
+    @computed get idRouterAttribute(): string {
+        const {
+            route: {
+                options: {
+                    idRouterAttribute = 'id',
+                },
+            },
+        } = this.props;
+
+        return idRouterAttribute;
+    }
+
     @computed get id() {
         const {
             router: {
                 attributes: {
-                    id,
+                    [this.idRouterAttribute]: id,
                 },
             },
         } = this.props;
 
         if (id !== undefined && typeof id !== 'string' && typeof id !== 'number') {
-            throw new Error('The "id" router attribute must be a string or a number if given!');
+            throw new Error(
+                'The "' + this.idRouterAttribute + '" router attribute must be a string or a number if given!'
+            );
         }
 
         return id;
@@ -145,7 +159,7 @@ class ResourceTabs extends React.Component<Props> {
     };
 
     reloadResourceStoreOnRouteChange = (route: ?Route, attributes: ?AttributeMap) => {
-        if (attributes && this.id !== attributes.id) {
+        if (attributes && this.id !== attributes[this.idRouterAttribute]) {
             // No reload necessary, because if the ID changes the resourceStore itself will reload
             return true;
         }

@@ -40,3 +40,22 @@ test('Pass locales from webspace and titleProperty to ResourceTabs component', (
     expect(ResourceTabs.mock.calls[0][0].locales).toEqual(['en', 'de']);
     expect(ResourceTabs.mock.calls[0][0].titleProperty).toEqual('title');
 });
+
+test('Pass the titleProperty of the route to ResourceTabs component', () => {
+    webspaceStore.getWebspace.mockReturnValue({allLocalizations: []});
+
+    const route = {
+        options: {titleProperty: ''},
+    };
+
+    const router = {
+        attributes: {
+            webspace: 'sulu',
+        },
+        route,
+    };
+
+    render(<PageTabs route={route} router={router}>{() => null}</PageTabs>);
+
+    expect(ResourceTabs).toHaveBeenLastCalledWith(expect.objectContaining({titleProperty: ''}), expect.anything());
+});
