@@ -206,6 +206,7 @@
     "sulu_admin.form_used_by": "Dieses Formular wird momentan benutzt von",
     "sulu_admin.refresh_url": "URL neu generieren",
     "sulu_admin.open_url": "URL öffnen",
+    "sulu_admin.open_in_admin": "Im Admin öffnen",
     "sulu_admin.from": "ab",
     "sulu_admin.until": "bis",
     "sulu_admin.external_link": "Externer Link",

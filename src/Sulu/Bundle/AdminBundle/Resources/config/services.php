@@ -34,6 +34,7 @@ use Sulu\Bundle\AdminBundle\Controller\CollaborationController;
 use Sulu\Bundle\AdminBundle\Controller\IconController;
 use Sulu\Bundle\AdminBundle\Controller\SmartContentItemController;
 use Sulu\Bundle\AdminBundle\Controller\TeaserController;
+use Sulu\Bundle\AdminBundle\Controller\WebsiteEditButtonController;
 use Sulu\Bundle\AdminBundle\Entity\CollaborationRepository;
 use Sulu\Bundle\AdminBundle\EventListener\WebsiteEditCookieSubscriber;
 use Sulu\Bundle\AdminBundle\ExpressionLanguage\ContainerExpressionLanguageProvider;
@@ -502,6 +503,11 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_admin.resource_view_url_generator'),
             new Reference('router'),
         ])
+        ->tag('sulu.context', ['context' => 'admin']);
+
+    $services->set('sulu_admin.website_edit_button_controller', WebsiteEditButtonController::class)
+        ->public()
+        ->args([new Reference('twig')])
         ->tag('sulu.context', ['context' => 'admin']);
 
     $services->set('sulu_admin.website_edit_cookie_subscriber', WebsiteEditCookieSubscriber::class)
