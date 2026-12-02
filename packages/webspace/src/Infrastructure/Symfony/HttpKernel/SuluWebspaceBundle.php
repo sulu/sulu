@@ -38,6 +38,7 @@ use Sulu\Webspace\Infrastructure\Sulu\HttpCache\EventSubscriber\WebspaceSettingC
 use Sulu\Webspace\Infrastructure\Sulu\Reference\WebspaceSettingReferenceRefresher;
 use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingIndexListener;
 use Sulu\Webspace\Infrastructure\Sulu\Search\AdminWebspaceSettingReindexProvider;
+use Sulu\Webspace\Infrastructure\Sulu\Security\WebspaceSettingSecurityConditionProvider;
 use Sulu\Webspace\Infrastructure\Symfony\Twig\Extension\WebspaceSettingTwigExtension;
 use Sulu\Webspace\UserInterface\Controller\Admin\WebspaceSettingController;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
@@ -173,6 +174,11 @@ final class SuluWebspaceBundle extends AbstractBundle
             ])
             ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu.admin');
+
+        $services->set('sulu_webspace.webspace_setting_security_condition_provider')
+            ->class(WebspaceSettingSecurityConditionProvider::class)
+            ->tag('sulu.context', ['context' => 'admin'])
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => WebspaceSettingInterface::RESOURCE_KEY]);
 
         $services->set('sulu_webspace.webspace_setting_form_metadata_loader')
             ->class(WebspaceSettingFormMetadataLoader::class)
