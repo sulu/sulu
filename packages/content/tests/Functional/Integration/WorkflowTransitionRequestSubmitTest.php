@@ -20,7 +20,6 @@ use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestSettledEvent;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
-use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
 use Sulu\Content\Domain\Exception\InvalidWorkflowTransitionRequestDataException;
 use Sulu\Content\Domain\Exception\UnavailableContentTransitionException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
@@ -225,7 +224,6 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
     public function testACreatedRequestDoesNotLockTheContentAndAnOpenOneBlocksASecondRequest(): void
     {
         $example = $this->createExampleAtDraft(self::CONFIGURED_TEMPLATE);
-        $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
         $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=request_for_review_draft&locale=en', $example->getId()));
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -245,13 +243,10 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
         $this->client->request('POST', \sprintf('/admin/api/workflow-transition-requests/%s.json?action=submit', $request->getId()), [], [], [], (string) \json_encode(['message' => 'Please check']));
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        // Refused while the request is open: the content is in review.
-        try {
-            $this->workflowTransitionRequestCreator->create($example, 'en');
-            $this->fail('A second request must be blocked.');
-        } catch (DuplicateActiveWorkflowTransitionRequestException) {
-            $this->assertCount(1, $this->workflowTransitionRequestRepository->findBy(['resourceKey' => Example::RESOURCE_KEY, 'resourceId' => (string) $example->getId(), 'locale' => 'en']));
-        }
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=request_for_review_draft&locale=en', $example->getId()));
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+        static::getEntityManager()->clear();
+        $this->assertCount(1, $this->workflowTransitionRequestRepository->findBy(['resourceKey' => Example::RESOURCE_KEY, 'resourceId' => (string) $example->getId(), 'locale' => 'en']));
     }
 
     public function testTheClickLeavesTheContentOutOfReviewSoItsTransitionsStayAvailable(): void

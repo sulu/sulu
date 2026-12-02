@@ -254,7 +254,9 @@ class ExampleController extends AbstractRestController
                 return $this->handleView($this->view($this->normalize($example, $dimensionContent)));
             case WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW:
             case WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT:
-                $this->workflowTransitionRequestCreator->create($example, (string) $dimensionAttributes['locale']);
+                $locale = $dimensionAttributes['locale'];
+                \assert(\is_string($locale));
+                $this->workflowTransitionRequestCreator->create($example, $locale);
 
                 $this->entityManager->flush();
 
