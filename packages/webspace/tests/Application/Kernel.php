@@ -15,6 +15,8 @@ use Sulu\Bundle\TestBundle\Kernel\SuluTestKernel;
 use Sulu\Component\HttpKernel\SuluKernel;
 use Sulu\Content\Tests\Application\ExampleTestBundle\ExampleTestBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
  * AppKernel for functional tests.
@@ -63,6 +65,34 @@ class Kernel extends SuluTestKernel
         $parameters = parent::getKernelParameters();
 
         return $parameters;
+    }
+
+    protected function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        // The bundle sets the parameter itself, so only a pass can change it. The default class name is shared by
+        // every kernel and a second kernel in the same PHP process would reuse the webspaces of the first.
+        $config = $this->config;
+        $container->addCompilerPass(new class($config) implements CompilerPassInterface {
+            public function __construct(private readonly string $config)
+            {
+            }
+
+            public function process(ContainerBuilder $container): void
+            {
+                if ('default' !== $this->config) {
+                    $container->setParameter('sulu_core.webspace.cache_class', '%sulu.context%' . \ucfirst($this->config) . 'WebspaceCollectionCache');
+                }
+            }
+        });
+    }
+
+    protected function getContainerClass(): string
+    {
+        $class = parent::getContainerClass();
+
+        return 'default' === $this->config ? $class : \substr($class, 0, -9) . \ucfirst($this->config) . 'Container';
     }
 
     public function getCacheDir(): string

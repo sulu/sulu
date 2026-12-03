@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Sulu\Webspace\Tests\Functional\Integration;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
@@ -22,12 +21,9 @@ use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionReques
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * The webspace exists in the kernel `test_publish_required` only, so the other tests keep the webspaces they
- * count. Sulu's `adminWebspaceCollectionCache` uses a hardcoded class name and would clash with the default
- * kernel in the same PHP process, so the test runs in isolation.
+ * The webspace exists in the kernel `test_publish_required` only, so the other tests keep the webspaces they count.
  */
 #[CoversNothing]
-#[RunTestsInSeparateProcesses]
 class WebspaceSettingsPublishRequiredTest extends SuluTestCase
 {
     private const WEBSPACE_KEY = 'publish-required';
