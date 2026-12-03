@@ -1,4 +1,4 @@
-d // @flow
+// @flow
 import React from 'react';
 import {action, computed, observable} from 'mobx';
 import {observer} from 'mobx-react';
