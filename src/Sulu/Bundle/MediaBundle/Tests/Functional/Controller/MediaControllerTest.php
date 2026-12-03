@@ -1640,74 +1640,34 @@ class MediaControllerTest extends SuluTestCase
         $this->assertSame(['page-uuid-1', 'page-uuid-2'], $referencingIds);
     }
 
-    public function testDeleteByIdWithReferencesReturnsUrlOfReferencingResource(): void
+    public function testDeleteByIdWithReferencesReturnsViewAttributesInRequestLocale(): void
     {
         /** @var Media $media */
         $media = $this->createMedia('photo');
         $mediaId = (int) $media->getId();
-        $this->createMediaReference($mediaId, 'Team', 'page-uuid-1', 'en', 'pages', ['locale' => 'en', 'webspace' => 'sulu_io']);
-        $this->createMediaReference($mediaId, 'Photo of a media', '42', 'en', MediaInterface::RESOURCE_KEY, ['locale' => 'en']);
-
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId);
-
-        $this->assertHttpStatusCode(409, $this->client->getResponse());
-
-        /** @var array{referencingResources: array<int, array{id: string, resourceKey: string, url: string|null}>} $response */
-        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $urls = [];
-        foreach ($response['referencingResources'] as $referencingResource) {
-            $urls[$referencingResource['resourceKey']] = $referencingResource['url'];
-        }
-
-        $this->assertSame('/admin/#/webspaces/sulu_io/pages/en/page-uuid-1', $urls['pages']);
-        $this->assertSame('/admin/#/media/en/42', $urls['media']);
-    }
-
-    public function testDeleteByIdWithReferencesReturnsUrlInRequestLocale(): void
-    {
-        /** @var Media $media */
-        $media = $this->createMedia('photo');
-        $mediaId = (int) $media->getId();
-        $this->createMediaReference($mediaId, 'Team', 'page-uuid-1', 'en', 'pages', ['locale' => 'en', 'webspace' => 'sulu_io']);
-        $this->createMediaReference($mediaId, 'Team (Deutsch)', 'page-uuid-1', 'de', 'pages', ['locale' => 'de', 'webspace' => 'sulu_io']);
+        $this->createMediaReference($mediaId, 'Team', 'page-uuid-1', 'en', ['locale' => 'en', 'webspace' => 'sulu_io']);
+        $this->createMediaReference($mediaId, 'Team (Deutsch)', 'page-uuid-1', 'de', ['locale' => 'de', 'webspace' => 'sulu_io']);
 
         $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId . '?locale=de');
 
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
-        /** @var array{referencingResources: array<int, array{title: string, url: string|null}>} $response */
+        /** @var array{referencingResources: array<int, array{title: string, resourceViewAttributes: array<string, string>}>} $response */
         $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertCount(1, $response['referencingResources']);
         $this->assertSame('Team (Deutsch)', $response['referencingResources'][0]['title']);
-        $this->assertSame('/admin/#/webspaces/sulu_io/pages/de/page-uuid-1', $response['referencingResources'][0]['url']);
+        $this->assertEquals(
+            ['locale' => 'de', 'webspace' => 'sulu_io'],
+            $response['referencingResources'][0]['resourceViewAttributes'],
+        );
     }
 
-    public function testDeleteByIdWithReferencesReturnsNoUrlIfNotResolvable(): void
+    public function testDeleteByIdWithManyReferencesReturnsAllSortedByTitle(): void
     {
         /** @var Media $media */
         $media = $this->createMedia('photo');
         $mediaId = (int) $media->getId();
-        $this->createMediaReference($mediaId, 'Unknown', 'unknown-1', 'en', 'unknown_resource');
-        $this->createMediaReference($mediaId, 'Team', 'page-uuid-1', 'en', 'pages');
-
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId);
-
-        $this->assertHttpStatusCode(409, $this->client->getResponse());
-
-        /** @var array{referencingResources: array<int, array{resourceKey: string, url: string|null}>} $response */
-        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $this->assertCount(2, $response['referencingResources']);
-        foreach ($response['referencingResources'] as $referencingResource) {
-            $this->assertNull($referencingResource['url']);
-        }
-    }
-
-    public function testDeleteByIdWithManyReferencesListsOnlyTheFirstOnes(): void
-    {
-        /** @var Media $media */
-        $media = $this->createMedia('photo');
-        $mediaId = (int) $media->getId();
-        for ($i = 1; $i <= 7; ++$i) {
+        for ($i = 7; $i >= 1; --$i) {
             $this->createMediaReference($mediaId, 'Team ' . $i, 'page-uuid-' . $i);
         }
 
@@ -1719,7 +1679,7 @@ class MediaControllerTest extends SuluTestCase
         $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
         $this->assertSame(7, $response['referencingResourcesCount']);
         $this->assertSame(
-            ['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5'],
+            ['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5', 'Team 6', 'Team 7'],
             \array_column($response['referencingResources'], 'title'),
         );
     }
@@ -1732,7 +1692,6 @@ class MediaControllerTest extends SuluTestCase
         string $title,
         string $referenceResourceId = 'page-uuid-1',
         string $locale = 'en',
-        string $referenceResourceKey = 'pages',
         array $routerAttributes = [],
     ): void {
         /** @var ReferenceRepositoryInterface $referenceRepository */
@@ -1741,7 +1700,7 @@ class MediaControllerTest extends SuluTestCase
         $reference = $referenceRepository->create(
             MediaInterface::RESOURCE_KEY,
             (string) $mediaId,
-            $referenceResourceKey,
+            'pages',
             $referenceResourceId,
             $locale,
             $title,
