@@ -798,6 +798,7 @@ class BlockCollection<T: string, U: {_id?: string, type: T, ...}> extends React.
                     disabled={disabled}
                     expandedBlocks={this.expandedBlocks}
                     generatedBlockIds={this.generatedBlockIds}
+                    helperClass={blockCollectionStyles.dragging}
                     icons={icons}
                     lockAxis="y"
                     mode={this.mode}

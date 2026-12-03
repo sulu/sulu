@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sulu\Content\Tests\Unit\Application\SmartResolver\Resolver;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -403,6 +404,92 @@ class SmartContentSmartResolverTest extends TestCase
         $view = $result->getView();
         $this->assertArrayHasKey('total', $view);
         $this->assertSame(3, $view['total']); // Since result count equals limit, total equals count
+    }
+
+    #[DataProvider('providePaginatedLimits')]
+    public function testResolvePaginatedKeepsThePageWithinTheLimit(?int $limit, int $page, int $expectedOffset, int $expectedLimit): void
+    {
+        $smartContentProvider = $this->prophesize(SmartContentProviderInterface::class);
+        $smartResolvable = $this->createPaginatedResolvable($smartContentProvider, $limit, $page);
+
+        $smartContentProvider->findFlatBy(
+            Argument::that(fn (array $filters) => $expectedOffset === $filters['offset'] && $expectedLimit === $filters['limit']),
+            [],
+            Argument::any(),
+        )->shouldBeCalledOnce()->willReturn([['id' => 1]]);
+
+        $view = $this->smartResolver->resolve($smartResolvable->reveal(), 'en')->getView();
+
+        $this->assertSame($limit ? \min($limit, 30) : 30, $view['total']);
+    }
+
+    /**
+     * @return iterable<string, array{int|null, int, int, int}>
+     */
+    public static function providePaginatedLimits(): iterable
+    {
+        yield 'limit below the page size' => [6, 1, 0, 6];
+        yield 'limit ends within the second page' => [15, 2, 12, 3];
+        yield 'limit above the loaded pages' => [24, 2, 12, 12];
+        yield 'no limit' => [null, 2, 12, 12];
+    }
+
+    public function testResolvePaginatedPageAfterTheLimitIsEmpty(): void
+    {
+        $smartContentProvider = $this->prophesize(SmartContentProviderInterface::class);
+        $smartResolvable = $this->createPaginatedResolvable($smartContentProvider, 6, 2);
+
+        $smartContentProvider->findFlatBy(Argument::cetera())->shouldNotBeCalled();
+
+        $result = $this->smartResolver->resolve($smartResolvable->reveal(), 'en');
+
+        $this->assertSame([], $result->getContent());
+        $this->assertSame(6, $result->getView()['total']);
+        $this->assertFalse($result->getView()['hasNextPage']);
+    }
+
+    /**
+     * @param ObjectProphecy<SmartContentProviderInterface> $smartContentProvider
+     *
+     * @return ObjectProphecy<SmartResolvable>
+     */
+    private function createPaginatedResolvable(ObjectProphecy $smartContentProvider, ?int $limit, int $page): ObjectProphecy
+    {
+        $smartResolvable = $this->prophesize(SmartResolvable::class);
+        $smartResolvable->getData()->willReturn([
+            'value' => [],
+            'filters' => [
+                'limit' => $limit,
+                'maxPerPage' => 12,
+                'page' => $page,
+                'dataSource' => null,
+                'includeSubFolders' => false,
+                'categories' => [],
+                'categoryOperator' => 'OR',
+                'tagOperator' => 'OR',
+                'types' => [],
+                'typesOperator' => 'OR',
+                'websiteCategories' => [],
+                'websiteCategoryOperator' => 'OR',
+                'websiteTags' => [],
+                'websiteTagOperator' => 'OR',
+                'excludeDuplicates' => false,
+            ],
+            'sortBys' => [],
+            'parameters' => ['provider' => 'pages'],
+        ]);
+        $smartResolvable->getMetadata()->willReturn(null);
+        $smartResolvable->getContext()->willReturn([]);
+
+        $this->serviceLocator->has('pages')->willReturn(true);
+        $this->serviceLocator->get('pages')->willReturn($smartContentProvider->reveal());
+
+        $smartContentProvider->countBy(Argument::cetera())->willReturn(30);
+        $smartContentProvider->getResourceLoaderKey()->willReturn('pages');
+        $smartContentProvider->getType()->willReturn('pages');
+        $smartContentProvider->getConfiguration()->willReturn(new ProviderConfiguration());
+
+        return $smartResolvable;
     }
 
     public function testResolveExposesTagsAndCategoriesAsResolvablesInView(): void
