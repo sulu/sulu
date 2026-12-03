@@ -1,8 +1,10 @@
 //@flow
 import resourceViewRegistry from '../../registries/resourceViewRegistry';
+import routeRegistry from '../../registries/routeRegistry';
 
 beforeEach(() => {
     resourceViewRegistry.clear();
+    routeRegistry.clear();
 });
 
 test('Clear routes from ResourceViewRegistry should empty list', () => {
@@ -83,4 +85,38 @@ test('Has view from RouteRegistry should return false if view name contains a pl
     });
 
     expect(resourceViewRegistry.has('detail', 'snippets')).toBe(false);
+});
+
+test('Get url of a resource view', () => {
+    routeRegistry.addCollection([
+        {
+            attributeDefaults: {webspace: 'sulu'},
+            name: 'sulu_page.page_edit_form',
+            path: '/webspaces/:webspace/pages/:locale/:id',
+            type: 'sulu_page.page_tabs',
+        },
+    ]);
+    resourceViewRegistry.addResourceViews({pages: {views: {detail: 'sulu_page.page_edit_form'}}});
+
+    expect(resourceViewRegistry.getUrl('detail', 'pages', {id: 3, locale: 'en'}))
+        .toBe('#/webspaces/sulu/pages/en/3');
+    expect(resourceViewRegistry.getUrl('detail', 'pages', {id: 3, locale: 'en', webspace: 'example'}))
+        .toBe('#/webspaces/example/pages/en/3');
+    expect(() => resourceViewRegistry.getUrl('detail', 'pages', {id: 3})).toThrow('locale');
+});
+
+test('Get url of a resource view with a placeholder in its name', () => {
+    routeRegistry.addCollection([
+        {
+            name: 'sulu_snippet.snippet.edit_tabs_footer',
+            path: '/snippets/footer/:locale/:id',
+            type: 'sulu_admin.resource_tabs',
+        },
+    ]);
+    resourceViewRegistry.addResourceViews({snippets: {views: {detail: 'sulu_snippet.snippet.edit_tabs_{group}'}}});
+
+    expect(resourceViewRegistry.getUrl('detail', 'snippets', {group: 'footer', id: 3, locale: 'en'}))
+        .toBe('#/snippets/footer/en/3');
+    expect(() => resourceViewRegistry.getUrl('detail', 'snippets', {id: 3, locale: 'en'}))
+        .toThrow('sulu_snippet.snippet.edit_tabs_{group}');
 });

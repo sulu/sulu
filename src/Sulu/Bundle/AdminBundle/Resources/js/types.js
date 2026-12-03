@@ -16,7 +16,7 @@ export type Resource = {
 
 export type ReferencingResource = {
     ...Resource,
-    url?: string | null,
+    resourceViewAttributes?: Object,
 };
 
 export type DependantResourceBatches = Resource[][];

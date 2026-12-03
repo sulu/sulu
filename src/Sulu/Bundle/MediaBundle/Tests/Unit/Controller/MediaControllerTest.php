@@ -12,10 +12,13 @@
 namespace Sulu\Bundle\MediaBundle\Tests\Unit\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use FOS\RestBundle\View\ViewHandlerInterface;
 use PHPUnit\Framework\TestCase;
-use Sulu\Bundle\AdminBundle\Admin\View\ResourceViewUrlGeneratorInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ResourceViewParameterProviderInterface;
 use Sulu\Bundle\MediaBundle\Controller\MediaController;
+use Sulu\Bundle\MediaBundle\Entity\CollectionInterface;
+use Sulu\Bundle\MediaBundle\Entity\Media;
 use Sulu\Bundle\MediaBundle\Media\Exception\MediaNotFoundException;
 use Sulu\Bundle\MediaBundle\Media\ListBuilderFactory\MediaListBuilderFactory;
 use Sulu\Bundle\MediaBundle\Media\ListRepresentationFactory\MediaListRepresentationFactory;
@@ -31,97 +34,50 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 
 class MediaControllerTest extends TestCase
 {
-    public function testConstructWithoutResourceViewUrlGeneratorTriggersDeprecation(): void
+    public function testDeleteReturnsStoredAndProvidedViewAttributes(): void
     {
-        $deprecations = $this->collectDeprecations(fn () => $this->createController());
+        $viewParameterProvider = new class() implements ResourceViewParameterProviderInterface {
+            public static function getResourceKey(): string
+            {
+                return 'pages';
+            }
+
+            public function getViewParameters(string $resourceView, array $viewParameters): array
+            {
+                return ['group' => $resourceView . '-' . $viewParameters['id'], 'locale' => 'provided'];
+            }
+        };
+
+        $referencingResources = $this->deleteReferencedMedia(
+            [
+                $this->createReference('page-uuid-1', 'en', ['locale' => 'en'], 'A'),
+                [...$this->createReference('other-uuid-1', 'en', ['locale' => 'en'], 'B'), 'referenceResourceKey' => 'other'],
+            ],
+            null,
+            [$viewParameterProvider],
+        )->getReferencingResources();
 
         $this->assertSame(
-            ['Since sulu/sulu 3.1: Instantiating MediaController without the $resourceViewUrlGenerator argument is deprecated, the resources referencing a media are listed without a link without it.'],
-            $deprecations,
+            [['group' => 'detail-page-uuid-1', 'locale' => 'en'], ['locale' => 'en']],
+            \array_column($referencingResources, 'resourceViewAttributes'),
         );
     }
 
-    public function testConstructWithResourceViewUrlGeneratorTriggersNoDeprecation(): void
+    public function testDeletePrefersReferenceInRequestLocale(): void
     {
-        $deprecations = $this->collectDeprecations(
-            fn () => $this->createController($this->createStub(ResourceViewUrlGeneratorInterface::class))
-        );
-
-        $this->assertSame([], $deprecations);
-    }
-
-    public function testDeleteIgnoresRouterAttributesWithoutStringValue(): void
-    {
-        $resourceViewUrlGenerator = $this->createMock(ResourceViewUrlGeneratorInterface::class);
-        $resourceViewUrlGenerator->expects($this->once())
-            ->method('generate')
-            ->with('pages', 'detail', ['webspace' => 'sulu_io', 'id' => 'page-uuid-1'])
-            ->willReturn('/admin/#/webspaces/sulu_io/pages/en/page-uuid-1');
-
-        $referencingResources = $this->deleteReferencedMedia(
-            $resourceViewUrlGenerator,
-            [$this->createReference('page-uuid-1', 'en', ['webspace' => 'sulu_io', 'locale' => null, 'empty' => '', 'nested' => ['en']])],
-        )->getReferencingResources();
-
-        $this->assertSame('/admin/#/webspaces/sulu_io/pages/en/page-uuid-1', $referencingResources[0]['url'] ?? null);
-    }
-
-    public function testDeleteListsResourceWithoutUrlIfUrlGenerationFails(): void
-    {
-        $resourceViewUrlGenerator = $this->createStub(ResourceViewUrlGeneratorInterface::class);
-        $resourceViewUrlGenerator->method('generate')->willThrowException(new \RuntimeException('Database is gone'));
-
-        $referencingResources = $this->deleteReferencedMedia(
-            $resourceViewUrlGenerator,
-            [$this->createReference('page-uuid-1', 'en', ['webspace' => 'sulu_io'])],
-        )->getReferencingResources();
-
-        $this->assertCount(1, $referencingResources);
-        $this->assertSame('page-uuid-1', $referencingResources[0]['id']);
-        $this->assertNull($referencingResources[0]['url'] ?? null);
-    }
-
-    public function testDeleteLinksToFirstLocaleIfRequestLocaleHasNoReference(): void
-    {
-        $resourceViewUrlGenerator = $this->createMock(ResourceViewUrlGeneratorInterface::class);
-        $resourceViewUrlGenerator->expects($this->exactly(2))
-            ->method('generate')
-            ->with('pages', 'detail', ['locale' => 'de', 'id' => 'page-uuid-1'])
-            ->willReturn('/de');
-
         $references = [
-            $this->createReference('page-uuid-1', 'en', ['locale' => 'en'], 'Team'),
             $this->createReference('page-uuid-1', 'de', ['locale' => 'de'], 'Team (Deutsch)'),
+            $this->createReference('page-uuid-1', 'en', ['locale' => 'en'], 'Team (English)'),
+            $this->createReference('page-uuid-1', 'fr', ['locale' => 'fr'], 'Team (Francais)'),
         ];
 
-        foreach ([$references, \array_reverse($references)] as $orderedReferences) {
-            $referencingResources = $this->deleteReferencedMedia($resourceViewUrlGenerator, $orderedReferences, 'fr')->getReferencingResources();
+        // a media which is only used in other locales must not be deleted without a warning
+        foreach (['en' => 'en', 'fr' => 'fr', 'it' => 'de'] as $requestLocale => $expectedLocale) {
+            $referencingResources = $this->deleteReferencedMedia($references, $requestLocale)->getReferencingResources();
 
-            $this->assertSame('Team (Deutsch)', $referencingResources[0]['title']);
-            $this->assertSame('/de', $referencingResources[0]['url'] ?? null);
+            $this->assertCount(1, $referencingResources);
+            $this->assertSame(['locale' => $expectedLocale], $referencingResources[0]['resourceViewAttributes'] ?? null);
         }
-    }
-
-    public function testDeleteListsOnlyTheFirstResourcesAndCountsAll(): void
-    {
-        $resourceViewUrlGenerator = $this->createMock(ResourceViewUrlGeneratorInterface::class);
-        $resourceViewUrlGenerator->expects($this->exactly(5))
-            ->method('generate')
-            ->willReturn('/admin');
-
-        $references = [];
-        for ($i = 25; $i >= 1; --$i) {
-            $references[] = $this->createReference('page-uuid-' . $i, 'en', [], \sprintf('Team %02d', $i));
-        }
-
-        $exception = $this->deleteReferencedMedia($resourceViewUrlGenerator, $references);
-
-        $this->assertSame(25, $exception->getReferencingResourcesCount());
-        $this->assertSame(
-            ['Team 01', 'Team 02', 'Team 03', 'Team 04', 'Team 05'],
-            \array_column($exception->getReferencingResources(), 'title'),
-        );
-        $this->assertSame(['/admin'], \array_unique(\array_column($exception->getReferencingResources(), 'url')));
     }
 
     /**
@@ -146,17 +102,27 @@ class MediaControllerTest extends TestCase
 
     /**
      * @param array<array<string, mixed>> $references
+     * @param ResourceViewParameterProviderInterface[] $viewParameterProviders
      */
     private function deleteReferencedMedia(
-        ResourceViewUrlGeneratorInterface $resourceViewUrlGenerator,
         array $references,
         ?string $locale = null,
+        array $viewParameterProviders = [],
     ): ReferencingResourcesFoundException {
         $referenceRepository = $this->createStub(ReferenceRepositoryInterface::class);
         $referenceRepository->method('findFlatBy')->willReturn($references);
 
+        $collection = $this->createStub(CollectionInterface::class);
+        $collection->method('getId')->willReturn(1);
+        $media = new Media();
+        $media->setCollection($collection);
+
         $mediaManager = $this->createStub(MediaManagerInterface::class);
+        $mediaManager->method('getEntityById')->willReturn($media);
         $mediaManager->method('getById')->willThrowException(new MediaNotFoundException('1'));
+
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('getRepository')->willReturn($this->createStub(EntityRepository::class));
 
         $requestStack = new RequestStack();
         $requestStack->push(new Request(null !== $locale ? ['locale' => $locale] : []));
@@ -165,16 +131,16 @@ class MediaControllerTest extends TestCase
             $this->createStub(ViewHandlerInterface::class),
             $this->createStub(TokenStorageInterface::class),
             $mediaManager,
-            $this->createStub(EntityManagerInterface::class),
+            $entityManager,
             $this->createStub(StorageInterface::class),
             $this->createStub(SecurityCheckerInterface::class),
             $this->createStub(FieldDescriptorFactoryInterface::class),
-            'Sulu\Bundle\MediaBundle\Entity\Media',
+            Media::class,
             $this->createStub(MediaListBuilderFactory::class),
             $this->createStub(MediaListRepresentationFactory::class),
             $referenceRepository,
             $requestStack,
-            $resourceViewUrlGenerator,
+            $viewParameterProviders,
         );
 
         try {
@@ -184,45 +150,5 @@ class MediaControllerTest extends TestCase
         }
 
         $this->fail('The media is referenced, the delete should have been refused.');
-    }
-
-    private function createController(?ResourceViewUrlGeneratorInterface $resourceViewUrlGenerator = null): MediaController
-    {
-        return new MediaController(
-            $this->createStub(ViewHandlerInterface::class),
-            $this->createStub(TokenStorageInterface::class),
-            $this->createStub(MediaManagerInterface::class),
-            $this->createStub(EntityManagerInterface::class),
-            $this->createStub(StorageInterface::class),
-            $this->createStub(SecurityCheckerInterface::class),
-            $this->createStub(FieldDescriptorFactoryInterface::class),
-            'Sulu\Bundle\MediaBundle\Entity\Media',
-            $this->createStub(MediaListBuilderFactory::class),
-            $this->createStub(MediaListRepresentationFactory::class),
-            $this->createStub(ReferenceRepositoryInterface::class),
-            new RequestStack(),
-            $resourceViewUrlGenerator,
-        );
-    }
-
-    /**
-     * @return string[]
-     */
-    private function collectDeprecations(callable $callback): array
-    {
-        $deprecations = [];
-        \set_error_handler(static function(int $errorNumber, string $message) use (&$deprecations): bool {
-            $deprecations[] = $message;
-
-            return true;
-        }, \E_USER_DEPRECATED);
-
-        try {
-            $callback();
-        } finally {
-            \restore_error_handler();
-        }
-
-        return $deprecations;
     }
 }
