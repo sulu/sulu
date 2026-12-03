@@ -1,4 +1,4 @@
-// @flow
+d // @flow
 import React from 'react';
 import {action, computed, observable} from 'mobx';
 import {observer} from 'mobx-react';
@@ -17,6 +17,7 @@ type Props = {|
     confirmLoading: boolean,
     confirmText: string,
     formStore: FormStoreInterface | ResourceFormStore,
+    locales?: ?Array<string>,
     onClose: () => void,
     onConfirm: () => void,
     onFieldFinish?: (dataPath: string, schemaPath: string) => void,
@@ -109,6 +110,7 @@ class FormOverlay extends React.Component<Props> {
             confirmDisabled,
             confirmText,
             formStore,
+            locales,
             onClose,
             open,
             router,
@@ -132,6 +134,7 @@ class FormOverlay extends React.Component<Props> {
             >
                 <div className={formOverlayStyles.form}>
                     <Form
+                        locales={locales}
                         onError={this.handleFormError}
                         onFieldFinish={this.handleFieldFinish}
                         onSubmit={this.handleFormSubmit}

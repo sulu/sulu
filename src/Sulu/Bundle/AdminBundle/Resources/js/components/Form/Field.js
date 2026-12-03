@@ -1,13 +1,12 @@
 // @flow
-import React, {Fragment} from 'react';
+import React from 'react';
 import {observer} from 'mobx-react';
 import {action, computed, observable} from 'mobx';
 import classNames from 'classnames';
 import ArrowMenu from '../ArrowMenu';
 import Grid from '../Grid';
 import Icon from '../Icon';
-import Tooltip from '../Tooltip';
-import {translate} from '../../utils/Translator';
+import FieldMarkers from './FieldMarkers';
 import fieldStyles from './field.scss';
 import gridStyles from './grid.scss';
 import type {ColSpan} from '../Grid';
@@ -144,29 +143,7 @@ class Field<T: string | number> extends React.Component<Props<T>> {
                                     </ArrowMenu.SingleItemSection>
                                 </ArrowMenu>
                             }
-                            {required &&
-                                <Fragment>
-                                    {' '}
-                                    <Tooltip label={translate('sulu_admin.required_field')}>
-                                        <span aria-label={translate('sulu_admin.required_field')} tabIndex={0}>
-                                            *
-                                        </span>
-                                    </Tooltip>
-                                </Fragment>
-                            }
-                            {!multilingual &&
-                                <span className={classNames(fieldStyles.marker, {[fieldStyles.disabled]: disabled})}>
-                                    <Tooltip label={translate('sulu_admin.applies_to_all_locales')}>
-                                        <span
-                                            aria-label={translate('sulu_admin.applies_to_all_locales')}
-                                            className={fieldStyles.markerIcon}
-                                            tabIndex={0}
-                                        >
-                                            <Icon aria-hidden={true} name="su-globe" />
-                                        </span>
-                                    </Tooltip>
-                                </span>
-                            }
+                            <FieldMarkers disabled={disabled} multilingual={multilingual} required={required} />
                         </label>
                     }
                     {children}

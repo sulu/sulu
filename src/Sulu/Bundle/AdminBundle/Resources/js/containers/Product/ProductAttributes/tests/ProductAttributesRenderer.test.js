@@ -25,6 +25,7 @@ jest.mock('../../../Form/Field', () => function Field(props) {
         'data-disabled-condition': props.schema.disabledCondition,
         'data-error': props.error ? props.error.keyword : undefined,
         'data-label': props.schema.label,
+        'data-multilingual': String(props.schema.multilingual !== false),
         'data-name': props.name,
         'data-path': props.dataPath,
         'data-required': String(!!props.schema.required),
@@ -64,9 +65,11 @@ const filterVoltageOnly = (row) => row.name === 'attribute_9';
 // $FlowFixMe
 const formInspector: FormInspector = new FormInspector();
 
-function renderComponent(props: Object = {}) {
+function renderComponent({localeSwitchable, ...props}: Object = {}) {
     // $FlowFixMe
     formInspector.data = props.data || DATA;
+    // $FlowFixMe
+    formInspector.localeSwitchable = !!localeSwitchable;
 
     return render(
         <ProductAttributesRenderer
@@ -103,8 +106,10 @@ test('renders one row per field with the label, the required marker and the fiel
     renderComponent();
     await expandAllGroups();
 
-    expect(screen.getByText('Weight (kg) *')).toBeInTheDocument();
+    expect(screen.getByText('Weight (kg)')).toBeInTheDocument();
     expect(screen.getByText('Colour')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('sulu_admin.required_field')).toHaveLength(1);
+    expect(within(screen.getByText('Weight (kg)')).getByLabelText('sulu_admin.required_field')).toBeInTheDocument();
 
     const inputs = screen.getAllByRole('textbox');
     expect(inputs).toHaveLength(3);
@@ -148,7 +153,7 @@ test('keeps only the rows the filterItem callback accepts and drops the groups l
     await expandAllGroups();
 
     expect(screen.getByText('Voltage (V)')).toBeInTheDocument();
-    expect(screen.queryByText('Weight (kg) *')).not.toBeInTheDocument();
+    expect(screen.queryByText('Weight (kg)')).not.toBeInTheDocument();
     expect(screen.queryByText('Dimensions')).not.toBeInTheDocument();
 });
 
@@ -240,7 +245,7 @@ test('collapsing a card hides its rows', async() => {
 test('expands every card when allExpanded is set', () => {
     renderComponent({allExpanded: true});
 
-    expect(screen.getByText('Weight (kg) *')).toBeInTheDocument();
+    expect(screen.getByText('Weight (kg)')).toBeInTheDocument();
     expect(screen.getByText('Voltage (V)')).toBeInTheDocument();
 });
 
@@ -337,7 +342,8 @@ test('marks a section row as required once when one of its items is', async() =>
     });
     await expandAllGroups();
 
-    expect(screen.getByText('Length (mm) *')).toBeInTheDocument();
+    expect(screen.getByText('Length (mm)')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('sulu_admin.required_field')).toHaveLength(1);
     expect(screen.getAllByRole('textbox')[0]).toHaveAttribute('data-required', 'false');
 });
 
@@ -403,4 +409,45 @@ test('disables the items of a section row when disabled', async() => {
     screen.getAllByRole('textbox').forEach((input) => {
         expect(input).toBeDisabled();
     });
+});
+
+const MULTILINGUAL_SCHEMA = {
+    attribute_group_1: {
+        items: {
+            attribute_5: {
+                items: {
+                    from: {label: 'From', multilingual: false, options: {}, type: 'number'},
+                    to: {label: 'To', multilingual: false, options: {}, type: 'number'},
+                },
+                label: 'Length (mm)',
+                type: 'section',
+            },
+            attribute_7: {label: 'Weight (kg)', multilingual: false, options: {}, required: true, type: 'number'},
+            attribute_8: {label: 'Colour', multilingual: true, options: {}, type: 'text_line'},
+        },
+        label: 'Dimensions',
+        type: 'section',
+    },
+};
+
+test('marks the rows of non multilingual attributes with one globe each', async() => {
+    renderComponent({data: {}, localeSwitchable: true, schema: MULTILINGUAL_SCHEMA});
+    await expandAllGroups();
+
+    const label = 'sulu_admin.applies_to_all_locales';
+    expect(screen.getAllByLabelText(label)).toHaveLength(2);
+    expect(within(screen.getByText('Length (mm)')).getByLabelText(label)).toBeInTheDocument();
+    expect(within(screen.getByText('Weight (kg)')).getByLabelText(label)).toBeInTheDocument();
+    expect(within(screen.getByText('Colour')).queryByLabelText(label)).not.toBeInTheDocument();
+
+    // the items of a section do not repeat the marker of their row
+    expect(screen.getAllByRole('textbox')[0]).toHaveAttribute('data-multilingual', 'true');
+    expect(screen.getAllByRole('textbox')[1]).toHaveAttribute('data-multilingual', 'true');
+});
+
+test('shows no globe when the form has no language switcher', async() => {
+    renderComponent({data: {}, localeSwitchable: false, schema: MULTILINGUAL_SCHEMA});
+    await expandAllGroups();
+
+    expect(screen.queryByLabelText('sulu_admin.applies_to_all_locales')).not.toBeInTheDocument();
 });

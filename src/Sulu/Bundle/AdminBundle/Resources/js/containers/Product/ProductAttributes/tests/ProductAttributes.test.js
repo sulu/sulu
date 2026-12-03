@@ -29,14 +29,15 @@ jest.mock('../../../Form/FormInspector', () => {
     const {observable} = require('mobx');
     const RealFormInspector = jest.requireActual('../../../Form/FormInspector').default;
 
-    return jest.fn(function(formStore) {
+    return jest.fn(function(formStore, locales) {
         if (formStore) {
-            return new RealFormInspector(formStore);
+            return new RealFormInspector(formStore, locales);
         }
 
         this.family = observable.box('family-1');
         this.type = observable.box(undefined);
         this.locale = observable.box('en');
+        this.locales = ['en', 'de'];
         this.options = {};
         this.getValueByPath = jest.fn((path) => {
             if (path === '/productFamily') {
@@ -238,6 +239,13 @@ test('falls back to the parent product from the form options', () => {
 
     expect(metadataStore.getSchema)
         .toHaveBeenCalledWith('product_attributes', undefined, {product: 'product-1', productType: 'variant'});
+});
+
+test('passes the locales of the host form on to the inner form inspector', async() => {
+    await renderLoaded();
+
+    expect(rendererProps.formInspector.locales).toEqual(['en', 'de']);
+    expect(rendererProps.formInspector.localeSwitchable).toBe(true);
 });
 
 test('creates a new store when the family changes', async() => {
