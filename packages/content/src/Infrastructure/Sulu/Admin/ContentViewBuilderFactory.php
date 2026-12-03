@@ -40,6 +40,21 @@ use Sulu\Content\Domain\Model\WorkflowInterface;
  */
 class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
 {
+    /**
+     * Names of the entries of the core in the save dropdown. A provider entry names one in its option `after`.
+     */
+    public const ENTRY_SAVE_DRAFT = 'save_draft';
+    public const ENTRY_REQUEST_FOR_PUBLISH = 'request_for_publish';
+    public const ENTRY_SAVE_PUBLISH = 'save_publish';
+    public const ENTRY_PUBLISH = 'publish';
+
+    private const ENTRIES = [
+        self::ENTRY_SAVE_DRAFT,
+        self::ENTRY_REQUEST_FOR_PUBLISH,
+        self::ENTRY_SAVE_PUBLISH,
+        self::ENTRY_PUBLISH,
+    ];
+
     private const NO_LOCKING_REQUEST_CONDITION = "(!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')";
 
     /**
@@ -92,43 +107,53 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
         $noActiveRequest = self::NO_LOCKING_REQUEST_CONDITION;
         $hasActiveRequest = '!!activeWorkflowTransitionRequest';
 
+        $entries = [
+            self::ENTRY_SAVE_DRAFT => new ToolbarAction(
+                'sulu_admin.save',
+                [
+                    'label' => 'sulu_admin.save_draft',
+                    'options' => ['action' => 'draft'],
+                    'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
+                ]
+            ),
+            self::ENTRY_REQUEST_FOR_PUBLISH => new ToolbarAction(
+                'sulu_content.request_for_publish',
+                [
+                    'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
+                    // The create form has nothing saved to ask, so it matches its picked template.
+                    'templates' => $this->resolveTemplateKeysWithWorkflow($contentRichEntityClass),
+                ]
+            ),
+            self::ENTRY_SAVE_PUBLISH => new ToolbarAction(
+                'sulu_admin.save',
+                [
+                    'label' => 'sulu_admin.save_publish',
+                    'options' => ['action' => 'publish'],
+                    'visible_condition' => '(' . $saveVisibleCondition . ') && (' . $publishVisibleCondition . ') && ' . $noActiveRequest,
+                ]
+            ),
+            self::ENTRY_PUBLISH => new ToolbarAction(
+                'sulu_admin.publish',
+                [
+                    'visible_condition' => '(' . $publishVisibleCondition . ') && ' . $noActiveRequest,
+                ]
+            ),
+        ];
+
+        $provided = $this->getProvidedSaveToolbarActions($contentRichEntityClass, $saveVisibleCondition, $publishVisibleCondition);
+
+        $dropdownActions = [];
+        foreach ($entries as $name => $entry) {
+            $dropdownActions[] = $entry;
+            \array_push($dropdownActions, ...($provided[$name] ?? []));
+        }
+        \array_push($dropdownActions, ...($provided[''] ?? []));
+
         return [
             'save' => new DropdownToolbarAction(
                 'sulu_admin.save',
                 'su-save',
-                [
-                    new ToolbarAction(
-                        'sulu_admin.save',
-                        [
-                            'label' => 'sulu_admin.save_draft',
-                            'options' => ['action' => 'draft'],
-                            'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
-                        ]
-                    ),
-                    new ToolbarAction(
-                        'sulu_content.request_for_publish',
-                        [
-                            'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
-                            // The create form has nothing saved to ask, so it matches its picked template.
-                            'templates' => $this->resolveTemplateKeysWithWorkflow($contentRichEntityClass),
-                        ]
-                    ),
-                    new ToolbarAction(
-                        'sulu_admin.save',
-                        [
-                            'label' => 'sulu_admin.save_publish',
-                            'options' => ['action' => 'publish'],
-                            'visible_condition' => '(' . $saveVisibleCondition . ') && (' . $publishVisibleCondition . ') && ' . $noActiveRequest,
-                        ]
-                    ),
-                    new ToolbarAction(
-                        'sulu_admin.publish',
-                        [
-                            'visible_condition' => '(' . $publishVisibleCondition . ') && ' . $noActiveRequest,
-                        ]
-                    ),
-                    ...$this->getProvidedSaveToolbarActions($contentRichEntityClass, $saveVisibleCondition, $publishVisibleCondition),
-                ]
+                $dropdownActions,
             ),
             'approval' => new ToolbarAction(
                 'sulu_content.review_workflow_transition_request',
@@ -168,9 +193,9 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
      *
      * @param class-string<ContentRichEntityInterface<T>> $contentRichEntityClass
      *
-     * @return list<ToolbarAction>
+     * @return array<string, list<ToolbarAction>> the entries by the name of the core entry they follow, `''` for the end
      *
-     * @throws \InvalidArgumentException when an entry names a permission other than `edit` or `live`
+     * @throws \InvalidArgumentException when an entry names a permission other than `edit` or `live`, or an unknown entry in `after`
      */
     private function getProvidedSaveToolbarActions(
         string $contentRichEntityClass,
@@ -187,6 +212,18 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             foreach ($provider->getToolbarActions($contentRichEntityClass) as $toolbarAction) {
                 $options = $toolbarAction->getOptions();
                 $permission = $options['permission'] ?? null;
+                $after = $options['after'] ?? '';
+                unset($options['after']);
+
+                if ('' !== $after && (!\is_string($after) || !\in_array($after, self::ENTRIES, true))) {
+                    throw new \InvalidArgumentException(\sprintf(
+                        'The entry "%s" of the save toolbar action provider "%s" follows the entry "%s", but only "%s" exist.',
+                        $toolbarAction->getType(),
+                        $provider::class,
+                        \is_string($after) ? $after : \get_debug_type($after),
+                        \implode('", "', self::ENTRIES),
+                    ));
+                }
 
                 if (null !== $permission && (!\is_string($permission) || !isset($conditions[$permission]))) {
                     throw new \InvalidArgumentException(\sprintf(
@@ -210,7 +247,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
 
                 $options['visible_condition'] = \implode(' && ', $parts);
 
-                $toolbarActions[] = $toolbarAction->withOptions($options);
+                $toolbarActions[$after][] = $toolbarAction->withOptions($options);
             }
         }
 
