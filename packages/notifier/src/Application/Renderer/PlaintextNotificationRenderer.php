@@ -29,15 +29,19 @@ final class PlaintextNotificationRenderer implements NotificationRendererInterfa
 
     public function render(NotificationData $data, string $channel): Notification
     {
-        $content = $this->escapeForChat($data->description);
+        $escape = \str_starts_with($channel, 'chat');
+
+        $subject = $escape ? $this->escapeForChat($data->subject) : $data->subject;
+        $content = $escape ? $this->escapeForChat($data->description) : $data->description;
         if (null !== $data->link) {
             $content .= "\n\n" . $data->link;
         }
 
-        return (new Notification($this->escapeForChat($data->subject), [$channel]))->content($content);
+        return (new Notification($subject, [$channel]))->content($content);
     }
 
     /**
+     * Only chat channels are escaped: an email or browser channel would show the entities as text.
      * Escapes characters with special meaning in chat markup (e.g. Slack mrkdwn),
      * so user-controlled content (resource titles, user names, event context)
      * cannot inject links, mentions or channel pings.

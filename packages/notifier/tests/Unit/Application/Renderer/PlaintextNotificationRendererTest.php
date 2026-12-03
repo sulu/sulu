@@ -61,4 +61,15 @@ class PlaintextNotificationRendererTest extends TestCase
         self::assertSame('&lt;!channel&gt; &amp; more', $notification->getSubject());
         self::assertSame('by &lt;https://evil.example|click&gt;', $notification->getContent());
     }
+
+    public function testRenderKeepsTextOfNonChatChannelsUnescaped(): void
+    {
+        $notification = (new PlaintextNotificationRenderer())->render(
+            new NotificationData(new \stdClass(), 'Q&A <draft>', 'by Tom & Jerry'),
+            'email',
+        );
+
+        self::assertSame('Q&A <draft>', $notification->getSubject());
+        self::assertSame('by Tom & Jerry', $notification->getContent());
+    }
 }

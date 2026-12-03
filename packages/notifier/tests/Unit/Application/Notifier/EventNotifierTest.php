@@ -100,7 +100,7 @@ class EventNotifierTest extends TestCase
             ->willThrow(new \RuntimeException('Slack down'));
 
         $this->logger->error(
-            'sulu_notifier dispatch failed',
+            Argument::containingString('sulu_notifier dispatch failed'),
             Argument::that(function(array $context) {
                 return ($context['event'] ?? null) === \stdClass::class
                     && ($context['exception'] ?? null) instanceof \RuntimeException;
@@ -192,7 +192,7 @@ class EventNotifierTest extends TestCase
         $this->symfonyNotifier->send($email, Argument::type(NoRecipient::class))->shouldBeCalledOnce();
 
         $this->logger->error(
-            'sulu_notifier dispatch failed',
+            Argument::containingString('sulu_notifier dispatch failed'),
             Argument::that(fn (array $context): bool => 'chat/slack' === ($context['channel'] ?? null)),
         )->shouldBeCalledOnce();
 
@@ -216,7 +216,7 @@ class EventNotifierTest extends TestCase
         $dataFactory->create($event)->willReturn($data);
 
         $this->symfonyNotifier->send(Argument::any(), Argument::any())->shouldNotBeCalled();
-        $this->logger->error('sulu_notifier dispatch failed', Argument::type('array'))->shouldBeCalledOnce();
+        $this->logger->error(Argument::containingString('no default notification renderer'), Argument::type('array'))->shouldBeCalledOnce();
 
         $notifier = $this->createNotifier(
             [],

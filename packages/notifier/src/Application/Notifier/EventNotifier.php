@@ -95,7 +95,7 @@ class EventNotifier
             }
         }
 
-        throw new \LogicException(\sprintf('No notification renderer supports channel "%s".', $channel));
+        throw new \LogicException(\sprintf('No notification renderer supports channel "%s" and no default notification renderer is registered.', $channel));
     }
 
     private function logDispatchFailure(object $event, \Throwable $exception, ?string $channel = null): void
@@ -105,6 +105,6 @@ class EventNotifier
             $context['channel'] = $channel;
         }
 
-        $this->logger->error('sulu_notifier dispatch failed', $context);
+        $this->logger->error('sulu_notifier dispatch failed: ' . $exception->getMessage(), $context);
     }
 }
