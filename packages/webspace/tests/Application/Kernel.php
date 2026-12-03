@@ -71,8 +71,8 @@ class Kernel extends SuluTestKernel
     {
         parent::build($container);
 
-        // The bundle sets the parameter itself, so only a pass can change it. The default class name is shared by
-        // every kernel and a second kernel in the same PHP process would reuse the webspaces of the first.
+        // The webspace manager requires the cache file once per class name, so a second kernel in the same PHP
+        // process would reuse the webspaces of the first. The bundle sets the parameter itself, only a pass can change it.
         $config = $this->config;
         $container->addCompilerPass(new class($config) implements CompilerPassInterface {
             public function __construct(private readonly string $config)
@@ -86,13 +86,6 @@ class Kernel extends SuluTestKernel
                 }
             }
         });
-    }
-
-    protected function getContainerClass(): string
-    {
-        $class = parent::getContainerClass();
-
-        return 'default' === $this->config ? $class : \substr($class, 0, -9) . \ucfirst($this->config) . 'Container';
     }
 
     public function getCacheDir(): string
