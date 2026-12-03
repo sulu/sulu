@@ -11,6 +11,7 @@
 
 namespace Sulu\Bundle\PageBundle\Tests\Functional\Reference\Refresh;
 
+use Sulu\Bundle\PageBundle\Document\HomeDocument;
 use Sulu\Bundle\PageBundle\Document\PageDocument;
 use Sulu\Bundle\PageBundle\Reference\Refresh\PageReferenceRefresher;
 use Sulu\Bundle\ReferenceBundle\Domain\Model\Reference;
@@ -61,9 +62,50 @@ class PageReferenceRefresherTest extends SuluTestCase
         }
         // flush the references
         $this->getEntityManager()->flush();
-        $this->assertSame(5, $count);
+        $this->assertSame(17, $count);
 
         self::assertCount(0, $this->referenceRepository->findAll());
+    }
+
+    public function testRefreshHomepage(): void
+    {
+        /** @var SnippetDocument $snippet */
+        $snippet = $this->documentManager->create('snippet');
+        $snippet->setStructureType('animal');
+        $snippet->setTitle('Example snippet');
+        $snippet->setWorkflowStage(WorkflowStage::PUBLISHED);
+        $this->documentManager->persist($snippet, 'en');
+
+        /** @var HomeDocument $homepage */
+        $homepage = $this->documentManager->find($this->sessionManager->getContentPath('sulu_io'), 'en');
+        $homepage->setTitle('Homepage');
+        $homepage->setStructureType('test_page');
+        $homepage->getStructure()->bind([
+            'title' => 'Homepage',
+            'url' => '/',
+            'animals' => [$snippet->getUuid()],
+        ]);
+
+        $this->documentManager->persist($homepage, 'en');
+        $this->documentManager->publish($homepage, 'en');
+        $this->documentManager->flush();
+
+        // remove the references written on persist, so only the refresher can create them
+        $this->getEntityManager()->createQuery('DELETE FROM ' . Reference::class)->execute();
+
+        foreach ($this->pageReferenceRefresher->refresh() as $document) {
+        }
+        $this->getEntityManager()->flush();
+
+        $references = $this->referenceRepository->findBy([
+            'referenceResourceKey' => 'pages',
+            'referenceResourceId' => $homepage->getUuid(),
+            'referenceLocale' => 'en',
+        ]);
+
+        self::assertCount(1, $references);
+        self::assertSame('animals', $references[0]->getReferenceProperty());
+        self::assertSame($snippet->getUuid(), $references[0]->getResourceId());
     }
 
     public function testRefresh(): void
@@ -99,7 +141,7 @@ class PageReferenceRefresherTest extends SuluTestCase
             ++$count;
         }
         $this->getEntityManager()->flush();
-        $this->assertSame(5, $count);
+        $this->assertSame(17, $count);
 
         /** @var Reference[] $references */
         $references = $this->referenceRepository->findBy([
