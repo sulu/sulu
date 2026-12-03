@@ -35,7 +35,7 @@ final class ChatNotification extends Notification implements ChatNotificationInt
         parent::__construct($message->getSubject(), $channels);
     }
 
-    public function asChatMessage(RecipientInterface $recipient, ?string $transport = null): ?ChatMessage
+    public function asChatMessage(RecipientInterface $recipient, ?string $transport = null): ChatMessage
     {
         return $this->message;
     }

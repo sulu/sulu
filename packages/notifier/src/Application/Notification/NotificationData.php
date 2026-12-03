@@ -22,7 +22,7 @@ namespace Sulu\Notifier\Application\Notification;
 final class NotificationData
 {
     /**
-     * @param array<string, mixed> $context
+     * @param array<mixed> $context
      */
     public function __construct(
         public readonly object $event,
