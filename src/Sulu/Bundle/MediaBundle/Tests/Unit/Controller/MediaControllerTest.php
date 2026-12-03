@@ -121,8 +121,11 @@ class MediaControllerTest extends TestCase
         $mediaManager->method('getEntityById')->willReturn($media);
         $mediaManager->method('getById')->willThrowException(new MediaNotFoundException('1'));
 
+        $mediaRepository = $this->createStub(EntityRepository::class);
+        $mediaRepository->method('findBy')->willReturn([]);
+
         $entityManager = $this->createStub(EntityManagerInterface::class);
-        $entityManager->method('getRepository')->willReturn($this->createStub(EntityRepository::class));
+        $entityManager->method('getRepository')->willReturn($mediaRepository);
 
         $requestStack = new RequestStack();
         $requestStack->push(new Request(null !== $locale ? ['locale' => $locale] : []));
