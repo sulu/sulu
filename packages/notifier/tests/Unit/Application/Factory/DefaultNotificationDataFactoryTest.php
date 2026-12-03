@@ -16,10 +16,10 @@ namespace Sulu\Notifier\Tests\Unit\Application\Factory;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
-use Sulu\Notifier\Application\Factory\DefaultNotificationFactory;
+use Sulu\Notifier\Application\Factory\DefaultNotificationDataFactory;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class DefaultNotificationFactoryTest extends TestCase
+class DefaultNotificationDataFactoryTest extends TestCase
 {
     use ProphecyTrait;
 
@@ -61,15 +61,15 @@ class DefaultNotificationFactoryTest extends TestCase
 
         $factory = $this->createFactory();
 
-        $notification = $factory->create($event, ['chat/slack', 'chat/discord']);
+        $data = $factory->create($event);
 
-        self::assertSame('stdClass', $notification->getSubject());
-        self::assertSame('Event stdClass occurred', $notification->getContent());
-        self::assertSame(['chat/slack', 'chat/discord'], $notification->getChannels(new \Symfony\Component\Notifier\Recipient\NoRecipient()));
+        self::assertSame($event, $data->event);
+        self::assertSame('stdClass', $data->subject);
+        self::assertSame('Event stdClass occurred', $data->description);
     }
 
-    private function createFactory(): DefaultNotificationFactory
+    private function createFactory(): DefaultNotificationDataFactory
     {
-        return new DefaultNotificationFactory($this->translator->reveal(), 'en');
+        return new DefaultNotificationDataFactory($this->translator->reveal(), 'en');
     }
 }

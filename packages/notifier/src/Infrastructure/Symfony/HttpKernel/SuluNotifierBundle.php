@@ -14,11 +14,14 @@ declare(strict_types=1);
 namespace Sulu\Notifier\Infrastructure\Symfony\HttpKernel;
 
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
-use Sulu\Notifier\Application\Factory\DefaultNotificationFactory;
+use Sulu\Notifier\Application\Factory\DefaultNotificationDataFactory;
 use Sulu\Notifier\Application\Factory\EventNotificationFactoryInterface;
+use Sulu\Notifier\Application\Factory\NotificationDataFactoryInterface;
 use Sulu\Notifier\Application\Notifier\EventNotifier;
+use Sulu\Notifier\Application\Renderer\NotificationRendererInterface;
+use Sulu\Notifier\Application\Renderer\PlaintextNotificationRenderer;
 use Sulu\Notifier\Application\Subscriber\EventNotificationSubscriber;
-use Sulu\Notifier\Infrastructure\Sulu\Activity\DomainEventNotificationFactory;
+use Sulu\Notifier\Infrastructure\Sulu\Activity\DomainEventNotificationDataFactory;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -90,27 +93,36 @@ final class SuluNotifierBundle extends AbstractBundle
 
         $builder->registerForAutoconfiguration(EventNotificationFactoryInterface::class)
             ->addTag('sulu_notifier.notification_factory');
+        $builder->registerForAutoconfiguration(NotificationDataFactoryInterface::class)
+            ->addTag('sulu_notifier.notification_data_factory');
+        $builder->registerForAutoconfiguration(NotificationRendererInterface::class)
+            ->addTag('sulu_notifier.notification_renderer');
 
         $services = $container->services();
 
         if (\class_exists(DomainEvent::class)) {
-            $services->set('sulu_notifier.factory.domain_event', DomainEventNotificationFactory::class)
+            $services->set('sulu_notifier.data_factory.domain_event', DomainEventNotificationDataFactory::class)
                 ->args([
                     service('translator'),
                     param('kernel.default_locale'),
                     service('sulu_admin.resource_view_url_generator')->nullOnInvalid(),
                     service('logger'),
                 ])
-                ->tag('sulu_notifier.notification_factory', ['priority' => -100]);
+                ->tag('sulu_notifier.notification_data_factory', ['priority' => -100]);
         }
 
-        $services->set('sulu_notifier.factory.default', DefaultNotificationFactory::class)
+        $services->set('sulu_notifier.data_factory.default', DefaultNotificationDataFactory::class)
             ->args([service('translator'), param('kernel.default_locale')])
-            ->tag('sulu_notifier.notification_factory', ['priority' => -1000]);
+            ->tag('sulu_notifier.notification_data_factory', ['priority' => -1000]);
+
+        $services->set('sulu_notifier.renderer.plaintext', PlaintextNotificationRenderer::class)
+            ->tag('sulu_notifier.notification_renderer', ['priority' => -1000]);
 
         $services->set('sulu_notifier.event_notifier', EventNotifier::class)
             ->args([
                 tagged_iterator('sulu_notifier.notification_factory'),
+                tagged_iterator('sulu_notifier.notification_data_factory'),
+                tagged_iterator('sulu_notifier.notification_renderer'),
                 service('notifier'),
                 param('sulu_notifier.event_channel_map'),
                 service('logger'),

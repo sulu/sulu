@@ -20,16 +20,16 @@ use Sulu\Bundle\AdminBundle\Admin\View\ResourceViewUrlGeneratorInterface;
 use Sulu\Bundle\AdminBundle\Exception\ResourceViewNotFoundException;
 use Sulu\Bundle\AdminBundle\Exception\ViewNotFoundException;
 use Sulu\Bundle\AdminBundle\Exception\ViewParameterNotFoundException;
-use Sulu\Notifier\Application\Factory\EventNotificationFactoryInterface;
-use Symfony\Component\Notifier\Notification\Notification;
+use Sulu\Notifier\Application\Factory\NotificationDataFactoryInterface;
+use Sulu\Notifier\Application\Notification\NotificationData;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @internal no backwards compatibility promise is given for this class, create your own service
- *           implementing EventNotificationFactoryInterface instead
+ *           implementing NotificationDataFactoryInterface instead
  */
-final class DomainEventNotificationFactory implements EventNotificationFactoryInterface
+final class DomainEventNotificationDataFactory implements NotificationDataFactoryInterface
 {
     private readonly LoggerInterface $logger;
 
@@ -47,10 +47,7 @@ final class DomainEventNotificationFactory implements EventNotificationFactoryIn
         return $event instanceof DomainEvent;
     }
 
-    /**
-     * @param list<string> $channels
-     */
-    public function create(object $event, array $channels): Notification
+    public function create(object $event): NotificationData
     {
         if (!$event instanceof DomainEvent) {
             throw new \InvalidArgumentException(\sprintf(
@@ -60,8 +57,6 @@ final class DomainEventNotificationFactory implements EventNotificationFactoryIn
             ));
         }
 
-        $link = $this->resolveLink($event);
-
         $subjectKey = \sprintf('sulu_notifier.subject.%s.%s', $event->getResourceKey(), $event->getEventType());
         $contentKey = \sprintf('sulu_activity.description.%s.%s', $event->getResourceKey(), $event->getEventType());
 
@@ -69,19 +64,33 @@ final class DomainEventNotificationFactory implements EventNotificationFactoryIn
             ?? $this->translator->trans('sulu_activity.someone', [], 'admin', $this->locale);
 
         $parameters = [
-            '{userFullName}' => $this->escapeForChat($user),
-            '{resourceTitle}' => $this->escapeForChat($event->getResourceTitle() ?? ''),
+            '{userFullName}' => $user,
+            '{resourceTitle}' => $event->getResourceTitle() ?? '',
             '{resourceLocale}' => $event->getResourceLocale() ?? '',
         ];
 
         foreach ($event->getEventContext() as $key => $value) {
-            $parameters['{context_' . $key . '}'] = $this->escapeForChat($this->stringifyContextValue($value));
+            $parameters['{context_' . $key . '}'] = $this->stringifyContextValue($value);
         }
+
+        $link = $this->resolveLink($event);
 
         $subject = $this->translator->trans($subjectKey, $parameters, 'admin', $this->locale);
         $content = $this->translator->trans($contentKey, $parameters, 'admin', $this->locale);
 
-        return (new Notification($subject, $channels))->content($this->appendLink($content, $link));
+        return new NotificationData(
+            $event,
+            $subject,
+            $content,
+            $event->getEventType(),
+            $event->getResourceKey(),
+            $event->getResourceId(),
+            $event->getResourceTitle(),
+            $event->getResourceLocale(),
+            $event->getUser()?->getFullName(),
+            $link,
+            $event->getEventContext(),
+        );
     }
 
     private function resolveLink(DomainEvent $event): ?string
@@ -128,27 +137,6 @@ final class DomainEventNotificationFactory implements EventNotificationFactoryIn
 
             return null;
         }
-    }
-
-    private function appendLink(string $content, ?string $link): string
-    {
-        if (null === $link) {
-            return $content;
-        }
-
-        return $content . "\n\n" . $link;
-    }
-
-    /**
-     * Escapes characters with special meaning in chat markup (e.g. Slack mrkdwn),
-     * so user-controlled content (resource titles, user names, event context)
-     * cannot inject links, mentions or channel pings.
-     *
-     * @see https://api.slack.com/reference/surfaces/formatting#escaping
-     */
-    private function escapeForChat(string $value): string
-    {
-        return \str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $value);
     }
 
     private function stringifyContextValue(mixed $value): string

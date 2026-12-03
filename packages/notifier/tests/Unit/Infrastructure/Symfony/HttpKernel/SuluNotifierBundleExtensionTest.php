@@ -15,11 +15,14 @@ namespace Sulu\Notifier\Tests\Unit\Infrastructure\Symfony\HttpKernel;
 
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
-use Sulu\Notifier\Application\Factory\DefaultNotificationFactory;
+use Sulu\Notifier\Application\Factory\DefaultNotificationDataFactory;
 use Sulu\Notifier\Application\Factory\EventNotificationFactoryInterface;
+use Sulu\Notifier\Application\Factory\NotificationDataFactoryInterface;
 use Sulu\Notifier\Application\Notifier\EventNotifier;
+use Sulu\Notifier\Application\Renderer\NotificationRendererInterface;
+use Sulu\Notifier\Application\Renderer\PlaintextNotificationRenderer;
 use Sulu\Notifier\Application\Subscriber\EventNotificationSubscriber;
-use Sulu\Notifier\Infrastructure\Sulu\Activity\DomainEventNotificationFactory;
+use Sulu\Notifier\Infrastructure\Sulu\Activity\DomainEventNotificationDataFactory;
 use Sulu\Notifier\Infrastructure\Symfony\HttpKernel\SuluNotifierBundle;
 use Sulu\Notifier\Tests\Application\Domain\Event\TestNonDomainEvent;
 use Symfony\Component\Config\FileLocator;
@@ -57,23 +60,28 @@ class SuluNotifierBundleExtensionTest extends TestCase
         self::assertSame(EventNotificationSubscriber::class, $container->getDefinition('sulu_notifier.event_subscriber')->getClass());
         self::assertNotEmpty($container->getDefinition('sulu_notifier.event_subscriber')->getTag('kernel.event_subscriber'));
 
-        self::assertTrue($container->hasDefinition('sulu_notifier.factory.domain_event'));
-        self::assertSame(DomainEventNotificationFactory::class, $container->getDefinition('sulu_notifier.factory.domain_event')->getClass());
+        self::assertTrue($container->hasDefinition('sulu_notifier.data_factory.domain_event'));
+        self::assertSame(DomainEventNotificationDataFactory::class, $container->getDefinition('sulu_notifier.data_factory.domain_event')->getClass());
 
-        self::assertTrue($container->hasDefinition('sulu_notifier.factory.default'));
-        self::assertSame(DefaultNotificationFactory::class, $container->getDefinition('sulu_notifier.factory.default')->getClass());
+        self::assertTrue($container->hasDefinition('sulu_notifier.data_factory.default'));
+        self::assertSame(DefaultNotificationDataFactory::class, $container->getDefinition('sulu_notifier.data_factory.default')->getClass());
 
-        // Built-in factories carry the priority attribute
-        $domainTag = $container->getDefinition('sulu_notifier.factory.domain_event')->getTag('sulu_notifier.notification_factory');
+        self::assertTrue($container->hasDefinition('sulu_notifier.renderer.plaintext'));
+        self::assertSame(PlaintextNotificationRenderer::class, $container->getDefinition('sulu_notifier.renderer.plaintext')->getClass());
+
+        $domainTag = $container->getDefinition('sulu_notifier.data_factory.domain_event')->getTag('sulu_notifier.notification_data_factory');
         self::assertSame([['priority' => -100]], $domainTag);
 
-        $defaultTag = $container->getDefinition('sulu_notifier.factory.default')->getTag('sulu_notifier.notification_factory');
+        $defaultTag = $container->getDefinition('sulu_notifier.data_factory.default')->getTag('sulu_notifier.notification_data_factory');
         self::assertSame([['priority' => -1000]], $defaultTag);
 
-        // Auto-configuration is registered for the interface
+        $rendererTag = $container->getDefinition('sulu_notifier.renderer.plaintext')->getTag('sulu_notifier.notification_renderer');
+        self::assertSame([['priority' => -1000]], $rendererTag);
+
         $autoconfigured = $container->getAutoconfiguredInstanceof();
-        self::assertArrayHasKey(EventNotificationFactoryInterface::class, $autoconfigured);
         self::assertNotEmpty($autoconfigured[EventNotificationFactoryInterface::class]->getTag('sulu_notifier.notification_factory'));
+        self::assertNotEmpty($autoconfigured[NotificationDataFactoryInterface::class]->getTag('sulu_notifier.notification_data_factory'));
+        self::assertNotEmpty($autoconfigured[NotificationRendererInterface::class]->getTag('sulu_notifier.notification_renderer'));
     }
 
     public function testLoadExtensionTagsListenerForNonDomainEventClass(): void

@@ -13,14 +13,14 @@ declare(strict_types=1);
 
 namespace Sulu\Notifier\Application\Factory;
 
-use Symfony\Component\Notifier\Notification\Notification;
+use Sulu\Notifier\Application\Notification\NotificationData;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @internal no backwards compatibility promise is given for this class, create your own service
- *           implementing EventNotificationFactoryInterface instead
+ *           implementing NotificationDataFactoryInterface instead
  */
-final class DefaultNotificationFactory implements EventNotificationFactoryInterface
+final class DefaultNotificationDataFactory implements NotificationDataFactoryInterface
 {
     public function __construct(
         private readonly TranslatorInterface $translator,
@@ -33,10 +33,7 @@ final class DefaultNotificationFactory implements EventNotificationFactoryInterf
         return true;
     }
 
-    /**
-     * @param list<string> $channels
-     */
-    public function create(object $event, array $channels): Notification
+    public function create(object $event): NotificationData
     {
         $shortClass = (new \ReflectionClass($event))->getShortName();
 
@@ -54,6 +51,6 @@ final class DefaultNotificationFactory implements EventNotificationFactoryInterf
             $this->locale,
         );
 
-        return (new Notification($subject, $channels))->content($content);
+        return new NotificationData($event, $subject, $content);
     }
 }

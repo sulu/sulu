@@ -25,6 +25,9 @@ services:
             $transport: '@Sulu\Notifier\Tests\Application\Notifier\RecordingTransport'
         tags: ['chatter.transport_factory']
 
+    Sulu\Notifier\Tests\Application\Notifier\CustomResourceRenderer:
+        tags: ['sulu_notifier.notification_renderer']
+
     Sulu\Bundle\ActivityBundle\Application\Dispatcher\DomainEventDispatcher:
         arguments:
             $eventDispatcher: '@event_dispatcher'
