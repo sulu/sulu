@@ -2,6 +2,22 @@
 
 For every update follow the [Upgrade Documentation](https://docs.sulu.io/2.x/upgrades/upgrade-2.x.html) steps.
 
+## 2.6.29
+
+### `__parent` in the visibleCondition of a section is relative to the block
+
+The `visibleCondition` of a `<section>` inside a block resolved `__parent` to the root of the form instead of the
+block. It now behaves like the condition of a property. Sections in a block that used `__parent` to access a value of
+the form need to access it without `__parent`:
+
+```xml
+<!-- before -->
+<section name="example" visibleCondition="__parent.show">
+
+<!-- after -->
+<section name="example" visibleCondition="show">
+```
+
 ## 2.6.28
 
 ### New media storage for league/flysystem 3.x

@@ -41,11 +41,18 @@ class Renderer extends React.Component<Props> {
     };
 
     renderSection(schemaField: SchemaEntry, schemaKey: string, schemaPath: string) {
-        const {data, formInspector} = this.props;
+        const {data, dataPath, formInspector} = this.props;
         const {items} = schemaField;
 
         return (
-            <Section data={data} formInspector={formInspector} key={schemaKey} name={schemaKey} schema={schemaField}>
+            <Section
+                data={data}
+                dataPath={dataPath + '/' + schemaKey}
+                formInspector={formInspector}
+                key={schemaKey}
+                name={schemaKey}
+                schema={schemaField}
+            >
                 {!!items &&
                     Object.keys(items).map((key) => this.renderItem(items[key], key, schemaPath + '/items/' + key))
                 }
