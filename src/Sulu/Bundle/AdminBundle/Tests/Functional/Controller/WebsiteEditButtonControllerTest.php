@@ -26,7 +26,13 @@ class WebsiteEditButtonControllerTest extends SuluTestCase
         $this->assertHttpStatusCode(200, $response);
         $this->assertSame('text/javascript; charset=UTF-8', $response->headers->get('Content-Type'));
         $this->assertSame('max-age=300, private', $response->headers->get('Cache-Control'));
-        $this->assertStringContainsString('var LABEL = "Open in admin";', (string) $response->getContent());
+
+        $script = (string) $response->getContent();
+        $this->assertStringContainsString('<span part="label">Open\u0020in\u0020admin</span>', $script);
+        $this->assertStringContainsString(
+            'var ENDPOINT = "http:\/\/localhost\/admin\/resource-view-url-redirect";',
+            $script,
+        );
     }
 
     public function testRejectsAnonymousRequest(): void

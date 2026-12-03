@@ -2,9 +2,11 @@
     Projects extend "@!SuluAdmin/WebsiteEditButton/website_edit_button.js.twig" to override:
 
     Variables: "label", "close_label", "icon" (a single-colour svg)
-    Blocks: "styles", "button" with "button_icon" and "button_label", "actions" (empty, for more buttons), "close"
+    HTML blocks: "button" with "button_icon" and "button_label", "actions" (empty, for more buttons), "close"
+    CSS block: "styles"
+    JS block: "script" (empty), with "host", "wrapper", "button" and "close" available
 
-    JS variables available in the blocks, except "styles": "host", "wrapper", "button", "LABEL", "CLOSE_LABEL"
+    The HTML and CSS blocks are inside a JS template literal. Print variables in HTML with "|e('html')|e('js')".
 #}
 {% set label = label|default('sulu_admin.open_in_admin'|trans({}, 'admin')) %}
 {% set close_label = close_label|default('sulu_admin.close'|trans({}, 'admin')) %}
@@ -13,50 +15,20 @@
 {% endset %}
 {% set icon = icon|default(default_icon) %}
 /**
- * Website edit button. Shows a link to the admin while the admin login cookie is set; the cookie value is the url of
- * the admin endpoint that resolves the current page.
+ * Website edit button. Shows a link to the admin endpoint that resolves the current page.
  * The UI lives in a closed Shadow DOM so the website styles cannot reach it.
  */
 (function () {
     'use strict';
 
-    var COOKIE_NAME = 'sulu_admin_logged_in';
     var HOST_CLASS = 'sulu-website-edit-button';
 
-    var LABEL = {{ label|json_encode|raw }};
-    var CLOSE_LABEL = {{ close_label|json_encode|raw }};
+    // Absolute, because the website can run on another host than the admin.
+    var ENDPOINT = {{ url('sulu_admin.resource_view_url_redirect')|json_encode|raw }};
     var ICON_URL = 'url("data:image/svg+xml,' + encodeURIComponent({{ icon|trim|json_encode|raw }}) + '")';
 
     if (window.parent !== window || document.querySelector('.' + HOST_CLASS)) {
         return;
-    }
-
-    var endpoint = getEndpoint();
-    if (!endpoint) {
-        return;
-    }
-
-    function getEndpoint() {
-        var value = null;
-        document.cookie.split(';').forEach(function (cookie) {
-            var separator = cookie.indexOf('=');
-            if (cookie.slice(0, separator).trim() === COOKIE_NAME) {
-                value = cookie.slice(separator + 1).trim();
-            }
-        });
-
-        if (!value) {
-            return null;
-        }
-
-        try {
-            var url = new URL(decodeURIComponent(value), window.location.href);
-        } catch (error) {
-            return null;
-        }
-
-        // Any subdomain can write the cookie, so it must never become a "javascript:" link.
-        return url.protocol === 'https:' || url.protocol === 'http:' ? url : null;
     }
 
     // The Symfony web debug toolbar loads asynchronously and sits bottom right; ":has()" follows it.
@@ -128,7 +100,7 @@
 
                 .button:hover,
                 .close:hover {
-                    background: var(--sulu-website-edit-button-hover-background, #52b6ca);
+                    background: var(--sulu-website-edit-button-hover-background, #29354f);
                 }
 
                 .button:focus-visible,
@@ -149,64 +121,55 @@
         `;
         root.appendChild(style);
 
-        var wrapper = document.createElement('div');
-        wrapper.className = 'wrapper';
-        wrapper.setAttribute('part', 'wrapper');
+        var template = document.createElement('template');
+        template.innerHTML = `
+            <div class="wrapper" part="wrapper">
+                {% block button %}
+                    <a class="button" part="button" target="_blank" rel="noopener" title="{{ label|e('html')|e('js') }}">
+                        {% block button_icon %}
+                            <span class="icon" part="icon" aria-hidden="true"></span>
+                        {% endblock %}
+                        {% block button_label %}
+                            <span part="label">{{ label|e('html')|e('js') }}</span>
+                        {% endblock %}
+                    </a>
+                {% endblock %}
+                {% block actions %}{% endblock %}
+                {% block close %}
+                    <button class="close" part="close" type="button" title="{{ close_label|e('html')|e('js') }}" aria-label="{{ close_label|e('html')|e('js') }}">×</button>
+                {% endblock %}
+            </div>
+        `;
 
-        var button = document.createElement('a');
-        button.className = 'button';
-        button.setAttribute('part', 'button');
-        button.setAttribute('target', '_blank');
-        button.setAttribute('rel', 'noopener');
-        button.setAttribute('title', LABEL);
+        var wrapper = template.content.querySelector('.wrapper');
+        var button = template.content.querySelector('.button');
+        var close = template.content.querySelector('.close');
+
         // Refreshed on interaction, so client side navigation of a headless frontend edits the page now shown.
         function updateHref() {
-            var url = new URL(endpoint.href);
+            var url = new URL(ENDPOINT);
             url.searchParams.set('url', window.location.href);
-            button.setAttribute('href', url.href);
+            button.href = url.href;
         }
-        ['pointerenter', 'focus', 'click'].forEach(function (eventName) {
-            button.addEventListener(eventName, updateHref);
-        });
-        updateHref();
 
-        {% block button %}
-            {% block button_icon %}
-                var icon = document.createElement('span');
-                icon.className = 'icon';
-                icon.setAttribute('part', 'icon');
-                icon.setAttribute('aria-hidden', 'true');
-                button.appendChild(icon);
-            {% endblock %}
+        // An overridden block can leave out either element.
+        if (button) {
+            ['pointerenter', 'focus', 'click'].forEach(function (eventName) {
+                button.addEventListener(eventName, updateHref);
+            });
+            updateHref();
+        }
 
-            {% block button_label %}
-                var text = document.createElement('span');
-                text.setAttribute('part', 'label');
-                text.textContent = LABEL;
-                button.appendChild(text);
-            {% endblock %}
-        {% endblock %}
-
-        wrapper.appendChild(button);
-
-        {% block actions %}{% endblock %}
-
-        {% block close %}
+        if (close) {
             // Hides the button until the next page load.
-            var close = document.createElement('button');
-            close.className = 'close';
-            close.setAttribute('part', 'close');
-            close.setAttribute('type', 'button');
-            close.setAttribute('title', CLOSE_LABEL);
-            close.setAttribute('aria-label', CLOSE_LABEL);
-            close.textContent = '×';
             close.addEventListener('click', function () {
                 host.remove();
             });
-            wrapper.appendChild(close);
-        {% endblock %}
+        }
 
-        root.appendChild(wrapper);
+        {% block script %}{% endblock %}
+
+        root.appendChild(template.content);
     }
 
     if (document.body) {

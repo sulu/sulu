@@ -65,7 +65,7 @@ class AdminResourceViewUrlRedirectControllerTest extends SuluTestCase
         $cookie = $this->findCookie($client->getResponse());
         $this->assertNotNull($cookie, 'The login response must set the website edit cookie.');
         $this->assertSame('/', $cookie->getPath());
-        $this->assertSame('http://localhost/admin/resource-view-url-redirect', $cookie->getValue());
+        $this->assertSame('1', $cookie->getValue());
         $this->assertFalse($cookie->isCleared());
 
         $client->request('GET', '/admin/logout');

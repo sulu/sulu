@@ -21,7 +21,6 @@ use Sulu\Bundle\AdminBundle\EventListener\WebsiteEditCookieSubscriber;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -39,13 +38,13 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginSetsCookie(): void
     {
         $response = new Response();
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator());
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent($this->createAuthenticatedToken(), $response));
 
         $cookie = $this->findCookie($response);
         $this->assertNotNull($cookie);
-        $this->assertSame('https://sulu.io/admin/resource-view-url-redirect', $cookie->getValue());
+        $this->assertSame('1', $cookie->getValue());
         $this->assertSame('/', $cookie->getPath());
         $this->assertSame(0, $cookie->getExpiresTime());
         $this->assertFalse($cookie->isHttpOnly());
@@ -56,7 +55,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginUsesSessionCookieLifetime(): void
     {
         $response = new Response();
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator(), ['cookie_lifetime' => 3600]);
+        $subscriber = new WebsiteEditCookieSubscriber(['cookie_lifetime' => 3600]);
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent($this->createAuthenticatedToken(), $response));
 
@@ -72,7 +71,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
 
         try {
             $response = new Response();
-            $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator());
+            $subscriber = new WebsiteEditCookieSubscriber();
 
             $subscriber->onLoginSuccess($this->createLoginSuccessEvent($this->createAuthenticatedToken(), $response));
         } finally {
@@ -87,7 +86,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginOverHttpsSetsSecureCookie(): void
     {
         $response = new Response();
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator());
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent(
             $this->createAuthenticatedToken(),
@@ -113,7 +112,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginUsesSessionCookieDomain(): void
     {
         $response = new Response();
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator(), ['cookie_domain' => '.sulu.io']);
+        $subscriber = new WebsiteEditCookieSubscriber(['cookie_domain' => '.sulu.io']);
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent($this->createAuthenticatedToken(), $response));
 
@@ -136,7 +135,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginFollowsSessionCookieSecure(bool|string|null $cookieSecure, string $uri, bool $expected): void
     {
         $response = new Response();
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator(), ['cookie_secure' => $cookieSecure]);
+        $subscriber = new WebsiteEditCookieSubscriber(['cookie_secure' => $cookieSecure]);
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent(
             $this->createAuthenticatedToken(),
@@ -150,7 +149,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginWithPendingTwoFactorSetsNoCookie(): void
     {
         $response = new Response();
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator());
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent(
             $this->prophesize(TwoFactorTokenInterface::class)->reveal(),
@@ -163,7 +162,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginWithoutResponseSetsNoCookie(): void
     {
         $event = $this->createLoginSuccessEvent($this->createAuthenticatedToken(), null);
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator());
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLoginSuccess($event);
 
@@ -175,7 +174,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
         $response = new Response();
         $event = new LogoutEvent(Request::create('/admin/logout'), new NullToken());
         $event->setResponse($response);
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator());
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLogout($event);
 
@@ -190,7 +189,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
         $response = new Response();
         $event = new LogoutEvent(Request::create('https://sulu.io/admin/logout'), new NullToken());
         $event->setResponse($response);
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator(), ['cookie_domain' => '.sulu.io', 'cookie_secure' => 'auto']);
+        $subscriber = new WebsiteEditCookieSubscriber(['cookie_domain' => '.sulu.io', 'cookie_secure' => 'auto']);
 
         $subscriber->onLogout($event);
 
@@ -204,20 +203,11 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLogoutWithoutResponse(): void
     {
         $event = new LogoutEvent(Request::create('/admin/logout'), new NullToken());
-        $subscriber = new WebsiteEditCookieSubscriber($this->createUrlGenerator());
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLogout($event);
 
         $this->assertNull($event->getResponse());
-    }
-
-    private function createUrlGenerator(): UrlGeneratorInterface
-    {
-        $urlGenerator = $this->prophesize(UrlGeneratorInterface::class);
-        $urlGenerator->generate('sulu_admin.resource_view_url_redirect', [], UrlGeneratorInterface::ABSOLUTE_URL)
-            ->willReturn('https://sulu.io/admin/resource-view-url-redirect');
-
-        return $urlGenerator->reveal();
     }
 
     private function createAuthenticatedToken(): TokenInterface

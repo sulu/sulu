@@ -511,10 +511,7 @@ return static function(ContainerConfigurator $container) {
         ->tag('sulu.context', ['context' => 'admin']);
 
     $services->set('sulu_admin.website_edit_cookie_subscriber', WebsiteEditCookieSubscriber::class)
-        ->args([
-            new Reference('router'),
-            '%session.storage.options%',
-        ])
+        ->args(['%session.storage.options%'])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
 };
