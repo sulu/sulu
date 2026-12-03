@@ -53,6 +53,8 @@
                         <url>example.lo/{localization}</url>
                         <url language="en">example-english.lo</url>
                         <url language="en">example-english.lo/valid-prefix</url>
+                        <url redirect="example.lo/en">www.example.lo</url>
+                        <url>{language}.example-subdomain.lo</url>
                     </urls>
                 </environment>
             </environments>

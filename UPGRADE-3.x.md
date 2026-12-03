@@ -74,6 +74,14 @@ providers take the `sulu_content.deduplication_store` as their last argument. Pr
 or define their own service for it need to pass it, otherwise `exclude_duplicates` has no effect for them. Leaving it
 out triggers a deprecation.
 
+### Sitemaps only contain URLs of the requested host
+
+The page and article sitemaps of `example.com` also listed the URLs of portals on its subdomains, like
+`blog.example.com`. They now only contain portals whose host is exactly the requested one. If you submitted only the
+sitemap of the main domain to search engines, submit the `sitemap.xml` of each subdomain as well.
+
+A host that only redirects to another host, like `example.com` to `www.example.com`, now redirects its sitemaps too.
+
 ## 3.0.10
 
 ### The target group select of the preview follows the audience targeting permission

@@ -11,6 +11,7 @@
 
 namespace Sulu\Bundle\WebsiteBundle\Tests\Functional\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Bundle\HttpCacheBundle\Cache\SuluHttpCache;
 use Sulu\Bundle\SecurityBundle\Entity\Permission;
 use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
@@ -147,6 +148,54 @@ class SitemapControllerTest extends WebsiteTestCase
 
         $this->client->request('GET', 'http://sulu.lo/sitemaps/pages.xml');
         $this->assertHttpStatusCode(301, $this->client->getResponse());
+    }
+
+    #[DataProvider('provideHostRedirects')]
+    public function testRedirectToOtherHost(string $url, string $expectedLocation): void
+    {
+        self::setPrivateProperty($this->sitemapProviderPool, 'providers', [
+            'pages' => $this->createSitemapProvider('pages', 1, 1),
+        ]);
+
+        $this->client->request('GET', $url);
+        $response = $this->client->getResponse();
+
+        $this->assertHttpStatusCode(301, $response);
+        $this->assertSame($expectedLocation, $response->headers->get('Location'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideHostRedirects(): iterable
+    {
+        yield 'index of redirect url' => [
+            'http://www.example.lo/sitemap.xml',
+            'http://example.lo/sitemap.xml',
+        ];
+        yield 'sitemap of redirect url' => [
+            'http://www.example.lo/sitemaps/pages-1.xml',
+            'http://example.lo/sitemaps/pages-1.xml',
+        ];
+        yield 'scheme and port are kept' => [
+            'https://www.example.lo:8443/sitemap.xml',
+            'https://example.lo:8443/sitemap.xml',
+        ];
+        yield 'language subdomain' => [
+            'http://example-subdomain.lo/sitemap.xml',
+            'http://en.example-subdomain.lo/sitemap.xml',
+        ];
+    }
+
+    public function testNoRedirectOnSameHost(): void
+    {
+        self::setPrivateProperty($this->sitemapProviderPool, 'providers', [
+            'pages' => $this->createSitemapProvider('pages', 1, 1),
+        ]);
+
+        $this->client->request('GET', 'http://example.lo/sitemap.xml');
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
     }
 
     public function testPaginated(): void

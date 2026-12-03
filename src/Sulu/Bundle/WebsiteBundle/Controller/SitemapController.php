@@ -15,6 +15,10 @@ use Sulu\Bundle\HttpCacheBundle\Cache\SuluHttpCache;
 use Sulu\Bundle\WebsiteBundle\Sitemap\SitemapProviderPoolInterface;
 use Sulu\Bundle\WebsiteBundle\Sitemap\XmlSitemapDumperInterface;
 use Sulu\Bundle\WebsiteBundle\Sitemap\XmlSitemapRendererInterface;
+use Sulu\Component\Localization\Localization;
+use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
+use Sulu\Component\Webspace\PortalInformation;
+use Sulu\Component\Webspace\Url\ReplacerInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -47,6 +51,11 @@ class SitemapController
      */
     public function indexAction(Request $request)
     {
+        $redirectResponse = $this->getHostRedirectResponse($request);
+        if ($redirectResponse) {
+            return $redirectResponse;
+        }
+
         $response = $this->getDumpedIndexResponse($request);
 
         if (!$response) {
@@ -78,6 +87,39 @@ class SitemapController
         $response->headers->set('Content-Type', 'application/xml');
 
         return $this->setCacheLifetime($response);
+    }
+
+    /**
+     * Redirects to the same sitemap on the target host if the portal redirects to another host.
+     */
+    private function getHostRedirectResponse(Request $request): ?RedirectResponse
+    {
+        $attributes = $request->attributes->get('_sulu');
+        if (!$attributes instanceof RequestAttributes) {
+            return null;
+        }
+
+        $portalInformation = $attributes->getAttribute('portalInformation');
+        if (!$portalInformation instanceof PortalInformation || !$portalInformation->getRedirect()) {
+            return null;
+        }
+
+        $localization = $portalInformation->getPortal()->getDefaultLocalization();
+        $redirect = \strtr($portalInformation->getRedirect(), [
+            ReplacerInterface::REPLACER_LANGUAGE => $localization->getLanguage(),
+            ReplacerInterface::REPLACER_COUNTRY => (string) $localization->getCountry(),
+            ReplacerInterface::REPLACER_LOCALIZATION => $localization->getLocale(Localization::DASH),
+        ]);
+
+        $redirectUrl = \preg_match('{^https?://}', $redirect) ? $redirect : 'http://' . $redirect;
+        $host = \parse_url($redirectUrl, \PHP_URL_HOST);
+        if (!$host || $host === $request->getHost()) {
+            return null;
+        }
+
+        $port = \substr($request->getHttpHost(), \strlen($request->getHost()));
+
+        return new RedirectResponse($request->getScheme() . '://' . $host . $port . $request->getRequestUri(), 301);
     }
 
     /**
@@ -131,6 +173,11 @@ class SitemapController
      */
     public function sitemapPaginatedAction(Request $request, $alias, $page)
     {
+        $redirectResponse = $this->getHostRedirectResponse($request);
+        if ($redirectResponse) {
+            return $redirectResponse;
+        }
+
         $response = $this->getDumpedSitemapResponse($request, $alias, $page);
 
         if (!$response) {

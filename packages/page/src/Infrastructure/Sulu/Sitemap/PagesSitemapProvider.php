@@ -75,14 +75,16 @@ class PagesSitemapProvider extends AbstractSitemapProvider
      */
     public function build($page, $scheme, $host): array
     {
-        $portalInformations = $this->webspaceManager->findPortalInformationsByHostIncludingSubdomains(
-            $host,
-            $this->environment
-        );
+        $portalInformations = $this->webspaceManager->getPortalInformations($this->environment);
 
         $result = [];
 
         foreach ($portalInformations as $portalInformation) {
+            // a sitemap may only contain urls of its own host
+            if ($portalInformation->getHost() !== $host) {
+                continue;
+            }
+
             /** @var Localization|null $localization */
             $localization = $portalInformation->getLocalization();
 

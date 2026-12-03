@@ -55,6 +55,7 @@
                 <environment type="test">
                     <urls>
                         <url>blog.io/{localization}</url>
+                        <url>blog.sulu.io/{localization}</url>
                     </urls>
                 </environment>
                 <environment type="dev">
