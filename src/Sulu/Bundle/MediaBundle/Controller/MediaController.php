@@ -13,7 +13,7 @@ namespace Sulu\Bundle\MediaBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use FOS\RestBundle\View\ViewHandlerInterface;
-use Sulu\Bundle\AdminBundle\Admin\View\ResourceViewUrlGeneratorInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ResourceViewParameterProviderInterface;
 use Sulu\Bundle\MediaBundle\Admin\MediaAdmin;
 use Sulu\Bundle\MediaBundle\Entity\Collection;
 use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
@@ -49,10 +49,9 @@ class MediaController extends AbstractMediaController implements
     SecuredControllerInterface,
     SecuredObjectControllerInterface
 {
-    private const MAX_REFERENCING_RESOURCES = 5;
-
     /**
      * @param class-string $mediaClass
+     * @param iterable<ResourceViewParameterProviderInterface> $viewParameterProviders sorted by tag priority desc
      */
     public function __construct(
         ViewHandlerInterface $viewHandler,
@@ -67,7 +66,7 @@ class MediaController extends AbstractMediaController implements
         private MediaListRepresentationFactory $mediaListRepresentationFactory,
         private ?ReferenceRepositoryInterface $referenceRepository = null,
         private ?RequestStack $requestStack = null,
-        private ?ResourceViewUrlGeneratorInterface $resourceViewUrlGenerator = null,
+        private iterable $viewParameterProviders = [],
     ) {
         parent::__construct($viewHandler, $tokenStorage);
 
@@ -84,14 +83,6 @@ class MediaController extends AbstractMediaController implements
                 'sulu/sulu',
                 '2.6.28',
                 'Instantiating MediaController without the $requestStack argument is deprecated, deleting a referenced media is not checked without it.'
-            );
-        }
-
-        if (null === $this->resourceViewUrlGenerator) {
-            @trigger_deprecation(
-                'sulu/sulu',
-                '3.1',
-                'Instantiating MediaController without the $resourceViewUrlGenerator argument is deprecated, the resources referencing a media are listed without a link without it.'
             );
         }
     }
@@ -231,12 +222,9 @@ class MediaController extends AbstractMediaController implements
         $request = $this->requestStack?->getCurrentRequest();
 
         if (null !== $request && !$request->query->getBoolean('force', false)) {
-            ['resources' => $referencingResources, 'count' => $referencingResourcesCount] = $this->getReferencingResources(
-                $id,
-                $this->getRequestLocale($request),
-            );
+            $referencingResources = $this->getReferencingResources($id, $this->getRequestLocale($request));
 
-            if ($referencingResourcesCount > 0) {
+            if (\count($referencingResources) > 0) {
                 throw new ReferencingResourcesFoundException(
                     [
                         'id' => (int) $id,
@@ -244,7 +232,7 @@ class MediaController extends AbstractMediaController implements
                         'title' => $this->getMediaTitle($id, $request),
                     ],
                     $referencingResources,
-                    $referencingResourcesCount,
+                    \count($referencingResources)
                 );
             }
         }
@@ -288,110 +276,71 @@ class MediaController extends AbstractMediaController implements
     }
 
     /**
-     * Returns the first referencing resources, which are linked, and the number of all of them.
-     *
      * @param int|string $id
      *
-     * @return array{
-     *     resources: array<array{id: int|string, resourceKey: string, title: string|null, url: string|null}>,
-     *     count: int,
-     * }
+     * @return array<array{id: int|string, resourceKey: string, title: string|null, resourceViewAttributes: array<string, int|string>}>
      */
     private function getReferencingResources($id, ?string $locale): array
     {
         if (null === $this->referenceRepository) {
-            return ['resources' => [], 'count' => 0];
+            return [];
         }
 
+        $referencingResources = [];
         $references = $this->referenceRepository->findFlatBy(
             [
                 'resourceKey' => MediaInterface::RESOURCE_KEY,
                 'resourceId' => (string) $id,
             ],
-            [],
+            ['referenceTitle' => 'asc', 'referenceLocale' => 'asc'],
             ['referenceResourceKey', 'referenceResourceId', 'referenceTitle', 'referenceLocale', 'referenceRouterAttributes'],
             true
         );
 
-        // one reference per locale and property
-        $referencesByResource = [];
         foreach ($references as $reference) {
             if (!isset($reference['referenceResourceId'], $reference['referenceResourceKey'], $reference['referenceTitle'])) {
                 continue;
             }
 
-            $referencesByResource[$reference['referenceResourceKey'] . '::' . $reference['referenceResourceId']][] = $reference;
-        }
-
-        $selectedReferences = [];
-        foreach ($referencesByResource as $resourceReferences) {
-            $reference = $resourceReferences[0];
-
-            // link to the locale the user is working in, else to the first locale: the database order is not stable
-            foreach ($resourceReferences as $resourceReference) {
-                $referenceLocale = $resourceReference['referenceLocale'] ?? '';
-
-                if (null !== $locale && $referenceLocale === $locale) {
-                    $reference = $resourceReference;
-
-                    break;
-                }
-
-                if (\strcmp($referenceLocale, $reference['referenceLocale'] ?? '') < 0) {
-                    $reference = $resourceReference;
-                }
+            // one reference per resource, the one in the current locale is preferred
+            $key = $reference['referenceResourceKey'] . '::' . $reference['referenceResourceId'];
+            if (isset($referencingResources[$key]) && $locale !== ($reference['referenceLocale'] ?? null)) {
+                continue;
             }
 
-            $selectedReferences[] = $reference;
-        }
-
-        // the shown resources must not depend on the database order
-        \usort(
-            $selectedReferences,
-            static fn (array $a, array $b): int => \strcasecmp($a['referenceTitle'], $b['referenceTitle'])
-                ?: \strcmp($a['referenceResourceId'], $b['referenceResourceId']),
-        );
-
-        // generating a link can query the database, so only the shown resources get one
-        $referencingResources = [];
-        foreach (\array_slice($selectedReferences, 0, self::MAX_REFERENCING_RESOURCES) as $reference) {
-            $referencingResources[] = [
+            $referencingResources[$key] = [
                 'id' => $reference['referenceResourceId'],
                 'resourceKey' => $reference['referenceResourceKey'],
                 'title' => $reference['referenceTitle'],
-                'url' => $this->getReferencingResourceUrl($reference),
+                'resourceViewAttributes' => $this->getResourceViewAttributes($reference),
             ];
         }
 
-        return ['resources' => $referencingResources, 'count' => \count($selectedReferences)];
+        return \array_values($referencingResources);
     }
 
     /**
-     * @param array{referenceResourceKey: string, referenceResourceId: string, referenceRouterAttributes?: array<string, mixed>|null} $reference
+     * @param array{referenceResourceKey: string, referenceResourceId: string, referenceRouterAttributes?: array<string, string>} $reference
+     *
+     * @return array<string, int|string>
      */
-    private function getReferencingResourceUrl(array $reference): ?string
+    private function getResourceViewAttributes(array $reference): array
     {
-        if (null === $this->resourceViewUrlGenerator) {
-            return null;
-        }
+        $attributes = $reference['referenceRouterAttributes'] ?? [];
 
-        // the attributes are stored as JSON, so a value is not guaranteed to be a string
-        $viewParameters = \array_filter(
-            $reference['referenceRouterAttributes'] ?? [],
-            static fn (mixed $value): bool => \is_int($value) || (\is_string($value) && '' !== $value),
-        );
-        $viewParameters['id'] = $reference['referenceResourceId'];
+        $providedAttributes = [];
+        foreach ($this->viewParameterProviders as $viewParameterProvider) {
+            if ($viewParameterProvider::getResourceKey() !== $reference['referenceResourceKey']) {
+                continue;
+            }
 
-        try {
-            return $this->resourceViewUrlGenerator->generate(
-                $reference['referenceResourceKey'],
+            $providedAttributes += $viewParameterProvider->getViewParameters(
                 'detail',
-                $viewParameters,
+                ['id' => $reference['referenceResourceId'], ...$attributes],
             );
-        } catch (\Throwable) {
-            // the link is a convenience: whatever fails here must not turn the refused delete into a server error
-            return null;
         }
+
+        return \array_merge($providedAttributes, $attributes);
     }
 
     /**
