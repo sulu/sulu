@@ -1,5 +1,6 @@
 // @flow
 import React from 'react';
+import classNames from 'classnames';
 import {action, computed, observable} from 'mobx';
 import {observer} from 'mobx-react';
 import Overlay from '../../components/Overlay';
@@ -17,6 +18,8 @@ type Props = {|
     confirmDisabled: boolean,
     confirmLoading: boolean,
     confirmText: string,
+    /** Styles the box around the form, for example to set a width the sizes of the overlay do not offer. */
+    contentClassName?: string,
     /** An error of the caller's own confirm step, shown above the fields while the overlay stays open. */
     errorMessage?: ?string,
     formStore: FormStoreInterface | ResourceFormStore,
@@ -133,6 +136,7 @@ class FormOverlay extends React.Component<Props> {
         const {
             confirmDisabled,
             confirmText,
+            contentClassName,
             errorMessage,
             formStore,
             locales,
@@ -180,7 +184,7 @@ class FormOverlay extends React.Component<Props> {
                         }
                     </div>
                 }
-                <div className={formOverlayStyles.form}>
+                <div className={classNames(formOverlayStyles.form, contentClassName)}>
                     <Form
                         locales={locales}
                         onError={this.handleFormError}

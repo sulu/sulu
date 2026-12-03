@@ -180,6 +180,13 @@ test('Request the review of what the create form will save, which is unpublished
     expect(toolbarAction.form.submit).toHaveBeenCalledWith({action: 'request_for_review'});
 });
 
+test('Open the overlay with its own width instead of one of the sizes of the overlay', () => {
+    const props = createRequestForPublishToolbarAction().getNode(0).props;
+
+    expect(props.contentClassName).toEqual('content');
+    expect(props.size).toBeUndefined();
+});
+
 test('Return item config with a disabled button for a published page without changes', () => {
     const toolbarAction = createRequestForPublishToolbarAction();
     toolbarAction.resourceFormStore.resourceStore.data.workflowTransitionRequestEnabled = true;

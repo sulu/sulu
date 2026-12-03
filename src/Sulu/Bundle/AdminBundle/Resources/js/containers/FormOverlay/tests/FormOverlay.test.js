@@ -249,6 +249,12 @@ test('Should pass the locales to the Form component', () => {
     expect(mockFormProps.locales).toEqual(['en', 'de']);
 });
 
+test('Should put the class of the content around the form', () => {
+    renderFormOverlay({contentClassName: 'wide-content'});
+
+    expect(screen.getByTestId('form').parentElement).toHaveClass('wide-content');
+});
+
 test('Should pass correct props to Form component', () => {
     const formStore = new MemoryFormStore({}, {}, undefined, undefined);
 
