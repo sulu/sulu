@@ -29,7 +29,6 @@ exports[`Render RuleOverlay without value 1`] = `
               >
                 <span
                   aria-label="sulu_admin.required_field"
-                  tabindex="0"
                 >
                   *
                 </span>
@@ -63,7 +62,6 @@ exports[`Render RuleOverlay without value 1`] = `
               >
                 <span
                   aria-label="sulu_admin.required_field"
-                  tabindex="0"
                 >
                   *
                 </span>

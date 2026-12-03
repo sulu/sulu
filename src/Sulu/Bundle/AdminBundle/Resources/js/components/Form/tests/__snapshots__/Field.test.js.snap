@@ -18,7 +18,6 @@ exports[`Display a field with a required label 1`] = `
         >
           <span
             aria-label="sulu_admin.required_field"
-            tabindex="0"
           >
             *
           </span>

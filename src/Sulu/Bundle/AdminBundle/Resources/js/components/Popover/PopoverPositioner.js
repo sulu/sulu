@@ -1,5 +1,5 @@
 // @flow
-import type {PopoverDimensions, PopoverStyle, VerticalCrop} from './types';
+import type {PopoverDimensions, PopoverStyle, VerticalAnchorMode, VerticalCrop} from './types';
 
 const MIN_HEIGHT = 200;
 const PADDING_TO_WINDOW = 10;
@@ -39,7 +39,8 @@ export default class PopoverPositioner {
         horizontalOffset: number,
         verticalOffset: number,
         centerChildOffsetTop: number,
-        alignOnVerticalAnchorEdges: boolean = true
+        alignOnVerticalAnchorEdges: boolean = true,
+        verticalAnchorMode: VerticalAnchorMode = 'bottom'
     ): PopoverDimensions {
         const windowWidth = window.innerWidth;
         const windowHeight = window.innerHeight;
@@ -52,6 +53,21 @@ export default class PopoverPositioner {
         };
 
         if (alignOnVerticalAnchorEdges) {
+            const topAboveAnchor = anchorTop - popoverHeight - verticalOffset;
+
+            // The popover only opens above the anchor if it fits there completely.
+            if (verticalAnchorMode === 'top' && topAboveAnchor >= PADDING_TO_WINDOW) {
+                dimensions.top = topAboveAnchor;
+
+                return PopoverPositioner.cropHorizontalDimensions(
+                    dimensions,
+                    windowWidth,
+                    popoverWidth,
+                    anchorLeft,
+                    anchorWidth
+                );
+            }
+
             dimensions.top = anchorTop + verticalOffset + anchorHeight;
         } else if (anchorTop < PADDING_TO_WINDOW) {
             dimensions.top = PADDING_TO_WINDOW;

@@ -57,6 +57,7 @@ class Tooltip extends React.Component<Props> {
                             backdrop={false}
                             horizontalAnchorMode="center"
                             open={this.tooltipOpen}
+                            verticalAnchorMode="top"
                             verticalOffset={10}
                         >
                             {

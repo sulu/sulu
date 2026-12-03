@@ -3,6 +3,7 @@ import React, {Fragment} from 'react';
 import {computed} from 'mobx';
 import {observer} from 'mobx-react';
 import CollapsibleCollection from '../../../components/CollapsibleCollection';
+import FieldMarkers from '../../../components/Form/FieldMarkers';
 import Icon from '../../../components/Icon';
 import Table from '../../../components/Table';
 import Router from '../../../services/Router';
@@ -130,6 +131,19 @@ class ProductAttributesRenderer extends React.Component<Props> {
             || (!!items && Object.keys(items).some((itemName) => !!items[itemName].required));
     }
 
+    // Like the required marker, the row carries the multilingual marker once for all items of a section.
+    isMultilingual(schema: SchemaEntry): boolean {
+        const {formInspector} = this.props;
+        const {items} = schema;
+
+        if (!formInspector.localeSwitchable) {
+            return true;
+        }
+
+        return schema.multilingual !== false
+            && (!items || Object.keys(items).every((itemName) => items[itemName].multilingual !== false));
+    }
+
     // A change of one item emits the whole object of its row, because the row's value is stored as one.
     createItemChangeHandler(rowName: string) {
         const {formInspector, onChange} = this.props;
@@ -170,6 +184,7 @@ class ProductAttributesRenderer extends React.Component<Props> {
                                 ...itemSchema,
                                 colSpan: 12,
                                 disabledCondition: disabled ? 'true' : itemSchema.disabledCondition,
+                                multilingual: true,
                                 required: false,
                             }}
                             schemaPath={'/' + sectionKey + '/items/' + name + '/items/' + itemName}
@@ -182,14 +197,21 @@ class ProductAttributesRenderer extends React.Component<Props> {
     }
 
     renderRow(row: Row, sectionKey: string) {
-        const {data, errors, formInspector, onChange, onFinish, router} = this.props;
+        const {data, disabled, errors, formInspector, onChange, onFinish, router} = this.props;
         const {name, schema, toggle} = row;
         const rowDataPath = '/' + name;
 
         return (
             <Table.Row id={name} key={name}>
                 <Table.Cell className={productAttributesRendererStyles.labelCell}>
-                    {schema.label}{this.isRequired(schema) ? ' *' : ''}
+                    <span>
+                        {schema.label}
+                        <FieldMarkers
+                            disabled={disabled}
+                            multilingual={this.isMultilingual(schema)}
+                            required={this.isRequired(schema)}
+                        />
+                    </span>
                 </Table.Cell>
                 <Table.Cell className={productAttributesRendererStyles.fieldCell}>
                     <div className={productAttributesRendererStyles.fieldWithToggle}>

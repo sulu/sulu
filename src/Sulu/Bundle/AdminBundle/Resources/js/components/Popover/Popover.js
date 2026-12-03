@@ -8,7 +8,7 @@ import {addEscapeHandler, removeEscapeHandler} from '../../utils/EscapeKey';
 import Backdrop from '../Backdrop';
 import PopoverPositioner from './PopoverPositioner';
 import popoverStyles from './popover.scss';
-import type {HorizontalAnchorMode, PopoverDimensions} from './types';
+import type {HorizontalAnchorMode, PopoverDimensions, VerticalAnchorMode} from './types';
 import type {ElementRef, Node} from 'react';
 
 type Props = {
@@ -27,6 +27,7 @@ type Props = {
     onClose?: () => void,
     open: boolean,
     popoverChildRef?: (ref: ?ElementRef<*>) => void,
+    verticalAnchorMode: VerticalAnchorMode,
     verticalOffset: number,
 };
 
@@ -37,6 +38,7 @@ class Popover extends React.Component<Props> {
         horizontalAnchorMode: 'left',
         horizontalOffset: 0,
         open: false,
+        verticalAnchorMode: 'bottom',
         verticalOffset: 0,
     };
 
@@ -102,6 +104,7 @@ class Popover extends React.Component<Props> {
     @computed get dimensions(): PopoverDimensions {
         const {
             anchorElement,
+            verticalAnchorMode,
             verticalOffset,
             horizontalAnchorMode,
             horizontalOffset,
@@ -128,7 +131,8 @@ class Popover extends React.Component<Props> {
             horizontalOffsetValue + horizontalOffset,
             verticalOffset,
             centerChildOffsetTop,
-            alignOnVerticalAnchorEdges
+            alignOnVerticalAnchorEdges,
+            verticalAnchorMode
         );
     }
 

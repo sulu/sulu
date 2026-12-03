@@ -228,6 +228,12 @@ test('Should pass correct props to Overlay component when using default values',
     }));
 });
 
+test('Should pass the locales to the Form component', () => {
+    renderFormOverlay({locales: ['en', 'de']});
+
+    expect(mockFormProps.locales).toEqual(['en', 'de']);
+});
+
 test('Should pass correct props to Form component', () => {
     const formStore = new MemoryFormStore({}, {}, undefined, undefined);
 

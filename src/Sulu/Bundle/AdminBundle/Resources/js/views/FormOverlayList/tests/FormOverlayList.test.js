@@ -301,6 +301,28 @@ test('Should open FormOverlay with correct props when List fires the item-add ca
     }));
 });
 
+test('Should pass the locales of the parent view to the FormOverlay', async() => {
+    const user = userEvent.setup();
+    const route: Route = ({}: any);
+    const router: Router = ({route: {options: {formKey: 'test-form-key'}}}: any);
+
+    render(<FormOverlayList locales={['en', 'de']} route={route} router={router} />);
+    await user.click(screen.getByRole('button', {name: 'add-item'}));
+
+    expect(getFormOverlayProps().locales).toEqual(['en', 'de']);
+});
+
+test('Should prefer the locales of the route over the ones of the parent view', async() => {
+    const user = userEvent.setup();
+    const route: Route = ({}: any);
+    const router: Router = ({route: {options: {formKey: 'test-form-key', locales: ['fr', 'it']}}}: any);
+
+    render(<FormOverlayList locales={['en', 'de']} route={route} router={router} />);
+    await user.click(screen.getByRole('button', {name: 'add-item'}));
+
+    expect(getFormOverlayProps().locales).toEqual(['fr', 'it']);
+});
+
 test('Should open FormOverlay with correct props when List fires the item-click callback', async() => {
     const user = userEvent.setup();
     const route: Route = ({}: any);

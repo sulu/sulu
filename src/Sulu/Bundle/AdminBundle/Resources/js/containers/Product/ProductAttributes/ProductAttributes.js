@@ -91,8 +91,9 @@ class ProductAttributes extends React.Component<Props> {
 
     @computed get formInspector(): ?FormInspector {
         const {formStore} = this;
+        const {formInspector: {locales}} = this.props;
 
-        return formStore ? new FormInspector(formStore) : undefined;
+        return formStore ? new FormInspector(formStore, locales) : undefined;
     }
 
     @computed.struct get selector(): ?Selector {

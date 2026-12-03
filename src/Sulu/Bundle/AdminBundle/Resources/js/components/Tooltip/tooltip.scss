@@ -14,6 +14,16 @@
     font-size: 10px;
     line-height: 14px;
     padding: 3px 7px 3px;
+
+    /* Reserves the arrow height on both sides, the popover flips endlessly if its size depends on the side. */
+    &::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 1px;
+        height: 4px;
+    }
 }
 
 .top {

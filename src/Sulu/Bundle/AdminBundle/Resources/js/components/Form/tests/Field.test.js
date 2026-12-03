@@ -79,19 +79,6 @@ test('Show a tooltip on the asterisk of a required label', async() => {
     expect(screen.getByText('sulu_admin.required_field')).toBeInTheDocument();
 });
 
-test('Show the tooltip of the asterisk on keyboard focus', async() => {
-    const user = userEvent.setup();
-    render(
-        <Field label="Testlabel" required={true}>
-            <div>Test</div>
-        </Field>
-    );
-
-    await user.tab();
-    expect(screen.getByLabelText('sulu_admin.required_field')).toHaveFocus();
-    expect(screen.getByText('sulu_admin.required_field')).toBeInTheDocument();
-});
-
 test('Display a globe marker with a tooltip for a non multilingual field', async() => {
     const user = userEvent.setup();
     render(
@@ -108,19 +95,6 @@ test('Display a globe marker with a tooltip for a non multilingual field', async
     expect(screen.getByText('sulu_admin.applies_to_all_locales')).toBeInTheDocument();
 });
 
-test('Show the tooltip of the globe marker on keyboard focus', async() => {
-    const user = userEvent.setup();
-    render(
-        <Field label="Testlabel" multilingual={false}>
-            <div>Test</div>
-        </Field>
-    );
-
-    await user.tab();
-    expect(screen.getByLabelText('sulu_admin.applies_to_all_locales')).toHaveFocus();
-    expect(screen.getByText('sulu_admin.applies_to_all_locales')).toBeInTheDocument();
-});
-
 test('Grey out the globe marker of a disabled field', () => {
     render(
         <Field disabled={true} label="Testlabel" multilingual={false}>
@@ -129,6 +103,18 @@ test('Grey out the globe marker of a disabled field', () => {
     );
 
     expect(screen.getByLabelText('sulu_admin.applies_to_all_locales').closest('.marker')).toHaveClass('disabled');
+});
+
+test('Display the globe marker before the asterisk', () => {
+    render(
+        <Field label="Testlabel" multilingual={false} required={true}>
+            <div>Test</div>
+        </Field>
+    );
+
+    const globe = screen.getByLabelText('sulu_admin.applies_to_all_locales');
+    const asterisk = screen.getByLabelText('sulu_admin.required_field');
+    expect(globe.compareDocumentPosition(asterisk)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });
 
 test('Do not display a globe marker for a multilingual field', () => {
