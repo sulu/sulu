@@ -187,7 +187,7 @@ class ArticleAdmin extends Admin
                 new ToolbarAction(
                     'sulu_admin.delete_draft',
                     [
-                        'visible_condition' => '(!_permissions || _permissions.live)',
+                        'visible_condition' => '(!_permissions || _permissions.edit)',
                     ]
                 ),
                 new ToolbarAction(
