@@ -105,14 +105,16 @@ final class SuluRouteBundle extends AbstractBundle
                 new Reference('translation.locale_switcher'),
             ]);
 
-        $sluggerService = $services->set('sulu_route.slugger')
+        // do not keep the ServiceConfigurator in a variable: it registers the service only when it is destructed
+        $services->set('sulu_route.slugger')
             ->class(AsciiSlugger::class);
 
         if (
             !\method_exists(\Symfony\Component\String\AbstractUnicodeString::class, 'localeUpper') // BC Layer <= Symfony 7.0 // @phpstan-ignore-line function.alreadyNarrowedType
             || \class_exists(\Symfony\Component\Emoji\EmojiTransliterator::class) // Symfony >= 7.1 requires symfony/emoji
         ) {
-            $sluggerService->call('withEmoji');
+            $builder->getDefinition('sulu_route.slugger')
+                ->addMethodCall('withEmoji');
         }
 
         $services->set('sulu_route.path_cleanup')
