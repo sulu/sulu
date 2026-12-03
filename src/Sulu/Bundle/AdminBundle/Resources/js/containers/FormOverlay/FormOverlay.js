@@ -155,22 +155,27 @@ class FormOverlay extends React.Component<Props> {
                 title={title}
             >
                 {/* The overlay's own snackbar floats over the title and the close icon, so errors stay in the body. */}
-                {formError &&
-                    <div role="alert">
-                        <Snackbar
-                            message={formError}
-                            onCloseClick={this.handleErrorSnackbarClose}
-                            type="error"
-                        />
-                    </div>
-                }
-                {errorMessage &&
-                    <div role="alert">
-                        <Snackbar
-                            message={errorMessage}
-                            onCloseClick={this.handleErrorMessageClose}
-                            type="error"
-                        />
+                {/* They stick to the top of the scrolling body, so a scrolled form still shows them. */}
+                {(formError || errorMessage) &&
+                    <div className={formOverlayStyles.errors}>
+                        {formError &&
+                            <div role="alert">
+                                <Snackbar
+                                    message={formError}
+                                    onCloseClick={this.handleErrorSnackbarClose}
+                                    type="error"
+                                />
+                            </div>
+                        }
+                        {errorMessage &&
+                            <div role="alert">
+                                <Snackbar
+                                    message={errorMessage}
+                                    onCloseClick={this.handleErrorMessageClose}
+                                    type="error"
+                                />
+                            </div>
+                        }
                     </div>
                 }
                 <div className={formOverlayStyles.form}>

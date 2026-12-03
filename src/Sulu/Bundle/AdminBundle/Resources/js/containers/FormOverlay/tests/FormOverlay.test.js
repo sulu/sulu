@@ -378,6 +378,22 @@ test('Should display alert if a form is not valid', async() => {
     expect(screen.getByRole('alert')).toHaveTextContent('sulu_admin.form_contains_invalid_values');
 });
 
+test('Should keep the alerts in a sticky container beside the fields', async() => {
+    const user = userEvent.setup();
+    const formStore = new ResourceFormStore(new ResourceStore('test'), 'test');
+
+    renderFormOverlay({errorMessage: 'Server text', formStore});
+    await user.click(screen.getByLabelText('form-error'));
+
+    const alerts = screen.getAllByRole('alert');
+    const container = alerts[0].parentElement;
+
+    expect(alerts).toHaveLength(2);
+    expect(container).toHaveClass('errors');
+    expect(alerts[1].parentElement).toBe(container);
+    expect(container).not.toContainElement(screen.getByTestId('form'));
+});
+
 test('Should hide alert when its close icon is clicked', async() => {
     const user = userEvent.setup();
     const formStore = new ResourceFormStore(new ResourceStore('test'), 'test');
