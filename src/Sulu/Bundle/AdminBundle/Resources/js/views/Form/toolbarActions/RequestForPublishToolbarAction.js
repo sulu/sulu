@@ -21,6 +21,10 @@ const PLACE_TO_TRANSITION = {
     unpublished: 'request_for_review',
 };
 
+// Every form tab builds its own toolbar action, but the tabs of one content share the parent resource store.
+// Keyed by it, the dismissed request survives a tab switch and ends with the opened content.
+const dismissedRequestIds: WeakMap<Object, string> = new WeakMap();
+
 // The Requester rejects with the raw Response, whose body holds the text the server translated.
 function readError(error: mixed): Promise<{body: ?Object, text: string}> {
     const fallback = translate('sulu_admin.form_save_server_error');
@@ -47,7 +51,18 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     @observable requestFormStore = MemoryFormStoreFactory.createFromFormKey(REQUEST_FORM_KEY);
 
     // Closing the overlay leaves the request created, so the reload that follows must not open it again.
-    dismissedRequestId: ?string = undefined;
+    get dismissedRequestId(): ?string {
+        return dismissedRequestIds.get(this.parentResourceStore);
+    }
+
+    set dismissedRequestId(id: ?string) {
+        if (id) {
+            dismissedRequestIds.set(this.parentResourceStore, id);
+        } else {
+            dismissedRequestIds.delete(this.parentResourceStore);
+        }
+    }
+
     pendingRequestDisposer: () => void;
     formLoadDisposer: ?() => void = undefined;
 

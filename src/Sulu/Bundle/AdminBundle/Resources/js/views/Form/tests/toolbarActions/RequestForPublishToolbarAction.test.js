@@ -509,6 +509,48 @@ test('Do not open the overlay again after it was closed and the content reloaded
     expect(toolbarAction.open).toBe(false);
 });
 
+function createSecondTabAction(toolbarAction) {
+    const resourceStore = toolbarAction.resourceFormStore.resourceStore;
+    const resourceFormStore = new ResourceFormStore(resourceStore, 'test');
+    const router = new Router({});
+    const form = new Form({locales: [], resourceStore, route: router.route, router});
+
+    return new RequestForPublishToolbarAction(resourceFormStore, form, router, [], {}, resourceStore);
+}
+
+test('Keep the overlay closed on another form tab of the same content after it was closed', () => {
+    mockSchema = {message: {}};
+    const toolbarAction = createActionWithOverlay();
+    toolbarAction.handleClose();
+
+    const secondTabAction = createSecondTabAction(toolbarAction);
+
+    expect(secondTabAction.open).toBe(false);
+    toolbarAction.destroy();
+    secondTabAction.destroy();
+});
+
+test('Open the overlay for another request of the same content after the first one was closed', () => {
+    mockSchema = {message: {}};
+    const toolbarAction = createActionWithOverlay();
+    toolbarAction.handleClose();
+
+    showCreatedRequest(toolbarAction, {...createdRequest, id: 'request-2'});
+
+    expect(toolbarAction.open).toBe(true);
+});
+
+test('Open the overlay of a request on another content after one was closed', () => {
+    mockSchema = {message: {}};
+    const toolbarAction = createActionWithOverlay();
+    toolbarAction.handleClose();
+
+    const otherAction = createToolbarActionForDraft({}, 'other-id');
+    showCreatedRequest(otherAction);
+
+    expect(otherAction.open).toBe(true);
+});
+
 test('Open the overlay on the edit view for the creator of a created request', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
