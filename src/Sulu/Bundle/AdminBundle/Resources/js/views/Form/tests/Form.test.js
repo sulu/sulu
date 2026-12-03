@@ -2589,6 +2589,31 @@ test('Should cancel a workflow transition request without sending the form', () 
     );
 });
 
+test('Should list the checks of a transition that the pre-validators refuse', async() => {
+    const ResourceRequester = require('../../../services/ResourceRequester');
+    ResourceRequester.post.mockReturnValue(Promise.reject({
+        status: 422,
+        json: jest.fn().mockReturnValue(Promise.resolve({
+            code: 1108,
+            preValidationResults: [{key: 'seo_required', passed: false, messages: []}],
+        })),
+    }));
+
+    const banner = renderLockedReviewForm(
+        {
+            createdBy: {id: 7},
+            permissions: {cancel: true, publish: false, retry: true, review: false},
+            status: 'open',
+        },
+        'snippets',
+        'review_draft'
+    );
+
+    act(() => banner.actions[0].onClick());
+
+    expect(await screen.findByText('sulu_admin.ok')).toBeInTheDocument();
+});
+
 test('Should offer the cancel action to a user the request says may cancel', () => {
     const banner = renderLockedReviewForm({
         createdBy: {id: 7},

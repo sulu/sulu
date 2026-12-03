@@ -52,6 +52,7 @@ jest.mock('../../../../views/Form', () => jest.fn(function() {
     this.showSuccessSnackbar = jest.fn();
     this.submit = jest.fn();
     this.trigger = jest.fn(() => Promise.resolve());
+    this.handleTransitionError = jest.fn();
 }));
 
 const OPTIONS = {
@@ -309,4 +310,28 @@ test('Create the item for a future date although the option publishOnPastDate is
 
 test('Throw an error if the option publishOnPastDate is not a string', () => {
     expect(() => createAction({...OPTIONS, publishOnPastDate: true})).toThrow(/"publishOnPastDate"/);
+});
+
+test('Hand a refusal of the pre-validators to the form instead of showing an error', () => {
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, save: false});
+    const body = {code: 1108, preValidationResults: [{key: 'seo_required', passed: false, messages: []}]};
+    ResourceRequester.post.mockReturnValueOnce(Promise.reject({status: 422, json: () => Promise.resolve(body)}));
+
+    return saveAndCreateToolbarAction.handleSubmit().then(() => {
+        expect(saveAndCreateToolbarAction.form.handleTransitionError).toHaveBeenCalledWith(body);
+        expect(saveAndCreateToolbarAction.form.errors).toEqual([]);
+        expect(saveAndCreateToolbarAction.form.showSuccessSnackbar).not.toHaveBeenCalled();
+    });
+});
+
+test('Show the error for another 422 answer', () => {
+    const saveAndCreateToolbarAction = createAction();
+    ResourceRequester.post.mockReturnValueOnce(
+        Promise.reject({status: 422, json: () => Promise.resolve({code: 5, detail: 'Invalid'})})
+    );
+
+    return saveAndCreateToolbarAction.handleSubmit().then(() => {
+        expect(saveAndCreateToolbarAction.form.handleTransitionError).not.toHaveBeenCalled();
+        expect(saveAndCreateToolbarAction.form.errors).toEqual(['Invalid']);
+    });
 });

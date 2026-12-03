@@ -486,7 +486,14 @@ class Form extends React.Component<Props> {
 
                 return response;
             }))
-            .catch(this.handleTransitionError);
+            .catch((error) => {
+                // The Requester rejects with the raw response, whose body carries the code and the checks.
+                if (error && typeof error.json === 'function') {
+                    return error.json().then(this.handleTransitionError, () => this.handleTransitionError({}));
+                }
+
+                return this.handleTransitionError(error);
+            });
     };
 
     handleTransitionError = action((error: Object) => {

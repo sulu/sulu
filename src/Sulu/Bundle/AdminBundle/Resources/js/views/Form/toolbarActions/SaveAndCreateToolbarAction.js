@@ -3,6 +3,7 @@ import React from 'react';
 import {action, observable} from 'mobx';
 import jexl from 'jexl';
 import log from 'loglevel';
+import {ERROR_CODE_PRE_VALIDATION_FAILED} from '../../../constants';
 import Dialog from '../../../components/Dialog';
 import {default as FormContainer, memoryFormStoreFactory, ResourceFormStore} from '../../../containers/Form';
 import ResourceRequester from '../../../services/ResourceRequester';
@@ -28,6 +29,8 @@ import type {ElementRef} from 'react';
  * With the option "publishOnPastDate", the name of a dialog field, a date that is not in the future publishes the
  * content at once instead of creating the item. The publish runs the pre-validators of the workflow, like the
  * publish action of the form.
+ *
+ * A refusal of the pre-validators (code 1108) of the creation opens the overlay of the form instead of an error.
  */
 export default class SaveAndCreateToolbarAction extends AbstractFormToolbarAction {
     @observable showDialog: boolean = false;
@@ -160,7 +163,14 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         }
 
         return (error: any).json().then(
-            (data) => this.form.errors.push(data.detail || data.title || fallback),
+            (data) => {
+                // The overlay lists the checks, like for the publish of the form.
+                if ((error: any).status === 422 && data.code === ERROR_CODE_PRE_VALIDATION_FAILED) {
+                    return this.form.handleTransitionError(data);
+                }
+
+                return this.form.errors.push(data.detail || data.title || fallback);
+            },
             () => this.form.errors.push(fallback)
         );
     }
