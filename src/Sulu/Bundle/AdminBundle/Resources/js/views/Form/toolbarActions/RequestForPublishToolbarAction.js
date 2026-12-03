@@ -86,7 +86,10 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
         }
     }
 
-    /** Only the creator is asked for the data, others see the request as pending in the banner. */
+    /**
+     * Only the creator is asked for the data. Others see no banner, because a created request does not
+     * lock the content.
+     */
     @computed get pendingRequestId(): ?string {
         const data = this.resourceFormStore.data;
 

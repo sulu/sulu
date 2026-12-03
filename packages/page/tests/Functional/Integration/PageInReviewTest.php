@@ -632,8 +632,8 @@ class PageInReviewTest extends SuluTestCase
     }
 
     /**
-     * The page is not in review, so there is no review to cancel. The request goes with the next
-     * click, the publish or its own cancel.
+     * The page is not in review, so there is no review to cancel and a created request has no cancel of
+     * its own. The next click or a publish removes it.
      */
     public function testCancelReviewIsNotAvailableWhileTheRequestIsCreated(): void
     {

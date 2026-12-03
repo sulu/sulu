@@ -218,7 +218,7 @@ class WorkflowTransitionRequestCreatorTest extends TestCase
 
     /**
      * The admin always has a token, so only a CLI or a message consumer can reach this. The request
-     * needs a creator, because only the creator may cancel it again.
+     * needs a creator, because only the creator may submit it.
      */
     public function testKeepsTheCreatedRequestWhenThereIsNoUser(): void
     {

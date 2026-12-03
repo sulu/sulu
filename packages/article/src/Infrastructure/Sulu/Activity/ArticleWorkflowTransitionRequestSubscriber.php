@@ -93,8 +93,8 @@ class ArticleWorkflowTransitionRequestSubscriber implements EventSubscriberInter
     }
 
     /**
-     * The request does not store which transition created it. The place of the content tells: it is
-     * still in review, because a reject or a cancel would have cancelled a created request.
+     * The request does not store which transition created it. The submit has just moved the content
+     * into review, so its place tells.
      */
     private function resolveRequestTransition(ArticleInterface $article, string $locale): string
     {
