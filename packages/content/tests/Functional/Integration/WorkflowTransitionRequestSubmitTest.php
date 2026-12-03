@@ -362,6 +362,25 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
         $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_PUBLISHED, $this->draftPlace($example));
     }
 
+    public function testPublishingDoesNotDeleteARequestThatWasSubmittedAfterItWasRead(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+        $example = $this->exampleOf($request);
+
+        // The request stays in the unit of work as created, like one the publish read before the submit committed.
+        $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+        static::getEntityManager()->getConnection()->executeStatement(
+            \sprintf('UPDATE %s SET place = :place WHERE id = :id', $tableName),
+            ['place' => WorkflowTransitionRequestPlaceEnum::OPEN->value, 'id' => $request->getId()],
+        );
+
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=publish&locale=en', $example->getId()));
+
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $this->reload($request)->getPlace());
+        $this->assertNotSame(WorkflowInterface::WORKFLOW_PLACE_PUBLISHED, $this->draftPlace($example));
+    }
+
     public function testSubmitMovesTheContentIntoReviewAndLocksIt(): void
     {
         $request = $this->createCreatedRequest(static::getTestUser());

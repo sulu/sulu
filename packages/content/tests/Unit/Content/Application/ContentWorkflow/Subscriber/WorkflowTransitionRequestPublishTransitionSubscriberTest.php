@@ -22,6 +22,7 @@ use Sulu\Content\Application\ContentWorkflow\Subscriber\WorkflowTransitionReques
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestSettledEvent;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestReviewBypassCheckerInterface;
+use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
@@ -82,7 +83,7 @@ class WorkflowTransitionRequestPublishTransitionSubscriberTest extends TestCase
         $provider->findForContent(Argument::any())->willReturn($request);
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
-        $repository->remove($request, false)->shouldBeCalledOnce();
+        $repository->removeCreated($request)->willReturn(true)->shouldBeCalledOnce();
 
         $dispatched = [];
         $eventDispatcher = new EventDispatcher();
@@ -96,6 +97,37 @@ class WorkflowTransitionRequestPublishTransitionSubscriberTest extends TestCase
         // A checker that would call the publish a bypass must not get to see a request that was never submitted.
         $subscriber = $this->createSubscriber($provider->reveal(), $eventDispatcher, isBypassingReview: true, repository: $repository->reveal());
         $subscriber->onPublish(new TransitionEvent($this->createDimensionContent(), new Marking()));
+
+        $this->assertSame([], $dispatched);
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
+    }
+
+    public function testOnPublishFailsWhenTheCreatedRequestWasSubmittedMeanwhile(): void
+    {
+        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+
+        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
+        $provider->findForContent(Argument::any())->willReturn($request);
+
+        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
+        $repository->removeCreated($request)->willReturn(false)->shouldBeCalledOnce();
+
+        $dispatched = [];
+        $eventDispatcher = new EventDispatcher();
+        $eventDispatcher->addListener(
+            WorkflowTransitionRequestSettledEvent::class,
+            static function(WorkflowTransitionRequestSettledEvent $event) use (&$dispatched): void {
+                $dispatched[] = $event;
+            },
+        );
+
+        $subscriber = $this->createSubscriber($provider->reveal(), $eventDispatcher, isBypassingReview: true, repository: $repository->reveal());
+
+        try {
+            $subscriber->onPublish(new TransitionEvent($this->createDimensionContent(), new Marking()));
+            $this->fail('The publish must not go on with a request that is no longer created.');
+        } catch (DuplicateActiveWorkflowTransitionRequestException) {
+        }
 
         $this->assertSame([], $dispatched);
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());

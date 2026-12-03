@@ -130,15 +130,6 @@ final class WorkflowTransitionRequestRepository implements WorkflowTransitionReq
         $this->entityManager->persist($workflowTransitionRequest);
     }
 
-    public function remove(WorkflowTransitionRequest $workflowTransitionRequest, bool $flush = true): void
-    {
-        $this->entityManager->remove($workflowTransitionRequest);
-
-        if ($flush) {
-            $this->entityManager->flush();
-        }
-    }
-
     public function removeCreated(WorkflowTransitionRequest $workflowTransitionRequest): bool
     {
         $tableName = $this->entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();

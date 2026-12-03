@@ -16,6 +16,7 @@ namespace Sulu\Content\Application\ContentWorkflow\Subscriber;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestSettledEvent;
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestReviewBypassCheckerInterface;
+use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
@@ -60,10 +61,17 @@ class WorkflowTransitionRequestPublishTransitionSubscriber implements EventSubsc
 
         // A request that was never submitted has nothing to settle and is no review that a publish skips.
         // Publishing takes it out of the way, so it cannot be submitted for content that is live already.
-        // The flush of the publish deletes it, a flush here would write the content before the transition
-        // has set its place.
+        // The delete only matches a created request, because a submit may have opened it since it was read.
+        // That one must survive, so the publish fails and the next try settles it. The delete runs at once
+        // and needs no flush, which would write the content before the transition has set its place.
         if (WorkflowTransitionRequestPlaceEnum::CREATED === $workflowTransitionRequest->getPlace()) {
-            $this->workflowTransitionRequestRepository->remove($workflowTransitionRequest, false);
+            if (!$this->workflowTransitionRequestRepository->removeCreated($workflowTransitionRequest)) {
+                throw new DuplicateActiveWorkflowTransitionRequestException(
+                    $workflowTransitionRequest->getResourceKey(),
+                    $workflowTransitionRequest->getResourceId(),
+                    $workflowTransitionRequest->getLocale(),
+                );
+            }
 
             return;
         }
