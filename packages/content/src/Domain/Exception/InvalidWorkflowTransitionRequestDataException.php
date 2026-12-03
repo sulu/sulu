@@ -24,9 +24,6 @@ class InvalidWorkflowTransitionRequestDataException extends \RuntimeException im
     public const EXCEPTION_CODE_INVALID_DATA = 1109;
 
     /**
-     * Each message is an array with a translation key and its parameters, for example
-     * `[['key' => 'my_bundle.publish_at_required', 'parameters' => []]]`. A plain list of keys is not accepted.
-     *
      * @param list<array{key: string, parameters: array<string, float|int|string>}> $messages translation keys the admin shows the requester
      */
     public function __construct(

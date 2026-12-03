@@ -77,7 +77,6 @@ class WorkflowTransitionRequestSubmitter
 
         $workflowTransitionRequest->submit($data);
 
-        // The request is the signal that the review is asked for. The resource packages log it as that.
         $this->eventDispatcher->dispatch(new WorkflowTransitionRequestActionEvent(
             $workflowTransitionRequest,
             WorkflowTransitionRequestActionEvent::SUBMITTED,

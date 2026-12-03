@@ -71,9 +71,6 @@ class ApplyWorkflowTransitionWebspaceSettingsMessageHandlerTest extends TestCase
         yield 'reject of a draft' => [WorkflowInterface::WORKFLOW_TRANSITION_REJECT_DRAFT];
     }
 
-    /**
-     * The place changes when the request is submitted, which also logs the activity.
-     */
     #[DataProvider('provideRequestsForReview')]
     public function testARequestForReviewOnlyCreatesTheRequest(string $transition): void
     {
@@ -98,9 +95,6 @@ class ApplyWorkflowTransitionWebspaceSettingsMessageHandlerTest extends TestCase
         $this->assertSame($webspaceSettings, $handler(new ApplyWorkflowTransitionWebspaceSettingsMessage(['webspaceKey' => 'sulu-io'], 'en', $transition)));
     }
 
-    /**
-     * Without the admin there is no request that is submitted later, so the transition applies as before.
-     */
     #[DataProvider('provideRequestsForReview')]
     public function testARequestForReviewAppliesTheTransitionWithoutTheAdmin(string $transition): void
     {

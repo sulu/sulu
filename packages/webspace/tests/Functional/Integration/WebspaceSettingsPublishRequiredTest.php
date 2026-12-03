@@ -22,7 +22,6 @@ use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionReques
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * The settings form of the webspace `publish-required` opts into a workflow with the `publish_required` check.
  * The webspace exists in the kernel `test_publish_required` only, so the other tests keep the webspaces they
  * count. Sulu's `adminWebspaceCollectionCache` uses a hardcoded class name and would clash with the default
  * kernel in the same PHP process, so the test runs in isolation.

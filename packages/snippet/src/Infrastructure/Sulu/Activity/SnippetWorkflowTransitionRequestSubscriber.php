@@ -72,8 +72,6 @@ class SnippetWorkflowTransitionRequestSubscriber implements EventSubscriberInter
         }
 
         if (WorkflowTransitionRequestActionEvent::SUBMITTED === $event->getAction()) {
-            // The apply handler holds back the activity of the transition that created the request, so
-            // it is logged when the review is asked for. Search and cache listeners see it then as well.
             $this->domainEventCollector->collect(
                 new SnippetWorkflowTransitionAppliedEvent($snippet, $this->resolveRequestTransition($snippet, $locale), $locale),
             );

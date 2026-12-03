@@ -204,9 +204,6 @@ class ApplyWorkflowTransitionArticleMessageHandlerTest extends TestCase
         yield 'reject of a draft' => [WorkflowInterface::WORKFLOW_TRANSITION_REJECT_DRAFT];
     }
 
-    /**
-     * The place changes when the request is submitted, which also logs the activity.
-     */
     #[DataProvider('provideRequestsForReview')]
     public function testARequestForReviewOnlyCreatesTheRequest(string $transition): void
     {
@@ -231,9 +228,6 @@ class ApplyWorkflowTransitionArticleMessageHandlerTest extends TestCase
         $this->assertSame($article, $handler(new ApplyWorkflowTransitionArticleMessage(['uuid' => 'abc'], 'en', $transition)));
     }
 
-    /**
-     * Without the admin there is no request that is submitted later, so the transition applies as before.
-     */
     #[DataProvider('provideRequestsForReview')]
     public function testARequestForReviewAppliesTheTransitionWithoutTheAdmin(string $transition): void
     {
