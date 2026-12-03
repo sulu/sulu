@@ -59,3 +59,22 @@ test('The component should render in hovered state', async() => {
     await user.unhover(tooltipContainer);
     expect(screen.queryByText('Copy')).not.toBeInTheDocument();
 });
+
+test.each([
+    ['above its content', 300, 'top'],
+    ['below its content if there is no space above', 5, 'bottom'],
+])('The component should render the tooltip %s', async(description, anchorTop, expectedClass) => {
+    const user = userEvent.setup();
+    render(
+        <Tooltip label="Copy">
+            <button type="button">Button</button>
+        </Tooltip>
+    );
+
+    const button = screen.getByRole('button');
+    // $FlowFixMe
+    button.parentElement.getBoundingClientRect = () => ({top: anchorTop, left: 100, width: 20, height: 20});
+
+    await user.hover(button);
+    expect(screen.getByText('Copy')).toHaveClass(expectedClass);
+});

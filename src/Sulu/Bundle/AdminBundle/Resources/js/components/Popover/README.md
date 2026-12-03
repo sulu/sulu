@@ -40,8 +40,9 @@ const handleOpen = (event) => {
 
 The `backdrop` prop (default `true`) toggles the transparent backdrop that catches outside clicks. The
 `horizontalAnchorMode` (`left` or `center`) aligns the popover to the anchor, `horizontalOffset` and `verticalOffset`
-move it in pixels, and `centerChildElement` names the child that is centered on the anchor. `popoverChildRef` receives
-the popover node.
+move it in pixels, and `centerChildElement` names the child that is centered on the anchor. The `verticalAnchorMode`
+(`bottom` or `top`, default `bottom`) is the preferred side of the anchor, `top` falls back to `bottom` if the popover
+does not fit above. It has no effect together with `centerChildElement`. `popoverChildRef` receives the popover node.
 
 ```javascript
 const Menu = require('../Menu').default;
