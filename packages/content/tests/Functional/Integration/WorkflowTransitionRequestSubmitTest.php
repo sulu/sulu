@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Sulu\Content\Tests\Functional\Integration;
 
+use Doctrine\ORM\Event\PostLoadEventArgs;
+use Doctrine\ORM\Events;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\ActivityBundle\Domain\Model\ActivityInterface;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
@@ -280,6 +282,61 @@ class WorkflowTransitionRequestSubmitTest extends SuluTestCase
         $this->assertNotSame($first->getId(), $second->getId());
         $this->assertCount(1, $this->workflowTransitionRequestRepository->findBy(['resourceKey' => Example::RESOURCE_KEY, 'resourceId' => (string) $example->getId(), 'locale' => 'en']));
         $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_DRAFT, $this->draftPlace($example));
+    }
+
+    public function testASecondClickDoesNotDeleteARequestThatWasSubmittedAfterItWasRead(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+        $example = $this->exampleOf($request);
+
+        // The request stays in the unit of work as created, like one a second click read before the submit committed.
+        $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+        static::getEntityManager()->getConnection()->executeStatement(
+            \sprintf('UPDATE %s SET place = :place WHERE id = :id', $tableName),
+            ['place' => WorkflowTransitionRequestPlaceEnum::OPEN->value, 'id' => $request->getId()],
+        );
+
+        $this->client->request('POST', \sprintf('/admin/api/examples/%d?action=request_for_review_draft&locale=en', $example->getId()));
+
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $this->reload($request)->getPlace());
+    }
+
+    public function testASubmitForARequestThatANewerClickDeletedAnswersWith404(): void
+    {
+        $request = $this->createCreatedRequest(static::getTestUser());
+        $id = $request->getId();
+        $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+        $connection = static::getEntityManager()->getConnection();
+        static::getEntityManager()->clear();
+
+        // Fires when the controller has loaded the request: a newer click deletes it before the handler asks again.
+        $deleted = false;
+        static::getEntityManager()->getEventManager()->addEventListener(
+            [Events::postLoad],
+            new class(static function() use (&$deleted, $connection, $tableName, $id): void {
+                if (!$deleted) {
+                    $deleted = true;
+                    $connection->executeStatement(\sprintf('DELETE FROM %s WHERE id = :id', $tableName), ['id' => $id]);
+                }
+            }) {
+                public function __construct(private readonly \Closure $onLoad)
+                {
+                }
+
+                public function postLoad(PostLoadEventArgs $args): void
+                {
+                    if ($args->getObject() instanceof WorkflowTransitionRequest) {
+                        ($this->onLoad)();
+                    }
+                }
+            },
+        );
+
+        $this->postSubmit($request, ['note' => 'late']);
+
+        $this->assertTrue($deleted);
+        $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
     public function testPublishingRemovesACreatedRequestWithoutSettlingIt(): void

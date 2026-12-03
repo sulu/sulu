@@ -119,10 +119,6 @@ class WorkflowTransitionRequestCreatorTest extends TestCase
         yield 'draft' => [WorkflowInterface::WORKFLOW_PLACE_DRAFT];
     }
 
-    /**
-     * The active key is unique and Doctrine inserts before it deletes, so the old request has to be
-     * gone before the new one is added.
-     */
     public function testReplacesACreatedRequest(): void
     {
         $example = $this->createExample(WorkflowInterface::WORKFLOW_PLACE_UNPUBLISHED);
@@ -131,8 +127,10 @@ class WorkflowTransitionRequestCreatorTest extends TestCase
 
         /** @var list<string> $calls */
         $calls = [];
-        $this->repository->remove($created)->will(static function() use (&$calls): void {
+        $this->repository->removeCreated($created)->will(static function() use (&$calls): bool {
             $calls[] = 'remove';
+
+            return true;
         })->shouldBeCalledOnce();
         $this->repository->add(Argument::type(WorkflowTransitionRequest::class))->will(static function() use (&$calls): void {
             $calls[] = 'add';
@@ -144,13 +142,26 @@ class WorkflowTransitionRequestCreatorTest extends TestCase
         $this->assertNotSame($created, $request);
     }
 
+    public function testRefusesWhenTheCreatedRequestWasSubmittedBeforeItWasRemoved(): void
+    {
+        $example = $this->createExample(WorkflowInterface::WORKFLOW_PLACE_UNPUBLISHED);
+        $created = new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $this->provider->find('examples', '1', 'en')->willReturn($created);
+        $this->repository->removeCreated($created)->willReturn(false)->shouldBeCalledOnce();
+        $this->repository->add(Argument::any())->shouldNotBeCalled();
+
+        $this->expectException(DuplicateActiveWorkflowTransitionRequestException::class);
+
+        $this->createCreator()->create($example, 'en');
+    }
+
     public function testRefusesASecondRequestWhileOneIsOpen(): void
     {
         $example = $this->createExample(WorkflowInterface::WORKFLOW_PLACE_REVIEW);
         $open = new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $this->provider->find('examples', '1', 'en')->willReturn($open);
         $this->repository->add(Argument::any())->shouldNotBeCalled();
-        $this->repository->remove(Argument::any())->shouldNotBeCalled();
+        $this->repository->removeCreated(Argument::any())->shouldNotBeCalled();
 
         $this->expectException(DuplicateActiveWorkflowTransitionRequestException::class);
 
@@ -164,7 +175,7 @@ class WorkflowTransitionRequestCreatorTest extends TestCase
         $this->provider->find('examples', '1', 'en')->willReturn($created);
         $this->checker->check(Argument::cetera())->willThrow(new WorkflowTransitionRequestPreValidationFailedException([], '1'));
         $this->repository->add(Argument::any())->shouldNotBeCalled();
-        $this->repository->remove(Argument::any())->shouldNotBeCalled();
+        $this->repository->removeCreated(Argument::any())->shouldNotBeCalled();
 
         $this->expectException(WorkflowTransitionRequestPreValidationFailedException::class);
 
@@ -216,7 +227,7 @@ class WorkflowTransitionRequestCreatorTest extends TestCase
         $this->provider->find('examples', '1', 'en')->willReturn($created);
         $this->tokenStorage->getToken()->willReturn(null);
         $this->repository->add(Argument::any())->shouldNotBeCalled();
-        $this->repository->remove(Argument::any())->shouldNotBeCalled();
+        $this->repository->removeCreated(Argument::any())->shouldNotBeCalled();
 
         $this->expectException(MissingAuthenticatedUserException::class);
 

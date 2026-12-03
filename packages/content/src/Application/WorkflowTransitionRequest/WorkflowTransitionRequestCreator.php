@@ -113,9 +113,8 @@ class WorkflowTransitionRequestCreator
             throw new MissingAuthenticatedUserException('create a workflow transition request');
         }
 
-        // It goes first, because the active key is unique.
-        if (null !== $activeRequest) {
-            $this->workflowTransitionRequestRepository->remove($activeRequest);
+        if (null !== $activeRequest && !$this->workflowTransitionRequestRepository->removeCreated($activeRequest)) {
+            throw new DuplicateActiveWorkflowTransitionRequestException($resourceKey, $resourceId, $locale);
         }
 
         // The data, the check rows and the validator messages follow when the request is submitted.

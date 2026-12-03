@@ -19,6 +19,7 @@ use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotFoundException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecision;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
@@ -211,6 +212,57 @@ class WorkflowTransitionRequestRepositoryTest extends SuluTestCase
         } catch (\RuntimeException) {
             $this->assertFalse($connection->isTransactionActive());
         }
+    }
+
+    public function testModifyLockedOfADeletedRequestThrowsAndRunsNothing(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $this->repository->add($request);
+        static::getEntityManager()->flush();
+
+        $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+        $connection = static::getEntityManager()->getConnection();
+        $connection->executeStatement(\sprintf('DELETE FROM %s WHERE id = :id', $tableName), ['id' => $request->getId()]);
+
+        $called = false;
+
+        try {
+            $this->repository->modifyLocked($request, static function() use (&$called): void {
+                $called = true;
+            });
+            $this->fail('A deleted request must not be modified.');
+        } catch (WorkflowTransitionRequestNotFoundException) {
+            $this->assertFalse($called);
+            $this->assertFalse($connection->isTransactionActive(), 'The lock is released.');
+        }
+    }
+
+    public function testRemoveCreatedDeletesACreatedRequestAtOnce(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $this->repository->add($request);
+        static::getEntityManager()->flush();
+
+        $this->assertTrue($this->repository->removeCreated($request));
+
+        $this->assertFalse(static::getEntityManager()->contains($request));
+        $this->assertSame(0, $this->repository->countBy(['resourceId' => 'res-1']));
+    }
+
+    public function testRemoveCreatedKeepsARequestThatWasSubmittedMeanwhile(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $this->repository->add($request);
+        static::getEntityManager()->flush();
+
+        $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+        static::getEntityManager()->getConnection()->executeStatement(
+            \sprintf('UPDATE %s SET place = :place WHERE id = :id', $tableName),
+            ['place' => WorkflowTransitionRequestPlaceEnum::OPEN->value, 'id' => $request->getId()],
+        );
+
+        $this->assertFalse($this->repository->removeCreated($request));
+        $this->assertSame(1, $this->repository->countBy(['resourceId' => 'res-1']));
     }
 
     public function testModifyLockedWaitsForTheLockOnTheRequest(): void

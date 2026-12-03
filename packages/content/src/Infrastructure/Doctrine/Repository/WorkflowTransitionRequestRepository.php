@@ -139,6 +139,28 @@ final class WorkflowTransitionRequestRepository implements WorkflowTransitionReq
         }
     }
 
+    public function removeCreated(WorkflowTransitionRequest $workflowTransitionRequest): bool
+    {
+        $tableName = $this->entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+
+        $deleted = (int) $this->entityManager->getConnection()->executeStatement(
+            \sprintf('DELETE FROM %s WHERE id = :id AND place = :created', $tableName),
+            [
+                'id' => $workflowTransitionRequest->getId(),
+                'created' => WorkflowTransitionRequestPlaceEnum::CREATED->value,
+            ],
+        );
+
+        if (0 === $deleted) {
+            return false;
+        }
+
+        // The statement bypasses the unit of work, which must not hold on to or write a deleted row.
+        $this->entityManager->detach($workflowTransitionRequest);
+
+        return true;
+    }
+
     public function settleDecision(
         WorkflowTransitionRequestDecision $decision,
         WorkflowTransitionRequestDecisionStatusEnum $status,
@@ -174,13 +196,17 @@ final class WorkflowTransitionRequestRepository implements WorkflowTransitionReq
         $connection = $this->entityManager->getConnection();
 
         $connection->transactional(function() use ($connection, $workflowTransitionRequest, $modify): void {
-            $connection->createQueryBuilder()
+            $lockedId = $connection->createQueryBuilder()
                 ->select('r.id')
                 ->from($this->entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName(), 'r')
                 ->where('r.id = :id')
                 ->setParameter('id', $workflowTransitionRequest->getId())
                 ->forUpdate()
                 ->fetchOne();
+
+            if (false === $lockedId) {
+                throw new WorkflowTransitionRequestNotFoundException(['id' => $workflowTransitionRequest->getId()]);
+            }
 
             // After the lock, so no snapshot predates it and the entity shows what the last writer committed.
             $this->entityManager->refresh($workflowTransitionRequest);

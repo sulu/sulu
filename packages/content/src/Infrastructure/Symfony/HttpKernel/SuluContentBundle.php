@@ -33,6 +33,7 @@ use Sulu\Content\Domain\Exception\WorkflowTransitionRequestActionNotAvailableExc
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestCancelNotAllowedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotFoundException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestSubmitNotAllowedException;
 use Sulu\Content\Infrastructure\Doctrine\EventListener\RouteCleanupListener;
@@ -232,6 +233,7 @@ final class SuluContentBundle extends AbstractBundle
                             SelfReviewNotAllowedException::class => 403,
                             WorkflowTransitionRequestCancelNotAllowedException::class => 403,
                             WorkflowTransitionRequestSubmitNotAllowedException::class => 403,
+                            WorkflowTransitionRequestNotFoundException::class => 404,
                             WorkflowTransitionRequestActionNotAvailableException::class => 409,
                             WorkflowTransitionRequestClosedException::class => 409,
                             WorkflowTransitionRequestNotCreatedException::class => 409,
