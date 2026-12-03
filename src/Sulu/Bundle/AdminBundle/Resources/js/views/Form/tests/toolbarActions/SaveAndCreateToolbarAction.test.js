@@ -20,13 +20,15 @@ jest.mock('../../../../containers/Form/Form', () => class extends mockReact.Comp
 jest.mock('../../../../containers/Form/stores/ResourceFormStore', () => class {
     resourceStore;
     id = 'content-id';
+    dirty = true;
+    mockData = {};
     locale = {get: () => 'en'};
     constructor(resourceStore) {
         this.resourceStore = resourceStore;
     }
 
     get data() {
-        return {};
+        return this.mockData;
     }
 
     get saving() {
@@ -48,6 +50,8 @@ jest.mock('../../../../views/Form', () => jest.fn(function() {
         return Promise.resolve({id: 'content-id'}).then((response) => continuation(response));
     });
     this.showSuccessSnackbar = jest.fn();
+    this.submit = jest.fn();
+    this.trigger = jest.fn(() => Promise.resolve());
 }));
 
 const OPTIONS = {
@@ -228,4 +232,81 @@ test('Destroy the store of the dialog form when being destroyed', () => {
     saveAndCreateToolbarAction.destroy();
 
     expect(saveAndCreateToolbarAction.dialogFormStore.destroy).toHaveBeenCalledWith();
+});
+
+test('Disable the entry that saves while nothing is changed, like Save and publish', () => {
+    const saveAndCreateToolbarAction: any = createAction();
+
+    expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: false}));
+
+    saveAndCreateToolbarAction.resourceFormStore.dirty = false;
+    expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: true}));
+});
+
+test('Enable the entry without save only for saved, unpublished changes, like Publish', () => {
+    const saveAndCreateToolbarAction: any = createAction({...OPTIONS, save: false});
+    const store = saveAndCreateToolbarAction.resourceFormStore;
+    const isDisabled = () => saveAndCreateToolbarAction.getToolbarItemConfig().disabled;
+
+    store.dirty = false;
+    store.mockData = {publishedState: false};
+    expect(isDisabled()).toEqual(false);
+
+    store.dirty = true;
+    expect(isDisabled()).toEqual(true);
+
+    store.dirty = false;
+    store.mockData = {publishedState: true};
+    expect(isDisabled()).toEqual(true);
+
+    store.mockData = {};
+    expect(isDisabled()).toEqual(true);
+});
+
+test('Create the item without a save when the option save is false', () => {
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, save: false});
+
+    return saveAndCreateToolbarAction.handleSubmit().then(() => {
+        expect(saveAndCreateToolbarAction.form.submitAndContinue).not.toHaveBeenCalled();
+        expect(saveAndCreateToolbarAction.form.submit).not.toHaveBeenCalled();
+        expect(ResourceRequester.post).toHaveBeenCalledWith(
+            'tasks',
+            {handlerClass: 'Handler', schedule: '2026-11-25T10:00:00+00:00'},
+            {entityClass: 'Entity', entityId: 'content-id', locale: 'en'}
+        );
+    });
+});
+
+test('Publish with the save of the form instead of creating the item for a past date', () => {
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, publishOnPastDate: 'schedule'});
+
+    saveAndCreateToolbarAction.handleSubmit();
+
+    expect(saveAndCreateToolbarAction.form.submit).toHaveBeenCalledWith({action: 'publish'});
+    expect(saveAndCreateToolbarAction.form.submitAndContinue).not.toHaveBeenCalled();
+    expect(ResourceRequester.post).not.toHaveBeenCalled();
+});
+
+test('Publish with the transition of the form without a save for a past date and save false', () => {
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, save: false, publishOnPastDate: 'schedule'});
+
+    return Promise.resolve(saveAndCreateToolbarAction.handleSubmit()).then(() => {
+        expect(saveAndCreateToolbarAction.form.trigger).toHaveBeenCalledWith('publish');
+        expect(saveAndCreateToolbarAction.form.submit).not.toHaveBeenCalled();
+        expect(ResourceRequester.post).not.toHaveBeenCalled();
+    });
+});
+
+test('Create the item for a future date although the option publishOnPastDate is set', () => {
+    const saveAndCreateToolbarAction: any = createAction({...OPTIONS, publishOnPastDate: 'schedule'});
+    saveAndCreateToolbarAction.dialogFormStore.data = {schedule: '2999-01-01T10:00:00+00:00'};
+
+    return saveAndCreateToolbarAction.handleSubmit().then(() => {
+        expect(ResourceRequester.post).toHaveBeenCalled();
+        expect(saveAndCreateToolbarAction.form.submit).not.toHaveBeenCalled();
+    });
+});
+
+test('Throw an error if the option publishOnPastDate is not a string', () => {
+    expect(() => createAction({...OPTIONS, publishOnPastDate: true})).toThrow(/"publishOnPastDate"/);
 });

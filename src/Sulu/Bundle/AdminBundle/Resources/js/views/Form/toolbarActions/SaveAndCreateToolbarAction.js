@@ -21,6 +21,13 @@ import type {ElementRef} from 'react';
  * The content is submitted through the validation of the form. The item is created after the save succeeded, also
  * after a has-changed conflict was confirmed. A failed creation shows an error, and the entry stays disabled while the
  * request is running.
+ *
+ * With the option "save" set to false the content is not saved. The entry is then enabled like the publish action,
+ * only for saved content without unsaved changes, because the item belongs to what is stored.
+ *
+ * With the option "publishOnPastDate", the name of a dialog field, a date that is not in the future publishes the
+ * content at once instead of creating the item. The publish runs the pre-validators of the workflow, like the
+ * publish action of the form.
  */
 export default class SaveAndCreateToolbarAction extends AbstractFormToolbarAction {
     @observable showDialog: boolean = false;
@@ -55,6 +62,10 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
             );
         }
 
+        if (options.publishOnPastDate !== undefined && typeof options.publishOnPastDate !== 'string') {
+            throw new Error('The "publishOnPastDate" option of the SaveAndCreateToolbarAction must be a string!');
+        }
+
         this.dialogFormStore = memoryFormStoreFactory.createFromFormKey(formKey);
     }
 
@@ -74,9 +85,41 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         const dialogData = {...(this.options.data: any), ...this.dialogFormStore.data};
         this.showDialog = false;
 
+        if (this.isPastDate(dialogData)) {
+            // The content is saved already when the entry saves, so the publish does not need another PUT.
+            return this.publishNow();
+        }
+
+        if (this.options.save === false) {
+            return this.createItem(dialogData);
+        }
+
         // A new content has no id before its save, so the item is created after the save.
         return this.form.submitAndContinue({action: 'draft'}, () => this.createItem(dialogData));
     };
+
+    isPastDate(dialogData: Object): boolean {
+        const {publishOnPastDate} = this.options;
+
+        if (typeof publishOnPastDate !== 'string') {
+            return false;
+        }
+
+        const value = dialogData[publishOnPastDate];
+        const date = value instanceof Date ? value : new Date(value);
+
+        return !isNaN(date.getTime()) && date.getTime() <= Date.now();
+    }
+
+    publishNow() {
+        if (this.options.save === false) {
+            return this.form.trigger('publish');
+        }
+
+        this.form.submit({action: 'publish'});
+
+        return Promise.resolve();
+    }
 
     @action setCreating(creating: boolean) {
         this.creating = creating;
@@ -155,8 +198,15 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
             return undefined;
         }
 
+        const {data, dirty, saving} = this.resourceFormStore;
+
+        // Like the entries Save and publish (needs changes) and Publish (needs saved, unpublished changes).
+        const unavailable = this.options.save === false
+            ? dirty || data.publishedState === undefined || !!data.publishedState
+            : !dirty;
+
         return {
-            disabled: this.resourceFormStore.saving || this.creating,
+            disabled: saving || this.creating || unavailable,
             label: typeof label === 'string' ? label : '',
             onClick: action(() => {
                 this.showDialog = true;

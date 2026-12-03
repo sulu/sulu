@@ -86,4 +86,28 @@ class SaveAndCreateToolbarActionTest extends TestCase
         $this->assertSame([], $toolbarAction->getOptions()['data']);
         $this->assertSame([], $toolbarAction->getOptions()['parameters']);
     }
+
+    public function testGetOptionsWithoutSaveAndWithPublishOnPastDate(): void
+    {
+        $toolbarAction = new SaveAndCreateToolbarAction(
+            'app.label',
+            'app.title',
+            'form',
+            'tasks',
+            'entityId',
+            save: false,
+            publishOnPastDate: 'schedule',
+        );
+
+        $this->assertFalse($toolbarAction->getOptions()['save']);
+        $this->assertSame('schedule', $toolbarAction->getOptions()['publishOnPastDate']);
+    }
+
+    public function testGetOptionsLeavesOutTheSaveFlagByDefault(): void
+    {
+        $toolbarAction = new SaveAndCreateToolbarAction('app.label', 'app.title', 'form', 'tasks', 'entityId', save: true);
+
+        $this->assertArrayNotHasKey('save', $toolbarAction->getOptions());
+        $this->assertArrayNotHasKey('publishOnPastDate', $toolbarAction->getOptions());
+    }
 }
