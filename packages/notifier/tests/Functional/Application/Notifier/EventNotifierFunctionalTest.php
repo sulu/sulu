@@ -95,6 +95,8 @@ class EventNotifierFunctionalTest extends KernelTestCase
         $dispatcher->dispatch(new TestDomainEvent());
 
         self::assertCount(2, $transport->sent);
+        self::assertInstanceOf(ChatMessage::class, $transport->sent[0]);
+        self::assertNull($transport->sent[0]->getNotification());
         self::assertSame('Custom: sulu_notifier.subject.custom_resource.unmapped_type', $transport->sent[0]->getSubject());
         self::assertSame('Test created', $transport->sent[1]->getSubject());
     }

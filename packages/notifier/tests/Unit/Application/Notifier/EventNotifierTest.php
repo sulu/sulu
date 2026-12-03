@@ -149,6 +149,35 @@ class EventNotifierTest extends TestCase
         $notifier->notify($event);
     }
 
+    public function testNotifySetsTheChannelOnTheRenderedNotification(): void
+    {
+        $event = new \stdClass();
+        $data = new NotificationData($event, 'subject', 'description');
+        $notification = new Notification('subject', ['chat/slack', 'email']);
+
+        $dataFactory = $this->prophesize(NotificationDataFactoryInterface::class);
+        $dataFactory->supports($event)->willReturn(true);
+        $dataFactory->create($event)->willReturn($data);
+
+        $renderer = $this->prophesize(NotificationRendererInterface::class);
+        $renderer->supports($data, 'email')->willReturn(true);
+        $renderer->render($data, 'email')->willReturn($notification);
+
+        $this->symfonyNotifier->send(
+            Argument::that(fn (Notification $sent): bool => ['email'] === $sent->getChannels(new NoRecipient())),
+            Argument::type(NoRecipient::class),
+        )->shouldBeCalledOnce();
+
+        $notifier = $this->createNotifier(
+            [],
+            [\stdClass::class => ['email']],
+            [$dataFactory->reveal()],
+            [$renderer->reveal()],
+        );
+
+        $notifier->notify($event);
+    }
+
     public function testNotifyPrefersEventFactoryOverDataFactory(): void
     {
         $event = new \stdClass();

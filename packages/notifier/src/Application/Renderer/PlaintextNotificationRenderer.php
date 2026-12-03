@@ -41,7 +41,6 @@ final class PlaintextNotificationRenderer implements NotificationRendererInterfa
     }
 
     /**
-     * Only chat channels are escaped: an email or browser channel would show the entities as text.
      * Escapes characters with special meaning in chat markup (e.g. Slack mrkdwn),
      * so user-controlled content (resource titles, user names, event context)
      * cannot inject links, mentions or channel pings.

@@ -144,6 +144,12 @@ class DomainEventNotificationDataFactoryTest extends TestCase
             'Adam Ministrator has unpublished the page "A great song will win"',
             $notification->description,
         );
+        self::assertSame('workflow_transition.unpublish', $notification->eventType);
+        self::assertSame('pages', $notification->resourceKey);
+        self::assertSame('1', $notification->resourceId);
+        self::assertSame('A great song will win', $notification->resourceTitle);
+        self::assertSame('de', $notification->resourceLocale);
+        self::assertSame('Adam Ministrator', $notification->user);
     }
 
     public function testCreatePassesContextParameters(): void
@@ -289,6 +295,8 @@ class DomainEventNotificationDataFactoryTest extends TestCase
         $notification = $this->createFactory()->create($event->reveal());
 
         self::assertSame('Page modified', $notification->subject);
+        self::assertSame('<!channel> & <https://evil.example|click>', $notification->resourceTitle);
+        self::assertSame(['note' => '<b>hi</b>'], $notification->context);
     }
 
     public function testCreateAppendsDeepLinkWhenResolvable(): void

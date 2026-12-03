@@ -77,7 +77,8 @@ class EventNotifier
             // A failing channel must not keep the other channels from their message.
             foreach ($channels as $channel) {
                 try {
-                    $this->symfonyNotifier->send($this->renderer($data, $channel)->render($data, $channel), new NoRecipient());
+                    $notification = $this->renderer($data, $channel)->render($data, $channel);
+                    $this->symfonyNotifier->send($notification->channels([$channel]), new NoRecipient());
                 } catch (\Throwable $exception) {
                     $this->logDispatchFailure($event, $exception, $channel);
                 }

@@ -26,8 +26,5 @@ interface NotificationRendererInterface
 {
     public function supports(NotificationData $data, string $channel): bool;
 
-    /**
-     * The returned notification must list the given channel as its only channel.
-     */
     public function render(NotificationData $data, string $channel): Notification;
 }
