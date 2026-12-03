@@ -81,6 +81,24 @@ class EventNotifierFunctionalTest extends KernelTestCase
         self::assertSame('Event TestNonDomainEvent occurred', $message->getNotification()?->getContent());
     }
 
+    public function testProjectRendererTakesOverTheFormatOfItsResource(): void
+    {
+        self::bootKernel();
+        $container = self::getContainer();
+
+        /** @var RecordingTransport $transport */
+        $transport = $container->get(RecordingTransport::class);
+        /** @var DomainEventDispatcherInterface $dispatcher */
+        $dispatcher = $container->get(DomainEventDispatcherInterface::class);
+
+        $dispatcher->dispatch(new TestDomainEvent('custom_resource', 'unmapped_type'));
+        $dispatcher->dispatch(new TestDomainEvent());
+
+        self::assertCount(2, $transport->sent);
+        self::assertSame('Custom: sulu_notifier.subject.custom_resource.unmapped_type', $transport->sent[0]->getSubject());
+        self::assertSame('Test created', $transport->sent[1]->getSubject());
+    }
+
     public function testTransportFailureIsSwallowed(): void
     {
         self::bootKernel();

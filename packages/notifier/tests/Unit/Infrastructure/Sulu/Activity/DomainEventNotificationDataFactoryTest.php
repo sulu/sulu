@@ -25,13 +25,12 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewRegistry;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewUrlGenerator;
 use Sulu\Bundle\AdminBundle\Exception\ViewNotFoundException;
 use Sulu\Component\Security\Authentication\UserInterface;
-use Sulu\Notifier\Infrastructure\Sulu\Activity\DomainEventNotificationFactory;
+use Sulu\Notifier\Infrastructure\Sulu\Activity\DomainEventNotificationDataFactory;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Notifier\Recipient\NoRecipient;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class DomainEventNotificationFactoryTest extends TestCase
+class DomainEventNotificationDataFactoryTest extends TestCase
 {
     use ProphecyTrait;
 
@@ -72,7 +71,7 @@ class DomainEventNotificationFactoryTest extends TestCase
     /**
      * @param array<string, array{views?: array<string, string>}> $resources
      */
-    private function createFactory(bool $withResourceViewUrlGenerator = false, array $resources = []): DomainEventNotificationFactory
+    private function createFactory(bool $withResourceViewUrlGenerator = false, array $resources = []): DomainEventNotificationDataFactory
     {
         $resourceViewUrlGenerator = null;
 
@@ -85,7 +84,7 @@ class DomainEventNotificationFactoryTest extends TestCase
             $resourceViewUrlGenerator = new ResourceViewUrlGenerator($viewUrlGenerator, $resources);
         }
 
-        return new DomainEventNotificationFactory(
+        return new DomainEventNotificationDataFactory(
             $this->translator->reveal(),
             'en',
             $resourceViewUrlGenerator,
@@ -105,12 +104,13 @@ class DomainEventNotificationFactoryTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        $this->createFactory()->create(new \stdClass(), ['chat/slack']);
+        $this->createFactory()->create(new \stdClass());
     }
 
     public function testCreateRendersTranslatedSubjectAndContent(): void
     {
         $event = $this->prophesize(DomainEvent::class);
+        $event->getResourceId()->willReturn('1');
         $event->getResourceKey()->willReturn('pages');
         $event->getEventType()->willReturn('workflow_transition.unpublish');
         $event->getResourceTitle()->willReturn('A great song will win');
@@ -137,19 +137,19 @@ class DomainEventNotificationFactoryTest extends TestCase
             'en',
         )->willReturn('Adam Ministrator has unpublished the page "A great song will win"');
 
-        $notification = $this->createFactory()->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory()->create($event->reveal());
 
-        self::assertSame('Page unpublished', $notification->getSubject());
+        self::assertSame('Page unpublished', $notification->subject);
         self::assertSame(
             'Adam Ministrator has unpublished the page "A great song will win"',
-            $notification->getContent(),
+            $notification->description,
         );
-        self::assertSame(['chat/slack'], $notification->getChannels(new NoRecipient()));
     }
 
     public function testCreatePassesContextParameters(): void
     {
         $event = $this->prophesize(DomainEvent::class);
+        $event->getResourceId()->willReturn('1');
         $event->getResourceKey()->willReturn('pages');
         $event->getEventType()->willReturn('translation_copied');
         $event->getResourceTitle()->willReturn('My page');
@@ -172,18 +172,19 @@ class DomainEventNotificationFactoryTest extends TestCase
         $this->translator->trans('sulu_activity.description.pages.translation_copied', $params, 'admin', 'en')
             ->willReturn('Adam Ministrator has copied the "en" translation of the page "My page" into "de"');
 
-        $notification = $this->createFactory()->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory()->create($event->reveal());
 
-        self::assertSame('Translation copied', $notification->getSubject());
+        self::assertSame('Translation copied', $notification->subject);
         self::assertSame(
             'Adam Ministrator has copied the "en" translation of the page "My page" into "de"',
-            $notification->getContent(),
+            $notification->description,
         );
     }
 
     public function testCreateUsesSomeoneWhenUserIsNull(): void
     {
         $event = $this->prophesize(DomainEvent::class);
+        $event->getResourceId()->willReturn('1');
         $event->getResourceKey()->willReturn('tags');
         $event->getEventType()->willReturn('created');
         $event->getResourceTitle()->willReturn('news');
@@ -200,15 +201,16 @@ class DomainEventNotificationFactoryTest extends TestCase
         $this->translator->trans('sulu_activity.description.tags.created', $params, 'admin', 'en')
             ->willReturn('Someone created the tag "news"');
 
-        $notification = $this->createFactory()->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory()->create($event->reveal());
 
-        self::assertSame('Tag created', $notification->getSubject());
-        self::assertSame('Someone created the tag "news"', $notification->getContent());
+        self::assertSame('Tag created', $notification->subject);
+        self::assertSame('Someone created the tag "news"', $notification->description);
     }
 
     public function testCreateUsesEmptyStringWhenTitleIsNull(): void
     {
         $event = $this->prophesize(DomainEvent::class);
+        $event->getResourceId()->willReturn('1');
         $event->getResourceKey()->willReturn('cache');
         $event->getEventType()->willReturn('cleared');
         $event->getResourceTitle()->willReturn(null);
@@ -225,10 +227,10 @@ class DomainEventNotificationFactoryTest extends TestCase
         $this->translator->trans('sulu_activity.description.cache.cleared', $params, 'admin', 'en')
             ->willReturn('Someone cleared the cache');
 
-        $notification = $this->createFactory()->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory()->create($event->reveal());
 
-        self::assertSame('Cache cleared', $notification->getSubject());
-        self::assertSame('Someone cleared the cache', $notification->getContent());
+        self::assertSame('Cache cleared', $notification->subject);
+        self::assertSame('Someone cleared the cache', $notification->description);
     }
 
     public function testCreatePassesThroughUntranslatedKeyWhenTranslationMissing(): void
@@ -236,6 +238,7 @@ class DomainEventNotificationFactoryTest extends TestCase
         // Symfony's translator returns the message id itself when no translation exists
         // (no strict mode configured) -- this factory no longer special-cases that.
         $event = $this->prophesize(DomainEvent::class);
+        $event->getResourceId()->willReturn('1');
         $event->getResourceKey()->willReturn('unknown');
         $event->getEventType()->willReturn('frobnicated');
         $event->getUser()->willReturn(null);
@@ -252,15 +255,16 @@ class DomainEventNotificationFactoryTest extends TestCase
         $this->translator->trans('sulu_activity.description.unknown.frobnicated', $params, 'admin', 'en')
             ->willReturn('sulu_activity.description.unknown.frobnicated');
 
-        $notification = $this->createFactory()->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory()->create($event->reveal());
 
-        self::assertSame('sulu_notifier.subject.unknown.frobnicated', $notification->getSubject());
-        self::assertSame('sulu_activity.description.unknown.frobnicated', $notification->getContent());
+        self::assertSame('sulu_notifier.subject.unknown.frobnicated', $notification->subject);
+        self::assertSame('sulu_activity.description.unknown.frobnicated', $notification->description);
     }
 
-    public function testCreateEscapesChatMarkupInUserControlledValues(): void
+    public function testCreateKeepsUserControlledValuesRaw(): void
     {
         $event = $this->prophesize(DomainEvent::class);
+        $event->getResourceId()->willReturn('1');
         $event->getResourceKey()->willReturn('pages');
         $event->getEventType()->willReturn('modified');
         $event->getResourceTitle()->willReturn('<!channel> & <https://evil.example|click>');
@@ -272,9 +276,9 @@ class DomainEventNotificationFactoryTest extends TestCase
 
         $params = [
             '{userFullName}' => 'Someone',
-            '{resourceTitle}' => '&lt;!channel&gt; &amp; &lt;https://evil.example|click&gt;',
+            '{resourceTitle}' => '<!channel> & <https://evil.example|click>',
             '{resourceLocale}' => '',
-            '{context_note}' => '&lt;b&gt;hi&lt;/b&gt;',
+            '{context_note}' => '<b>hi</b>',
         ];
 
         $this->translator->trans('sulu_notifier.subject.pages.modified', $params, 'admin', 'en')
@@ -282,9 +286,9 @@ class DomainEventNotificationFactoryTest extends TestCase
         $this->translator->trans('sulu_activity.description.pages.modified', $params, 'admin', 'en')
             ->willReturn('modified');
 
-        $notification = $this->createFactory()->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory()->create($event->reveal());
 
-        self::assertSame('Page modified', $notification->getSubject());
+        self::assertSame('Page modified', $notification->subject);
     }
 
     public function testCreateAppendsDeepLinkWhenResolvable(): void
@@ -315,12 +319,10 @@ class DomainEventNotificationFactoryTest extends TestCase
             ->willReturn('https://example.org/admin/');
 
         $resources = ['pages' => ['views' => ['detail' => 'sulu_page.page_edit_form.detail']]];
-        $notification = $this->createFactory(true, $resources)->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory(true, $resources)->create($event->reveal());
 
-        self::assertSame(
-            'Someone modified the page "My page"' . "\n\n" . 'https://example.org/admin/#/webspaces/sulu/pages/de/3/details',
-            $notification->getContent(),
-        );
+        self::assertSame('Someone modified the page "My page"', $notification->description);
+        self::assertSame('https://example.org/admin/#/webspaces/sulu/pages/de/3/details', $notification->link);
     }
 
     public function testCreateIncludesLinkForSubEntityRemovedEvent(): void
@@ -353,12 +355,10 @@ class DomainEventNotificationFactoryTest extends TestCase
             ->willReturn('https://example.org/admin/');
 
         $resources = ['accounts' => ['views' => ['detail' => 'sulu_contact.account_edit_form.details']]];
-        $notification = $this->createFactory(true, $resources)->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory(true, $resources)->create($event->reveal());
 
-        self::assertSame(
-            'Someone removed a contact from "Acme Inc."' . "\n\n" . 'https://example.org/admin/#/contacts/5/details',
-            $notification->getContent(),
-        );
+        self::assertSame('Someone removed a contact from "Acme Inc."', $notification->description);
+        self::assertSame('https://example.org/admin/#/contacts/5/details', $notification->link);
     }
 
     public function testCreateIncludesLinkForRemovedEvent(): void
@@ -392,12 +392,10 @@ class DomainEventNotificationFactoryTest extends TestCase
             ->willReturn('https://example.org/admin/');
 
         $resources = ['pages' => ['views' => ['detail' => 'sulu_page.page_edit_form.detail']]];
-        $notification = $this->createFactory(true, $resources)->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory(true, $resources)->create($event->reveal());
 
-        self::assertSame(
-            'Someone removed the page "My page"' . "\n\n" . 'https://example.org/admin/#/webspaces/sulu/pages/de/3/details',
-            $notification->getContent(),
-        );
+        self::assertSame('Someone removed the page "My page"', $notification->description);
+        self::assertSame('https://example.org/admin/#/webspaces/sulu/pages/de/3/details', $notification->link);
     }
 
     public function testCreateIncludesLinkForRemovedNoTrashEvent(): void
@@ -428,12 +426,10 @@ class DomainEventNotificationFactoryTest extends TestCase
             ->willReturn('https://example.org/admin/');
 
         $resources = ['media' => ['views' => ['detail' => 'sulu_media.media_edit_form.detail']]];
-        $notification = $this->createFactory(true, $resources)->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory(true, $resources)->create($event->reveal());
 
-        self::assertSame(
-            'Someone permanently removed the media "some-file.jpg"' . "\n\n" . 'https://example.org/admin/#/media/5/details',
-            $notification->getContent(),
-        );
+        self::assertSame('Someone permanently removed the media "some-file.jpg"', $notification->description);
+        self::assertSame('https://example.org/admin/#/media/5/details', $notification->link);
     }
 
     public function testCreateOmitsLinkWhenNoResourceViewUrlGeneratorInjected(): void
@@ -462,9 +458,9 @@ class DomainEventNotificationFactoryTest extends TestCase
 
         $this->urlGenerator->generate(Argument::cetera())->shouldNotBeCalled();
 
-        $notification = $this->createFactory(false)->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory(false)->create($event->reveal());
 
-        self::assertSame('Someone modified the page "My page"', $notification->getContent());
+        self::assertSame('Someone modified the page "My page"', $notification->description);
     }
 
     public function testCreateOmitsLinkWhenResourceViewNotConfigured(): void
@@ -493,9 +489,9 @@ class DomainEventNotificationFactoryTest extends TestCase
         $this->logger->info(Argument::cetera())->shouldNotBeCalled();
         $this->logger->warning(Argument::cetera())->shouldNotBeCalled();
 
-        $notification = $this->createFactory(true, [])->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory(true, [])->create($event->reveal());
 
-        self::assertSame('Someone modified the page "My page"', $notification->getContent());
+        self::assertSame('Someone modified the page "My page"', $notification->description);
     }
 
     public function testCreateLogsInfoWhenViewNotFound(): void
@@ -530,9 +526,9 @@ class DomainEventNotificationFactoryTest extends TestCase
         )->shouldBeCalled();
 
         $resources = ['pages' => ['views' => ['detail' => 'sulu_page.not_existing']]];
-        $notification = $this->createFactory(true, $resources)->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory(true, $resources)->create($event->reveal());
 
-        self::assertSame('Someone modified the page "My page"', $notification->getContent());
+        self::assertSame('Someone modified the page "My page"', $notification->description);
     }
 
     public function testCreateLogsWarningWhenViewParameterMissing(): void
@@ -567,14 +563,15 @@ class DomainEventNotificationFactoryTest extends TestCase
         )->shouldBeCalled();
 
         $resources = ['pages' => ['views' => ['detail' => 'sulu_page.page_edit_form.detail']]];
-        $notification = $this->createFactory(true, $resources)->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory(true, $resources)->create($event->reveal());
 
-        self::assertSame('Someone modified the page "My page"', $notification->getContent());
+        self::assertSame('Someone modified the page "My page"', $notification->description);
     }
 
     public function testCreateStringifiesNonScalarContextValuesSafely(): void
     {
         $event = $this->prophesize(DomainEvent::class);
+        $event->getResourceId()->willReturn('1');
         $event->getResourceKey()->willReturn('pages');
         $event->getEventType()->willReturn('modified');
         $event->getResourceTitle()->willReturn(null);
@@ -602,8 +599,8 @@ class DomainEventNotificationFactoryTest extends TestCase
 
         // Prophecy fails the test if trans() is called with different (unstringified /
         // uncaught-throwing) parameters than expected above.
-        $notification = $this->createFactory()->create($event->reveal(), ['chat/slack']);
+        $notification = $this->createFactory()->create($event->reveal());
 
-        self::assertSame('Page modified', $notification->getSubject());
+        self::assertSame('Page modified', $notification->subject);
     }
 }

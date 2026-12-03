@@ -19,7 +19,10 @@ use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Psr\Log\LoggerInterface;
 use Sulu\Notifier\Application\Factory\EventNotificationFactoryInterface;
+use Sulu\Notifier\Application\Factory\NotificationDataFactoryInterface;
+use Sulu\Notifier\Application\Notification\NotificationData;
 use Sulu\Notifier\Application\Notifier\EventNotifier;
+use Sulu\Notifier\Application\Renderer\NotificationRendererInterface;
 use Symfony\Component\Notifier\Notification\Notification;
 use Symfony\Component\Notifier\NotifierInterface;
 use Symfony\Component\Notifier\Recipient\NoRecipient;
@@ -112,14 +115,130 @@ class EventNotifierTest extends TestCase
         $notifier->notify($event); // must not throw
     }
 
+    public function testNotifyRendersOnePerChannelWithTheFirstSupportingRenderer(): void
+    {
+        $event = new \stdClass();
+        $data = new NotificationData($event, 'subject', 'description');
+        $slack = new Notification('slack', ['chat/slack']);
+        $email = new Notification('email', ['email']);
+
+        $dataFactory = $this->prophesize(NotificationDataFactoryInterface::class);
+        $dataFactory->supports($event)->willReturn(true);
+        $dataFactory->create($event)->willReturn($data);
+
+        $slackRenderer = $this->prophesize(NotificationRendererInterface::class);
+        $slackRenderer->supports($data, 'chat/slack')->willReturn(true);
+        $slackRenderer->supports($data, 'email')->willReturn(false);
+        $slackRenderer->render($data, 'chat/slack')->willReturn($slack);
+
+        $fallback = $this->prophesize(NotificationRendererInterface::class);
+        $fallback->supports($data, 'email')->willReturn(true);
+        $fallback->supports($data, 'chat/slack')->shouldNotBeCalled();
+        $fallback->render($data, 'email')->willReturn($email);
+
+        $this->symfonyNotifier->send($slack, Argument::type(NoRecipient::class))->shouldBeCalledOnce();
+        $this->symfonyNotifier->send($email, Argument::type(NoRecipient::class))->shouldBeCalledOnce();
+
+        $notifier = $this->createNotifier(
+            [],
+            [\stdClass::class => ['chat/slack', 'email']],
+            [$dataFactory->reveal()],
+            [$slackRenderer->reveal(), $fallback->reveal()],
+        );
+
+        $notifier->notify($event);
+    }
+
+    public function testNotifyPrefersEventFactoryOverDataFactory(): void
+    {
+        $event = new \stdClass();
+        $notification = new Notification('subject', ['chat/slack']);
+
+        $factory = $this->prophesize(EventNotificationFactoryInterface::class);
+        $factory->supports($event)->willReturn(true);
+        $factory->create($event, ['chat/slack'])->willReturn($notification);
+
+        $dataFactory = $this->prophesize(NotificationDataFactoryInterface::class);
+        $dataFactory->supports(Argument::any())->shouldNotBeCalled();
+
+        $this->symfonyNotifier->send($notification, Argument::type(NoRecipient::class))->shouldBeCalledOnce();
+
+        $notifier = $this->createNotifier(
+            [$factory->reveal()],
+            [\stdClass::class => ['chat/slack']],
+            [$dataFactory->reveal()],
+        );
+
+        $notifier->notify($event);
+    }
+
+    public function testNotifyKeepsOtherChannelsWhenOneChannelFails(): void
+    {
+        $event = new \stdClass();
+        $data = new NotificationData($event, 'subject', 'description');
+        $slack = new Notification('slack', ['chat/slack']);
+        $email = new Notification('email', ['email']);
+
+        $dataFactory = $this->prophesize(NotificationDataFactoryInterface::class);
+        $dataFactory->supports($event)->willReturn(true);
+        $dataFactory->create($event)->willReturn($data);
+
+        $renderer = $this->prophesize(NotificationRendererInterface::class);
+        $renderer->supports($data, Argument::any())->willReturn(true);
+        $renderer->render($data, 'chat/slack')->willReturn($slack);
+        $renderer->render($data, 'email')->willReturn($email);
+
+        $this->symfonyNotifier->send($slack, Argument::type(NoRecipient::class))->willThrow(new \RuntimeException('Slack down'));
+        $this->symfonyNotifier->send($email, Argument::type(NoRecipient::class))->shouldBeCalledOnce();
+
+        $this->logger->error(
+            'sulu_notifier dispatch failed',
+            Argument::that(fn (array $context): bool => 'chat/slack' === ($context['channel'] ?? null)),
+        )->shouldBeCalledOnce();
+
+        $notifier = $this->createNotifier(
+            [],
+            [\stdClass::class => ['chat/slack', 'email']],
+            [$dataFactory->reveal()],
+            [$renderer->reveal()],
+        );
+
+        $notifier->notify($event);
+    }
+
+    public function testNotifyLogsWhenNoRendererSupportsAChannel(): void
+    {
+        $event = new \stdClass();
+        $data = new NotificationData($event, 'subject', 'description');
+
+        $dataFactory = $this->prophesize(NotificationDataFactoryInterface::class);
+        $dataFactory->supports($event)->willReturn(true);
+        $dataFactory->create($event)->willReturn($data);
+
+        $this->symfonyNotifier->send(Argument::any(), Argument::any())->shouldNotBeCalled();
+        $this->logger->error('sulu_notifier dispatch failed', Argument::type('array'))->shouldBeCalledOnce();
+
+        $notifier = $this->createNotifier(
+            [],
+            [\stdClass::class => ['chat/slack']],
+            [$dataFactory->reveal()],
+        );
+
+        $notifier->notify($event);
+    }
+
     /**
      * @param list<EventNotificationFactoryInterface> $factories
      * @param array<class-string, list<string>> $eventChannelMap
+     * @param list<NotificationDataFactoryInterface> $dataFactories
+     * @param list<NotificationRendererInterface> $renderers
      */
-    private function createNotifier(array $factories, array $eventChannelMap): EventNotifier
+    private function createNotifier(array $factories, array $eventChannelMap, array $dataFactories = [], array $renderers = []): EventNotifier
     {
         return new EventNotifier(
             $factories,
+            $dataFactories,
+            $renderers,
             $this->symfonyNotifier->reveal(),
             $eventChannelMap,
             $this->logger->reveal(),
