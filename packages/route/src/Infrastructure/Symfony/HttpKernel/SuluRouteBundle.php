@@ -105,7 +105,6 @@ final class SuluRouteBundle extends AbstractBundle
                 new Reference('translation.locale_switcher'),
             ]);
 
-        // do not keep the ServiceConfigurator in a variable: it registers the service only when it is destructed
         $services->set('sulu_route.slugger')
             ->class(AsciiSlugger::class);
 
