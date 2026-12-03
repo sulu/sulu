@@ -46,7 +46,6 @@ class EventNotifier
             return;
         }
 
-        // A factory of the project takes over the whole notification, all channels in one.
         foreach ($this->factories as $factory) {
             if (!$factory->supports($event)) {
                 continue;

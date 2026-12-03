@@ -69,7 +69,6 @@ class SuluNotifierBundleExtensionTest extends TestCase
         self::assertTrue($container->hasDefinition('sulu_notifier.renderer.plaintext'));
         self::assertSame(PlaintextNotificationRenderer::class, $container->getDefinition('sulu_notifier.renderer.plaintext')->getClass());
 
-        // Built-in data factories and the fallback renderer carry the priority attribute
         $domainTag = $container->getDefinition('sulu_notifier.data_factory.domain_event')->getTag('sulu_notifier.notification_data_factory');
         self::assertSame([['priority' => -100]], $domainTag);
 
@@ -79,7 +78,6 @@ class SuluNotifierBundleExtensionTest extends TestCase
         $rendererTag = $container->getDefinition('sulu_notifier.renderer.plaintext')->getTag('sulu_notifier.notification_renderer');
         self::assertSame([['priority' => -1000]], $rendererTag);
 
-        // Auto-configuration is registered for the three interfaces
         $autoconfigured = $container->getAutoconfiguredInstanceof();
         self::assertNotEmpty($autoconfigured[EventNotificationFactoryInterface::class]->getTag('sulu_notifier.notification_factory'));
         self::assertNotEmpty($autoconfigured[NotificationDataFactoryInterface::class]->getTag('sulu_notifier.notification_data_factory'));
