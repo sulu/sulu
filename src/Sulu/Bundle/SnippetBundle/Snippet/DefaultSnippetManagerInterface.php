@@ -91,5 +91,12 @@ interface DefaultSnippetManagerInterface
      */
     public function loadWebspaces($uuid);
 
+    /**
+     * Returns the keys of the areas the snippet with the given ID is assigned to, indexed by webspace key.
+     *
+     * @return array<string, string[]>
+     */
+    public function loadWebspacesWithAreas(string $uuid): array;
+
     public function getTypeForArea(string $area): ?string;
 }

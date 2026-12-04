@@ -4,6 +4,11 @@ For every update follow the [Upgrade Documentation](https://docs.sulu.io/2.x/upg
 
 ## 2.6.29
 
+### New method on DefaultSnippetManagerInterface
+
+The `DefaultSnippetManagerInterface` has a new `loadWebspacesWithAreas(string $uuid): array` method, which returns the
+keys of the areas a snippet is assigned to, indexed by webspace key. Own implementations of the interface need to add it.
+
 ### `__parent` in the visibleCondition of a section is relative to the block
 
 The `visibleCondition` of a `<section>` inside a block resolved `__parent` to the root of the form instead of the
