@@ -411,7 +411,8 @@ final class SuluArticleBundle extends AbstractBundle
 
         $services->set('sulu_article.article_reference_store')
             ->class(ReferenceStore::class)
-            ->tag('sulu_website.reference_store', ['alias' => ArticleInterface::RESOURCE_KEY]);
+            ->tag('sulu_website.reference_store', ['alias' => ArticleInterface::RESOURCE_KEY])
+            ->tag('kernel.reset', ['method' => 'reset']);
 
         // Twig Extensions
         $services->set('sulu_article.article_twig_extension')

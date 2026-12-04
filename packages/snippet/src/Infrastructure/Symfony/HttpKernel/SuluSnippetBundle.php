@@ -324,7 +324,8 @@ final class SuluSnippetBundle extends AbstractBundle
 
         $services->set('sulu_snippet.snippet_reference_store')
             ->class(ReferenceStore::class)
-            ->tag('sulu_website.reference_store', ['alias' => SnippetInterface::RESOURCE_KEY]);
+            ->tag('sulu_website.reference_store', ['alias' => SnippetInterface::RESOURCE_KEY])
+            ->tag('kernel.reset', ['method' => 'reset']);
 
         $services->set('sulu_snippet.admin_snippet_area_controller')
             ->class(SnippetAreaController::class)
@@ -376,7 +377,8 @@ final class SuluSnippetBundle extends AbstractBundle
         // Content services
         $services->set('sulu_snippet.snippet_reference_store')
             ->class(ReferenceStore::class)
-            ->tag('sulu_website.reference_store', ['alias' => SnippetInterface::RESOURCE_KEY]);
+            ->tag('sulu_website.reference_store', ['alias' => SnippetInterface::RESOURCE_KEY])
+            ->tag('kernel.reset', ['method' => 'reset']);
 
         // Smart Content services
         $services->set('sulu_snippet.snippet_smart_content_provider')
