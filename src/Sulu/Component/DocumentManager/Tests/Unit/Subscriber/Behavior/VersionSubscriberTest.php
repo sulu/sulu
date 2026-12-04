@@ -28,6 +28,7 @@ use Sulu\Component\DocumentManager\Event\HydrateEvent;
 use Sulu\Component\DocumentManager\Event\PersistEvent;
 use Sulu\Component\DocumentManager\Event\PublishEvent;
 use Sulu\Component\DocumentManager\Event\RestoreEvent;
+use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\PropertyEncoder;
 use Sulu\Component\DocumentManager\Subscriber\Behavior\VersionSubscriber;
 use Sulu\Component\DocumentManager\Version;
@@ -399,8 +400,10 @@ class VersionSubscriberTest extends TestCase
         $this->versionSubscriber->restoreProperties($event->reveal());
     }
 
-    public function testReset(): void
+    public function testHandleClear(): void
     {
+        $this->assertSame('handleClear', VersionSubscriber::getSubscribedEvents()[Events::CLEAR]);
+
         $properties = ['checkoutUuids', 'checkpointUuids'];
 
         foreach ($properties as $property) {
@@ -409,7 +412,7 @@ class VersionSubscriberTest extends TestCase
             $reflection->setValue($this->versionSubscriber, ['leftover']);
         }
 
-        $this->versionSubscriber->reset();
+        $this->versionSubscriber->handleClear();
 
         foreach ($properties as $property) {
             $reflection = new \ReflectionProperty(VersionSubscriber::class, $property);

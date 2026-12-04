@@ -46,8 +46,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_document_manager.live_session'),
             new Reference('sulu_document_manager.default_session'),
         ])
-        ->tag('sulu_document_manager.event_subscriber')
-        ->tag('kernel.reset', ['method' => 'reset']);
+        ->tag('sulu_document_manager.event_subscriber');
 
     $services->set('sulu_document_manager.subscriber.behavior.path.explicit', ExplicitSubscriber::class)
         ->args([new Reference('sulu_document_manager.node_manager')])

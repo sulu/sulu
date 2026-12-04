@@ -16,14 +16,17 @@ use Prophecy\PhpUnit\ProphecyTrait;
 use Sulu\Bundle\DocumentManagerBundle\Collector\DocumentDomainEventCollectorInterface;
 use Sulu\Bundle\SnippetBundle\EventListener\DomainEventSubscriber;
 use Sulu\Component\DocumentManager\DocumentManagerInterface;
+use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\PropertyEncoder;
 
 class DomainEventSubscriberTest extends TestCase
 {
     use ProphecyTrait;
 
-    public function testReset(): void
+    public function testHandleClear(): void
     {
+        $this->assertSame('handleClear', DomainEventSubscriber::getSubscribedEvents()[Events::CLEAR]);
+
         $domainEventSubscriber = new DomainEventSubscriber(
             $this->prophesize(DocumentDomainEventCollectorInterface::class)->reveal(),
             $this->prophesize(DocumentManagerInterface::class)->reveal(),
@@ -38,7 +41,7 @@ class DomainEventSubscriberTest extends TestCase
             $reflection->setValue($domainEventSubscriber, ['leftover']);
         }
 
-        $domainEventSubscriber->reset();
+        $domainEventSubscriber->handleClear();
 
         foreach ($properties as $property) {
             $reflection = new \ReflectionProperty(DomainEventSubscriber::class, $property);

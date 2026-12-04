@@ -26,12 +26,11 @@ use Sulu\Component\DocumentManager\Exception\VersionNotFoundException;
 use Sulu\Component\DocumentManager\PropertyEncoder;
 use Sulu\Component\DocumentManager\Version;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * This subscriber is responsible for creating versions of a document.
  */
-class VersionSubscriber implements EventSubscriberInterface, ResetInterface
+class VersionSubscriber implements EventSubscriberInterface
 {
     public const VERSION_PROPERTY = 'sulu:versions';
 
@@ -57,7 +56,7 @@ class VersionSubscriber implements EventSubscriberInterface, ResetInterface
         $this->versionManager = $this->defaultSession->getWorkspace()->getVersionManager();
     }
 
-    public function reset(): void
+    public function handleClear(): void
     {
         $this->checkoutUuids = [];
         $this->checkpointUuids = [];
@@ -76,6 +75,7 @@ class VersionSubscriber implements EventSubscriberInterface, ResetInterface
             ],
             Events::HYDRATE => 'setVersionsOnDocument',
             Events::FLUSH => 'applyVersionOperations',
+            Events::CLEAR => 'handleClear',
             Events::RESTORE => 'restoreProperties',
         ];
     }

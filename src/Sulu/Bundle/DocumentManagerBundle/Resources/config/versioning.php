@@ -22,6 +22,5 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_document_manager.default_session'),
             new Reference('sulu_document_manager.property_encoder'),
         ])
-        ->tag('sulu_document_manager.event_subscriber')
-        ->tag('kernel.reset', ['method' => 'reset']);
+        ->tag('sulu_document_manager.event_subscriber');
 };

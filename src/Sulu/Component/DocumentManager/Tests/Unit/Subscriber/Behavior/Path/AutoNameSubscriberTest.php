@@ -21,6 +21,7 @@ use Sulu\Component\DocumentManager\Behavior\Path\AutoNameBehavior;
 use Sulu\Component\DocumentManager\DocumentRegistry;
 use Sulu\Component\DocumentManager\Event\MoveEvent;
 use Sulu\Component\DocumentManager\Event\PersistEvent;
+use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\Exception\DocumentManagerException;
 use Sulu\Component\DocumentManager\Metadata;
 use Sulu\Component\DocumentManager\NameResolver;
@@ -377,8 +378,10 @@ class AutoNameSubscriberTest extends TestCase
         $this->persistEvent->setNode($this->newNode->reveal())->shouldBeCalled();
     }
 
-    public function testReset(): void
+    public function testHandleClear(): void
     {
+        $this->assertSame('handleClear', AutoNameSubscriber::getSubscribedEvents()[Events::CLEAR]);
+
         $properties = ['scheduledRename'];
 
         foreach ($properties as $property) {
@@ -387,7 +390,7 @@ class AutoNameSubscriberTest extends TestCase
             $reflection->setValue($this->subscriber, ['leftover']);
         }
 
-        $this->subscriber->reset();
+        $this->subscriber->handleClear();
 
         foreach ($properties as $property) {
             $reflection = new \ReflectionProperty(AutoNameSubscriber::class, $property);

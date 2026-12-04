@@ -29,14 +29,13 @@ use Sulu\Component\DocumentManager\NameResolver;
 use Sulu\Component\DocumentManager\NodeManager;
 use Symfony\Cmf\Api\Slugifier\SlugifierInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Automatically assign a name to the document based on its title.
  *
  * TODO: Refactor MOVE auto-name handling somehow.
  */
-class AutoNameSubscriber implements EventSubscriberInterface, ResetInterface
+class AutoNameSubscriber implements EventSubscriberInterface
 {
     /**
      * @var array
@@ -53,7 +52,7 @@ class AutoNameSubscriber implements EventSubscriberInterface, ResetInterface
     ) {
     }
 
-    public function reset(): void
+    public function handleClear(): void
     {
         $this->scheduledRename = [];
     }
@@ -69,6 +68,7 @@ class AutoNameSubscriber implements EventSubscriberInterface, ResetInterface
             Events::MOVE => ['handleMove', 480],
             Events::COPY => ['handleCopy', 480],
             Events::FLUSH => ['handleRename', 510],
+            Events::CLEAR => 'handleClear',
         ];
     }
 

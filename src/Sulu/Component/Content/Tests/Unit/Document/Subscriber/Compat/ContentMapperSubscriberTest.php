@@ -28,6 +28,7 @@ use Sulu\Component\Content\Metadata\StructureMetadata;
 use Sulu\Component\DocumentManager\Event\FlushEvent;
 use Sulu\Component\DocumentManager\Event\PersistEvent;
 use Sulu\Component\DocumentManager\Event\RemoveEvent;
+use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\Metadata;
 use Sulu\Component\Util\SuluNodeHelper;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -138,8 +139,10 @@ class ContentMapperSubscriberTest extends TestCase
         $this->contentMapperSubscriber->handleFlush(new FlushEvent());
     }
 
-    public function testReset(): void
+    public function testHandleClear(): void
     {
+        $this->assertSame('handleClear', ContentMapperSubscriber::getSubscribedEvents()[Events::CLEAR]);
+
         $properties = ['deleteEvents', 'persistEvents'];
 
         foreach ($properties as $property) {
@@ -148,7 +151,7 @@ class ContentMapperSubscriberTest extends TestCase
             $reflection->setValue($this->contentMapperSubscriber, ['leftover']);
         }
 
-        $this->contentMapperSubscriber->reset();
+        $this->contentMapperSubscriber->handleClear();
 
         foreach ($properties as $property) {
             $reflection = new \ReflectionProperty(ContentMapperSubscriber::class, $property);

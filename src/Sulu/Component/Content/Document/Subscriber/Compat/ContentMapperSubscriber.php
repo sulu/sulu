@@ -26,14 +26,13 @@ use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\Util\SuluNodeHelper;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Send the legacy content mapper NODE_PRE/POST_REMOVE events.
  *
  * @deprecated Here only for BC reasons
  */
-class ContentMapperSubscriber implements EventSubscriberInterface, ResetInterface
+class ContentMapperSubscriber implements EventSubscriberInterface
 {
     /**
      * @var ContentNodeDeleteEvent[]
@@ -54,7 +53,7 @@ class ContentMapperSubscriber implements EventSubscriberInterface, ResetInterfac
     ) {
     }
 
-    public function reset(): void
+    public function handleClear(): void
     {
         $this->deleteEvents = [];
         $this->persistEvents = [];
@@ -69,6 +68,7 @@ class ContentMapperSubscriber implements EventSubscriberInterface, ResetInterfac
             ],
             Events::PERSIST => 'handlePersist',
             Events::FLUSH => 'handleFlush',
+            Events::CLEAR => 'handleClear',
         ];
     }
 
