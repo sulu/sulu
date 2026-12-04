@@ -216,6 +216,7 @@ class TemplateAttributeResolverTest extends TestCase
 
         $resolved = $this->createTemplateAttributeResolver()->resolve([]);
 
+        $this->assertIsArray($resolved);
         $this->assertSame([
             'en' => ['locale' => 'en', 'url' => 'http://sulu.io/en/search', 'alternate' => true],
             'de' => ['locale' => 'de', 'url' => 'http://sulu.io/search', 'alternate' => true],
