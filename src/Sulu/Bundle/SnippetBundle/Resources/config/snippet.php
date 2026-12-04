@@ -124,11 +124,12 @@ return static function(ContainerConfigurator $container) {
 
     $services->set('sulu_snippet.cache_invalidation_subscriber', CacheInvalidationSubscriber::class)
         ->args([
-            null,
+            new Reference('sulu_snippet.default_snippet.manager'),
             new Reference('sulu_http_cache.cache_manager', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             '%sulu_snippet.areas%',
         ])
-        ->tag('kernel.event_subscriber');
+        ->tag('kernel.event_subscriber')
+        ->tag('sulu_document_manager.event_subscriber');
 
     $services->set('sulu_snippet.document_manager.event_subscriber', DomainEventSubscriber::class)
         ->args([

@@ -53425,12 +53425,6 @@ parameters:
 			path: src/Sulu/Bundle/SnippetBundle/Document/SnippetInitializer.php
 
 		-
-			message: '#^Constructor of class Sulu\\Bundle\\SnippetBundle\\EventListener\\CacheInvalidationSubscriber has an unused parameter \$defaultSnippetManager\.$#'
-			identifier: constructor.unusedParameter
-			count: 1
-			path: src/Sulu/Bundle/SnippetBundle/EventListener/CacheInvalidationSubscriber.php
-
-		-
 			message: '#^Cannot access offset ''locale'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
