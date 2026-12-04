@@ -226,7 +226,6 @@ class Field extends React.Component<Props> {
             <Form.Field
                 colSpan={schema.colSpan}
                 description={description}
-                disabled={this.disabled}
                 error={errorKeyword ? translate('sulu_admin.error_' + errorKeyword.toLowerCase()) : undefined}
                 id={dataPath}
                 label={label}

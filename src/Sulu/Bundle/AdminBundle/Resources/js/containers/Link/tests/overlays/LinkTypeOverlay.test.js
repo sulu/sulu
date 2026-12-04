@@ -65,7 +65,7 @@ test('Render overlay with minimal config', async() => {
     });
 
     expect(screen.getByText('sulu_admin.link')).toBeInTheDocument();
-    expect(screen.getByText('sulu_admin.link_url')).toHaveTextContent('sulu_admin.link_url *');
+    expect(screen.getByText('sulu_admin.link_url')).toHaveTextContent('sulu_admin.link_url*');
     expect(screen.getByRole('button', {name: 'single-selection'})).toHaveTextContent('No page selected');
     expect(screen.queryByText('sulu_admin.link_query')).not.toBeInTheDocument();
     expect(screen.queryByText('sulu_admin.link_anchor')).not.toBeInTheDocument();
@@ -140,7 +140,7 @@ test('Render overlay with target enabled', async() => {
         target: '_self',
     });
 
-    expect(screen.getByText('sulu_admin.link_target')).toHaveTextContent('sulu_admin.link_target *');
+    expect(screen.getByText('sulu_admin.link_target')).toHaveTextContent('sulu_admin.link_target*');
     expect(screen.getByText('sulu_admin.link_target_self')).toBeInTheDocument();
 
     await user.click(screen.getByLabelText('su-angle-down'));

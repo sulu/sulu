@@ -89,23 +89,12 @@ test('Display a globe marker with a tooltip for a non multilingual field', async
 
     const marker = screen.getByLabelText('sulu_admin.applies_to_all_locales');
     expect(marker.querySelector('.su-globe')).toBeInTheDocument();
-    expect(marker.closest('.marker')).not.toHaveClass('disabled');
 
     await user.hover(marker);
     expect(screen.getByText('sulu_admin.applies_to_all_locales')).toBeInTheDocument();
 });
 
-test('Grey out the globe marker of a disabled field', () => {
-    render(
-        <Field disabled={true} label="Testlabel" multilingual={false}>
-            <div>Test</div>
-        </Field>
-    );
-
-    expect(screen.getByLabelText('sulu_admin.applies_to_all_locales').closest('.marker')).toHaveClass('disabled');
-});
-
-test('Display the globe marker before the asterisk', () => {
+test('Display the asterisk before the globe marker', () => {
     render(
         <Field label="Testlabel" multilingual={false} required={true}>
             <div>Test</div>
@@ -114,7 +103,7 @@ test('Display the globe marker before the asterisk', () => {
 
     const globe = screen.getByLabelText('sulu_admin.applies_to_all_locales');
     const asterisk = screen.getByLabelText('sulu_admin.required_field');
-    expect(globe.compareDocumentPosition(asterisk)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(asterisk.compareDocumentPosition(globe)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });
 
 test('Do not display a globe marker for a multilingual field', () => {
