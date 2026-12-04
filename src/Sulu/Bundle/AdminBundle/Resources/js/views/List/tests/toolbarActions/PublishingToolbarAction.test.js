@@ -70,6 +70,20 @@ test('Disable unpublish if no selected item is published', () => {
     expect(options[1].disabled).toEqual(true);
 });
 
+test('Disable publish and unpublish if all selected items are in review', () => {
+    const publishingToolbarAction = createPublishingToolbarAction();
+    publishingToolbarAction.listStore.selections.push(
+        {id: 1, published: null, publishedState: false, workflowPlace: 'review'},
+        {id: 2, published: '2026-01-01', publishedState: false, workflowPlace: 'review_draft'}
+    );
+
+    const {disabled, options} = (publishingToolbarAction.getToolbarItemConfig(): Object);
+
+    expect(disabled).toEqual(true);
+    expect(options[0].disabled).toEqual(true);
+    expect(options[1].disabled).toEqual(true);
+});
+
 test('Disable only publish if all selected items are published without a draft', () => {
     const publishingToolbarAction = createPublishingToolbarAction();
     publishingToolbarAction.listStore.selections.push({id: 1, published: '2026-01-01', publishedState: true});
