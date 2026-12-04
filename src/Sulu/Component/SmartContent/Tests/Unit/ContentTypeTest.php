@@ -880,4 +880,19 @@ class ContentTypeTest extends TestCase
 
         $this->smartContent->getContentData($property->reveal());
     }
+
+    public function testReset(): void
+    {
+        $property = $this->getContentDataProperty(['dataSource' => '123-123-123']);
+        \assert($property instanceof PropertyInterface);
+        $this->smartContent->getContentData($property);
+
+        $cache = new \ReflectionProperty(SmartContent::class, 'cache');
+        $cache->setAccessible(true);
+        $this->assertNotEmpty($cache->getValue($this->smartContent));
+
+        $this->smartContent->reset();
+
+        $this->assertSame([], $cache->getValue($this->smartContent));
+    }
 }

@@ -57,4 +57,31 @@ class DomainEventSubscriberTest extends TestCase
         $this->assertInstanceOf(PageRemovedEvent::class, $event);
         $this->assertEquals(['url' => '/cool-page'], $event->getEventContext());
     }
+
+    public function testReset(): void
+    {
+        $eventDispatcher = new EventDispatcher();
+        $domainEventSubscriber = new DomainEventSubscriber(
+            new DocumentDomainEventCollector(new DomainEventDispatcher($eventDispatcher)),
+            new DocumentManager($eventDispatcher),
+            new PropertyEncoder(new NamespaceRegistry([]))
+        );
+
+        $properties = [
+            'eventsToBeDispatchedAfterFlush',
+            'persistEventsWithNewDocument',
+            'persistEventsWithNewLocale',
+            'moveEventsWithPreviousParentDocument',
+        ];
+
+        foreach ($properties as $property) {
+            static::setPrivateProperty($domainEventSubscriber, $property, ['leftover']);
+        }
+
+        $domainEventSubscriber->reset();
+
+        foreach ($properties as $property) {
+            $this->assertSame([], static::getPrivateProperty($domainEventSubscriber, $property));
+        }
+    }
 }

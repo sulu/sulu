@@ -484,4 +484,14 @@ class MediaDataProviderTest extends TestCase
             ),
         ];
     }
+
+    public function testReset(): void
+    {
+        $configuration = $this->mediaDataProvider->getConfiguration();
+        $this->assertSame($configuration, $this->mediaDataProvider->getConfiguration());
+
+        $this->mediaDataProvider->reset();
+
+        $this->assertNotSame($configuration, $this->mediaDataProvider->getConfiguration());
+    }
 }

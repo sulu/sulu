@@ -137,4 +137,23 @@ class ContentMapperSubscriberTest extends TestCase
 
         $this->contentMapperSubscriber->handleFlush(new FlushEvent());
     }
+
+    public function testReset(): void
+    {
+        $properties = ['deleteEvents', 'persistEvents'];
+
+        foreach ($properties as $property) {
+            $reflection = new \ReflectionProperty(ContentMapperSubscriber::class, $property);
+            $reflection->setAccessible(true);
+            $reflection->setValue($this->contentMapperSubscriber, ['leftover']);
+        }
+
+        $this->contentMapperSubscriber->reset();
+
+        foreach ($properties as $property) {
+            $reflection = new \ReflectionProperty(ContentMapperSubscriber::class, $property);
+            $reflection->setAccessible(true);
+            $this->assertSame([], $reflection->getValue($this->contentMapperSubscriber));
+        }
+    }
 }

@@ -59,7 +59,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             '%sulu_website.enabled_twig_attributes%',
         ])
-        ->tag('sulu.smart_content.data_provider', ['alias' => 'pages']);
+        ->tag('sulu.smart_content.data_provider', ['alias' => 'pages'])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_page.smart_content.content_type', '%sulu_page.smart_content.content_type.class%')
         ->args([
@@ -74,7 +75,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_core.webspace.request_analyzer'),
         ])
         ->tag('sulu.content.type', ['alias' => 'smart_content'])
-        ->tag('sulu.content.export', ['format' => '1.2.xliff', 'translate' => false]);
+        ->tag('sulu.content.export', ['format' => '1.2.xliff', 'translate' => false])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_page.smart_content_item_controller', SmartContentItemController::class)
         ->public()

@@ -376,4 +376,23 @@ class AutoNameSubscriberTest extends TestCase
         $this->parentNode->addNode($expectedName)->shouldBeCalled()->willReturn($this->newNode->reveal());
         $this->persistEvent->setNode($this->newNode->reveal())->shouldBeCalled();
     }
+
+    public function testReset(): void
+    {
+        $properties = ['scheduledRename'];
+
+        foreach ($properties as $property) {
+            $reflection = new \ReflectionProperty(AutoNameSubscriber::class, $property);
+            $reflection->setAccessible(true);
+            $reflection->setValue($this->subscriber, ['leftover']);
+        }
+
+        $this->subscriber->reset();
+
+        foreach ($properties as $property) {
+            $reflection = new \ReflectionProperty(AutoNameSubscriber::class, $property);
+            $reflection->setAccessible(true);
+            $this->assertSame([], $reflection->getValue($this->subscriber));
+        }
+    }
 }

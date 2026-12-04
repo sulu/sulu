@@ -26,12 +26,13 @@ use Sulu\Component\Webspace\Analyzer\RequestAnalyzerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Security as SymfonyCoreSecurity;
+use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Media DataProvider for SmartContent.
  */
-class MediaDataProvider extends BaseDataProvider
+class MediaDataProvider extends BaseDataProvider implements ResetInterface
 {
     public function __construct(
         DataProviderRepositoryInterface $repository,
@@ -55,6 +56,12 @@ class MediaDataProvider extends BaseDataProvider
         if (!$this->translator) {
             @trigger_deprecation('sulu/sulu', '2.3', 'The usage of the "MediaDataProvider" without setting the "Translator" is deprecated. Please inject the "Translator".');
         }
+    }
+
+    public function reset(): void
+    {
+        // the type titles are translated into the language of the current user
+        $this->configuration = null; // @phpstan-ignore assign.propertyType (loaded again by getConfiguration)
     }
 
     public function getConfiguration()

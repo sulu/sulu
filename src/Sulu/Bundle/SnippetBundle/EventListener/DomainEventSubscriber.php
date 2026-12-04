@@ -32,12 +32,13 @@ use Sulu\Component\DocumentManager\Event\RemoveLocaleEvent;
 use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\PropertyEncoder;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Contracts\Service\ResetInterface;
 use Webmozart\Assert\Assert;
 
 /**
  * @internal
  */
-class DomainEventSubscriber implements EventSubscriberInterface
+class DomainEventSubscriber implements EventSubscriberInterface, ResetInterface
 {
     public const TITLE_FIELD = 'title';
 
@@ -61,6 +62,13 @@ class DomainEventSubscriber implements EventSubscriberInterface
         private DocumentManagerInterface $documentManager,
         private PropertyEncoder $propertyEncoder,
     ) {
+    }
+
+    public function reset(): void
+    {
+        $this->eventsToBeDispatchedAfterFlush = [];
+        $this->persistEventsWithNewDocument = [];
+        $this->persistEventsWithNewLocale = [];
     }
 
     /**

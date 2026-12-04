@@ -420,4 +420,24 @@ class SnippetDataProviderTest extends TestCase
             ],
         ];
     }
+
+    public function testReset(): void
+    {
+        $provider = new SnippetDataProvider(
+            $this->contentQueryExecutor->reveal(),
+            $this->snippetQueryBuilder->reveal(),
+            $this->nodeHelper->reveal(),
+            $this->proxyFactory->reveal(),
+            $this->documentManager->reveal(),
+            $this->referenceStore->reveal(),
+            false
+        );
+
+        $configuration = $provider->getConfiguration();
+        $this->assertSame($configuration, $provider->getConfiguration());
+
+        $provider->reset();
+
+        $this->assertNotSame($configuration, $provider->getConfiguration());
+    }
 }

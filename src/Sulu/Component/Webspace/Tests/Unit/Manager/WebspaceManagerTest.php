@@ -1047,4 +1047,23 @@ class WebspaceManagerTest extends WebspaceTestCase
         $this->assertEquals('sulu.io/{localization}', $portalInformations[1]->getUrlExpression());
         $this->assertEquals('sulu.io/{localization}', $portalInformations[1]->getRedirect());
     }
+
+    public function testResetReplacesHostOfNextRequest(): void
+    {
+        $this->requestStack->getCurrentRequest()->willReturn(
+            Request::create('http://first.io/'),
+            Request::create('http://second.io/')
+        );
+
+        $getUrl = fn (): string => \array_values(
+            $this->webspaceManager->getPortalInformationsByWebspaceKey('test', 'sulu_io_host_replacement')
+        )[1]->getUrl();
+
+        $this->assertSame('first.io', $getUrl());
+        $this->assertSame('first.io', $getUrl());
+
+        $this->webspaceManager->reset();
+
+        $this->assertSame('second.io', $getUrl());
+    }
 }

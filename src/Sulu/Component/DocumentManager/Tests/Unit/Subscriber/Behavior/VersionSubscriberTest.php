@@ -398,4 +398,23 @@ class VersionSubscriberTest extends TestCase
 
         $this->versionSubscriber->restoreProperties($event->reveal());
     }
+
+    public function testReset(): void
+    {
+        $properties = ['checkoutUuids', 'checkpointUuids'];
+
+        foreach ($properties as $property) {
+            $reflection = new \ReflectionProperty(VersionSubscriber::class, $property);
+            $reflection->setAccessible(true);
+            $reflection->setValue($this->versionSubscriber, ['leftover']);
+        }
+
+        $this->versionSubscriber->reset();
+
+        foreach ($properties as $property) {
+            $reflection = new \ReflectionProperty(VersionSubscriber::class, $property);
+            $reflection->setAccessible(true);
+            $this->assertSame([], $reflection->getValue($this->versionSubscriber));
+        }
+    }
 }

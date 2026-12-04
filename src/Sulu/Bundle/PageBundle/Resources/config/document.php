@@ -176,7 +176,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu.util.node_helper'),
             new Reference('sulu.content.structure_manager'),
         ])
-        ->tag('sulu_document_manager.event_subscriber');
+        ->tag('sulu_document_manager.event_subscriber')
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_document_manager.subscriber.behavior.remove_content', StructureRemoveSubscriber::class)
         ->args([

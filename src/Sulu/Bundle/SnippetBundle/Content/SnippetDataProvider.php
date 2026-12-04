@@ -30,11 +30,12 @@ use Sulu\Component\SmartContent\DataProviderInterface;
 use Sulu\Component\SmartContent\DataProviderResult;
 use Sulu\Component\Util\SuluNodeHelper;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * DataProvider for snippets.
  */
-class SnippetDataProvider implements DataProviderInterface
+class SnippetDataProvider implements DataProviderInterface, ResetInterface
 {
     /**
      * @var ProviderConfigurationInterface
@@ -55,6 +56,12 @@ class SnippetDataProvider implements DataProviderInterface
         if (!$this->formMetadataProvider) {
             @trigger_deprecation('sulu/sulu', '2.3', 'The usage of the "SnippetDataProvider" without setting the "FormMetadataProvider" is deprecated. Please inject the "FormMetadataProvider".');
         }
+    }
+
+    public function reset(): void
+    {
+        // the type titles are translated into the language of the current user
+        $this->configuration = null; // @phpstan-ignore assign.propertyType (loaded again by getConfiguration)
     }
 
     public function getConfiguration()

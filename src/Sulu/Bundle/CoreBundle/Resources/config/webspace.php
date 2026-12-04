@@ -45,7 +45,8 @@ return static function(ContainerConfigurator $container) {
             '%router.request_context.scheme%',
             new Reference('sulu_page.structure.factory'),
         ])
-        ->tag('sulu.localization_provider');
+        ->tag('sulu.localization_provider')
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->alias(\Sulu\Component\Webspace\Manager\WebspaceManagerInterface::class, 'sulu_core.webspace.webspace_manager');
 

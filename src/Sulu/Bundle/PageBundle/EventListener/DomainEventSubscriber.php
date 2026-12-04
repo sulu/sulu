@@ -52,12 +52,13 @@ use Sulu\Component\DocumentManager\Event\UnpublishEvent;
 use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\PropertyEncoder;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Contracts\Service\ResetInterface;
 use Webmozart\Assert\Assert;
 
 /**
  * @internal
  */
-class DomainEventSubscriber implements EventSubscriberInterface
+class DomainEventSubscriber implements EventSubscriberInterface, ResetInterface
 {
     /**
      * @var array<array<string, mixed>>
@@ -84,6 +85,14 @@ class DomainEventSubscriber implements EventSubscriberInterface
         private DocumentManagerInterface $documentManager,
         private PropertyEncoder $propertyEncoder,
     ) {
+    }
+
+    public function reset(): void
+    {
+        $this->eventsToBeDispatchedAfterFlush = [];
+        $this->persistEventsWithNewDocument = [];
+        $this->persistEventsWithNewLocale = [];
+        $this->moveEventsWithPreviousParentDocument = [];
     }
 
     /**

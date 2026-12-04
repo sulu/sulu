@@ -498,7 +498,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('doctrine.orm.default_entity_manager'),
             new Reference('translator'),
         ])
-        ->tag('sulu.smart_content.data_provider', ['alias' => 'media']);
+        ->tag('sulu.smart_content.data_provider', ['alias' => 'media'])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_media.system_collections.cache', DataCache::class)
         ->args(['%sulu.cache_dir%/system_collection.cache']);
@@ -512,7 +513,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference('sulu_media.system_collections.cache'),
             '%kernel.default_locale%',
-        ]);
+        ])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->alias(SystemCollectionManagerInterface::class, 'sulu_media.system_collections.manager');
 
@@ -533,7 +535,8 @@ return static function(ContainerConfigurator $container) {
         ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_media.reference_store.collection', ReferenceStore::class)
-        ->tag('sulu_website.reference_store', ['alias' => 'collection']);
+        ->tag('sulu_website.reference_store', ['alias' => 'collection'])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_media.doctrine.invalidation_listener', CacheInvalidationListener::class)
         ->args([new Reference('sulu_http_cache.cache_manager', ContainerInterface::NULL_ON_INVALID_REFERENCE)])

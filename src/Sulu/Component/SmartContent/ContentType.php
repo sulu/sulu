@@ -24,11 +24,12 @@ use Sulu\Component\Tag\Request\TagRequestHandlerInterface;
 use Sulu\Component\Util\ArrayableInterface;
 use Sulu\Component\Webspace\Analyzer\RequestAnalyzerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Content type for smart selection.
  */
-class ContentType extends ComplexContentType implements ContentTypeExportInterface
+class ContentType extends ComplexContentType implements ContentTypeExportInterface, ResetInterface
 {
     /**
      * Contains cached values.
@@ -48,6 +49,12 @@ class ContentType extends ComplexContentType implements ContentTypeExportInterfa
         private ?TargetGroupStoreInterface $targetGroupStore,
         private RequestAnalyzerInterface $requestAnalyzer,
     ) {
+    }
+
+    public function reset(): void
+    {
+        // object hashes of properties are reused once the object has been destroyed
+        $this->cache = [];
     }
 
     public function read(
