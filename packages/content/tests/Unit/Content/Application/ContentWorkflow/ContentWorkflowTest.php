@@ -31,6 +31,7 @@ use Sulu\Content\Domain\Model\DimensionContentCollection;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionContent;
+use Sulu\Content\Tests\Unit\Mocks\DimensionAttributesMockWrapperTrait;
 use Sulu\Content\Tests\Unit\Mocks\DimensionContentMockWrapperTrait;
 use Sulu\Content\Tests\Unit\Mocks\MockWrapper;
 use Sulu\Content\Tests\Unit\Mocks\WorkflowMockWrapperTrait;
@@ -61,6 +62,7 @@ class ContentWorkflowTest extends TestCase
         return new class($templateMock) extends MockWrapper implements // @phpstan-ignore-line
             DimensionContentInterface,
             WorkflowInterface {
+            use DimensionAttributesMockWrapperTrait;
             use DimensionContentMockWrapperTrait;
             use WorkflowMockWrapperTrait;
 
@@ -73,6 +75,27 @@ class ContentWorkflowTest extends TestCase
             {
                 return 'content_workflow';
             }
+        };
+    }
+
+    /**
+     * @template T of DimensionContentInterface
+     *
+     * @param ObjectProphecy<T> $dimensionContentMock
+     *
+     * @return T
+     */
+    protected function wrapDimensionContentMock(ObjectProphecy $dimensionContentMock): DimensionContentInterface
+    {
+        return new class($dimensionContentMock) extends MockWrapper implements // @phpstan-ignore-line
+            DimensionContentInterface {
+            use DimensionAttributesMockWrapperTrait;
+            use DimensionContentMockWrapperTrait;
+
+            /**
+             * @var T
+             */
+            protected $instance;
         };
     }
 
@@ -94,19 +117,25 @@ class ContentWorkflowTest extends TestCase
         $dimensionContent1->getStage()->willReturn('draft');
         $dimensionContent1->getLocale()->willReturn(null);
         $dimensionContent2 = $this->prophesize(DimensionContentInterface::class);
+        $dimensionContent2->getLocale()->willReturn(null);
+        $dimensionContent2->getStage()->willReturn('draft');
+        $dimensionContent2->getVersion()->willReturn(DimensionContentInterface::CURRENT_VERSION);
         $dimensionContent1->getStage()->willReturn('draft');
         $dimensionContent1->getLocale()->willReturn('de');
         $dimensionContent1->getVersion()->willReturn(DimensionContentInterface::CURRENT_VERSION);
 
+        $wrappedDimensionContent1 = $this->wrapDimensionContentMock($dimensionContent1);
+        $wrappedDimensionContent2 = $this->wrapDimensionContentMock($dimensionContent2);
+
         $this->expectExceptionMessage(\sprintf(
             'Expected "%s" but "%s" given.',
             WorkflowInterface::class,
-            \get_class($dimensionContent2->reveal()))
+            \get_class($wrappedDimensionContent1))
         );
 
         $dimensionContents = new ArrayCollection([
-            $dimensionContent1->reveal(),
-            $dimensionContent2->reveal(),
+            $wrappedDimensionContent1,
+            $wrappedDimensionContent2,
         ]);
 
         $contentRichEntity = $this->prophesize(ContentRichEntityInterface::class);
@@ -139,9 +168,10 @@ class ContentWorkflowTest extends TestCase
         $dimensionContent1 = $this->prophesize(DimensionContentInterface::class);
         $dimensionContent1->getLocale()->willReturn(null);
         $dimensionContent1->getStage()->willReturn('draft');
+        $dimensionContent1->getVersion()->willReturn(DimensionContentInterface::CURRENT_VERSION);
 
         $dimensionContents = new ArrayCollection([
-            $dimensionContent1->reveal(),
+            $this->wrapDimensionContentMock($dimensionContent1),
         ]);
 
         $contentRichEntity = $this->prophesize(ContentRichEntityInterface::class);
