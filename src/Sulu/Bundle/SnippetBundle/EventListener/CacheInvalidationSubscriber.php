@@ -72,17 +72,32 @@ class CacheInvalidationSubscriber implements EventSubscriberInterface
             return;
         }
 
-        if (null === $areaKey) {
-            $areaKey = $this->defaultSnippetManager->loadType($snippetUuid);
-        }
+        $areaKeys = null === $areaKey ? $this->loadAreaKeys($snippetUuid) : [$areaKey];
 
         foreach ($this->areas as $area) {
-            if ($area['key'] !== $areaKey || 'false' === $area['cache-invalidation']) {
+            if (!\in_array($area['key'], $areaKeys, true) || 'false' === $area['cache-invalidation']) {
                 continue;
             }
 
-            $this->cacheManager->invalidateReference('snippet_area', $areaKey);
-            break;
+            $this->cacheManager->invalidateReference('snippet_area', $area['key']);
         }
+    }
+
+    /**
+     * @return string[]
+     */
+    private function loadAreaKeys(string $snippetUuid): array
+    {
+        $areaKeys = [];
+
+        foreach ($this->defaultSnippetManager->loadWebspaces($snippetUuid) as $webspace) {
+            foreach ($this->areas as $area) {
+                if ($this->defaultSnippetManager->loadIdentifier($webspace->getKey(), $area['key']) === $snippetUuid) {
+                    $areaKeys[] = $area['key'];
+                }
+            }
+        }
+
+        return $areaKeys;
     }
 }
