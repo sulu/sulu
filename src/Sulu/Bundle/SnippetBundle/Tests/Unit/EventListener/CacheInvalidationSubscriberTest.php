@@ -24,7 +24,6 @@ use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetRemovedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\WebspaceDefaultSnippetModifiedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\WebspaceDefaultSnippetRemovedEvent;
 use Sulu\Bundle\SnippetBundle\EventListener\CacheInvalidationSubscriber;
-use Sulu\Bundle\SnippetBundle\Snippet\DefaultSnippetManagerInterface;
 use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 
 class CacheInvalidationSubscriberTest extends TestCase
@@ -153,30 +152,5 @@ class CacheInvalidationSubscriberTest extends TestCase
             ->shouldNotBeCalled();
 
         $this->cacheInvalidationSubscriber->invalidateSnippetAreaOnModified($event);
-    }
-
-    public function testPassingDefaultSnippetManagerIsDeprecated(): void
-    {
-        $messages = [];
-        \set_error_handler(function(int $type, string $message) use (&$messages): bool {
-            $messages[] = $message;
-
-            return true;
-        }, \E_USER_DEPRECATED);
-
-        try {
-            new CacheInvalidationSubscriber(
-                $this->prophesize(DefaultSnippetManagerInterface::class)->reveal(),
-                null,
-                $this->areas
-            );
-        } finally {
-            \restore_error_handler();
-        }
-
-        $this->assertSame(
-            ['Since sulu/sulu 2.6: Passing the $defaultSnippetManager argument to the CacheInvalidationSubscriber is deprecated!'],
-            $messages
-        );
     }
 }

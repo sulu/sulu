@@ -35,13 +35,6 @@ class CacheInvalidationSubscriber implements EventSubscriberInterface
         private ?CacheManager $cacheManager,
         private array $areas
     ) {
-        if (null !== $defaultSnippetManager) {
-            @trigger_deprecation(
-                'sulu/sulu',
-                '2.6',
-                'Passing the $defaultSnippetManager argument to the CacheInvalidationSubscriber is deprecated!'
-            );
-        }
     }
 
     public static function getSubscribedEvents()

@@ -4,11 +4,6 @@ For every update follow the [Upgrade Documentation](https://docs.sulu.io/2.x/upg
 
 ## 2.6.29
 
-### Default snippet manager of the snippet CacheInvalidationSubscriber is deprecated
-
-The `CacheInvalidationSubscriber` of the SnippetBundle does not use the `$defaultSnippetManager` constructor argument
-anymore. Pass `null` instead.
-
 ### `__parent` in the visibleCondition of a section is relative to the block
 
 The `visibleCondition` of a `<section>` inside a block resolved `__parent` to the root of the form instead of the
