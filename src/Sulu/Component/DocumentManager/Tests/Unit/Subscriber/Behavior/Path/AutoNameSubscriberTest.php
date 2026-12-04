@@ -17,10 +17,12 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
+use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Component\DocumentManager\Behavior\Path\AutoNameBehavior;
 use Sulu\Component\DocumentManager\DocumentRegistry;
 use Sulu\Component\DocumentManager\Event\MoveEvent;
 use Sulu\Component\DocumentManager\Event\PersistEvent;
+use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\Exception\DocumentManagerException;
 use Sulu\Component\DocumentManager\Metadata;
 use Sulu\Component\DocumentManager\NameResolver;
@@ -31,6 +33,7 @@ use Symfony\Cmf\Api\Slugifier\SlugifierInterface;
 class AutoNameSubscriberTest extends TestCase
 {
     use ProphecyTrait;
+    use SetGetPrivatePropertyTrait;
 
     public const DEFAULT_LOCALE = 'en';
 
@@ -375,5 +378,22 @@ class AutoNameSubscriberTest extends TestCase
 
         $this->parentNode->addNode($expectedName)->shouldBeCalled()->willReturn($this->newNode->reveal());
         $this->persistEvent->setNode($this->newNode->reveal())->shouldBeCalled();
+    }
+
+    public function testHandleClear(): void
+    {
+        $this->assertSame('handleClear', AutoNameSubscriber::getSubscribedEvents()[Events::CLEAR]);
+
+        $properties = ['scheduledRename'];
+
+        foreach ($properties as $property) {
+            static::setPrivateProperty($this->subscriber, $property, ['leftover']);
+        }
+
+        $this->subscriber->handleClear();
+
+        foreach ($properties as $property) {
+            $this->assertSame([], static::getPrivateProperty($this->subscriber, $property));
+        }
     }
 }

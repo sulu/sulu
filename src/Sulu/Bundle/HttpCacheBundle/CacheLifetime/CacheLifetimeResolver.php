@@ -12,12 +12,13 @@
 namespace Sulu\Bundle\HttpCacheBundle\CacheLifetime;
 
 use Cron\CronExpression;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * The cache lifetime resolver resolves the given cache lifetime metadata based on the type
  * and returns an absolute cache lifetime in seconds.
  */
-class CacheLifetimeResolver implements CacheLifetimeResolverInterface
+class CacheLifetimeResolver implements CacheLifetimeResolverInterface, ResetInterface
 {
     /**
      * Cache lifetime types.
@@ -32,6 +33,12 @@ class CacheLifetimeResolver implements CacheLifetimeResolverInterface
      * @var array
      */
     protected $cacheLifetimes = [];
+
+    public function reset(): void
+    {
+        // lifetimes of cron expressions are relative to the time they have been resolved
+        $this->cacheLifetimes = [];
+    }
 
     public function resolve($type, $value)
     {

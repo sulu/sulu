@@ -42,7 +42,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_route.routing.proxy_factory'),
             [],
         ])
-        ->tag('sulu.context', ['context' => 'website']);
+        ->tag('sulu.context', ['context' => 'website'])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_route.routing.generator', ProviderBasedGenerator::class)
         ->args([new Reference('sulu_route.routing.provider')])

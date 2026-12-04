@@ -21,6 +21,7 @@ use Sulu\Bundle\PageBundle\EventListener\DomainEventSubscriber;
 use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Component\DocumentManager\DocumentManager;
 use Sulu\Component\DocumentManager\Event\RemoveEvent;
+use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\NamespaceRegistry;
 use Sulu\Component\DocumentManager\PropertyEncoder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -56,5 +57,34 @@ class DomainEventSubscriberTest extends TestCase
         $this->assertCount(1, $eventsToBeDispatched);
         $this->assertInstanceOf(PageRemovedEvent::class, $event);
         $this->assertEquals(['url' => '/cool-page'], $event->getEventContext());
+    }
+
+    public function testHandleClear(): void
+    {
+        $this->assertSame('handleClear', DomainEventSubscriber::getSubscribedEvents()[Events::CLEAR]);
+
+        $eventDispatcher = new EventDispatcher();
+        $domainEventSubscriber = new DomainEventSubscriber(
+            new DocumentDomainEventCollector(new DomainEventDispatcher($eventDispatcher)),
+            new DocumentManager($eventDispatcher),
+            new PropertyEncoder(new NamespaceRegistry([]))
+        );
+
+        $properties = [
+            'eventsToBeDispatchedAfterFlush',
+            'persistEventsWithNewDocument',
+            'persistEventsWithNewLocale',
+            'moveEventsWithPreviousParentDocument',
+        ];
+
+        foreach ($properties as $property) {
+            static::setPrivateProperty($domainEventSubscriber, $property, ['leftover']);
+        }
+
+        $domainEventSubscriber->handleClear();
+
+        foreach ($properties as $property) {
+            $this->assertSame([], static::getPrivateProperty($domainEventSubscriber, $property));
+        }
     }
 }

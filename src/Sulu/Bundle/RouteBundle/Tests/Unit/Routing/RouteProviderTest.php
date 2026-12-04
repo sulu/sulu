@@ -608,4 +608,25 @@ class RouteProviderTest extends TestCase
 
         $this->assertEquals('/de/test', $routes[0]->getPath());
     }
+
+    public function testReset(): void
+    {
+        $request = $this->prophesize(Request::class);
+        $request->getPathInfo()->willReturn('/de/test');
+        $request->getLocale()->willReturn('de');
+        $request->getRequestFormat()->willReturn('html');
+
+        $attributes = $this->prophesize(RequestAttributes::class);
+        $attributes->getAttribute('matchType')->willReturn(RequestAnalyzerInterface::MATCH_TYPE_FULL);
+        $attributes->getAttribute('resourceLocatorPrefix')->willReturn('/de');
+
+        $request->reveal()->attributes = new ParameterBag(['_sulu' => $attributes->reveal()]);
+
+        $this->routeRepository->findByPath('/test', 'de')->willReturn(null)->shouldBeCalledTimes(2);
+
+        $this->routeProvider->getRouteCollectionForRequest($request->reveal());
+        $this->routeProvider->getRouteCollectionForRequest($request->reveal());
+        $this->routeProvider->reset();
+        $this->routeProvider->getRouteCollectionForRequest($request->reveal());
+    }
 }

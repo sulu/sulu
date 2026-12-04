@@ -22,12 +22,14 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
+use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Component\DocumentManager\Behavior\Mapping\LocaleBehavior;
 use Sulu\Component\DocumentManager\Behavior\VersionBehavior;
 use Sulu\Component\DocumentManager\Event\HydrateEvent;
 use Sulu\Component\DocumentManager\Event\PersistEvent;
 use Sulu\Component\DocumentManager\Event\PublishEvent;
 use Sulu\Component\DocumentManager\Event\RestoreEvent;
+use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\PropertyEncoder;
 use Sulu\Component\DocumentManager\Subscriber\Behavior\VersionSubscriber;
 use Sulu\Component\DocumentManager\Version;
@@ -36,6 +38,7 @@ use Symfony\Bridge\PhpUnit\ClockMock;
 class VersionSubscriberTest extends TestCase
 {
     use ProphecyTrait;
+    use SetGetPrivatePropertyTrait;
 
     /**
      * @var ObjectProphecy<SessionInterface>
@@ -397,5 +400,22 @@ class VersionSubscriberTest extends TestCase
         $node->setProperty('jcr:uuid', 'asdf')->shouldNotBeCalled();
 
         $this->versionSubscriber->restoreProperties($event->reveal());
+    }
+
+    public function testHandleClear(): void
+    {
+        $this->assertSame('handleClear', VersionSubscriber::getSubscribedEvents()[Events::CLEAR]);
+
+        $properties = ['checkoutUuids', 'checkpointUuids'];
+
+        foreach ($properties as $property) {
+            static::setPrivateProperty($this->versionSubscriber, $property, ['leftover']);
+        }
+
+        $this->versionSubscriber->handleClear();
+
+        foreach ($properties as $property) {
+            $this->assertSame([], static::getPrivateProperty($this->versionSubscriber, $property));
+        }
     }
 }

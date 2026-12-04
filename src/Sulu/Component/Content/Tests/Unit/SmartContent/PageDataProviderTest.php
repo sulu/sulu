@@ -751,4 +751,25 @@ class PageDataProviderTest extends TestCase
 
         $this->assertEquals([], $result->getItems());
     }
+
+    public function testReset(): void
+    {
+        $provider = new PageDataProvider(
+            $this->getContentQueryBuilder(),
+            $this->getContentQueryExecutor(),
+            $this->getDocumentManager(),
+            $this->getProxyFactory(),
+            $this->prophesize(SessionInterface::class)->reveal(),
+            new ReferenceStore(),
+            false,
+            ['view' => 64]
+        );
+
+        $configuration = $provider->getConfiguration();
+        $this->assertSame($configuration, $provider->getConfiguration());
+
+        $provider->reset();
+
+        $this->assertNotSame($configuration, $provider->getConfiguration());
+    }
 }

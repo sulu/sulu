@@ -52,6 +52,11 @@ class AutoNameSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    public function handleClear(): void
+    {
+        $this->scheduledRename = [];
+    }
+
     public static function getSubscribedEvents()
     {
         return [
@@ -63,6 +68,7 @@ class AutoNameSubscriber implements EventSubscriberInterface
             Events::MOVE => ['handleMove', 480],
             Events::COPY => ['handleCopy', 480],
             Events::FLUSH => ['handleRename', 510],
+            Events::CLEAR => 'handleClear',
         ];
     }
 

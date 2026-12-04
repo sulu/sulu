@@ -98,5 +98,6 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_admin.form_metadata_provider', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ])
-        ->tag('sulu.smart_content.data_provider', ['alias' => 'snippets']);
+        ->tag('sulu.smart_content.data_provider', ['alias' => 'snippets'])
+        ->tag('kernel.reset', ['method' => 'reset']);
 };

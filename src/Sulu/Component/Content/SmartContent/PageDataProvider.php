@@ -34,11 +34,12 @@ use Sulu\Component\SmartContent\DataProviderInterface;
 use Sulu\Component\SmartContent\DataProviderResult;
 use Sulu\Component\SmartContent\DatasourceItem;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * DataProvider for content.
  */
-class PageDataProvider implements DataProviderInterface, DataProviderAliasInterface
+class PageDataProvider implements DataProviderInterface, DataProviderAliasInterface, ResetInterface
 {
     /**
      * @var ProviderConfigurationInterface
@@ -72,6 +73,12 @@ class PageDataProvider implements DataProviderInterface, DataProviderAliasInterf
         if ($this->enabledTwigAttributes['path'] ?? true) {
             @trigger_deprecation('sulu/sulu', '2.3', 'Enabling the "path" parameter is deprecated.');
         }
+    }
+
+    public function reset(): void
+    {
+        // the type titles are translated into the language of the current user
+        $this->configuration = null; // @phpstan-ignore assign.propertyType (loaded again by getConfiguration)
     }
 
     public function getConfiguration()

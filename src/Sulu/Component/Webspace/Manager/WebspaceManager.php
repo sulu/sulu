@@ -25,14 +25,15 @@ use Sulu\Component\Webspace\Webspace;
 use Symfony\Component\Config\ConfigCache;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * This class is responsible for loading, reading and caching the portal configuration files.
  */
-class WebspaceManager implements WebspaceManagerInterface
+class WebspaceManager implements WebspaceManagerInterface, ResetInterface
 {
     /**
-     * @var WebspaceCollection
+     * @var WebspaceCollection|null
      */
     private $webspaceCollection;
 
@@ -57,6 +58,13 @@ class WebspaceManager implements WebspaceManagerInterface
         private StructureMetadataFactoryInterface $structureMetadataFactory
     ) {
         $this->setOptions($options);
+    }
+
+    public function reset(): void
+    {
+        // the portal urls contain the host of the request which has loaded the collection
+        $this->webspaceCollection = null;
+        $this->portalUrlCache = [];
     }
 
     public function findWebspaceByKey(?string $key): ?Webspace

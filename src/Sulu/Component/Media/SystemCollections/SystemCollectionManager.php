@@ -17,11 +17,12 @@ use Sulu\Bundle\MediaBundle\Collection\Manager\CollectionManagerInterface;
 use Sulu\Component\Cache\CacheInterface;
 use Sulu\Component\Security\Authentication\UserInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Manages system-collections.
  */
-class SystemCollectionManager implements SystemCollectionManagerInterface
+class SystemCollectionManager implements SystemCollectionManagerInterface, ResetInterface
 {
     /**
      * @var array
@@ -39,6 +40,11 @@ class SystemCollectionManager implements SystemCollectionManagerInterface
         private CacheInterface $cache,
         private $locale,
     ) {
+    }
+
+    public function reset(): void
+    {
+        $this->systemCollections = [];
     }
 
     public function warmUp()

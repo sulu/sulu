@@ -52,7 +52,8 @@ return static function(ContainerConfigurator $container) {
         ->args([
             new Reference('translator'),
             '%sulu_search.indexes%',
-        ]);
+        ])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_search.search.factory', '%sulu_search.search.factory.class%');
 

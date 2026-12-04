@@ -53,6 +53,12 @@ class ContentMapperSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    public function handleClear(): void
+    {
+        $this->deleteEvents = [];
+        $this->persistEvents = [];
+    }
+
     public static function getSubscribedEvents()
     {
         return [
@@ -62,6 +68,7 @@ class ContentMapperSubscriber implements EventSubscriberInterface
             ],
             Events::PERSIST => 'handlePersist',
             Events::FLUSH => 'handleFlush',
+            Events::CLEAR => 'handleClear',
         ];
     }
 

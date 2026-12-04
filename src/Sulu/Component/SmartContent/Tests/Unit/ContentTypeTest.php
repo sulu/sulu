@@ -18,6 +18,7 @@ use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\AudienceTargetingBundle\TargetGroup\TargetGroupStoreInterface;
 use Sulu\Bundle\TagBundle\Tag\TagManagerInterface;
+use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStoreInterface;
 use Sulu\Component\Category\Request\CategoryRequestHandlerInterface;
 use Sulu\Component\Content\Compat\PropertyInterface;
@@ -39,6 +40,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 class ContentTypeTest extends TestCase
 {
     use ProphecyTrait;
+    use SetGetPrivatePropertyTrait;
 
     /**
      * @var ObjectProphecy<TagManagerInterface>
@@ -879,5 +881,18 @@ class ContentTypeTest extends TestCase
         }))->shouldBeCalled();
 
         $this->smartContent->getContentData($property->reveal());
+    }
+
+    public function testReset(): void
+    {
+        $property = $this->getContentDataProperty(['dataSource' => '123-123-123']);
+        \assert($property instanceof PropertyInterface);
+        $this->smartContent->getContentData($property);
+
+        $this->assertNotEmpty(static::getPrivateProperty($this->smartContent, 'cache'));
+
+        $this->smartContent->reset();
+
+        $this->assertSame([], static::getPrivateProperty($this->smartContent, 'cache'));
     }
 }

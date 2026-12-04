@@ -86,6 +86,14 @@ class DomainEventSubscriber implements EventSubscriberInterface
     ) {
     }
 
+    public function handleClear(): void
+    {
+        $this->eventsToBeDispatchedAfterFlush = [];
+        $this->persistEventsWithNewDocument = [];
+        $this->persistEventsWithNewLocale = [];
+        $this->moveEventsWithPreviousParentDocument = [];
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -94,6 +102,7 @@ class DomainEventSubscriber implements EventSubscriberInterface
         return [
             Events::CONFIGURE_OPTIONS => 'handleConfigureOptions',
             Events::FLUSH => 'handleFlush',
+            Events::CLEAR => 'handleClear',
             Events::PERSIST => [
                 ['handlePrePersist', 479], // Priority needs to be lower than AutoNameSubscriber::handlePersist (480)
                 ['handlePersist', -10000],

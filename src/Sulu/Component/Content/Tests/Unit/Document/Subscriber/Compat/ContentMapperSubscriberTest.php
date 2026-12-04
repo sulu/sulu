@@ -17,6 +17,7 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\DocumentManagerBundle\Bridge\DocumentInspector;
+use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Component\Content\Compat\Structure\StructureBridge;
 use Sulu\Component\Content\Compat\StructureManager;
 use Sulu\Component\Content\Document\Behavior\StructureBehavior;
@@ -28,6 +29,7 @@ use Sulu\Component\Content\Metadata\StructureMetadata;
 use Sulu\Component\DocumentManager\Event\FlushEvent;
 use Sulu\Component\DocumentManager\Event\PersistEvent;
 use Sulu\Component\DocumentManager\Event\RemoveEvent;
+use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\Metadata;
 use Sulu\Component\Util\SuluNodeHelper;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -35,6 +37,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 class ContentMapperSubscriberTest extends TestCase
 {
     use ProphecyTrait;
+    use SetGetPrivatePropertyTrait;
 
     /**
      * @var ObjectProphecy<DocumentInspector>
@@ -136,5 +139,22 @@ class ContentMapperSubscriberTest extends TestCase
         $this->eventDispatcher->dispatch(Argument::any(), ContentEvents::NODE_POST_SAVE)->shouldBeCalled();
 
         $this->contentMapperSubscriber->handleFlush(new FlushEvent());
+    }
+
+    public function testHandleClear(): void
+    {
+        $this->assertSame('handleClear', ContentMapperSubscriber::getSubscribedEvents()[Events::CLEAR]);
+
+        $properties = ['deleteEvents', 'persistEvents'];
+
+        foreach ($properties as $property) {
+            static::setPrivateProperty($this->contentMapperSubscriber, $property, ['leftover']);
+        }
+
+        $this->contentMapperSubscriber->handleClear();
+
+        foreach ($properties as $property) {
+            $this->assertSame([], static::getPrivateProperty($this->contentMapperSubscriber, $property));
+        }
     }
 }

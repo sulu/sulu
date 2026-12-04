@@ -174,7 +174,8 @@ return static function(ContainerConfigurator $container) {
         ->tag('sulu.context', ['context' => 'website']);
 
     $services->set('sulu_audience_targeting.target_group_store', TargetGroupStore::class)
-        ->public();
+        ->public()
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_audience_targeting.target_group_block_visitor', TargetGroupBlockVisitor::class)
         ->args([new Reference('sulu_audience_targeting.target_group_store')])

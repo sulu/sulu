@@ -27,7 +27,7 @@ interface TargetGroupStoreInterface
      *
      * @param bool $internal True for internal calls, which means the result has no influence on the page output
      *
-     * @return string
+     * @return string|null
      */
     public function getTargetGroupId($internal = false);
 

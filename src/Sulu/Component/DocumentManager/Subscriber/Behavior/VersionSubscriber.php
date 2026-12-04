@@ -56,6 +56,12 @@ class VersionSubscriber implements EventSubscriberInterface
         $this->versionManager = $this->defaultSession->getWorkspace()->getVersionManager();
     }
 
+    public function handleClear(): void
+    {
+        $this->checkoutUuids = [];
+        $this->checkpointUuids = [];
+    }
+
     public static function getSubscribedEvents()
     {
         return [
@@ -69,6 +75,7 @@ class VersionSubscriber implements EventSubscriberInterface
             ],
             Events::HYDRATE => 'setVersionsOnDocument',
             Events::FLUSH => 'applyVersionOperations',
+            Events::CLEAR => 'handleClear',
             Events::RESTORE => 'restoreProperties',
         ];
     }

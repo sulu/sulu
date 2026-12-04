@@ -27,11 +27,12 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Provides symfony-routes by request or name.
  */
-class RouteProvider implements RouteProviderInterface
+class RouteProvider implements RouteProviderInterface, ResetInterface
 {
     public const ROUTE_PREFIX = 'sulu_route_';
 
@@ -59,6 +60,12 @@ class RouteProvider implements RouteProviderInterface
         private array $defaultOptions = []
     ) {
         $this->proxyFactory = $proxyFactory ?: new LazyLoadingValueHolderFactory();
+    }
+
+    public function reset(): void
+    {
+        $this->routeCache = [];
+        $this->symfonyRouteCache = [];
     }
 
     public function getRouteCollectionForRequest(Request $request): RouteCollection

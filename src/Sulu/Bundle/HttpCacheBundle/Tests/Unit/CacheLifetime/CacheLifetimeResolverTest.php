@@ -64,4 +64,23 @@ class CacheLifetimeResolverTest extends TestCase
             $cacheLifetimeResolver->resolve(CacheLifetimeResolverInterface::TYPE_EXPRESSION, '0 0 1 1 *')
         );
     }
+
+    public function testReset(): void
+    {
+        $cacheLifetimeResolver = new class() extends CacheLifetimeResolver {
+            private int $lifetime = 0;
+
+            protected function getCacheLifetimeForExpression($expression)
+            {
+                return ++$this->lifetime;
+            }
+        };
+
+        $this->assertSame(1, $cacheLifetimeResolver->resolve(CacheLifetimeResolverInterface::TYPE_EXPRESSION, '@daily'));
+        $this->assertSame(1, $cacheLifetimeResolver->resolve(CacheLifetimeResolverInterface::TYPE_EXPRESSION, '@daily'));
+
+        $cacheLifetimeResolver->reset();
+
+        $this->assertSame(2, $cacheLifetimeResolver->resolve(CacheLifetimeResolverInterface::TYPE_EXPRESSION, '@daily'));
+    }
 }
