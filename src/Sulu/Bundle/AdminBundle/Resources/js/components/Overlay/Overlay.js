@@ -181,6 +181,7 @@ class Overlay extends React.Component<Props> {
                                                         <ToolbarButton
                                                             icon={closeSuccessMessage ? SUCCESS_ICON : CLOSE_ICON}
                                                             onClick={this.handleIconClick}
+                                                            skin="light"
                                                             success={!!closeSuccessMessage}
                                                         />
                                                     </div>

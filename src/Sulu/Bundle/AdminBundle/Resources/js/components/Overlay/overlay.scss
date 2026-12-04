@@ -1,4 +1,5 @@
 @import '../../containers/Application/colors.scss';
+@import '../Toolbar/variables.scss';
 @import './variables.scss';
 
 $primaryBackground: $concrete;
@@ -85,15 +86,18 @@ $transitionDuration: 300ms;
     }
 
     .toolbar {
+        position: relative;
+        z-index: 2; /* keep the shadow above sticky elements of the content */
         display: flex;
         background: $toolbarBackground;
+        box-shadow: 2px 6px 12px 0 rgba($shadowColor, .5);
     }
 
     .toolbar-actions {
         flex: 1;
         min-width: 0;
 
-        /* the application toolbar paints its own bar and shadow, in here it is the plain top row */
+        /* the bar and shadow are painted by the row, which includes the close button */
         nav {
             background: transparent;
             box-shadow: none;
