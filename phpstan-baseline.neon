@@ -60567,7 +60567,7 @@ parameters:
 		-
 			message: '#^Cannot call method resolve\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 3
+			count: 4
 			path: src/Sulu/Bundle/WebsiteBundle/Tests/Unit/Resolver/TemplateAttributeResolverTest.php
 
 		-

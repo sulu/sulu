@@ -185,6 +185,44 @@ class TemplateAttributeResolverTest extends TestCase
         ], $resolved);
     }
 
+    public function testResolveUrlsAfterAPortalUrlWithoutPrefix(): void
+    {
+        $portal = new Portal();
+        $portal->setKey('sulu_io');
+
+        $createPortalInformation = static fn (string $locale, string $url) => new PortalInformation(
+            RequestAnalyzerInterface::MATCH_TYPE_FULL,
+            null,
+            $portal,
+            new Localization($locale),
+            $url
+        );
+
+        $this->webspaceManager->getPortalInformations($this->environment)->willReturn([
+            $createPortalInformation('en', 'stage.sulu.io/en'),
+            $createPortalInformation('de', 'sulu.io'),
+            $createPortalInformation('en', 'sulu.io/en'),
+        ]);
+
+        $request = new Request();
+        $request->attributes->set('_route', 'search');
+        $request->attributes->set('_route_params', ['host' => 'sulu.io', 'prefix' => 'en/']);
+        $this->requestStack->push($request);
+
+        $this->router->generate('search', ['host' => 'sulu.io', 'prefix' => 'en/'], UrlGeneratorInterface::ABSOLUTE_URL)
+            ->willReturn('http://sulu.io/en/search')->shouldBeCalledTimes(2);
+        $this->router->generate('search', ['host' => 'sulu.io', 'prefix' => null], UrlGeneratorInterface::ABSOLUTE_URL)
+            ->willReturn('http://sulu.io/search')->shouldBeCalledTimes(1);
+
+        $resolved = $this->createTemplateAttributeResolver()->resolve([]);
+
+        $this->assertIsArray($resolved);
+        $this->assertSame([
+            'en' => ['locale' => 'en', 'url' => 'http://sulu.io/en/search', 'alternate' => true],
+            'de' => ['locale' => 'de', 'url' => 'http://sulu.io/search', 'alternate' => true],
+        ], $resolved['localizations']);
+    }
+
     public function testResolveStaticRoute(): void
     {
         $templateAttributeResolver = $this->createTemplateAttributeResolver();
