@@ -21,6 +21,9 @@ use Sulu\Bundle\HttpCacheBundle\Cache\CacheManager;
 use Sulu\Bundle\SnippetBundle\Document\SnippetDocument;
 use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetModifiedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetRemovedEvent;
+use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetTranslationAddedEvent;
+use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetTranslationCopiedEvent;
+use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetTranslationRemovedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\WebspaceDefaultSnippetModifiedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\WebspaceDefaultSnippetRemovedEvent;
 use Sulu\Bundle\SnippetBundle\EventListener\CacheInvalidationSubscriber;
@@ -170,6 +173,26 @@ class CacheInvalidationSubscriberTest extends TestCase
 
         $cacheInvalidationSubscriber->collectAreasOfRemovedSnippet($this->createRemoveEvent('1234'));
         $cacheInvalidationSubscriber->invalidateSnippetAreaOnRemoved(new SnippetRemovedEvent('1234', null, null));
+    }
+
+    public function testInvalidateSnippetAreaOnTranslationChanges(): void
+    {
+        $snippet = new SnippetDocument();
+        self::setPrivateProperty($snippet, 'uuid', '1234');
+        $this->assignDefaultSnippet('1234', ['sulu_io' => ['area1']]);
+        $subscribedEvents = CacheInvalidationSubscriber::getSubscribedEvents();
+
+        $this->cacheManager->invalidateReference('snippet_area', 'area1')
+            ->shouldBeCalledTimes(3);
+
+        foreach ([
+            new SnippetTranslationAddedEvent($snippet, 'de', []),
+            new SnippetTranslationCopiedEvent($snippet, 'de', 'en', []),
+            new SnippetTranslationRemovedEvent($snippet, 'de'),
+        ] as $event) {
+            $this->assertArrayHasKey($event::class, $subscribedEvents);
+            $this->cacheInvalidationSubscriber->invalidateSnippetAreaOnModified($event);
+        }
     }
 
     private function createRemoveEvent(string $uuid): RemoveEvent

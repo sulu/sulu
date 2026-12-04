@@ -17,6 +17,9 @@ use Sulu\Bundle\HttpCacheBundle\Cache\CacheManager;
 use Sulu\Bundle\SnippetBundle\Document\SnippetDocument;
 use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetModifiedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetRemovedEvent;
+use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetTranslationAddedEvent;
+use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetTranslationCopiedEvent;
+use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetTranslationRemovedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\WebspaceDefaultSnippetModifiedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\WebspaceDefaultSnippetRemovedEvent;
 use Sulu\Bundle\SnippetBundle\Snippet\DefaultSnippetManagerInterface;
@@ -51,11 +54,14 @@ class CacheInvalidationSubscriber implements EventSubscriberInterface
             WebspaceDefaultSnippetRemovedEvent::class => 'invalidateSnippetAreaOnAreaRemoved',
             SnippetModifiedEvent::class => 'invalidateSnippetAreaOnModified',
             SnippetRemovedEvent::class => 'invalidateSnippetAreaOnRemoved',
+            SnippetTranslationAddedEvent::class => 'invalidateSnippetAreaOnModified',
+            SnippetTranslationCopiedEvent::class => 'invalidateSnippetAreaOnModified',
+            SnippetTranslationRemovedEvent::class => 'invalidateSnippetAreaOnModified',
             Events::REMOVE => ['collectAreasOfRemovedSnippet', 1024],
         ];
     }
 
-    public function invalidateSnippetAreaOnModified(SnippetModifiedEvent $event): void
+    public function invalidateSnippetAreaOnModified(SnippetModifiedEvent|SnippetTranslationAddedEvent|SnippetTranslationCopiedEvent|SnippetTranslationRemovedEvent $event): void
     {
         if (!$this->cacheManager) {
             return;
