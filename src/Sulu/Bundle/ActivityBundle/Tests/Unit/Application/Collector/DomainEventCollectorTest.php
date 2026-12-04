@@ -100,19 +100,6 @@ class DomainEventCollectorTest extends TestCase
         $collector->dispatch();
     }
 
-    public function testReset(): void
-    {
-        $collector = $this->createDomainEventCollector();
-
-        $event = $this->prophesize(DomainEvent::class);
-        $collector->collect($event->reveal());
-
-        $this->domainEventDispatcher->dispatch(Argument::cetera())->shouldNotBeCalled();
-
-        $collector->reset();
-        $collector->dispatch();
-    }
-
     private function createDomainEventCollector(): DomainEventCollector
     {
         return new DomainEventCollector(

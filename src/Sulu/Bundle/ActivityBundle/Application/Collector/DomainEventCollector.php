@@ -13,9 +13,8 @@ namespace Sulu\Bundle\ActivityBundle\Application\Collector;
 
 use Sulu\Bundle\ActivityBundle\Application\Dispatcher\DomainEventDispatcherInterface;
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
-use Symfony\Contracts\Service\ResetInterface;
 
-class DomainEventCollector implements DomainEventCollectorInterface, ResetInterface
+class DomainEventCollector implements DomainEventCollectorInterface
 {
     /**
      * @var DomainEvent[]
@@ -25,11 +24,6 @@ class DomainEventCollector implements DomainEventCollectorInterface, ResetInterf
     public function __construct(
         private DomainEventDispatcherInterface $domainEventDispatcher
     ) {
-    }
-
-    public function reset(): void
-    {
-        $this->clear();
     }
 
     public function collect(DomainEvent $domainEvent): void

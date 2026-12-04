@@ -15,12 +15,11 @@ namespace Sulu\Bundle\AdminBundle\Metadata\FormMetadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
 use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\SchemaMetadata;
-use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * @internal this class is not part of the public API and may be changed or removed without further notice
  */
-class GlobalBlocksTypedFormMetadataVisitor implements TypedFormMetadataVisitorInterface, FormMetadataVisitorInterface, ResetInterface
+class GlobalBlocksTypedFormMetadataVisitor implements TypedFormMetadataVisitorInterface, FormMetadataVisitorInterface
 {
     public function __construct(
         private MetadataProviderRegistry $metadataProviderRegistry,
@@ -28,11 +27,6 @@ class GlobalBlocksTypedFormMetadataVisitor implements TypedFormMetadataVisitorIn
     }
 
     private ?TypedFormMetadata $globalBlocksMetadata = null;
-
-    public function reset(): void
-    {
-        $this->globalBlocksMetadata = null;
-    }
 
     public function visitTypedFormMetadata(
         TypedFormMetadata $formMetadata,

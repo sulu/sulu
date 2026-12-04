@@ -38,8 +38,7 @@ return static function(ContainerConfigurator $container) {
     $services->alias(DomainEventDispatcherInterface::class, 'sulu_activity.domain_event_dispatcher');
 
     $services->set('sulu_activity.domain_event_collector', DomainEventCollector::class)
-        ->args([new Reference('sulu_activity.domain_event_dispatcher')])
-        ->tag('kernel.reset', ['method' => 'reset']);
+        ->args([new Reference('sulu_activity.domain_event_dispatcher')]);
 
     $services->alias(DomainEventCollectorInterface::class, 'sulu_activity.domain_event_collector');
 
