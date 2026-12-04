@@ -120,6 +120,14 @@ test('Use the delivered title for the dialog', () => {
     expect(createAction().getNode().props.title).toEqual('Publish at date');
 });
 
+test('Give the dialogs of several entries different keys', () => {
+    const first: any = createAction();
+    const second: any = createAction();
+
+    expect(first.getNode(0).key).not.toEqual(second.getNode(1).key);
+    expect(first.getNode().key).toEqual(first.getNode(0).key);
+});
+
 test('Open the dialog when the entry is clicked and close it on cancel', () => {
     const saveAndCreateToolbarAction = createAction();
 

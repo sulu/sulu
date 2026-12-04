@@ -183,14 +183,14 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         this.dialogForm = dialogForm;
     };
 
-    getNode() {
+    getNode(index: ?number) {
         const {title} = this.options;
 
         return (
             <Dialog
                 cancelText={translate('sulu_admin.cancel')}
                 confirmText={translate('sulu_admin.ok')}
-                key="sulu_admin.save_and_create"
+                key={`sulu_admin.save_and_create-${index ?? 0}`}
                 onCancel={this.handleCancel}
                 onConfirm={this.handleConfirm}
                 open={this.showDialog}
