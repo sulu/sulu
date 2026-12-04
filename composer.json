@@ -130,7 +130,7 @@
         "php-ffmpeg/php-ffmpeg": "^1.0",
         "phpspec/prophecy": "^1.18",
         "phpspec/prophecy-phpunit": "^2.0",
-        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan": "~2.3.7",
         "phpstan/phpstan-doctrine": "^2.0",
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-symfony": "^2.0",
