@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Sulu\Bundle\SnippetBundle\Tests\Unit\EventListener;
 
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\HttpCacheBundle\Cache\CacheManager;
@@ -34,12 +34,12 @@ class CacheInvalidationSubscriberTest extends TestCase
     use SetGetPrivatePropertyTrait;
 
     /**
-     * @var MockObject&DefaultSnippetManagerInterface
+     * @var ObjectProphecy<DefaultSnippetManagerInterface>
      */
     private $defaultSnippetManager;
 
     /**
-     * @var ObjectProphecy<CacheManager>|CacheManager
+     * @var ObjectProphecy<CacheManager>
      */
     private $cacheManager;
 
@@ -55,14 +55,14 @@ class CacheInvalidationSubscriberTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->defaultSnippetManager = $this->createMock(DefaultSnippetManagerInterface::class);
+        $this->defaultSnippetManager = $this->prophesize(DefaultSnippetManagerInterface::class);
         $this->cacheManager = $this->prophesize(CacheManager::class);
         $this->areas = [
             ['key' => 'area1', 'cache-invalidation' => 'true'],
             ['key' => 'area2', 'cache-invalidation' => 'false'],
         ];
         $this->cacheInvalidationSubscriber = new CacheInvalidationSubscriber(
-            $this->defaultSnippetManager,
+            $this->defaultSnippetManager->reveal(),
             $this->cacheManager->reveal(),
             $this->areas
         );
@@ -74,7 +74,7 @@ class CacheInvalidationSubscriberTest extends TestCase
         self::setPrivateProperty($snippet, 'uuid', '1234');
 
         $event = new SnippetModifiedEvent($snippet, 'de', []);
-        $this->assignDefaultSnippet(['sulu_io' => ['area1']]);
+        $this->assignDefaultSnippet('1234', ['sulu_io' => ['area1']]);
 
         $this->cacheManager->invalidateReference('snippet_area', 'area1')
             ->shouldBeCalled();
@@ -85,7 +85,7 @@ class CacheInvalidationSubscriberTest extends TestCase
     public function testInvalidateSnippetAreaOnRemoved(): void
     {
         $event = new SnippetRemovedEvent('1234', null, null);
-        $this->assignDefaultSnippet(['sulu_io' => ['area1']]);
+        $this->assignDefaultSnippet('1234', ['sulu_io' => ['area1']]);
 
         $this->cacheManager->invalidateReference('snippet_area', 'area1')
             ->shouldBeCalled();
@@ -119,7 +119,7 @@ class CacheInvalidationSubscriberTest extends TestCase
     public function testInvalidateSnippetAreaWhenCacheManagerIsNull(): void
     {
         $cacheInvalidationSubscriber = new CacheInvalidationSubscriber(
-            $this->defaultSnippetManager,
+            $this->defaultSnippetManager->reveal(),
             null,
             $this->areas
         );
@@ -127,8 +127,8 @@ class CacheInvalidationSubscriberTest extends TestCase
         $snippet = new SnippetDocument();
         self::setPrivateProperty($snippet, 'uuid', '1234');
         $event = new SnippetModifiedEvent($snippet, 'de', []);
-        $this->defaultSnippetManager->expects($this->never())
-            ->method('loadWebspaces');
+        $this->defaultSnippetManager->loadWebspaces('1234')
+            ->shouldNotBeCalled();
 
         $cacheInvalidationSubscriber->invalidateSnippetAreaOnModified($event);
     }
@@ -138,7 +138,7 @@ class CacheInvalidationSubscriberTest extends TestCase
         $snippet = new SnippetDocument();
         self::setPrivateProperty($snippet, 'uuid', '1234');
         $event = new SnippetModifiedEvent($snippet, 'de', []);
-        $this->assignDefaultSnippet(['sulu_io' => ['area2']]);
+        $this->assignDefaultSnippet('1234', ['sulu_io' => ['area2']]);
         $this->cacheManager->invalidateReference('snippet_area', 'area2')
             ->shouldNotBeCalled();
 
@@ -147,15 +147,9 @@ class CacheInvalidationSubscriberTest extends TestCase
 
     public function testInvalidateEveryAreaOfTheSnippet(): void
     {
-        $invalidated = [];
-        $cacheManager = $this->createMock(CacheManager::class);
-        $cacheManager->method('invalidateReference')
-            ->willReturnCallback(function(string $alias, string $id) use (&$invalidated): void {
-                $invalidated[] = $alias . '-' . $id;
-            });
         $cacheInvalidationSubscriber = new CacheInvalidationSubscriber(
-            $this->defaultSnippetManager,
-            $cacheManager,
+            $this->defaultSnippetManager->reveal(),
+            $this->cacheManager->reveal(),
             [
                 ['key' => 'disabled', 'cache-invalidation' => 'false'],
                 ['key' => 'header', 'cache-invalidation' => 'true'],
@@ -163,28 +157,34 @@ class CacheInvalidationSubscriberTest extends TestCase
                 ['key' => 'unassigned', 'cache-invalidation' => 'true'],
             ]
         );
-        $this->assignDefaultSnippet(['sulu_io' => ['disabled', 'header'], 'blog' => ['header', 'footer']]);
+        $this->assignDefaultSnippet('1234', ['sulu_io' => ['disabled', 'header'], 'blog' => ['header', 'footer']]);
+
+        $this->cacheManager->invalidateReference('snippet_area', 'header')->shouldBeCalledOnce();
+        $this->cacheManager->invalidateReference('snippet_area', 'footer')->shouldBeCalledOnce();
+        $this->cacheManager->invalidateReference('snippet_area', 'disabled')->shouldNotBeCalled();
+        $this->cacheManager->invalidateReference('snippet_area', 'unassigned')->shouldNotBeCalled();
 
         $cacheInvalidationSubscriber->invalidateSnippetAreaOnRemoved(new SnippetRemovedEvent('1234', null, null));
-
-        $this->assertSame(['snippet_area-header', 'snippet_area-footer'], $invalidated);
     }
 
     /**
-     * @param array<string, string[]> $assignments area keys of snippet 1234 per webspace key
+     * @param array<string, string[]> $assignments area keys per webspace key
      */
-    private function assignDefaultSnippet(array $assignments): void
+    private function assignDefaultSnippet(string $uuid, array $assignments): void
     {
         $webspaces = [];
-        foreach (\array_keys($assignments) as $webspaceKey) {
+        $this->defaultSnippetManager->loadIdentifier(Argument::any(), Argument::any())->willReturn(null);
+
+        foreach ($assignments as $webspaceKey => $areaKeys) {
             $webspace = new Webspace();
             $webspace->setKey($webspaceKey);
             $webspaces[] = $webspace;
+
+            foreach ($areaKeys as $areaKey) {
+                $this->defaultSnippetManager->loadIdentifier($webspaceKey, $areaKey)->willReturn($uuid);
+            }
         }
 
-        $this->defaultSnippetManager->method('loadWebspaces')->willReturn($webspaces);
-        $this->defaultSnippetManager->method('loadType')->willReturn(\array_values($assignments)[0][0] ?? null);
-        $this->defaultSnippetManager->method('loadIdentifier')
-            ->willReturnCallback(fn (string $webspaceKey, string $areaKey): ?string => \in_array($areaKey, $assignments[$webspaceKey] ?? [], true) ? '1234' : null);
+        $this->defaultSnippetManager->loadWebspaces($uuid)->willReturn($webspaces);
     }
 }
