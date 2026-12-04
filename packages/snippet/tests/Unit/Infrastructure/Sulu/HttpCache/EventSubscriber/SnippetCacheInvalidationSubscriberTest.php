@@ -21,9 +21,12 @@ use Sulu\Content\Application\ContentAggregator\ContentAggregatorInterface;
 use Sulu\Content\Domain\Exception\ContentNotFoundException;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Snippet\Domain\Event\SnippetRemovedEvent;
+use Sulu\Snippet\Domain\Event\SnippetTranslationRemovedEvent;
 use Sulu\Snippet\Domain\Event\SnippetWorkflowTransitionAppliedEvent;
 use Sulu\Snippet\Domain\Model\Snippet;
+use Sulu\Snippet\Domain\Model\SnippetArea;
 use Sulu\Snippet\Domain\Model\SnippetAreaInterface;
+use Sulu\Snippet\Domain\Repository\SnippetAreaRepositoryInterface;
 use Sulu\Snippet\Infrastructure\Sulu\HttpCache\EventSubscriber\SnippetCacheInvalidationSubscriber;
 
 class SnippetCacheInvalidationSubscriberTest extends TestCase
@@ -40,16 +43,24 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
      */
     private ObjectProphecy $contentAggregator;
 
+    /**
+     * @var ObjectProphecy<SnippetAreaRepositoryInterface>
+     */
+    private ObjectProphecy $snippetAreaRepository;
+
     private SnippetCacheInvalidationSubscriber $subscriber;
 
     protected function setUp(): void
     {
         $this->cacheManager = $this->prophesize(CacheManagerInterface::class);
         $this->contentAggregator = $this->prophesize(ContentAggregatorInterface::class);
+        $this->snippetAreaRepository = $this->prophesize(SnippetAreaRepositoryInterface::class);
+        $this->snippetAreaRepository->findBy()->willReturn($this->createSnippetAreas([]));
 
         $this->subscriber = new SnippetCacheInvalidationSubscriber(
             $this->cacheManager->reveal(),
             $this->contentAggregator->reveal(),
+            $this->snippetAreaRepository->reveal(),
             []
         );
     }
@@ -149,8 +160,11 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
         $subscriber = new SnippetCacheInvalidationSubscriber(
             $this->cacheManager->reveal(),
             $this->contentAggregator->reveal(),
+            $this->snippetAreaRepository->reveal(),
             $areas
         );
+
+        $this->snippetAreaRepository->findBy()->willReturn($this->createSnippetAreas([['footer', 'sulu-io', $snippet]]));
 
         $this->contentAggregator->aggregate($snippet, [
             'locale' => 'en',
@@ -188,8 +202,11 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
         $subscriber = new SnippetCacheInvalidationSubscriber(
             $this->cacheManager->reveal(),
             $this->contentAggregator->reveal(),
+            $this->snippetAreaRepository->reveal(),
             $areas
         );
+
+        $this->snippetAreaRepository->findBy()->willReturn($this->createSnippetAreas([['header', 'sulu-io', $snippet]]));
 
         $this->contentAggregator->aggregate($snippet, [
             'locale' => 'en',
@@ -204,34 +221,66 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
         $subscriber->onWorkflowTransition($event);
     }
 
-    public function testInvalidatesEverySnippetAreaOfTheTemplate(): void
+    public function testInvalidatesOnlyTheAreasTheSnippetIsChosenIn(): void
     {
-        $snippet = new Snippet('snippet-uuid-multiple-areas');
-        $dimensionContent = new \Sulu\Snippet\Domain\Model\SnippetDimensionContent($snippet);
-        $dimensionContent->setTemplateKey('footer');
+        $snippet = new Snippet('snippet-uuid-chosen');
+        $areas = [];
+        foreach (['header', 'footer', 'disabled', 'unchosen'] as $areaKey) {
+            $areas[$areaKey] = ['areaKey' => $areaKey, 'template' => 'footer', 'cache-invalidation' => 'disabled' !== $areaKey];
+        }
+
+        $this->snippetAreaRepository->findBy()->willReturn($this->createSnippetAreas([
+            ['header', 'sulu-io', $snippet],
+            ['header', 'blog', $snippet],
+            ['footer', 'blog', $snippet],
+            ['disabled', 'sulu-io', $snippet],
+            ['unchosen', 'sulu-io', new Snippet('other-uuid')],
+            ['unchosen', 'blog', null],
+        ]));
+        $this->contentAggregator->aggregate($snippet, ['locale' => 'en', 'stage' => 'live'])
+            ->willThrow(ContentNotFoundException::class);
 
         $subscriber = new SnippetCacheInvalidationSubscriber(
             $this->cacheManager->reveal(),
             $this->contentAggregator->reveal(),
-            [
-                'footer' => ['areaKey' => 'footer', 'template' => 'footer', 'cache-invalidation' => true],
-                'disabled' => ['areaKey' => 'disabled', 'template' => 'footer', 'cache-invalidation' => false],
-                'sidebar' => ['areaKey' => 'sidebar', 'template' => 'footer', 'cache-invalidation' => true],
-            ]
+            $this->snippetAreaRepository->reveal(),
+            $areas
         );
 
-        $this->contentAggregator->aggregate($snippet, ['locale' => 'en', 'stage' => 'live'])
-            ->willReturn($dimensionContent);
-
-        $this->cacheManager->invalidateTag('snippet-uuid-multiple-areas')->shouldBeCalled();
-        $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, 'footer')->shouldBeCalled();
-        $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, 'sidebar')->shouldBeCalled();
+        $this->cacheManager->invalidateTag('snippet-uuid-chosen')->shouldBeCalled();
+        $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, 'header')->shouldBeCalledOnce();
+        $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, 'footer')->shouldBeCalledOnce();
         $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, 'disabled')->shouldNotBeCalled();
+        $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, 'unchosen')->shouldNotBeCalled();
 
         $subscriber->onWorkflowTransition(new SnippetWorkflowTransitionAppliedEvent(
             $snippet,
             WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH,
             'en'
         ));
+    }
+
+    public function testInvalidateTagOnTranslationRemoved(): void
+    {
+        $this->cacheManager->invalidateTag('snippet-uuid-translation')->shouldBeCalled();
+
+        $this->subscriber->onSnippetTranslationRemoved(
+            new SnippetTranslationRemovedEvent(new Snippet('snippet-uuid-translation'), 'de')
+        );
+    }
+
+    /**
+     * @param array<array{string, string, Snippet|null}> $assignments
+     *
+     * @return \Generator<SnippetArea>
+     */
+    private function createSnippetAreas(array $assignments): \Generator
+    {
+        foreach ($assignments as [$areaKey, $webspaceKey, $snippet]) {
+            $snippetArea = new SnippetArea($areaKey, $webspaceKey);
+            $snippetArea->setSnippet($snippet);
+
+            yield $snippetArea;
+        }
     }
 }

@@ -396,6 +396,7 @@ final class SuluSnippetBundle extends AbstractBundle
             ->args([
                 new Reference('sulu_http_cache.cache_manager', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference('sulu_content.content_aggregator'),
+                new Reference('sulu_snippet.snippet_area_repository'),
                 param(SnippetAreaCompilerPass::SNIPPET_AREA_PARAM),
             ])
             ->tag('kernel.event_subscriber');
