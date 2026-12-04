@@ -13,8 +13,10 @@ declare(strict_types=1);
 
 namespace Sulu\Snippet\Tests\Functional\Infrastructure\Symfony\Twig;
 
+use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStoreInterface;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Tests\Functional\Traits\CreateMediaTrait;
+use Sulu\Snippet\Domain\Model\SnippetAreaInterface;
 use Sulu\Snippet\Infrastructure\Symfony\Twig\SnippetAreaTwigExtension;
 use Sulu\Snippet\Tests\Traits\CreateSnippetTrait;
 
@@ -122,6 +124,23 @@ class SnippetAreaTwigExtensionTest extends SuluTestCase
 
         $this->assertSame('English Snippet', $english['title'] ?? null);
         $this->assertSame('Deutsches Snippet', $german['title'] ?? null);
+    }
+
+    public function testLoadSnippetByAreaAddsHttpCacheReferences(): void
+    {
+        $snippet = static::createSnippet([
+            'en' => ['live' => ['template' => 'snippet', 'title' => 'English Snippet']],
+        ]);
+        static::createSnippetArea('hotel', 'sulu-io', $snippet);
+        self::getEntityManager()->flush();
+
+        $this->snippetAreaTwigExtension->loadSnippetByArea('hotel', [], 'sulu-io', 'en');
+
+        /** @var ReferenceStoreInterface $referenceStore */
+        $referenceStore = self::getContainer()->get('sulu_http_cache.reference_store');
+
+        $this->assertContains($snippet->getUuid(), $referenceStore->getAll());
+        $this->assertContains(SnippetAreaInterface::RESOURCE_KEY . '-hotel', $referenceStore->getAll());
     }
 
     public function testLoadSnippetByAreaReturnsNullWhenAreaNotFound(): void
