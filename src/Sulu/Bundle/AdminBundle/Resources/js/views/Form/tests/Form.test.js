@@ -1642,7 +1642,7 @@ test('Should show warning when form is submitted but already changed on the serv
     );
 });
 
-async function setUpContinuationForm() {
+async function setUpContinuationForm(routeOptions = {}) {
     const ResourceRequester = require('../../../services/ResourceRequester');
     const Form = require('../Form').default;
     const ResourceStore = require('../../../stores/ResourceStore').default;
@@ -1666,7 +1666,9 @@ async function setUpContinuationForm() {
     });
     formToolbarActionRegistry.get.mockReturnValue(CaptureToolbarAction);
 
-    const route = {options: {formKey: 'snippets', locales: [], toolbarActions: [{type: 'capture'}]}};
+    const route = {
+        options: {formKey: 'snippets', locales: [], toolbarActions: [{type: 'capture'}], ...routeOptions},
+    };
     const router = {
         addUpdateRouteHook: jest.fn(),
         bind: jest.fn(),
@@ -1682,7 +1684,7 @@ async function setUpContinuationForm() {
 
     await Promise.all([schemaTypesPromise, schemaPromise, jsonSchemaPromise]);
 
-    return {form, ResourceRequester};
+    return {form, resourceStore, router, ResourceRequester};
 }
 
 test('Should run the continuation after a submit through the validation succeeded', async() => {
@@ -1698,6 +1700,18 @@ test('Should run the continuation after a submit through the validation succeede
         {action: 'draft', id: 8, locale: 'en'}
     );
     expect(continuation).toHaveBeenCalledTimes(1);
+});
+
+test('Should show the checks without reloading the resource or clearing the changes made meanwhile', async() => {
+    const {form, resourceStore} = await setUpContinuationForm();
+    resourceStore.reload = jest.fn();
+    form.resourceFormStore.dirty = true;
+
+    act(() => form.showPreValidationResults([{key: 'seo_required', passed: false, messages: []}]));
+
+    expect(await screen.findByText('sulu_admin.ok')).toBeInTheDocument();
+    expect(resourceStore.reload).not.toHaveBeenCalled();
+    expect(form.resourceFormStore.dirty).toEqual(true);
 });
 
 test('Should keep the continuation across the has-changed dialog and run it after the forced save', async() => {

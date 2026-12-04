@@ -496,13 +496,17 @@ class Form extends React.Component<Props> {
             });
     };
 
+    @action showPreValidationResults = (preValidationResults: Array<PreValidationResult>) => {
+        this.preValidationResults = preValidationResults;
+    };
+
     handleTransitionError = action((error: Object) => {
         const {resourceStore} = this.props;
 
         // Every pre-validator travels as its own row, so the overlay lists them instead of one
         // snackbar line.
         if (error.code === ERROR_CODE_PRE_VALIDATION_FAILED && error.preValidationResults) {
-            this.preValidationResults = error.preValidationResults;
+            this.showPreValidationResults(error.preValidationResults);
 
             // A create has to take over the id the error carries, or the retry posts the
             // same content again and creates a second resource.

@@ -164,9 +164,13 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
 
         return (error: any).json().then(
             (data) => {
-                // The overlay lists the checks, like for the publish of the form.
-                if ((error: any).status === 422 && data.code === ERROR_CODE_PRE_VALIDATION_FAILED) {
-                    return this.form.handleTransitionError(data);
+                // Nothing was saved by this request, so the form must keep what was typed meanwhile.
+                if (
+                    (error: any).status === 422
+                    && data.code === ERROR_CODE_PRE_VALIDATION_FAILED
+                    && data.preValidationResults
+                ) {
+                    return this.form.showPreValidationResults(data.preValidationResults);
                 }
 
                 return this.form.errors.push(data.detail || data.title || fallback);
