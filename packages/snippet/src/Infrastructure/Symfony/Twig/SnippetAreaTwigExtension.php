@@ -73,6 +73,8 @@ class SnippetAreaTwigExtension extends AbstractExtension
             $locale = $localization->getLocale();
         }
 
+        $this->referenceStore->add($areaKey, SnippetAreaInterface::RESOURCE_KEY);
+
         $snippetArea = $this->snippetAreaRepository->findOneBy([
             'webspaceKey' => $webspaceKey,
             'areaKey' => $areaKey,
@@ -113,7 +115,6 @@ class SnippetAreaTwigExtension extends AbstractExtension
         $resolvedContent = $this->contentResolver->resolve($dimensionContent, $properties);
 
         $this->referenceStore->add($snippet->getUuid(), SnippetInterface::RESOURCE_KEY);
-        $this->referenceStore->add($areaKey, SnippetAreaInterface::RESOURCE_KEY);
 
         return $resolvedContent;
     }
