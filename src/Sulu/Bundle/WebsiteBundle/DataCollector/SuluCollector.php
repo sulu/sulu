@@ -32,7 +32,7 @@ use Symfony\Component\HttpKernel\DataCollector\DataCollector;
 class SuluCollector extends DataCollector
 {
     public function __construct(
-        private string $kernelEnvironment = 'dev'
+        private string $kernelEnvironment = 'dev',
     ) {
     }
 
@@ -62,6 +62,7 @@ class SuluCollector extends DataCollector
         $this->data['redirect'] = $requestAttributes->getAttribute('redirect');
         $this->data['portal_url'] = $requestAttributes->getAttribute('portalUrl');
         $this->data['segment'] = $requestAttributes->getAttribute('segment');
+        $this->data['webspace'] = $webspace;
 
         if ($webspace instanceof ArrayableInterface) {
             $this->data['webspace'] = $webspace->toArray();
