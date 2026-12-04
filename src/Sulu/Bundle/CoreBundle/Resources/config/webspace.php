@@ -53,7 +53,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('router.request_context'),
             new Reference('sulu_admin.metadata_provider_registry'),
         ])
-        ->tag('sulu.localization_provider');
+        ->tag('sulu.localization_provider')
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->alias(WebspaceManagerInterface::class, 'sulu_core.webspace.webspace_manager');
 

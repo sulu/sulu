@@ -18,7 +18,8 @@ use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStoreInterface;
 return static function(ContainerConfigurator $container) {
     $services = $container->services();
 
-    $services->set('sulu_http_cache.cache_lifetime.resolver', CacheLifetimeResolver::class);
+    $services->set('sulu_http_cache.cache_lifetime.resolver', CacheLifetimeResolver::class)
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_http_cache.reference_store', ReferenceStore::class);
 

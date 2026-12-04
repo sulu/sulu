@@ -299,7 +299,8 @@ return static function(ContainerConfigurator $container) {
 
     $services->set('sulu_admin.view_registry', ViewRegistry::class)
         ->args([new Reference('sulu_admin.admin_pool')])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.context', ['context' => 'admin'])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_admin.navigation_registry', NavigationRegistry::class)
         ->args([
@@ -307,7 +308,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_admin.admin_pool'),
             new Reference('sulu_admin.view_registry'),
         ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.context', ['context' => 'admin'])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_admin.field_type_option_registry', FieldTypeOptionRegistry::class);
 
