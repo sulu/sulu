@@ -29,6 +29,7 @@ use Sulu\Snippet\Domain\Model\SnippetArea;
 use Sulu\Snippet\Domain\Model\SnippetAreaInterface;
 use Sulu\Snippet\Domain\Repository\SnippetAreaRepositoryInterface;
 use Sulu\Snippet\Infrastructure\Sulu\HttpCache\EventSubscriber\SnippetCacheInvalidationSubscriber;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 class SnippetCacheInvalidationSubscriberTest extends TestCase
 {
@@ -263,7 +264,9 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
     {
         $this->cacheManager->invalidateTag('snippet-uuid-translation')->shouldBeCalled();
 
-        $this->subscriber->onSnippetTranslationRemoved(
+        $eventDispatcher = new EventDispatcher();
+        $eventDispatcher->addSubscriber($this->subscriber);
+        $eventDispatcher->dispatch(
             new SnippetTranslationRemovedEvent(new Snippet('snippet-uuid-translation'), 'de')
         );
     }

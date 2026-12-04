@@ -54,7 +54,7 @@ class SnippetCacheInvalidationSubscriber implements EventSubscriberInterface
         return [
             SnippetWorkflowTransitionAppliedEvent::class => 'onWorkflowTransition',
             SnippetRemovedEvent::class => 'onSnippetRemoved',
-            SnippetTranslationRemovedEvent::class => 'onSnippetTranslationRemoved',
+            SnippetTranslationRemovedEvent::class => 'onSnippetRemoved',
         ];
     }
 
@@ -129,16 +129,7 @@ class SnippetCacheInvalidationSubscriber implements EventSubscriberInterface
         }
     }
 
-    public function onSnippetRemoved(SnippetRemovedEvent $event): void
-    {
-        if (!$this->cacheManager) {
-            return;
-        }
-
-        $this->cacheManager->invalidateTag($event->getResourceId());
-    }
-
-    public function onSnippetTranslationRemoved(SnippetTranslationRemovedEvent $event): void
+    public function onSnippetRemoved(SnippetRemovedEvent|SnippetTranslationRemovedEvent $event): void
     {
         if (!$this->cacheManager) {
             return;
