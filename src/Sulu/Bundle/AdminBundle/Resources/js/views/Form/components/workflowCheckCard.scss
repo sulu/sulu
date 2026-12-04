@@ -1,7 +1,6 @@
 @import '../../../containers/Application/colors.scss';
 @import '../../../containers/Application/variables.scss';
 
-$overlayWidth: 660px;
 $overlayContentHeight: 436px;
 
 .body {
@@ -12,7 +11,7 @@ $overlayContentHeight: 436px;
     max-height: $overlayContentHeight;
     overflow: auto;
     padding: 24px $viewPaddingHorizontal;
-    width: $overlayWidth;
+    width: $workflowOverlayWidth;
 }
 
 .card {

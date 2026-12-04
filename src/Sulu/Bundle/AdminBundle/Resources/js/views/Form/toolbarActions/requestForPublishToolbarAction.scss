@@ -1,7 +1,6 @@
-/* Same width as the comment step of the review overlay, so both overlays of a request look alike. */
-$overlayWidth: 660px;
+@import '../../../containers/Application/variables.scss';
 
 .content {
     box-sizing: border-box;
-    width: $overlayWidth;
+    width: $workflowOverlayWidth;
 }
