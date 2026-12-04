@@ -533,8 +533,8 @@ class ContentViewBuilderFactoryTest extends TestCase
                 'sulu_admin.save',
                 'app.after_save_publish',
                 'sulu_admin.publish',
-                'app.after_publish',
                 'app.end',
+                'app.after_publish',
             ],
             \array_map(static fn (ToolbarAction $toolbarAction) => $toolbarAction->getType(), $entries),
         );

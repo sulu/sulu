@@ -41,7 +41,7 @@ use Sulu\Content\Domain\Model\WorkflowInterface;
 class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
 {
     /**
-     * Names of the entries of the core in the save dropdown. A provider entry names one in its option `after`.
+     * Names of the entries of the core in the save dropdown. A provider entry names one in its option `after`, `publish` by default.
      */
     public const ENTRY_SAVE_DRAFT = 'save_draft';
     public const ENTRY_REQUEST_FOR_PUBLISH = 'request_for_publish';
@@ -147,7 +147,6 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             $dropdownActions[] = $entry;
             \array_push($dropdownActions, ...($provided[$name] ?? []));
         }
-        \array_push($dropdownActions, ...($provided[''] ?? []));
 
         return [
             'save' => new DropdownToolbarAction(
@@ -193,7 +192,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
      *
      * @param class-string<ContentRichEntityInterface<T>> $contentRichEntityClass
      *
-     * @return array<string, list<ToolbarAction>> the entries by the name of the core entry they follow, `''` for the end
+     * @return array<string, list<ToolbarAction>> the entries by the name of the core entry they follow, `publish` without an `after`
      *
      * @throws \InvalidArgumentException when an entry names a permission other than `edit` or `live`, or an unknown entry in `after`
      */
@@ -212,10 +211,10 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             foreach ($provider->getToolbarActions($contentRichEntityClass) as $toolbarAction) {
                 $options = $toolbarAction->getOptions();
                 $permission = $options['permission'] ?? null;
-                $after = $options['after'] ?? '';
+                $after = $options['after'] ?? self::ENTRY_PUBLISH;
                 unset($options['after']);
 
-                if ('' !== $after && (!\is_string($after) || !\in_array($after, self::ENTRIES, true))) {
+                if (!\is_string($after) || !\in_array($after, self::ENTRIES, true)) {
                     throw new \InvalidArgumentException(\sprintf(
                         'The entry "%s" of the save toolbar action provider "%s" follows the entry "%s", but only "%s" exist.',
                         $toolbarAction->getType(),
