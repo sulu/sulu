@@ -203,4 +203,35 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
 
         $subscriber->onWorkflowTransition($event);
     }
+
+    public function testInvalidatesEverySnippetAreaOfTheTemplate(): void
+    {
+        $snippet = new Snippet('snippet-uuid-multiple-areas');
+        $dimensionContent = new \Sulu\Snippet\Domain\Model\SnippetDimensionContent($snippet);
+        $dimensionContent->setTemplateKey('footer');
+
+        $subscriber = new SnippetCacheInvalidationSubscriber(
+            $this->cacheManager->reveal(),
+            $this->contentAggregator->reveal(),
+            [
+                'footer' => ['areaKey' => 'footer', 'template' => 'footer', 'cache-invalidation' => true],
+                'disabled' => ['areaKey' => 'disabled', 'template' => 'footer', 'cache-invalidation' => false],
+                'sidebar' => ['areaKey' => 'sidebar', 'template' => 'footer', 'cache-invalidation' => true],
+            ]
+        );
+
+        $this->contentAggregator->aggregate($snippet, ['locale' => 'en', 'stage' => 'live'])
+            ->willReturn($dimensionContent);
+
+        $this->cacheManager->invalidateTag('snippet-uuid-multiple-areas')->shouldBeCalled();
+        $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, 'footer')->shouldBeCalled();
+        $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, 'sidebar')->shouldBeCalled();
+        $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, 'disabled')->shouldNotBeCalled();
+
+        $subscriber->onWorkflowTransition(new SnippetWorkflowTransitionAppliedEvent(
+            $snippet,
+            WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH,
+            'en'
+        ));
+    }
 }

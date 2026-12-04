@@ -127,7 +127,6 @@ class SnippetCacheInvalidationSubscriber implements EventSubscriberInterface
             }
 
             $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, $area['areaKey']);
-            break;
         }
     }
 
