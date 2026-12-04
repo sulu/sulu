@@ -26,17 +26,11 @@ use Sulu\Bundle\SnippetBundle\Domain\Event\WebspaceDefaultSnippetRemovedEvent;
 use Sulu\Bundle\SnippetBundle\EventListener\CacheInvalidationSubscriber;
 use Sulu\Bundle\SnippetBundle\Snippet\DefaultSnippetManagerInterface;
 use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
-use Sulu\Component\Webspace\Webspace;
 
 class CacheInvalidationSubscriberTest extends TestCase
 {
     use ProphecyTrait;
     use SetGetPrivatePropertyTrait;
-
-    /**
-     * @var ObjectProphecy<DefaultSnippetManagerInterface>
-     */
-    private $defaultSnippetManager;
 
     /**
      * @var ObjectProphecy<CacheManager>
@@ -46,6 +40,7 @@ class CacheInvalidationSubscriberTest extends TestCase
     /**
      * @var array<int, array{
      *     key: string,
+     *     template: string,
      *     cache-invalidation: string
      * }>
      */
@@ -55,14 +50,16 @@ class CacheInvalidationSubscriberTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->defaultSnippetManager = $this->prophesize(DefaultSnippetManagerInterface::class);
         $this->cacheManager = $this->prophesize(CacheManager::class);
         $this->areas = [
-            ['key' => 'area1', 'cache-invalidation' => 'true'],
-            ['key' => 'area2', 'cache-invalidation' => 'false'],
+            ['key' => 'area1', 'template' => 'default', 'cache-invalidation' => 'true'],
+            ['key' => 'area2', 'template' => 'default', 'cache-invalidation' => 'false'],
+            ['key' => 'area3', 'template' => 'default', 'cache-invalidation' => 'true'],
+            ['key' => 'area4', 'template' => 'other', 'cache-invalidation' => 'true'],
+            ['key' => 'area5', 'template' => 'disabled', 'cache-invalidation' => 'false'],
         ];
         $this->cacheInvalidationSubscriber = new CacheInvalidationSubscriber(
-            $this->defaultSnippetManager->reveal(),
+            null,
             $this->cacheManager->reveal(),
             $this->areas
         );
@@ -72,12 +69,18 @@ class CacheInvalidationSubscriberTest extends TestCase
     {
         $snippet = new SnippetDocument();
         self::setPrivateProperty($snippet, 'uuid', '1234');
+        $snippet->setStructureType('default');
 
         $event = new SnippetModifiedEvent($snippet, 'de', []);
-        $this->assignDefaultSnippet('1234', ['sulu_io' => ['area1']]);
 
         $this->cacheManager->invalidateReference('snippet_area', 'area1')
             ->shouldBeCalled();
+        $this->cacheManager->invalidateReference('snippet_area', 'area2')
+            ->shouldNotBeCalled();
+        $this->cacheManager->invalidateReference('snippet_area', 'area3')
+            ->shouldBeCalled();
+        $this->cacheManager->invalidateReference('snippet_area', 'area4')
+            ->shouldNotBeCalled();
 
         $this->cacheInvalidationSubscriber->invalidateSnippetAreaOnModified($event);
     }
@@ -85,10 +88,17 @@ class CacheInvalidationSubscriberTest extends TestCase
     public function testInvalidateSnippetAreaOnRemoved(): void
     {
         $event = new SnippetRemovedEvent('1234', null, null);
-        $this->assignDefaultSnippet('1234', ['sulu_io' => ['area1']]);
 
         $this->cacheManager->invalidateReference('snippet_area', 'area1')
             ->shouldBeCalled();
+        $this->cacheManager->invalidateReference('snippet_area', 'area2')
+            ->shouldNotBeCalled();
+        $this->cacheManager->invalidateReference('snippet_area', 'area3')
+            ->shouldBeCalled();
+        $this->cacheManager->invalidateReference('snippet_area', 'area4')
+            ->shouldBeCalled();
+        $this->cacheManager->invalidateReference('snippet_area', 'area5')
+            ->shouldNotBeCalled();
 
         $this->cacheInvalidationSubscriber->invalidateSnippetAreaOnRemoved($event);
     }
@@ -119,7 +129,7 @@ class CacheInvalidationSubscriberTest extends TestCase
     public function testInvalidateSnippetAreaWhenCacheManagerIsNull(): void
     {
         $cacheInvalidationSubscriber = new CacheInvalidationSubscriber(
-            $this->defaultSnippetManager->reveal(),
+            null,
             null,
             $this->areas
         );
@@ -127,7 +137,7 @@ class CacheInvalidationSubscriberTest extends TestCase
         $snippet = new SnippetDocument();
         self::setPrivateProperty($snippet, 'uuid', '1234');
         $event = new SnippetModifiedEvent($snippet, 'de', []);
-        $this->defaultSnippetManager->loadWebspaces('1234')
+        $this->cacheManager->invalidateReference(Argument::any(), Argument::any())
             ->shouldNotBeCalled();
 
         $cacheInvalidationSubscriber->invalidateSnippetAreaOnModified($event);
@@ -137,54 +147,36 @@ class CacheInvalidationSubscriberTest extends TestCase
     {
         $snippet = new SnippetDocument();
         self::setPrivateProperty($snippet, 'uuid', '1234');
+        $snippet->setStructureType('disabled');
         $event = new SnippetModifiedEvent($snippet, 'de', []);
-        $this->assignDefaultSnippet('1234', ['sulu_io' => ['area2']]);
-        $this->cacheManager->invalidateReference('snippet_area', 'area2')
+        $this->cacheManager->invalidateReference(Argument::any(), Argument::any())
             ->shouldNotBeCalled();
 
         $this->cacheInvalidationSubscriber->invalidateSnippetAreaOnModified($event);
     }
 
-    public function testInvalidateEveryAreaOfTheSnippet(): void
+    public function testPassingDefaultSnippetManagerIsDeprecated(): void
     {
-        $cacheInvalidationSubscriber = new CacheInvalidationSubscriber(
-            $this->defaultSnippetManager->reveal(),
-            $this->cacheManager->reveal(),
-            [
-                ['key' => 'disabled', 'cache-invalidation' => 'false'],
-                ['key' => 'header', 'cache-invalidation' => 'true'],
-                ['key' => 'footer', 'cache-invalidation' => 'true'],
-                ['key' => 'unassigned', 'cache-invalidation' => 'true'],
-            ]
-        );
-        $this->assignDefaultSnippet('1234', ['sulu_io' => ['disabled', 'header'], 'blog' => ['header', 'footer']]);
+        $messages = [];
+        \set_error_handler(function(int $type, string $message) use (&$messages): bool {
+            $messages[] = $message;
 
-        $this->cacheManager->invalidateReference('snippet_area', 'header')->shouldBeCalledOnce();
-        $this->cacheManager->invalidateReference('snippet_area', 'footer')->shouldBeCalledOnce();
-        $this->cacheManager->invalidateReference('snippet_area', 'disabled')->shouldNotBeCalled();
-        $this->cacheManager->invalidateReference('snippet_area', 'unassigned')->shouldNotBeCalled();
+            return true;
+        }, \E_USER_DEPRECATED);
 
-        $cacheInvalidationSubscriber->invalidateSnippetAreaOnRemoved(new SnippetRemovedEvent('1234', null, null));
-    }
-
-    /**
-     * @param array<string, string[]> $assignments area keys per webspace key
-     */
-    private function assignDefaultSnippet(string $uuid, array $assignments): void
-    {
-        $webspaces = [];
-        $this->defaultSnippetManager->loadIdentifier(Argument::any(), Argument::any())->willReturn(null);
-
-        foreach ($assignments as $webspaceKey => $areaKeys) {
-            $webspace = new Webspace();
-            $webspace->setKey($webspaceKey);
-            $webspaces[] = $webspace;
-
-            foreach ($areaKeys as $areaKey) {
-                $this->defaultSnippetManager->loadIdentifier($webspaceKey, $areaKey)->willReturn($uuid);
-            }
+        try {
+            new CacheInvalidationSubscriber(
+                $this->prophesize(DefaultSnippetManagerInterface::class)->reveal(),
+                null,
+                $this->areas
+            );
+        } finally {
+            \restore_error_handler();
         }
 
-        $this->defaultSnippetManager->loadWebspaces($uuid)->willReturn($webspaces);
+        $this->assertSame(
+            ['Since sulu/sulu 2.6: Passing the $defaultSnippetManager argument to the CacheInvalidationSubscriber is deprecated!'],
+            $messages
+        );
     }
 }

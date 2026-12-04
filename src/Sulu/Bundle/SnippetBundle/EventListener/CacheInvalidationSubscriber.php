@@ -26,14 +26,22 @@ class CacheInvalidationSubscriber implements EventSubscriberInterface
     /**
      * @param array<int, array{
      *     key: string,
+     *     template: string,
      *     cache-invalidation: string
      * }> $areas
      */
     public function __construct(
-        private DefaultSnippetManagerInterface $defaultSnippetManager,
+        ?DefaultSnippetManagerInterface $defaultSnippetManager,
         private ?CacheManager $cacheManager,
         private array $areas
     ) {
+        if (null !== $defaultSnippetManager) {
+            @trigger_deprecation(
+                'sulu/sulu',
+                '2.6',
+                'Passing the $defaultSnippetManager argument to the CacheInvalidationSubscriber is deprecated!'
+            );
+        }
     }
 
     public static function getSubscribedEvents()
@@ -48,56 +56,43 @@ class CacheInvalidationSubscriber implements EventSubscriberInterface
 
     public function invalidateSnippetAreaOnModified(SnippetModifiedEvent $event): void
     {
-        $this->invalidateSnippetArea($event->getResourceId());
+        $template = $event->getSnippetDocument()->getStructureType();
+
+        $this->invalidateSnippetAreas(fn (array $area) => $area['template'] === $template);
     }
 
     public function invalidateSnippetAreaOnRemoved(SnippetRemovedEvent $event): void
     {
-        $this->invalidateSnippetArea($event->getResourceId());
+        // The event does not know the template of the removed snippet.
+        $this->invalidateSnippetAreas(fn (array $area) => true);
     }
 
     public function invalidateSnippetAreaOnAreaRemoved(WebspaceDefaultSnippetRemovedEvent $event): void
     {
-        $this->invalidateSnippetArea($event->getResourceId(), $event->getSnippetAreaKey());
+        $this->invalidateSnippetAreas(fn (array $area) => $area['key'] === $event->getSnippetAreaKey());
     }
 
     public function invalidateSnippetAreaOnAreaModified(WebspaceDefaultSnippetModifiedEvent $event): void
     {
-        $this->invalidateSnippetArea($event->getResourceId(), $event->getSnippetAreaKey());
-    }
-
-    private function invalidateSnippetArea(string $snippetUuid, ?string $areaKey = null): void
-    {
-        if (!$this->cacheManager) {
-            return;
-        }
-
-        $areaKeys = null === $areaKey ? $this->loadAreaKeys($snippetUuid) : [$areaKey];
-
-        foreach ($this->areas as $area) {
-            if (!\in_array($area['key'], $areaKeys, true) || 'false' === $area['cache-invalidation']) {
-                continue;
-            }
-
-            $this->cacheManager->invalidateReference('snippet_area', $area['key']);
-        }
+        $this->invalidateSnippetAreas(fn (array $area) => $area['key'] === $event->getSnippetAreaKey());
     }
 
     /**
-     * @return string[]
+     * @param \Closure(array{key: string, template: string, cache-invalidation: string}): bool $filter
      */
-    private function loadAreaKeys(string $snippetUuid): array
+    private function invalidateSnippetAreas(\Closure $filter): void
     {
-        $areaKeys = [];
-
-        foreach ($this->defaultSnippetManager->loadWebspaces($snippetUuid) as $webspace) {
-            foreach ($this->areas as $area) {
-                if ($this->defaultSnippetManager->loadIdentifier($webspace->getKey(), $area['key']) === $snippetUuid) {
-                    $areaKeys[] = $area['key'];
-                }
-            }
+        $cacheManager = $this->cacheManager;
+        if (!$cacheManager) {
+            return;
         }
 
-        return $areaKeys;
+        foreach ($this->areas as $area) {
+            if ('false' === $area['cache-invalidation'] || !$filter($area)) {
+                continue;
+            }
+
+            $cacheManager->invalidateReference('snippet_area', $area['key']);
+        }
     }
 }
