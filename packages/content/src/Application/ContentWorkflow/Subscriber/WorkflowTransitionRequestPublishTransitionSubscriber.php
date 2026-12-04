@@ -59,11 +59,8 @@ class WorkflowTransitionRequestPublishTransitionSubscriber implements EventSubsc
             return;
         }
 
-        // A request that was never submitted has nothing to settle and is no review that a publish skips.
-        // Publishing takes it out of the way, so it cannot be submitted for content that is live already.
-        // The delete only matches a created request, because a submit may have opened it since it was read.
-        // That one must survive, so the publish fails and the next try settles it. The delete runs at once
-        // and needs no flush, which would write the content before the transition has set its place.
+        // A created request is no review that a publish skips, so it is only deleted. A submit may have opened
+        // it since it was read, then the publish fails and the next try settles it.
         if (WorkflowTransitionRequestPlaceEnum::CREATED === $workflowTransitionRequest->getPlace()) {
             if (!$this->workflowTransitionRequestRepository->removeCreated($workflowTransitionRequest)) {
                 throw new DuplicateActiveWorkflowTransitionRequestException(

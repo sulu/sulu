@@ -71,8 +71,9 @@ class Kernel extends SuluTestKernel
     {
         parent::build($container);
 
-        // The webspace manager requires the cache file once per class name, so a second kernel in the same PHP
-        // process would reuse the webspaces of the first. The bundle sets the parameter itself, only a pass can change it.
+        // A second kernel in the same PHP process would crash with `Cannot redeclare class
+        // adminWebspaceCollectionCache`, because each kernel requires that class from its own cache directory.
+        // The bundle sets the parameter itself, so only a pass can change it.
         $config = $this->config;
         $container->addCompilerPass(new class($config) implements CompilerPassInterface {
             public function __construct(private readonly string $config)
