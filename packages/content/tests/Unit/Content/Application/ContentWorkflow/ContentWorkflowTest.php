@@ -31,7 +31,6 @@ use Sulu\Content\Domain\Model\DimensionContentCollection;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionContent;
-use Sulu\Content\Tests\Unit\Mocks\DimensionAttributesMockWrapperTrait;
 use Sulu\Content\Tests\Unit\Mocks\DimensionContentMockWrapperTrait;
 use Sulu\Content\Tests\Unit\Mocks\MockWrapper;
 use Sulu\Content\Tests\Unit\Mocks\WorkflowMockWrapperTrait;
@@ -62,7 +61,6 @@ class ContentWorkflowTest extends TestCase
         return new class($templateMock) extends MockWrapper implements // @phpstan-ignore-line
             DimensionContentInterface,
             WorkflowInterface {
-            use DimensionAttributesMockWrapperTrait;
             use DimensionContentMockWrapperTrait;
             use WorkflowMockWrapperTrait;
 
@@ -89,7 +87,6 @@ class ContentWorkflowTest extends TestCase
     {
         return new class($dimensionContentMock) extends MockWrapper implements // @phpstan-ignore-line
             DimensionContentInterface {
-            use DimensionAttributesMockWrapperTrait;
             use DimensionContentMockWrapperTrait;
 
             /**
