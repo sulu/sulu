@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
+use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Component\DocumentManager\Behavior\Mapping\LocaleBehavior;
 use Sulu\Component\DocumentManager\Behavior\VersionBehavior;
 use Sulu\Component\DocumentManager\Event\HydrateEvent;
@@ -37,6 +38,7 @@ use Symfony\Bridge\PhpUnit\ClockMock;
 class VersionSubscriberTest extends TestCase
 {
     use ProphecyTrait;
+    use SetGetPrivatePropertyTrait;
 
     /**
      * @var ObjectProphecy<SessionInterface>
@@ -407,17 +409,13 @@ class VersionSubscriberTest extends TestCase
         $properties = ['checkoutUuids', 'checkpointUuids'];
 
         foreach ($properties as $property) {
-            $reflection = new \ReflectionProperty(VersionSubscriber::class, $property);
-            $reflection->setAccessible(true);
-            $reflection->setValue($this->versionSubscriber, ['leftover']);
+            static::setPrivateProperty($this->versionSubscriber, $property, ['leftover']);
         }
 
         $this->versionSubscriber->handleClear();
 
         foreach ($properties as $property) {
-            $reflection = new \ReflectionProperty(VersionSubscriber::class, $property);
-            $reflection->setAccessible(true);
-            $this->assertSame([], $reflection->getValue($this->versionSubscriber));
+            $this->assertSame([], static::getPrivateProperty($this->versionSubscriber, $property));
         }
     }
 }

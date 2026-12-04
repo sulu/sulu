@@ -11,12 +11,13 @@
 
 namespace Sulu\Bundle\SearchBundle\Search\Configuration;
 
+use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Provides IndexConfigurations from the Symfony configuration stored in the container.
  */
-class IndexConfigurationProvider implements IndexConfigurationProviderInterface
+class IndexConfigurationProvider implements IndexConfigurationProviderInterface, ResetInterface
 {
     /**
      * @var array<string, IndexConfiguration>|null
@@ -30,6 +31,11 @@ class IndexConfigurationProvider implements IndexConfigurationProviderInterface
         private TranslatorInterface $translator,
         private array $searchIndexes,
     ) {
+    }
+
+    public function reset(): void
+    {
+        $this->indexConfigurations = null;
     }
 
     public function getIndexConfigurations()

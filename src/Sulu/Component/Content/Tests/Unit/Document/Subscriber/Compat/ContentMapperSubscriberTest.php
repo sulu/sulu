@@ -17,6 +17,7 @@ use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\DocumentManagerBundle\Bridge\DocumentInspector;
+use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Component\Content\Compat\Structure\StructureBridge;
 use Sulu\Component\Content\Compat\StructureManager;
 use Sulu\Component\Content\Document\Behavior\StructureBehavior;
@@ -36,6 +37,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 class ContentMapperSubscriberTest extends TestCase
 {
     use ProphecyTrait;
+    use SetGetPrivatePropertyTrait;
 
     /**
      * @var ObjectProphecy<DocumentInspector>
@@ -146,17 +148,13 @@ class ContentMapperSubscriberTest extends TestCase
         $properties = ['deleteEvents', 'persistEvents'];
 
         foreach ($properties as $property) {
-            $reflection = new \ReflectionProperty(ContentMapperSubscriber::class, $property);
-            $reflection->setAccessible(true);
-            $reflection->setValue($this->contentMapperSubscriber, ['leftover']);
+            static::setPrivateProperty($this->contentMapperSubscriber, $property, ['leftover']);
         }
 
         $this->contentMapperSubscriber->handleClear();
 
         foreach ($properties as $property) {
-            $reflection = new \ReflectionProperty(ContentMapperSubscriber::class, $property);
-            $reflection->setAccessible(true);
-            $this->assertSame([], $reflection->getValue($this->contentMapperSubscriber));
+            $this->assertSame([], static::getPrivateProperty($this->contentMapperSubscriber, $property));
         }
     }
 }

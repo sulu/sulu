@@ -113,4 +113,26 @@ class IndexConfigurationProviderTest extends TestCase
         $this->assertEquals(new Route('test2', []), $indexConfiguration->getRoute());
         $this->assertEquals('sulu.security.index2', $indexConfiguration->getSecurityContext());
     }
+
+    public function testReset(): void
+    {
+        $this->translator->trans('test.index', [], 'admin')->willReturn('Schnipsel', 'Snippets');
+
+        $indexConfigurationProvider = new IndexConfigurationProvider(
+            $this->translator->reveal(),
+            [
+                'index1' => [
+                    'name' => 'test.index',
+                    'icon' => 'su-test',
+                    'view' => ['name' => 'test1', 'result_to_view' => []],
+                ],
+            ]
+        );
+
+        $this->assertSame('Schnipsel', $indexConfigurationProvider->getIndexConfigurations()['index1']->getName());
+
+        $indexConfigurationProvider->reset();
+
+        $this->assertSame('Snippets', $indexConfigurationProvider->getIndexConfigurations()['index1']->getName());
+    }
 }

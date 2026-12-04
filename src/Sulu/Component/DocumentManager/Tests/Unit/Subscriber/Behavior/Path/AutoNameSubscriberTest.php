@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
+use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Component\DocumentManager\Behavior\Path\AutoNameBehavior;
 use Sulu\Component\DocumentManager\DocumentRegistry;
 use Sulu\Component\DocumentManager\Event\MoveEvent;
@@ -32,6 +33,7 @@ use Symfony\Cmf\Api\Slugifier\SlugifierInterface;
 class AutoNameSubscriberTest extends TestCase
 {
     use ProphecyTrait;
+    use SetGetPrivatePropertyTrait;
 
     public const DEFAULT_LOCALE = 'en';
 
@@ -385,17 +387,13 @@ class AutoNameSubscriberTest extends TestCase
         $properties = ['scheduledRename'];
 
         foreach ($properties as $property) {
-            $reflection = new \ReflectionProperty(AutoNameSubscriber::class, $property);
-            $reflection->setAccessible(true);
-            $reflection->setValue($this->subscriber, ['leftover']);
+            static::setPrivateProperty($this->subscriber, $property, ['leftover']);
         }
 
         $this->subscriber->handleClear();
 
         foreach ($properties as $property) {
-            $reflection = new \ReflectionProperty(AutoNameSubscriber::class, $property);
-            $reflection->setAccessible(true);
-            $this->assertSame([], $reflection->getValue($this->subscriber));
+            $this->assertSame([], static::getPrivateProperty($this->subscriber, $property));
         }
     }
 }

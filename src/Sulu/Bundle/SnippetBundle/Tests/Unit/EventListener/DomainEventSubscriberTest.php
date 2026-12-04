@@ -15,6 +15,7 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sulu\Bundle\DocumentManagerBundle\Collector\DocumentDomainEventCollectorInterface;
 use Sulu\Bundle\SnippetBundle\EventListener\DomainEventSubscriber;
+use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Component\DocumentManager\DocumentManagerInterface;
 use Sulu\Component\DocumentManager\Events;
 use Sulu\Component\DocumentManager\PropertyEncoder;
@@ -22,6 +23,7 @@ use Sulu\Component\DocumentManager\PropertyEncoder;
 class DomainEventSubscriberTest extends TestCase
 {
     use ProphecyTrait;
+    use SetGetPrivatePropertyTrait;
 
     public function testHandleClear(): void
     {
@@ -36,17 +38,13 @@ class DomainEventSubscriberTest extends TestCase
         $properties = ['eventsToBeDispatchedAfterFlush', 'persistEventsWithNewDocument', 'persistEventsWithNewLocale'];
 
         foreach ($properties as $property) {
-            $reflection = new \ReflectionProperty(DomainEventSubscriber::class, $property);
-            $reflection->setAccessible(true);
-            $reflection->setValue($domainEventSubscriber, ['leftover']);
+            static::setPrivateProperty($domainEventSubscriber, $property, ['leftover']);
         }
 
         $domainEventSubscriber->handleClear();
 
         foreach ($properties as $property) {
-            $reflection = new \ReflectionProperty(DomainEventSubscriber::class, $property);
-            $reflection->setAccessible(true);
-            $this->assertSame([], $reflection->getValue($domainEventSubscriber));
+            $this->assertSame([], static::getPrivateProperty($domainEventSubscriber, $property));
         }
     }
 }
