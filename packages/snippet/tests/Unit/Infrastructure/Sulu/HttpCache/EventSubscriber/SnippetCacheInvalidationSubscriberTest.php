@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Sulu\Snippet\Tests\Unit\Infrastructure\Sulu\HttpCache\EventSubscriber;
 
 use PHPUnit\Framework\TestCase;
+use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\HttpCacheBundle\Cache\CacheManagerInterface;
@@ -55,7 +56,7 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
         $this->cacheManager = $this->prophesize(CacheManagerInterface::class);
         $this->contentAggregator = $this->prophesize(ContentAggregatorInterface::class);
         $this->snippetAreaRepository = $this->prophesize(SnippetAreaRepositoryInterface::class);
-        $this->snippetAreaRepository->findBy()->willReturn($this->createSnippetAreas([]));
+        $this->snippetAreaRepository->findBy(Argument::any())->willReturn($this->createSnippetAreas([]));
 
         $this->subscriber = new SnippetCacheInvalidationSubscriber(
             $this->cacheManager->reveal(),
@@ -164,7 +165,7 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
             $areas
         );
 
-        $this->snippetAreaRepository->findBy()->willReturn($this->createSnippetAreas([['footer', 'sulu-io', $snippet]]));
+        $this->snippetAreaRepository->findBy(['snippetUuid' => 'snippet-uuid-with-area'])->willReturn($this->createSnippetAreas([['footer', 'sulu-io', $snippet]]));
 
         $this->contentAggregator->aggregate($snippet, [
             'locale' => 'en',
@@ -206,7 +207,7 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
             $areas
         );
 
-        $this->snippetAreaRepository->findBy()->willReturn($this->createSnippetAreas([['header', 'sulu-io', $snippet]]));
+        $this->snippetAreaRepository->findBy(['snippetUuid' => 'snippet-uuid-no-cache'])->willReturn($this->createSnippetAreas([['header', 'sulu-io', $snippet]]));
 
         $this->contentAggregator->aggregate($snippet, [
             'locale' => 'en',
@@ -229,13 +230,11 @@ class SnippetCacheInvalidationSubscriberTest extends TestCase
             $areas[$areaKey] = ['areaKey' => $areaKey, 'template' => 'footer', 'cache-invalidation' => 'disabled' !== $areaKey];
         }
 
-        $this->snippetAreaRepository->findBy()->willReturn($this->createSnippetAreas([
+        $this->snippetAreaRepository->findBy(['snippetUuid' => 'snippet-uuid-chosen'])->willReturn($this->createSnippetAreas([
             ['header', 'sulu-io', $snippet],
             ['header', 'blog', $snippet],
             ['footer', 'blog', $snippet],
             ['disabled', 'sulu-io', $snippet],
-            ['unchosen', 'sulu-io', new Snippet('other-uuid')],
-            ['unchosen', 'blog', null],
         ]));
         $this->contentAggregator->aggregate($snippet, ['locale' => 'en', 'stage' => 'live'])
             ->willThrow(ContentNotFoundException::class);

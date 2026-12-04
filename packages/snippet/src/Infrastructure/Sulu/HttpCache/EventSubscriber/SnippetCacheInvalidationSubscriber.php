@@ -114,10 +114,8 @@ class SnippetCacheInvalidationSubscriber implements EventSubscriberInterface
         }
 
         $areaKeys = [];
-        foreach ($this->snippetAreaRepository->findBy() as $snippetArea) {
-            if ($snippetArea->getSnippet()?->getUuid() === $snippetUuid) {
-                $areaKeys[$snippetArea->getAreaKey()] = $snippetArea->getAreaKey();
-            }
+        foreach ($this->snippetAreaRepository->findBy(['snippetUuid' => $snippetUuid]) as $snippetArea) {
+            $areaKeys[$snippetArea->getAreaKey()] = $snippetArea->getAreaKey();
         }
 
         foreach ($areaKeys as $areaKey) {
