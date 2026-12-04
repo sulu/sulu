@@ -835,6 +835,60 @@ test('Pass given disabledIds and ids of items that fulfill given itemDisabledCon
     expect(getAdapter()).toHaveAttribute('data-disabled-ids', JSON.stringify([1, 3, 4]));
 });
 
+test('Pass ids of items that fulfill itemDisabledCondition with itemDisabledConditionData to the adapter', () => {
+    mockStructureStrategyVisibleItems = [
+        {id: 1, status: 'active'},
+        {id: 2, status: 'active'},
+        {id: 3, status: 'active'},
+    ];
+
+    const listStore = createListStore();
+
+    // the item wins on a name clash: status of the data must not disable the items with status active
+    render(
+        <List
+            adapters={['test']}
+            itemDisabledCondition='status == "inactive" || id == mainCategory'
+            itemDisabledConditionData={{mainCategory: 2, status: 'inactive'}}
+            store={listStore}
+        />
+    );
+
+    expect(getAdapter()).toHaveAttribute('data-disabled-ids', JSON.stringify([2]));
+});
+
+test('Update the disabled ids if itemDisabledConditionData changes', () => {
+    mockStructureStrategyVisibleItems = [
+        {id: 1},
+        {id: 2},
+        {id: 3},
+    ];
+
+    const listStore = createListStore();
+
+    const {rerender} = render(
+        <List
+            adapters={['test']}
+            itemDisabledCondition="id == mainCategory"
+            itemDisabledConditionData={{mainCategory: 1}}
+            store={listStore}
+        />
+    );
+
+    expect(getAdapter()).toHaveAttribute('data-disabled-ids', JSON.stringify([1]));
+
+    rerender(
+        <List
+            adapters={['test']}
+            itemDisabledCondition="id == mainCategory"
+            itemDisabledConditionData={{mainCategory: 3}}
+            store={listStore}
+        />
+    );
+
+    expect(getAdapter()).toHaveAttribute('data-disabled-ids', JSON.stringify([3]));
+});
+
 test('Pass adapterOptions to the adapter', () => {
     const adapterOptions = {table: {show_header: true}, test: {skin: 'light'}};
     const listStore = createListStore();
@@ -977,6 +1031,45 @@ test('Selecting and deselecting items should update store', async() => {
     await user.click(screen.getByRole('button', {name: 'deselect-1'}));
     expect(listStore.findById).toHaveBeenCalledWith(1);
     expect(listStore.deselect).toHaveBeenCalledWith({id: 1});
+});
+
+test('Selecting and deselecting items that are disabled by disabledIds should not update store', async() => {
+    const user = userEvent.setup();
+    const listStore = createListStore();
+    listStore.findById.mockImplementation((id) => ({id}));
+
+    render(<List adapters={['test']} disabledIds={[1]} store={listStore} />);
+
+    await user.click(screen.getByRole('button', {name: 'select-1'}));
+    await user.click(screen.getByRole('button', {name: 'deselect-1'}));
+    expect(listStore.select).not.toHaveBeenCalled();
+    expect(listStore.deselect).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', {name: 'select-2'}));
+    expect(listStore.select).toHaveBeenCalledWith({id: 2});
+});
+
+test('Should not deselect an item that fulfills itemDisabledCondition with itemDisabledConditionData', async() => {
+    const user = userEvent.setup();
+    mockStructureStrategyVisibleItems = [
+        {id: 1},
+        {id: 2},
+    ];
+
+    const listStore = createListStore();
+    listStore.findById.mockImplementation((id) => ({id}));
+
+    render(
+        <List
+            adapters={['test']}
+            itemDisabledCondition="id == mainCategory"
+            itemDisabledConditionData={{mainCategory: 1}}
+            store={listStore}
+        />
+    );
+
+    await user.click(screen.getByRole('button', {name: 'deselect-1'}));
+    expect(listStore.deselect).not.toHaveBeenCalled();
 });
 
 test('Selecting and unselecting all visible items should update store', async() => {
