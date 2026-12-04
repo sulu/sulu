@@ -308,6 +308,8 @@ class MediaController extends AbstractMediaController implements
                 continue;
             }
 
+            // the list keeps the order of the titles it shows
+            unset($referencingResources[$key]);
             $referencingResources[$key] = [
                 'id' => $reference['referenceResourceId'],
                 'resourceKey' => $reference['referenceResourceKey'],

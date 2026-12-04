@@ -80,6 +80,17 @@ class MediaControllerTest extends TestCase
         }
     }
 
+    public function testDeleteSortsByTitleInRequestLocale(): void
+    {
+        $referencingResources = $this->deleteReferencedMedia([
+            $this->createReference('page-uuid-1', 'de', ['locale' => 'de'], 'Apfel'),
+            $this->createReference('page-uuid-2', 'en', ['locale' => 'en'], 'Mango'),
+            $this->createReference('page-uuid-1', 'en', ['locale' => 'en'], 'Zebra'),
+        ], 'en')->getReferencingResources();
+
+        $this->assertSame(['Mango', 'Zebra'], \array_column($referencingResources, 'title'));
+    }
+
     /**
      * @param array<string, mixed> $routerAttributes
      *
