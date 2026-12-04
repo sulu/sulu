@@ -194,7 +194,8 @@ return static function(ContainerConfigurator $container) {
     $services->set('sulu_admin.global_block_form_metadata_visitor', GlobalBlocksTypedFormMetadataVisitor::class)
         ->args([new Reference('sulu_admin.metadata_provider_registry')])
         ->tag('sulu_admin.typed_form_metadata_visitor')
-        ->tag('sulu_admin.form_metadata_visitor');
+        ->tag('sulu_admin.form_metadata_visitor')
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_admin.template_filter_typed_form_metadata_visitor', TemplateFilterTypedFormMetadataVisitor::class)
         ->tag('sulu_admin.typed_form_metadata_visitor');

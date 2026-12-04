@@ -217,4 +217,37 @@ class GlobalBlocksTypedFormMetadataVisitorTest extends TestCase
             ['ignore_global_blocks' => true],
         );
     }
+
+    public function testReset(): void
+    {
+        $fieldTag = new TagMetadata();
+        $fieldTag->setName('sulu.global_block');
+        $fieldTag->setAttributes(['global_block' => 'test_block']);
+
+        $fieldType = new FormMetadata();
+        $fieldType->setKey('test');
+        $fieldType->addTag($fieldTag);
+
+        $fieldMetadata = new FieldMetadata('blocks');
+        $fieldMetadata->addType($fieldType);
+
+        $formMetadata = new FormMetadata();
+        $formMetadata->setKey('test');
+        $formMetadata->setSchema(new SchemaMetadata());
+        $formMetadata->addItem($fieldMetadata);
+
+        $globalBlockFormTypeMetadata = new FormMetadata();
+        $globalBlockFormTypeMetadata->setKey('test_block');
+        $globalBlockFormTypeMetadata->setSchema(new SchemaMetadata());
+        $globalBlockFormMetadata = new TypedFormMetadata();
+        $globalBlockFormMetadata->addForm('test_block', $globalBlockFormTypeMetadata);
+
+        $this->metadataProviderProphecy->getMetadata('block', 'en', ['ignore_global_blocks' => true])
+            ->shouldBeCalledTimes(2)
+            ->willReturn($globalBlockFormMetadata);
+
+        $this->globalBlocksTypedFormMetadataVisitor->visitFormMetadata($formMetadata, 'en');
+        $this->globalBlocksTypedFormMetadataVisitor->reset();
+        $this->globalBlocksTypedFormMetadataVisitor->visitFormMetadata($formMetadata, 'en');
+    }
 }
