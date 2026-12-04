@@ -126,7 +126,11 @@ final readonly class RouteCollectionForRequestRouteLoader implements RouteCollec
 
         $routeDefaultsProvider = $this->routeDefaultsProviderLocator->get($route->getResourceKey());
         \assert($routeDefaultsProvider instanceof RouteDefaultsProviderInterface, 'The RouteDefaultsProvider must implement RouteDefaultsProviderInterface but got: ' . \get_debug_type($routeDefaultsProvider));
-        $defaults = $routeDefaultsProvider->getDefaults($route);
+        $defaults = $this->appendRequestFormatToRedirectPath(
+            $routeDefaultsProvider->getDefaults($route),
+            $requestFormat,
+            $request->getHost(),
+        );
         $defaults['_sulu_route'] = $route;
 
         $routeCollection = new RouteCollection();
@@ -139,5 +143,50 @@ final readonly class RouteCollectionForRequestRouteLoader implements RouteCollec
         $routeCollection->add('sulu_route.route_id_' . $route->getId(), $symfonyRoute);
 
         return $routeCollection;
+    }
+
+    /**
+     * The request format was removed from the url to match the route, so add it back to the redirect target:
+     * e.g. "<old-url>.json" redirects to "<new-url>.json" instead of the html page (as in 2.x, see #7061).
+     *
+     * Only targets on the requested host are changed, external urls (e.g. of a link page) are kept as is.
+     *
+     * @param array<string, mixed> $defaults
+     *
+     * @return array<string, mixed>
+     */
+    private function appendRequestFormatToRedirectPath(array $defaults, ?string $requestFormat, string $host): array
+    {
+        $controller = $defaults['controller'] ?? $defaults['_controller'] ?? null;
+        $path = $defaults['path'] ?? null;
+
+        if (RedirectController::class !== $controller
+            || null === $requestFormat
+            || '' === $requestFormat
+            || \in_array($requestFormat, ['htm', 'html'], true) // html is the canonical url without extension
+            || !\is_string($path)
+        ) {
+            return $defaults;
+        }
+
+        $urlParts = \parse_url($path);
+
+        if (false === $urlParts
+            || (isset($urlParts['host']) && $urlParts['host'] !== $host)
+        ) {
+            return $defaults;
+        }
+
+        $urlPath = $urlParts['path'] ?? '';
+
+        if ('' === $urlPath || \str_ends_with($urlPath, '/')) {
+            return $defaults;
+        }
+
+        // keep the query string and the anchor after the format
+        $suffixPosition = \strcspn($path, '?#');
+        $defaults['path'] = \substr($path, 0, $suffixPosition) . '.' . $requestFormat . \substr($path, $suffixPosition);
+
+        return $defaults;
     }
 }
