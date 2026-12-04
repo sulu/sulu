@@ -26,7 +26,7 @@ import type {ElementRef} from 'react';
  * With the option "save" set to false the content is not saved. The entry is then enabled like the publish action,
  * only for saved content without unsaved changes, because the item belongs to what is stored.
  *
- * With the option "publishOnPastDate", the name of a dialog field, a date that is not in the future publishes the
+ * With the option "publishDateField", the name of a dialog field, a date that is not in the future publishes the
  * content at once instead of creating the item.
  */
 export default class SaveAndCreateToolbarAction extends AbstractFormToolbarAction {
@@ -62,8 +62,8 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
             );
         }
 
-        if (options.publishOnPastDate !== undefined && typeof options.publishOnPastDate !== 'string') {
-            throw new Error('The "publishOnPastDate" option of the SaveAndCreateToolbarAction must be a string!');
+        if (options.publishDateField !== undefined && typeof options.publishDateField !== 'string') {
+            throw new Error('The "publishDateField" option of the SaveAndCreateToolbarAction must be a string!');
         }
 
         this.dialogFormStore = memoryFormStoreFactory.createFromFormKey(formKey);
@@ -98,13 +98,13 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
     };
 
     isPastDate(dialogData: Object): boolean {
-        const {publishOnPastDate} = this.options;
+        const {publishDateField} = this.options;
 
-        if (typeof publishOnPastDate !== 'string') {
+        if (typeof publishDateField !== 'string') {
             return false;
         }
 
-        const value = dialogData[publishOnPastDate];
+        const value = dialogData[publishDateField];
         const date = new Date(value);
 
         return !isNaN(date.getTime()) && date.getTime() <= Date.now();

@@ -115,7 +115,7 @@ class SaveAndCreateToolbarActionSubscriberTest extends TestCase
             'tasks',
             'entityId',
             save: false,
-            publishOnPastDate: 'schedule',
+            publishDateField: 'schedule',
         );
 
         $this->translator->trans('sulu_admin.save', [], 'admin')->willReturn('Label');
@@ -139,6 +139,6 @@ class SaveAndCreateToolbarActionSubscriberTest extends TestCase
         $serialized = $visitor->endVisitingObject($metadata, $toolbarAction, $type);
 
         $this->assertFalse($serialized['options']['save']);
-        $this->assertSame('schedule', $serialized['options']['publishOnPastDate']);
+        $this->assertSame('schedule', $serialized['options']['publishDateField']);
     }
 }

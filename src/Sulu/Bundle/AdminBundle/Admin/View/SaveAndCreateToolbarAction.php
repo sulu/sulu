@@ -20,7 +20,7 @@ class SaveAndCreateToolbarAction extends ToolbarAction
      * @param array<string, mixed>|null $parameters
      * @param bool $save Whether the form is saved before the item is created. Without it the action is enabled
      *                   like the publish action of the form: only for saved content without unsaved changes.
-     * @param string|null $publishOnPastDate Name of a field of the dialog form. When its date is not in the future,
+     * @param string|null $publishDateField Name of a field of the dialog form. When its date is not in the future,
      *                                       the action publishes the content at once instead of creating the item.
      */
     public function __construct(
@@ -35,7 +35,7 @@ class SaveAndCreateToolbarAction extends ToolbarAction
         ?string $visibleCondition = null,
         ?string $permission = null,
         bool $save = true,
-        ?string $publishOnPastDate = null,
+        ?string $publishDateField = null,
     ) {
         $options = [
             'label' => $label,
@@ -49,7 +49,7 @@ class SaveAndCreateToolbarAction extends ToolbarAction
             'visible_condition' => $visibleCondition,
             'permission' => $permission,
             'save' => $save ? null : false,
-            'publishOnPastDate' => $publishOnPastDate,
+            'publishDateField' => $publishDateField,
         ];
 
         parent::__construct(

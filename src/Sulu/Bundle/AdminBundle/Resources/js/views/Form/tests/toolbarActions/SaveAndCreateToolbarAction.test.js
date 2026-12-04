@@ -295,7 +295,7 @@ test('Create the item without a save when the option save is false', () => {
 });
 
 test('Publish with the save of the form instead of creating the item for a past date', () => {
-    const saveAndCreateToolbarAction = createAction({...OPTIONS, publishOnPastDate: 'schedule'});
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, publishDateField: 'schedule'});
 
     saveAndCreateToolbarAction.handleSubmit();
 
@@ -305,7 +305,7 @@ test('Publish with the save of the form instead of creating the item for a past 
 });
 
 test('Publish with the transition of the form without a save for a past date and save false', () => {
-    const saveAndCreateToolbarAction = createAction({...OPTIONS, save: false, publishOnPastDate: 'schedule'});
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, save: false, publishDateField: 'schedule'});
 
     return Promise.resolve(saveAndCreateToolbarAction.handleSubmit()).then(() => {
         expect(saveAndCreateToolbarAction.form.trigger).toHaveBeenCalledWith('publish');
@@ -314,8 +314,8 @@ test('Publish with the transition of the form without a save for a past date and
     });
 });
 
-test('Create the item for a future date although the option publishOnPastDate is set', () => {
-    const saveAndCreateToolbarAction: any = createAction({...OPTIONS, publishOnPastDate: 'schedule'});
+test('Create the item for a future date although the option publishDateField is set', () => {
+    const saveAndCreateToolbarAction: any = createAction({...OPTIONS, publishDateField: 'schedule'});
     saveAndCreateToolbarAction.dialogFormStore.data = {schedule: '2999-01-01T10:00:00+00:00'};
 
     return saveAndCreateToolbarAction.handleSubmit().then(() => {
@@ -324,8 +324,8 @@ test('Create the item for a future date although the option publishOnPastDate is
     });
 });
 
-test('Throw an error if the option publishOnPastDate is not a string', () => {
-    expect(() => createAction({...OPTIONS, publishOnPastDate: true})).toThrow(/"publishOnPastDate"/);
+test('Throw an error if the option publishDateField is not a string', () => {
+    expect(() => createAction({...OPTIONS, publishDateField: true})).toThrow(/"publishDateField"/);
 });
 
 test('Show the checks of the pre-validators without the reload of the form instead of showing an error', () => {

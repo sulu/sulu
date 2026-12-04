@@ -96,11 +96,11 @@ class SaveAndCreateToolbarActionTest extends TestCase
             'tasks',
             'entityId',
             save: false,
-            publishOnPastDate: 'schedule',
+            publishDateField: 'schedule',
         );
 
         $this->assertFalse($toolbarAction->getOptions()['save']);
-        $this->assertSame('schedule', $toolbarAction->getOptions()['publishOnPastDate']);
+        $this->assertSame('schedule', $toolbarAction->getOptions()['publishDateField']);
     }
 
     public function testGetOptionsLeavesOutTheSaveFlagByDefault(): void
@@ -108,6 +108,6 @@ class SaveAndCreateToolbarActionTest extends TestCase
         $toolbarAction = new SaveAndCreateToolbarAction('app.label', 'app.title', 'form', 'tasks', 'entityId', save: true);
 
         $this->assertArrayNotHasKey('save', $toolbarAction->getOptions());
-        $this->assertArrayNotHasKey('publishOnPastDate', $toolbarAction->getOptions());
+        $this->assertArrayNotHasKey('publishDateField', $toolbarAction->getOptions());
     }
 }
