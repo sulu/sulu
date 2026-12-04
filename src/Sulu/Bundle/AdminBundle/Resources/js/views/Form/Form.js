@@ -433,18 +433,34 @@ class Form extends React.Component<Props> {
                 this.showSuccessSnackbar();
                 this.clearErrors();
 
-                if (editView) {
-                    router.navigate(
+                const navigateToEditView = editView
+                    ? () => router.navigate(
                         editView,
                         {
                             id: resourceStore.id,
                             locale: resourceStore.locale,
                             ...editViewParameters,
                         }
-                    );
+                    )
+                    : undefined;
+
+                if (!continuation) {
+                    navigateToEditView?.();
+
+                    return response;
                 }
 
-                return continuation ? Promise.resolve(continuation(response)).then(() => response) : response;
+                return Promise.resolve(continuation(response)).then(() => {
+                    // The form is gone after the navigation, so a refusal the continuation reports to it
+                    // must be read first.
+                    if (navigateToEditView && this.preValidationResults.length > 0) {
+                        this.navigateAfterPreValidation = navigateToEditView;
+                    } else {
+                        navigateToEditView?.();
+                    }
+
+                    return response;
+                });
             })
             .catch(action((error) => {
                 if (error.code === HAS_CHANGED_ERROR_CODE) {
@@ -486,7 +502,18 @@ class Form extends React.Component<Props> {
 
                 return response;
             }))
-            .catch(this.handleTransitionError);
+            .catch((error) => {
+                // The Requester rejects with the raw response, whose body carries the code and the checks.
+                if (error && typeof error.json === 'function') {
+                    return error.json().then(this.handleTransitionError, () => this.handleTransitionError({}));
+                }
+
+                return this.handleTransitionError(error);
+            });
+    };
+
+    @action showPreValidationResults = (preValidationResults: Array<PreValidationResult>) => {
+        this.preValidationResults = preValidationResults;
     };
 
     handleTransitionError = action((error: Object) => {
@@ -495,7 +522,7 @@ class Form extends React.Component<Props> {
         // Every pre-validator travels as its own row, so the overlay lists them instead of one
         // snackbar line.
         if (error.code === ERROR_CODE_PRE_VALIDATION_FAILED && error.preValidationResults) {
-            this.preValidationResults = error.preValidationResults;
+            this.showPreValidationResults(error.preValidationResults);
 
             // A create has to take over the id the error carries, or the retry posts the
             // same content again and creates a second resource.

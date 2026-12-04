@@ -18,6 +18,12 @@ class SaveAndCreateToolbarAction extends ToolbarAction
      * @param string $title Translation key of the dialog title, translated on the server
      * @param array<string, mixed>|null $data
      * @param array<string, mixed>|null $parameters
+     * @param bool $save Whether the form is saved before the item is created. Without it the action is enabled
+     *                   like the publish action of the form: only for saved content without unsaved changes.
+     * @param string|null $after Name of the entry of the save dropdown to follow, one of the `ENTRY_*` constants of
+     *                           the ContentViewBuilderFactory. Without it the entry follows the publish entry.
+     * @param string|null $publishDateField Name of a field of the dialog form. When its date is not in the future,
+     *                                      the action publishes the content at once instead of creating the item.
      */
     public function __construct(
         string $label,
@@ -29,7 +35,10 @@ class SaveAndCreateToolbarAction extends ToolbarAction
         ?array $parameters = null,
         ?string $localeParameter = null,
         ?string $visibleCondition = null,
-        ?string $permission = null
+        ?string $permission = null,
+        ?string $after = null,
+        bool $save = true,
+        ?string $publishDateField = null,
     ) {
         $options = [
             'label' => $label,
@@ -42,6 +51,9 @@ class SaveAndCreateToolbarAction extends ToolbarAction
             'localeParameter' => $localeParameter,
             'visible_condition' => $visibleCondition,
             'permission' => $permission,
+            'after' => $after,
+            'save' => $save ? null : false,
+            'publishDateField' => $publishDateField,
         ];
 
         parent::__construct(

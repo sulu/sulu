@@ -3,6 +3,7 @@ import React from 'react';
 import {action, observable} from 'mobx';
 import jexl from 'jexl';
 import log from 'loglevel';
+import {ERROR_CODE_PRE_VALIDATION_FAILED} from '../../../constants';
 import Dialog from '../../../components/Dialog';
 import {default as FormContainer, memoryFormStoreFactory, ResourceFormStore} from '../../../containers/Form';
 import ResourceRequester from '../../../services/ResourceRequester';
@@ -19,8 +20,14 @@ import type {ElementRef} from 'react';
  * bundle uses it to schedule something for the saved content, for example a publish at a date.
  *
  * The content is submitted through the validation of the form. The item is created after the save succeeded, also
- * after a has-changed conflict was confirmed. A failed creation shows an error, and the entry stays disabled while the
- * request is running.
+ * after a has-changed conflict was confirmed. A failed creation shows an error. The entry is disabled while the form is
+ * saving or the request is running, and stays enabled on a saved form, so the creation can be retried.
+ *
+ * With the option "save" set to false the content is not saved. The entry is then enabled like the publish action,
+ * only for saved content without unsaved changes, because the item belongs to what is stored.
+ *
+ * With the option "publishDateField", the name of a dialog field, a date that is not in the future publishes the
+ * content at once instead of creating the item.
  */
 export default class SaveAndCreateToolbarAction extends AbstractFormToolbarAction {
     @observable showDialog: boolean = false;
@@ -55,6 +62,10 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
             );
         }
 
+        if (options.publishDateField !== undefined && typeof options.publishDateField !== 'string') {
+            throw new Error('The "publishDateField" option of the SaveAndCreateToolbarAction must be a string!');
+        }
+
         this.dialogFormStore = memoryFormStoreFactory.createFromFormKey(formKey);
     }
 
@@ -74,9 +85,40 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         const dialogData = {...(this.options.data: any), ...this.dialogFormStore.data};
         this.showDialog = false;
 
+        if (this.isPastDate(dialogData)) {
+            return this.publishNow();
+        }
+
+        if (this.options.save === false) {
+            return this.createItem(dialogData);
+        }
+
         // A new content has no id before its save, so the item is created after the save.
         return this.form.submitAndContinue({action: 'draft'}, () => this.createItem(dialogData));
     };
+
+    isPastDate(dialogData: Object): boolean {
+        const {publishDateField} = this.options;
+
+        if (typeof publishDateField !== 'string') {
+            return false;
+        }
+
+        const value = dialogData[publishDateField];
+        const date = new Date(value);
+
+        return !isNaN(date.getTime()) && date.getTime() <= Date.now();
+    }
+
+    publishNow() {
+        if (this.options.save === false) {
+            return this.form.trigger('publish');
+        }
+
+        this.form.submit({action: 'publish'});
+
+        return Promise.resolve();
+    }
 
     @action setCreating(creating: boolean) {
         this.creating = creating;
@@ -117,7 +159,18 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         }
 
         return (error: any).json().then(
-            (data) => this.form.errors.push(data.detail || data.title || fallback),
+            (data) => {
+                // Nothing was saved by this request, so the form must keep what was typed meanwhile.
+                if (
+                    (error: any).status === 422
+                    && data.code === ERROR_CODE_PRE_VALIDATION_FAILED
+                    && data.preValidationResults
+                ) {
+                    return this.form.showPreValidationResults(data.preValidationResults);
+                }
+
+                return this.form.errors.push(data.detail || data.title || fallback);
+            },
             () => this.form.errors.push(fallback)
         );
     }
@@ -126,14 +179,14 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         this.dialogForm = dialogForm;
     };
 
-    getNode() {
+    getNode(index: ?number) {
         const {title} = this.options;
 
         return (
             <Dialog
                 cancelText={translate('sulu_admin.cancel')}
                 confirmText={translate('sulu_admin.ok')}
-                key="sulu_admin.save_and_create"
+                key={`sulu_admin.save_and_create-${index ?? 0}`}
                 onCancel={this.handleCancel}
                 onConfirm={this.handleConfirm}
                 open={this.showDialog}
@@ -155,8 +208,15 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
             return undefined;
         }
 
+        const {data, dirty, saving} = this.resourceFormStore;
+
+        // Like the entry Publish: needs saved, unpublished changes. The entry that saves has no such need, so a
+        // failed creation can be retried on the saved form.
+        const unavailable = this.options.save === false
+            && (dirty || data.publishedState === undefined || !!data.publishedState);
+
         return {
-            disabled: this.resourceFormStore.saving || this.creating,
+            disabled: saving || this.creating || unavailable,
             label: typeof label === 'string' ? label : '',
             onClick: action(() => {
                 this.showDialog = true;

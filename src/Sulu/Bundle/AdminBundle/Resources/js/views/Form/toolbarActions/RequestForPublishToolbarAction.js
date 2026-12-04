@@ -10,6 +10,7 @@ import FormOverlay from '../../../containers/FormOverlay';
 import MemoryFormStoreFactory from '../../../containers/Form/stores/memoryFormStoreFactory';
 import {ERROR_CODE_PRE_VALIDATION_FAILED} from '../../../constants';
 import AbstractFormToolbarAction from './AbstractFormToolbarAction';
+import requestForPublishToolbarActionStyles from './requestForPublishToolbarAction.scss';
 
 // A bundle adds its fields by extending this form. Without fields no overlay opens.
 const REQUEST_FORM_KEY = 'workflow_transition_request_details';
@@ -306,6 +307,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
             <FormOverlay
                 confirmLoading={this.submitting}
                 confirmText={translate('sulu_admin.confirm')}
+                contentClassName={requestForPublishToolbarActionStyles.content}
                 errorMessage={this.errorMessage}
                 formStore={this.requestFormStore}
                 key={`request-for-publish-${index ?? 0}`}
@@ -313,7 +315,6 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 onConfirm={this.handleConfirm}
                 onErrorMessageClose={this.handleErrorMessageClose}
                 open={this.open}
-                size="small"
                 title={translate('sulu_content.workflow_transition_request.request_for_publish')}
             />
         );
