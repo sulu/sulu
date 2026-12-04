@@ -20,5 +20,6 @@
     "sulu_activity.description.webspace_settings.workflow_transition_request.approved": "{userFullName} hat die Änderungen an den Webspace-Einstellungen \"{resourceTitle}\" freigegeben",
     "sulu_activity.description.webspace_settings.workflow_transition_request.rejected": "{userFullName} hat die Änderungen an den Webspace-Einstellungen \"{resourceTitle}\" abgelehnt: \"{context_comment}\"",
     "sulu_activity.description.webspace_settings.workflow_transition_request.validation_retried": "{userFullName} hat die Prüfung \"{context_validatorKey}\" für die Webspace-Einstellungen \"{resourceTitle}\" erneut gestartet",
-    "sulu_activity.description.webspace_settings.workflow_transition_request.validated": "Die automatischen Prüfungen für die Webspace-Einstellungen \"{resourceTitle}\" sind abgeschlossen: {context_approved} bestanden, {context_rejected} nicht bestanden"
+    "sulu_activity.description.webspace_settings.workflow_transition_request.validated": "Die automatischen Prüfungen für die Webspace-Einstellungen \"{resourceTitle}\" sind abgeschlossen: {context_approved} bestanden, {context_rejected} nicht bestanden",
+    "sulu_reference.resource.webspace_settings": "Webspace-Einstellungen"
 }

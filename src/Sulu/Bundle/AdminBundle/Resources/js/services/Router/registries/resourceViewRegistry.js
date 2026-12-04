@@ -1,4 +1,6 @@
 // @flow
+import {compile} from 'path-to-regexp';
+import routeRegistry from './routeRegistry';
 import type {ResourceViewsMap} from '../types';
 
 class ResourceViewRegistry {
@@ -29,7 +31,7 @@ class ResourceViewRegistry {
 
         const viewName = this.resourceViews?.[resourceKey]?.views?.[view];
 
-        // placeholders like "{group}" are resolved by the ResourceViewUrlGenerator on the server only
+        // placeholders like "{group}" are only resolved by getUrl, which knows the attributes
         return viewName !== undefined && !viewName.includes('{');
     }
 
@@ -43,6 +45,16 @@ class ResourceViewRegistry {
         }
 
         return this.resourceViews[resourceKey].views[view];
+    }
+
+    getUrl(view: string, resourceKey: string, attributes: Object = {}): string {
+        const viewName = this.get(view, resourceKey).replace(
+            /{(\w+)}/g,
+            (placeholder, attribute) => attributes[attribute] || placeholder
+        );
+        const {attributeDefaults, path} = routeRegistry.get(viewName);
+
+        return '#' + compile(path)({...attributeDefaults, ...attributes});
     }
 }
 
