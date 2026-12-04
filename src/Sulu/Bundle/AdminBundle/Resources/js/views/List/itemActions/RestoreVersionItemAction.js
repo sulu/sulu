@@ -1,6 +1,6 @@
 // @flow
 import React from 'react';
-import {action, observable} from 'mobx';
+import {action, isArrayLike, observable, toJS} from 'mobx';
 import {AbstractListItemAction} from '../../../views';
 import {Dialog} from '../../../components';
 import {translate} from '../../../utils/Translator';
@@ -20,7 +20,11 @@ export default class RestoreVersionItemAction extends AbstractListItemAction {
     };
 
     @action handleDialogConfirm = () => {
-        const {id_router_attribute: idRouterAttribute = 'id', success_view: successView} = this.options;
+        const {
+            id_router_attribute: idRouterAttribute = 'id',
+            router_attributes_to_success_view: routerAttributesToSuccessView = [],
+            success_view: successView,
+        } = this.options;
 
         if (typeof successView !== 'string') {
             throw new Error('The "success_view" option cannot be null and must contain a string value!');
@@ -30,7 +34,16 @@ export default class RestoreVersionItemAction extends AbstractListItemAction {
             throw new Error('The "id_router_attribute" option must be a string!');
         }
 
+        if (!isArrayLike(routerAttributesToSuccessView)) {
+            throw new Error('The "router_attributes_to_success_view" option must be an array!');
+        }
+
         const {[idRouterAttribute]: id, locale, webspace} = this.router.attributes;
+
+        const successViewAttributes = {[idRouterAttribute]: id, locale, webspace};
+        toJS(routerAttributesToSuccessView).forEach((attribute) => {
+            successViewAttributes[attribute] = this.router.attributes[attribute];
+        });
 
         this.restoring = true;
         ResourceRequester
@@ -45,7 +58,7 @@ export default class RestoreVersionItemAction extends AbstractListItemAction {
                 this.restoring = false;
                 this.versionToBeRestored = undefined;
 
-                this.router.navigate(successView, {[idRouterAttribute]: id, locale, webspace});
+                this.router.navigate(successView, successViewAttributes);
             }));
     };
 
