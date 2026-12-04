@@ -20,7 +20,8 @@ return static function(ContainerConfigurator $container) {
 
     $services->set('sulu_http_cache.cache_lifetime.resolver', CacheLifetimeResolver::class);
 
-    $services->set('sulu_http_cache.reference_store', ReferenceStore::class);
+    $services->set('sulu_http_cache.reference_store', ReferenceStore::class)
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->alias(ReferenceStoreInterface::class, 'sulu_http_cache.reference_store');
 };

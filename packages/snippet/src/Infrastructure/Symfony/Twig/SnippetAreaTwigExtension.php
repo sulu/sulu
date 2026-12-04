@@ -73,6 +73,9 @@ class SnippetAreaTwigExtension extends AbstractExtension
             $locale = $localization->getLocale();
         }
 
+        // Tagged before loading, so assigning or publishing a snippet later purges a page which rendered the area empty.
+        $this->referenceStore->add($areaKey, SnippetAreaInterface::RESOURCE_KEY);
+
         $snippetArea = $this->snippetAreaRepository->findOneBy([
             'webspaceKey' => $webspaceKey,
             'areaKey' => $areaKey,
@@ -113,7 +116,6 @@ class SnippetAreaTwigExtension extends AbstractExtension
         $resolvedContent = $this->contentResolver->resolve($dimensionContent, $properties);
 
         $this->referenceStore->add($snippet->getUuid(), SnippetInterface::RESOURCE_KEY);
-        $this->referenceStore->add($areaKey, SnippetAreaInterface::RESOURCE_KEY);
 
         return $resolvedContent;
     }
