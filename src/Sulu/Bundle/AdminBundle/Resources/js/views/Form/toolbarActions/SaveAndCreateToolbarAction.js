@@ -20,8 +20,8 @@ import type {ElementRef} from 'react';
  * bundle uses it to schedule something for the saved content, for example a publish at a date.
  *
  * The content is submitted through the validation of the form. The item is created after the save succeeded, also
- * after a has-changed conflict was confirmed. A failed creation shows an error, and the entry stays disabled while the
- * request is running.
+ * after a has-changed conflict was confirmed. A failed creation shows an error. The entry is disabled while the form is
+ * saving or the request is running, and stays enabled on a saved form, so the creation can be retried.
  *
  * With the option "save" set to false the content is not saved. The entry is then enabled like the publish action,
  * only for saved content without unsaved changes, because the item belongs to what is stored.
@@ -210,10 +210,10 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
 
         const {data, dirty, saving} = this.resourceFormStore;
 
-        // Like the entries Save and publish (needs changes) and Publish (needs saved, unpublished changes).
+        // Like the entry Publish: needs saved, unpublished changes. The entry that saves has no such need, so a
+        // failed creation can be retried on the saved form.
         const unavailable = this.options.save === false
-            ? dirty || data.publishedState === undefined || !!data.publishedState
-            : !dirty;
+            && (dirty || data.publishedState === undefined || !!data.publishedState);
 
         return {
             disabled: saving || this.creating || unavailable,

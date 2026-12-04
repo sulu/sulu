@@ -244,12 +244,19 @@ test('Destroy the store of the dialog form when being destroyed', () => {
     expect(saveAndCreateToolbarAction.dialogFormStore.destroy).toHaveBeenCalledWith();
 });
 
-test('Disable the entry that saves while nothing is changed, like Save and publish', () => {
+test('Keep the entry that saves enabled on a saved form, so a failed creation can be retried', () => {
     const saveAndCreateToolbarAction: any = createAction();
 
     expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: false}));
 
     saveAndCreateToolbarAction.resourceFormStore.dirty = false;
+    expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: false}));
+});
+
+test('Disable the entry that saves while the form is saving', () => {
+    const saveAndCreateToolbarAction: any = createAction();
+    saveAndCreateToolbarAction.resourceFormStore.resourceStore.saving = true;
+
     expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: true}));
 });
 
