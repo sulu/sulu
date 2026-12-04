@@ -27,10 +27,7 @@ import type {ElementRef} from 'react';
  * only for saved content without unsaved changes, because the item belongs to what is stored.
  *
  * With the option "publishOnPastDate", the name of a dialog field, a date that is not in the future publishes the
- * content at once instead of creating the item. The publish runs the pre-validators of the workflow, like the
- * publish action of the form.
- *
- * A refusal of the pre-validators (code 1108) of the creation opens the overlay of the form instead of an error.
+ * content at once instead of creating the item.
  */
 export default class SaveAndCreateToolbarAction extends AbstractFormToolbarAction {
     @observable showDialog: boolean = false;
@@ -89,7 +86,6 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         this.showDialog = false;
 
         if (this.isPastDate(dialogData)) {
-            // The content is saved already when the entry saves, so the publish does not need another PUT.
             return this.publishNow();
         }
 
@@ -109,7 +105,7 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         }
 
         const value = dialogData[publishOnPastDate];
-        const date = value instanceof Date ? value : new Date(value);
+        const date = new Date(value);
 
         return !isNaN(date.getTime()) && date.getTime() <= Date.now();
     }
