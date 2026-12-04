@@ -265,7 +265,7 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
                 'fileVersion.version = file.version',
             );
 
-        // A media without meta in the locale is listed with its default meta, like in Sulu 2.
+        // A media without meta in the locale is listed with its default meta.
         $queryBuilder
             ->leftJoin(
                 'fileVersion.meta',

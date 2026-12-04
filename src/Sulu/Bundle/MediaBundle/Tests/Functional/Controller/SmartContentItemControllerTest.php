@@ -143,6 +143,7 @@ class SmartContentItemControllerTest extends SuluTestCase
         $fileVersionMeta->setLocale($locale);
         $fileVersionMeta->setFileVersion($fileVersion);
         $fileVersion->addMeta($fileVersionMeta);
+        $fileVersion->setDefaultMeta($fileVersionMeta);
     }
 
     public function testGetItemsWithLocaleParameterOverridesRequestLocale(): void
