@@ -433,18 +433,34 @@ class Form extends React.Component<Props> {
                 this.showSuccessSnackbar();
                 this.clearErrors();
 
-                if (editView) {
-                    router.navigate(
+                const navigateToEditView = editView
+                    ? () => router.navigate(
                         editView,
                         {
                             id: resourceStore.id,
                             locale: resourceStore.locale,
                             ...editViewParameters,
                         }
-                    );
+                    )
+                    : undefined;
+
+                if (!continuation) {
+                    navigateToEditView?.();
+
+                    return response;
                 }
 
-                return continuation ? Promise.resolve(continuation(response)).then(() => response) : response;
+                return Promise.resolve(continuation(response)).then(() => {
+                    // The form is gone after the navigation, so a refusal the continuation reports to it
+                    // must be read first.
+                    if (navigateToEditView && this.preValidationResults.length > 0) {
+                        this.navigateAfterPreValidation = navigateToEditView;
+                    } else {
+                        navigateToEditView?.();
+                    }
+
+                    return response;
+                });
             })
             .catch(action((error) => {
                 if (error.code === HAS_CHANGED_ERROR_CODE) {

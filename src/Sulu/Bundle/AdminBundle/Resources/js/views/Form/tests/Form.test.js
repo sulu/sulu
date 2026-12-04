@@ -1714,6 +1714,37 @@ test('Should show the checks without reloading the resource or clearing the chan
     expect(form.resourceFormStore.dirty).toEqual(true);
 });
 
+test('Should wait with the navigation to the edit view until the checks of the continuation are read', async() => {
+    const user = userEvent.setup();
+    const {form, resourceStore, router, ResourceRequester} = await setUpContinuationForm({editView: 'edit_view'});
+    resourceStore.destroy = jest.fn();
+    ResourceRequester.put.mockReturnValue(Promise.resolve({}));
+    const results = [{key: 'seo_required', passed: false, messages: []}];
+    const continuation = jest.fn(() => form.showPreValidationResults(results));
+
+    await form.submitAndContinue({action: 'draft'}, continuation);
+
+    const confirmButton = await screen.findByText('sulu_admin.ok');
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    await user.click(confirmButton);
+
+    expect(router.navigate).toHaveBeenCalledWith('edit_view', expect.objectContaining({id: 8}));
+});
+
+test('Should navigate to the edit view after the continuation when it has no checks to show', async() => {
+    const {form, resourceStore, router, ResourceRequester} = await setUpContinuationForm({editView: 'edit_view'});
+    resourceStore.destroy = jest.fn();
+    ResourceRequester.put.mockReturnValue(Promise.resolve({}));
+    const continuation = jest.fn();
+
+    await form.submitAndContinue({action: 'draft'}, continuation);
+
+    expect(continuation).toHaveBeenCalledTimes(1);
+    expect(router.navigate).toHaveBeenCalledWith('edit_view', expect.objectContaining({id: 8}));
+    expect(continuation.mock.invocationCallOrder[0]).toBeLessThan(router.navigate.mock.invocationCallOrder[0]);
+});
+
 test('Should keep the continuation across the has-changed dialog and run it after the forced save', async() => {
     const user = userEvent.setup();
     const {form, ResourceRequester} = await setUpContinuationForm();
