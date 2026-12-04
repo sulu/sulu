@@ -187,36 +187,29 @@ class TemplateAttributeResolverTest extends TestCase
 
     public function testResolveUrlsAfterAPortalUrlWithoutPrefix(): void
     {
-        $portalInformationStageEn = $this->prophesize(PortalInformation::class);
-        $portalInformationStageEn->getLocale()->willReturn('en');
-        $portalInformationStageEn->getType()->willReturn(RequestAnalyzerInterface::MATCH_TYPE_FULL);
-        $portalInformationStageEn->getPrefix()->willReturn('/en');
-        $portalInformationStageEn->getPortalKey()->willReturn('sulu_io');
+        $portal = new Portal();
+        $portal->setKey('sulu_io');
 
-        $portalInformationDe = $this->prophesize(PortalInformation::class);
-        $portalInformationDe->getLocale()->willReturn('de');
-        $portalInformationDe->getType()->willReturn(RequestAnalyzerInterface::MATCH_TYPE_FULL);
-        $portalInformationDe->getPrefix()->willReturn(null);
-        $portalInformationDe->getPortalKey()->willReturn('sulu_io');
-
-        $portalInformationEn = $this->prophesize(PortalInformation::class);
-        $portalInformationEn->getLocale()->willReturn('en');
-        $portalInformationEn->getType()->willReturn(RequestAnalyzerInterface::MATCH_TYPE_FULL);
-        $portalInformationEn->getPrefix()->willReturn('/en');
-        $portalInformationEn->getPortalKey()->willReturn('sulu_io');
+        $createPortalInformation = static fn (string $locale, string $url) => new PortalInformation(
+            RequestAnalyzerInterface::MATCH_TYPE_FULL,
+            null,
+            $portal,
+            new Localization($locale),
+            $url
+        );
 
         $this->webspaceManager->getPortalInformations($this->environment)->willReturn([
-            $portalInformationStageEn->reveal(),
-            $portalInformationDe->reveal(),
-            $portalInformationEn->reveal(),
+            $createPortalInformation('en', 'stage.sulu.io/en'),
+            $createPortalInformation('de', 'sulu.io'),
+            $createPortalInformation('en', 'sulu.io/en'),
         ]);
 
         $request = new Request();
         $request->attributes->set('_route', 'search');
-        $request->attributes->set('_route_params', ['host' => 'sulu.io', 'prefix' => '/en']);
+        $request->attributes->set('_route_params', ['host' => 'sulu.io', 'prefix' => 'en/']);
         $this->requestStack->push($request);
 
-        $this->router->generate('search', ['host' => 'sulu.io', 'prefix' => '/en'], UrlGeneratorInterface::ABSOLUTE_URL)
+        $this->router->generate('search', ['host' => 'sulu.io', 'prefix' => 'en/'], UrlGeneratorInterface::ABSOLUTE_URL)
             ->willReturn('http://sulu.io/en/search')->shouldBeCalledTimes(2);
         $this->router->generate('search', ['host' => 'sulu.io', 'prefix' => null], UrlGeneratorInterface::ABSOLUTE_URL)
             ->willReturn('http://sulu.io/search')->shouldBeCalledTimes(1);
