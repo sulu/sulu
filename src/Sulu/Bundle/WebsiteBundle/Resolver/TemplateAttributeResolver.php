@@ -157,8 +157,6 @@ class TemplateAttributeResolver implements TemplateAttributeResolverInterface
                     $portalInformation->getPortalKey() === $this->requestAnalyzer->getPortal()->getKey()
                     && RequestAnalyzerInterface::MATCH_TYPE_FULL === $portalInformation->getType()
                 ) {
-                    // A fresh copy for each portal URL: a prefix set to null by a portal URL without prefix
-                    // must not hide the prefix parameter from the portal URLs that follow it
                     $portalRouteParams = $routeParams;
 
                     if (isset($portalRouteParams['prefix'])) {
