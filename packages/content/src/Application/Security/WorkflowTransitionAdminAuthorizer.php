@@ -198,7 +198,8 @@ final class WorkflowTransitionAdminAuthorizer implements WorkflowTransitionAdmin
     private function findPublishReplacement(string $resourceKey, string $resourceId, string $locale): ?WorkflowTransitionRequestActionInterface
     {
         $request = $this->activeWorkflowTransitionRequestProvider->find($resourceKey, $resourceId, $locale);
-        if (null === $request) {
+        // A created request has no data yet, which the actions of a bundle may need to answer.
+        if (null === $request || !$request->isReviewable()) {
             return null;
         }
 

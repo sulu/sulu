@@ -15,6 +15,8 @@ use Sulu\Bundle\TestBundle\Kernel\SuluTestKernel;
 use Sulu\Component\HttpKernel\SuluKernel;
 use Sulu\Content\Tests\Application\ExampleTestBundle\ExampleTestBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
  * AppKernel for functional tests.
@@ -63,6 +65,28 @@ class Kernel extends SuluTestKernel
         $parameters = parent::getKernelParameters();
 
         return $parameters;
+    }
+
+    protected function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        // A second kernel in the same PHP process would crash with `Cannot redeclare class
+        // adminWebspaceCollectionCache`, because each kernel requires that class from its own cache directory.
+        // The bundle sets the parameter itself, so only a pass can change it.
+        $config = $this->config;
+        $container->addCompilerPass(new class($config) implements CompilerPassInterface {
+            public function __construct(private readonly string $config)
+            {
+            }
+
+            public function process(ContainerBuilder $container): void
+            {
+                if ('default' !== $this->config) {
+                    $container->setParameter('sulu_core.webspace.cache_class', '%sulu.context%' . \ucfirst($this->config) . 'WebspaceCollectionCache');
+                }
+            }
+        });
     }
 
     public function getCacheDir(): string

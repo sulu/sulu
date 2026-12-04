@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Functional\Traits\CreateCategoryTrait;
 use Sulu\Content\Tests\Functional\Traits\CreateMediaTrait;
@@ -50,7 +51,7 @@ class WorkflowTransitionRequestContentNormalizationTest extends SuluTestCase
     public function testGetReturnsActiveWorkflowTransitionRequestWhenPresent(): void
     {
         $example = $this->createExampleAtDraft();
-        $workflowTransitionRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, (string) $example->getId(), 'en', 'review');
+        $workflowTransitionRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, (string) $example->getId(), 'en', 'review', WorkflowTransitionRequestPlaceEnum::OPEN);
         $this->workflowTransitionRequestRepository->add($workflowTransitionRequest);
         static::getEntityManager()->flush();
 
@@ -74,7 +75,7 @@ class WorkflowTransitionRequestContentNormalizationTest extends SuluTestCase
     public function testRequestNamingAnUnconfiguredWorkflowIsReportedUnknown(): void
     {
         $example = $this->createExampleAtDraft();
-        $workflowTransitionRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, (string) $example->getId(), 'en', 'gone');
+        $workflowTransitionRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, (string) $example->getId(), 'en', 'gone', WorkflowTransitionRequestPlaceEnum::OPEN);
         $this->workflowTransitionRequestRepository->add($workflowTransitionRequest);
         static::getEntityManager()->flush();
 

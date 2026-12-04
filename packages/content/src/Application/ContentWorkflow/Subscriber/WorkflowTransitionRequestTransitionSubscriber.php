@@ -13,26 +13,19 @@ declare(strict_types=1);
 
 namespace Sulu\Content\Application\ContentWorkflow\Subscriber;
 
-use Sulu\Component\Security\Authentication\UserInterface;
-use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
-use Sulu\Content\Application\Message\ValidateWorkflowTransitionRequestMessage;
-use Sulu\Content\Application\RequestWorkflow\RequestWorkflowResolverInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
-use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
-use Sulu\Content\Domain\Exception\MissingAuthenticatedUserException;
-use Sulu\Content\Domain\Exception\NoRequestWorkflowException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
-use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
-use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Component\Workflow\Event\TransitionEvent;
+use Symfony\Component\Workflow\Event\GuardEvent;
+use Symfony\Component\Workflow\TransitionBlocker;
 
 /**
+ * The content only enters review when its request is submitted, so the transition needs a request in
+ * created. The request itself is made by `WorkflowTransitionRequestCreator`. Without this guard a
+ * caller of the workflow would put content in review that has no request.
+ *
  * @final
  *
  * @internal this class is internal and should not be extended from or used in another context
@@ -40,87 +33,46 @@ use Symfony\Component\Workflow\Event\TransitionEvent;
 class WorkflowTransitionRequestTransitionSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private readonly WorkflowTransitionRequestRepositoryInterface $workflowTransitionRequestRepository,
         private readonly ActiveWorkflowTransitionRequestProviderInterface $activeWorkflowTransitionRequestProvider,
-        private readonly TokenStorageInterface $tokenStorage,
-        private readonly RequestWorkflowResolverInterface $requestWorkflowResolver,
-        private readonly MessageBusInterface $messageBus,
     ) {
     }
 
     /**
      * @template T of object
      *
-     * @param TransitionEvent<T> $transitionEvent
+     * @param GuardEvent<T> $guardEvent
      */
-    public function onRequestForReview(TransitionEvent $transitionEvent): void
+    public function onRequestForReview(GuardEvent $guardEvent): void
     {
-        $dimensionContent = $transitionEvent->getSubject();
+        $dimensionContent = $guardEvent->getSubject();
 
         if (!$dimensionContent instanceof DimensionContentInterface) {
             return;
         }
 
-        $resourceKey = $dimensionContent::getResourceKey();
-        $resourceId = (string) $dimensionContent->getResource()->getId();
-        /** @var string $locale */
-        $locale = $dimensionContent->getLocale();
-
-        $workflow = $this->requestWorkflowResolver->resolveForContent($dimensionContent);
-        if (null === $workflow) {
-            throw new NoRequestWorkflowException($resourceKey, $resourceId, $locale);
+        $workflowTransitionRequest = $this->activeWorkflowTransitionRequestProvider->findForContent($dimensionContent);
+        if (WorkflowTransitionRequestPlaceEnum::CREATED === $workflowTransitionRequest?->getPlace()) {
+            return;
         }
 
-        if (null !== $this->activeWorkflowTransitionRequestProvider->find($resourceKey, $resourceId, $locale)) {
-            throw new DuplicateActiveWorkflowTransitionRequestException($resourceKey, $resourceId, $locale);
-        }
-
-        $workflowTransitionRequest = new WorkflowTransitionRequest(
-            $resourceKey,
-            $resourceId,
-            $locale,
-            $workflow->name,
-        );
-        $workflowTransitionRequest->setCreator($this->resolveUser());
-
-        /** @var array<string, mixed> $data */
-        $data = $transitionEvent->getContext()[ContentWorkflowInterface::WORKFLOW_TRANSITION_REQUEST_DATA_CONTEXT_KEY] ?? [];
-        $workflowTransitionRequest->setData($data);
-
-        // One pending row per validator. Whether it blocks is read from the config on every status
-        // check, so it is not copied here.
-        $validatorKeys = \array_keys($workflow->validators);
-        foreach ($validatorKeys as $validatorKey) {
-            $workflowTransitionRequest->addValidatorDecision($validatorKey);
-        }
-
-        $this->workflowTransitionRequestRepository->add($workflowTransitionRequest);
-
-        // No flush: the row and the workflow marking must land in one transaction, and Symfony
-        // writes the marking only after these events return.
-        foreach ($validatorKeys as $validatorKey) {
-            $this->messageBus->dispatch(new Envelope(
-                new ValidateWorkflowTransitionRequestMessage($workflowTransitionRequest->getId(), $validatorKey),
-                [new DispatchAfterCurrentBusStamp()],
-            ));
-        }
-    }
-
-    private function resolveUser(): UserInterface
-    {
-        $user = $this->tokenStorage->getToken()?->getUser();
-        if (!$user instanceof UserInterface) {
-            throw new MissingAuthenticatedUserException('create a workflow transition request');
-        }
-
-        return $user;
+        $guardEvent->addTransitionBlocker(new TransitionBlocker(
+            \sprintf(
+                'No request in the place "created" exists for the content "%s" "%s" in locale "%s", so it cannot enter review.',
+                $dimensionContent::getResourceKey(),
+                (string) $dimensionContent->getResource()->getId(),
+                (string) $dimensionContent->getLocale(),
+            ),
+            'sulu_content.request_not_created',
+        ));
     }
 
     public static function getSubscribedEvents(): array
     {
+        $prefix = 'workflow.content_workflow.guard.';
+
         return [
-            'workflow.content_workflow.transition.' . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW => 'onRequestForReview',
-            'workflow.content_workflow.transition.' . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT => 'onRequestForReview',
+            $prefix . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW => 'onRequestForReview',
+            $prefix . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT => 'onRequestForReview',
         ];
     }
 }

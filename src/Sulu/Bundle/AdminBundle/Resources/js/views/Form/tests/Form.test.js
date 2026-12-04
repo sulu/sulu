@@ -2650,6 +2650,28 @@ test('Should title the banner of a request that is still open as a review', () =
     expect(banner.title).toBe('sulu_content.workflow_transition_request.banner_title');
 });
 
+test('Should not show the banner of a request in created, even if the content is flagged locked', () => {
+    const banner = renderLockedReviewForm({
+        createdBy: {id: 7},
+        permissions: {cancel: true, publish: false, retry: true, review: false},
+        place: 'created',
+        status: 'open',
+    });
+
+    expect(banner).toBeUndefined();
+});
+
+test('Should show the locked banner of an open request to another user', () => {
+    const banner = renderLockedReviewForm({
+        createdBy: {id: 7},
+        permissions: {cancel: false, publish: false, retry: false, review: true},
+        place: 'open',
+        status: 'open',
+    });
+
+    expect(banner.message).toBe('sulu_content.workflow_transition_request.banner_pending');
+});
+
 function renderPreValidationForm(resourceStore, route) {
     const Form = require('../Form').default;
     const metadataStore = require('../../../containers/Form/stores/metadataStore');

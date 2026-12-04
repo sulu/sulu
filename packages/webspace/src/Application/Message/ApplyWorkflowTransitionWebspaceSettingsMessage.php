@@ -17,13 +17,11 @@ class ApplyWorkflowTransitionWebspaceSettingsMessage
 {
     /**
      * @param array{webspaceKey?: string} $identifier
-     * @param array<string, mixed> $workflowTransitionRequestData
      */
     public function __construct(
         private array $identifier,
         private string $locale,
         private string $transitionName,
-        private array $workflowTransitionRequestData = [],
     ) {
     }
 
@@ -43,13 +41,5 @@ class ApplyWorkflowTransitionWebspaceSettingsMessage
     public function getTransitionName(): string
     {
         return $this->transitionName;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function getWorkflowTransitionRequestData(): array
-    {
-        return $this->workflowTransitionRequestData;
     }
 }

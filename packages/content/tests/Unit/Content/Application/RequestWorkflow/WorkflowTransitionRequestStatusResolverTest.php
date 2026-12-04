@@ -20,6 +20,7 @@ use Prophecy\PhpUnit\ProphecyTrait;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflowRegistryInterface;
 use Sulu\Content\Application\RequestWorkflow\WorkflowTransitionRequestStatusResolver;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 
@@ -31,6 +32,13 @@ class WorkflowTransitionRequestStatusResolverTest extends TestCase
     public function testAnOpenRequestWhoseWorkflowIsGoneIsUnknown(): void
     {
         $this->assertSame(WorkflowTransitionRequestStatusEnum::UNKNOWN, $this->resolveWithoutWorkflow($this->createRequest()));
+    }
+
+    public function testACreatedRequestIsPendingWhateverItsWorkflowSays(): void
+    {
+        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+
+        $this->assertSame(WorkflowTransitionRequestStatusEnum::PENDING, $this->resolveWithoutWorkflow($request));
     }
 
     /**
@@ -64,6 +72,6 @@ class WorkflowTransitionRequestStatusResolverTest extends TestCase
 
     private function createRequest(): WorkflowTransitionRequest
     {
-        return new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default');
+        return new WorkflowTransitionRequest(Example::RESOURCE_KEY, '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
     }
 }

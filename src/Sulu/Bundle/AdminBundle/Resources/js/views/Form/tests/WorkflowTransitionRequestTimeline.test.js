@@ -146,3 +146,25 @@ test('names the deciders and leaves out the reviewers who have not decided yet',
         'Adam Ministrator',
     ]);
 });
+
+test('shows a created request with its creation only, because nothing is decided yet', async() => {
+    const user = userEvent.setup();
+
+    render(
+        <WorkflowTransitionRequestTimeline
+            request={createRequest({
+                approvalProgress: {approved: 0, rejected: 0, required: 2},
+                approvals: [],
+                place: 'created',
+            })}
+        >
+            Status
+        </WorkflowTransitionRequestTimeline>
+    );
+
+    await user.hover(screen.getByText('Status'));
+
+    const labels = Array.from(document.querySelectorAll('.label')).map((label) => label.textContent);
+
+    expect(labels).toEqual(['sulu_content.workflow_transition_request.timeline_requested']);
+});

@@ -60,6 +60,7 @@ use Sulu\Snippet\Infrastructure\Sulu\Content\SnippetSmartContentProvider;
 use Sulu\Snippet\Infrastructure\Sulu\HttpCache\EventSubscriber\SnippetAreaCacheInvalidationSubscriber;
 use Sulu\Snippet\Infrastructure\Sulu\HttpCache\EventSubscriber\SnippetCacheInvalidationSubscriber;
 use Sulu\Snippet\Infrastructure\Sulu\Reference\SnippetReferenceRefresher;
+use Sulu\Snippet\Infrastructure\Sulu\RequestWorkflow\SnippetSubmitTransitionSubscriber;
 use Sulu\Snippet\Infrastructure\Sulu\Search\AdminSnippetIndexListener;
 use Sulu\Snippet\Infrastructure\Sulu\Search\AdminSnippetReindexProvider;
 use Sulu\Snippet\Infrastructure\Sulu\Search\Visitor\AdminSnippetReindexProviderEnhancerInterface;
@@ -182,6 +183,7 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_content.content_workflow'),
                 new Reference('sulu_activity.domain_event_collector'),
                 new Reference('sulu_content.active_workflow_transition_request_provider', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference('sulu_content.workflow_transition_request_creator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->tag('messenger.message_handler');
 
@@ -459,6 +461,16 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_activity.domain_event_dispatcher'),
             ])
             ->tag('kernel.event_subscriber');
+
+        $services->set('sulu_snippet.snippet_submit_transition_subscriber')
+            ->class(SnippetSubmitTransitionSubscriber::class)
+            ->args([
+                new Reference('sulu_content.content_workflow'),
+                new Reference('sulu_content.content_metadata_inspector'),
+                new Reference('sulu_snippet.snippet_repository'),
+            ])
+            ->tag('kernel.event_subscriber')
+            ->tag('sulu.context', ['context' => 'admin']);
 
         // Trash services
         /** @var array<string, class-string> $bundles */

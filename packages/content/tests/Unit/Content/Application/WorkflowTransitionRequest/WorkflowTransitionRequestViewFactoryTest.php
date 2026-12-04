@@ -33,7 +33,9 @@ use Sulu\Content\Domain\Exception\UnresolvableSecurityContextException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionMessage;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
+use Sulu\Content\Tests\Unit\Content\Application\WorkflowTransitionRequest\Action\DataDependentWorkflowTransitionRequestAction;
 use Sulu\Content\Tests\Unit\Content\Application\WorkflowTransitionRequest\Action\StubWorkflowTransitionRequestAction;
 
 #[CoversClass(WorkflowTransitionRequestViewFactory::class)]
@@ -172,6 +174,37 @@ class WorkflowTransitionRequestViewFactoryTest extends TestCase
         $this->assertSame([], $view['actions']);
     }
 
+    public function testViewOffersNoActionsOnACreatedRequestAndNamesItsPlace(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'test-id', 'en', WorkflowTransitionRequest::DEFAULT_WORKFLOW_NAME, WorkflowTransitionRequestPlaceEnum::CREATED);
+
+        $view = $this->createFactory(actions: [new StubWorkflowTransitionRequestAction()])->build($request);
+
+        $this->assertSame([], $view['actions']);
+        $this->assertSame('created', $view['place']);
+        $this->assertSame('open', $this->createFactory(1)->build($this->createRequest())['place']);
+    }
+
+    public function testViewAsksNoActionForAStatusMessageOnACreatedRequest(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'test-id', 'en', WorkflowTransitionRequest::DEFAULT_WORKFLOW_NAME, WorkflowTransitionRequestPlaceEnum::CREATED);
+
+        $view = $this->createFactory(actions: [new DataDependentWorkflowTransitionRequestAction()])->build($request);
+
+        $this->assertArrayNotHasKey('statusMessage', $view);
+        $this->assertSame([], $view['actions']);
+    }
+
+    public function testViewAsksAnActionForAStatusMessageOnceTheRequestIsOpen(): void
+    {
+        $request = $this->createRequest();
+        $request->setData(['publishAt' => '2026-12-01T10:00:00+00:00']);
+
+        $view = $this->createFactory(actions: [new DataDependentWorkflowTransitionRequestAction()])->build($request);
+
+        $this->assertSame(['message' => 'acme.scheduled', 'parameters' => ['date' => '2026-12-01T10:00:00+00:00']], $view['statusMessage']);
+    }
+
     public function testViewOffersNoActionsWhenTheSecurityContextCannotBeResolved(): void
     {
         $view = $this->createFactory(
@@ -290,6 +323,7 @@ class WorkflowTransitionRequestViewFactoryTest extends TestCase
             'test-id',
             'en',
             WorkflowTransitionRequest::DEFAULT_WORKFLOW_NAME,
+            WorkflowTransitionRequestPlaceEnum::OPEN,
         );
         $request->setCreator($this->user(1, 'Creator'));
 

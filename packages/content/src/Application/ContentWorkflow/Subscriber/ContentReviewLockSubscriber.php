@@ -58,7 +58,8 @@ class ContentReviewLockSubscriber implements EventSubscriberInterface
         /** @var string $locale */
         $locale = $dimensionContent->getLocale();
 
-        if (null === $this->activeWorkflowTransitionRequestProvider->find($resourceKey, $resourceId, $locale)) {
+        // A created request only waits for the form of its overlay, so the content stays editable until it opens.
+        if (true !== $this->activeWorkflowTransitionRequestProvider->find($resourceKey, $resourceId, $locale)?->isReviewable()) {
             return;
         }
 

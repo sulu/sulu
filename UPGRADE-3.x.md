@@ -119,11 +119,6 @@ migration to apply the schema change:
 bin/console doctrine:migrations:migrate
 ```
 
-### ContentWorkflowInterface::apply() takes the workflow transition request data
-
-`ContentWorkflowInterface::apply()` gained a fourth argument, `array $workflowTransitionRequestData = []`.
-Implementations of the interface must add it, callers can omit it.
-
 ### Additional Optional Parameter workflowTransitionRequest for the workflow transition events
 
 `PageWorkflowTransitionAppliedEvent`, `ArticleWorkflowTransitionAppliedEvent` and

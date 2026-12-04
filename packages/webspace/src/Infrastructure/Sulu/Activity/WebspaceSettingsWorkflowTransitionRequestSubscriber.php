@@ -16,6 +16,10 @@ namespace Sulu\Webspace\Infrastructure\Sulu\Activity;
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Bundle\ActivityBundle\Application\Dispatcher\DomainEventDispatcherInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestActionEvent;
+use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
+use Sulu\Webspace\Domain\Event\WebspaceSettingsWorkflowTransitionAppliedEvent;
 use Sulu\Webspace\Domain\Event\WebspaceSettingsWorkflowTransitionRequestEvent;
 use Sulu\Webspace\Domain\Model\WebspaceSettingsInterface;
 use Sulu\Webspace\Domain\Repository\WebspaceSettingsRepositoryInterface;
@@ -47,16 +51,38 @@ final class WebspaceSettingsWorkflowTransitionRequestSubscriber implements Event
             return;
         }
 
-        $webspaceSettings = $this->webspaceSettingsRepository->findOneBy(['webspaceKey' => $event->getResourceId()]);
+        $locale = $event->getLocale();
+
+        // The content of the request's locale is loaded, so the place of the draft can be read.
+        $webspaceSettings = $this->webspaceSettingsRepository->findOneBy(
+            ['webspaceKey' => $event->getResourceId()],
+            [
+                WebspaceSettingsRepositoryInterface::SELECT_WEBSPACE_SETTINGS_CONTENT => [
+                    'selects' => [DimensionContentQueryEnhancer::GROUP_SELECT_CONTENT_ADMIN => true],
+                    'dimensionAttributes' => [
+                        'locale' => $locale,
+                        'stage' => [DimensionContentInterface::STAGE_DRAFT, DimensionContentInterface::STAGE_LIVE],
+                    ],
+                ],
+            ],
+        );
 
         if (null === $webspaceSettings) {
+            return;
+        }
+
+        if (WorkflowTransitionRequestActionEvent::SUBMITTED === $event->getAction()) {
+            $this->domainEventCollector->collect(
+                new WebspaceSettingsWorkflowTransitionAppliedEvent($webspaceSettings, $this->resolveRequestTransition($webspaceSettings, $locale), $locale),
+            );
+
             return;
         }
 
         $domainEvent = new WebspaceSettingsWorkflowTransitionRequestEvent(
             $webspaceSettings,
             $event->getAction(),
-            $event->getLocale(),
+            $locale,
             $event->getContext(),
         );
 
@@ -69,5 +95,23 @@ final class WebspaceSettingsWorkflowTransitionRequestSubscriber implements Event
         }
 
         $this->domainEventCollector->collect($domainEvent);
+    }
+
+    /**
+     * The request does not store which transition created it. The submit has just moved the content
+     * into review, so its place tells.
+     */
+    private function resolveRequestTransition(WebspaceSettingsInterface $webspaceSettings, string $locale): string
+    {
+        foreach ($webspaceSettings->getDimensionContents() as $dimensionContent) {
+            if (DimensionContentInterface::STAGE_DRAFT === $dimensionContent->getStage()
+                && $locale === $dimensionContent->getLocale()
+                && WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT === $dimensionContent->getWorkflowPlace()
+            ) {
+                return WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT;
+            }
+        }
+
+        return WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW;
     }
 }

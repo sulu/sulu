@@ -51,6 +51,7 @@ final class WorkflowTransitionRequestViewFactory implements WorkflowTransitionRe
             'resourceId' => $request->getResourceId(),
             'locale' => $request->getLocale(),
             'status' => $this->statusResolver->resolve($request)->value,
+            'place' => $request->getPlace()->value,
             // The admin gates its buttons on these, so the rules live on the server alone.
             'permissions' => $this->authorizer->getPermissions(
                 $request->getResourceKey(),
@@ -96,6 +97,11 @@ final class WorkflowTransitionRequestViewFactory implements WorkflowTransitionRe
      */
     private function buildStatusMessage(WorkflowTransitionRequest $request): array
     {
+        // A created request has no data yet, which the actions of a bundle may need to answer.
+        if (!$request->isReviewable()) {
+            return [];
+        }
+
         foreach ($this->actionRegistry->all() as $action) {
             $statusMessage = $action->getStatusMessage($request);
             if (null !== $statusMessage) {
@@ -114,7 +120,7 @@ final class WorkflowTransitionRequestViewFactory implements WorkflowTransitionRe
      */
     private function buildActions(WorkflowTransitionRequest $request): array
     {
-        if (!$request->isOpen()) {
+        if (!$request->isReviewable()) {
             return [];
         }
 

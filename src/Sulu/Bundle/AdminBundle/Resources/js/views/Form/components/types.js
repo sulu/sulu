@@ -78,6 +78,7 @@ export type WorkflowTransitionRequestData = {|
     id: string,
     locale: string,
     permissions: WorkflowTransitionRequestPermissions,
+    place?: 'created' | 'open',
     requestedAt: string,
     resourceId: string,
     resourceKey: string,

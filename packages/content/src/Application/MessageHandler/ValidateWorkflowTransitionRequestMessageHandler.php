@@ -53,7 +53,7 @@ final class ValidateWorkflowTransitionRequestMessageHandler
 
         // Settled before this pass ran, by a cancel or a publish. Logged because under async
         // processing it is otherwise indistinguishable from a request that is simply gone.
-        if (!$request->isOpen()) {
+        if (!$request->isReviewable()) {
             $this->logger->info('Request "{request}" is no longer open, its pending validator "{validator}" is skipped.', [
                 'request' => $request->getId(),
                 'validator' => $message->getValidatorKey(),

@@ -76,12 +76,9 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -122,12 +119,9 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $this->client->request(
             'PUT',
@@ -162,12 +156,9 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
         ]);
         static::getEntityManager()->flush();
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $this->client->request(
             'POST',
@@ -217,12 +208,9 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
             ['template' => self::REVIEW_TEMPLATE, 'title' => 'Reviewed Draft', 'url' => '/draft-title'],
             $dimensionAttributes,
         );
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $this->client->request(
             'POST',
@@ -257,12 +245,9 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $this->client->request(
             'POST',
@@ -302,12 +287,9 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -349,12 +331,9 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $this->renameTestUserTo('publish_pending_no_live');
         $this->client->setServerParameter('PHP_AUTH_USER', 'publish_pending_no_live');
@@ -384,12 +363,9 @@ class WorkflowTransitionRequestLockAndPublishWithoutReviewTest extends SuluTestC
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $this->renameTestUserTo('bypass_no_live');
         $this->client->setServerParameter('PHP_AUTH_USER', 'bypass_no_live');

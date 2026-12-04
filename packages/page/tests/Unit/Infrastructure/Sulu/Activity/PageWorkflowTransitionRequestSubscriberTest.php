@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace Sulu\Page\Tests\Unit\Infrastructure\Sulu\Activity;
 
+use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -21,8 +23,13 @@ use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Bundle\ActivityBundle\Application\Dispatcher\DomainEventDispatcherInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestActionEvent;
+use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
+use Sulu\Page\Domain\Event\PageWorkflowTransitionAppliedEvent;
 use Sulu\Page\Domain\Event\PageWorkflowTransitionRequestEvent;
+use Sulu\Page\Domain\Model\PageDimensionContentInterface;
 use Sulu\Page\Domain\Model\PageInterface;
 use Sulu\Page\Domain\Repository\PageRepositoryInterface;
 use Sulu\Page\Infrastructure\Sulu\Activity\PageWorkflowTransitionRequestSubscriber;
@@ -81,10 +88,46 @@ class PageWorkflowTransitionRequestSubscriberTest extends TestCase
         ))->shouldBeCalledOnce();
 
         $this->subscriber->onWorkflowTransitionRequestAction(new WorkflowTransitionRequestActionEvent(
-            new WorkflowTransitionRequest(PageInterface::RESOURCE_KEY, 'resource-1', 'de', 'default'),
+            new WorkflowTransitionRequest(PageInterface::RESOURCE_KEY, 'resource-1', 'de', 'default', WorkflowTransitionRequestPlaceEnum::OPEN),
             WorkflowTransitionRequestActionEvent::APPROVED,
             ['comment' => 'Fine'],
         ));
+    }
+
+    #[DataProvider('provideSubmittedPlaces')]
+    public function testLogsTheTransitionThatCreatedTheRequestWhenItIsSubmitted(string $workflowPlace, string $expectedType): void
+    {
+        $dimensionContent = $this->prophesize(PageDimensionContentInterface::class);
+        $dimensionContent->getStage()->willReturn(DimensionContentInterface::STAGE_DRAFT);
+        $dimensionContent->getLocale()->willReturn('de');
+        $dimensionContent->getWorkflowPlace()->willReturn($workflowPlace);
+
+        $page = $this->prophesize(PageInterface::class);
+        $page->getDimensionContents()->willReturn(new ArrayCollection([$dimensionContent->reveal()]));
+        $page = $page->reveal();
+        $this->pageRepository->findOneBy(['uuid' => 'resource-1'], Argument::type('array'))->willReturn($page);
+
+        $this->domainEventCollector->collect(Argument::that(
+            static fn (object $event) => $event instanceof PageWorkflowTransitionAppliedEvent
+                && $page === $event->getPage()
+                && $expectedType === $event->getEventType()
+                && 'de' === $event->getResourceLocale(),
+        ))->shouldBeCalledOnce();
+        $this->domainEventDispatcher->dispatch(Argument::any())->shouldNotBeCalled();
+
+        $this->subscriber->onWorkflowTransitionRequestAction(new WorkflowTransitionRequestActionEvent(
+            new WorkflowTransitionRequest(PageInterface::RESOURCE_KEY, 'resource-1', 'de', 'default', WorkflowTransitionRequestPlaceEnum::OPEN),
+            WorkflowTransitionRequestActionEvent::SUBMITTED,
+        ));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideSubmittedPlaces(): iterable
+    {
+        yield 'unpublished content in review' => [WorkflowInterface::WORKFLOW_PLACE_REVIEW, 'workflow_transition.request_for_review'];
+        yield 'draft of published content in review' => [WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT, 'workflow_transition.request_for_review_draft'];
     }
 
     public function testDispatchesValidatedRightAwayInsteadOfCollectingIt(): void
@@ -100,7 +143,7 @@ class PageWorkflowTransitionRequestSubscriberTest extends TestCase
         $this->domainEventCollector->collect(Argument::any())->shouldNotBeCalled();
 
         $this->subscriber->onWorkflowTransitionRequestAction(new WorkflowTransitionRequestActionEvent(
-            new WorkflowTransitionRequest(PageInterface::RESOURCE_KEY, 'resource-1', 'de', 'default'),
+            new WorkflowTransitionRequest(PageInterface::RESOURCE_KEY, 'resource-1', 'de', 'default', WorkflowTransitionRequestPlaceEnum::OPEN),
             WorkflowTransitionRequestActionEvent::VALIDATED,
             ['approved' => 1, 'rejected' => 2],
         ));
@@ -112,7 +155,7 @@ class PageWorkflowTransitionRequestSubscriberTest extends TestCase
         $this->domainEventCollector->collect(Argument::any())->shouldNotBeCalled();
 
         $this->subscriber->onWorkflowTransitionRequestAction(new WorkflowTransitionRequestActionEvent(
-            new WorkflowTransitionRequest('other', 'resource-1', 'de', 'default'),
+            new WorkflowTransitionRequest('other', 'resource-1', 'de', 'default', WorkflowTransitionRequestPlaceEnum::OPEN),
             WorkflowTransitionRequestActionEvent::APPROVED,
             [],
         ));
@@ -124,7 +167,7 @@ class PageWorkflowTransitionRequestSubscriberTest extends TestCase
         $this->domainEventCollector->collect(Argument::any())->shouldNotBeCalled();
 
         $this->subscriber->onWorkflowTransitionRequestAction(new WorkflowTransitionRequestActionEvent(
-            new WorkflowTransitionRequest(PageInterface::RESOURCE_KEY, 'resource-1', 'de', 'default'),
+            new WorkflowTransitionRequest(PageInterface::RESOURCE_KEY, 'resource-1', 'de', 'default', WorkflowTransitionRequestPlaceEnum::OPEN),
             WorkflowTransitionRequestActionEvent::VALIDATED,
             ['approved' => 1, 'rejected' => 0],
         ));

@@ -15,7 +15,9 @@ namespace Sulu\Webspace\Application\MessageHandler;
 
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 use Sulu\Webspace\Application\Message\ApplyWorkflowTransitionWebspaceSettingsMessage;
 use Sulu\Webspace\Domain\Event\WebspaceSettingsWorkflowTransitionAppliedEvent;
@@ -32,6 +34,7 @@ final class ApplyWorkflowTransitionWebspaceSettingsMessageHandler
         private WebspaceSettingsRepositoryInterface $webspaceSettingsRepository,
         private ContentWorkflowInterface $contentWorkflow,
         private DomainEventCollectorInterface $domainEventCollector,
+        private ?WorkflowTransitionRequestCreator $workflowTransitionRequestCreator,
     ) {
     }
 
@@ -50,18 +53,30 @@ final class ApplyWorkflowTransitionWebspaceSettingsMessageHandler
             ],
         );
 
-        $this->contentWorkflow->apply(
-            $webspaceSettings,
-            ['locale' => $message->getLocale()],
-            $message->getTransitionName(),
-            $message->getWorkflowTransitionRequestData(),
-        );
+        $transitionName = $message->getTransitionName();
+        $locale = $message->getLocale();
+        $isRequestForReview = \in_array($transitionName, [
+            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW,
+            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
+        ], true);
 
-        $this->domainEventCollector->collect(new WebspaceSettingsWorkflowTransitionAppliedEvent(
-            $webspaceSettings,
-            $message->getTransitionName(),
-            $message->getLocale(),
-        ));
+        // The content enters review when the request is submitted, which also logs the activity. The click
+        // only creates the request. Without the admin context there is no request, so the transition applies.
+        if ($isRequestForReview && null !== $this->workflowTransitionRequestCreator) {
+            $this->workflowTransitionRequestCreator->create($webspaceSettings, $locale);
+
+            return $webspaceSettings;
+        }
+
+        $this->contentWorkflow->apply($webspaceSettings, ['locale' => $locale], $transitionName);
+
+        if (!$isRequestForReview) {
+            $this->domainEventCollector->collect(new WebspaceSettingsWorkflowTransitionAppliedEvent(
+                $webspaceSettings,
+                $transitionName,
+                $locale,
+            ));
+        }
 
         return $webspaceSettings;
     }

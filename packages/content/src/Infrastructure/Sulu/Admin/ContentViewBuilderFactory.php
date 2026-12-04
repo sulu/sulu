@@ -40,6 +40,8 @@ use Sulu\Content\Domain\Model\WorkflowInterface;
  */
 class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
 {
+    private const NO_LOCKING_REQUEST_CONDITION = "(!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')";
+
     /**
      * Toolbar actions which need a permission of their own, removed one by one for users lacking it,
      * because entities without object security deliver no permissions their visibility conditions could use.
@@ -71,7 +73,8 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
     }
 
     /**
-     * The `save` dropdown shows while no request is active, the `approval` button once one is open.
+     * The `save` dropdown shows while no request locks the content, the `approval` button once one is active.
+     * A created request does not lock it.
      *
      * @template T of DimensionContentInterface
      *
@@ -86,7 +89,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
         // Opening the overlay takes `edit` or `live` too; the decisions inside are gated on `review`.
         string $reviewVisibleCondition = '(!_permissions || _permissions.review || _permissions.edit || _permissions.live)',
     ): array {
-        $noActiveRequest = '!activeWorkflowTransitionRequest';
+        $noActiveRequest = self::NO_LOCKING_REQUEST_CONDITION;
         $hasActiveRequest = '!!activeWorkflowTransitionRequest';
 
         return [
@@ -158,7 +161,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
     }
 
     /**
-     * Every entry is hidden while a request is open. An entry that names a permission also gets the caller's condition
+     * Every entry is hidden while a request locks the content. An entry that names a permission also gets the caller's condition
      * for it, because only the caller, like the page admin, knows the permissions of the webspace.
      *
      * @template T of DimensionContentInterface
@@ -203,7 +206,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
                 if (\is_string($own) && '' !== $own) {
                     $parts[] = '(' . $own . ')';
                 }
-                $parts[] = '!activeWorkflowTransitionRequest';
+                $parts[] = self::NO_LOCKING_REQUEST_CONDITION;
 
                 $options['visible_condition'] = \implode(' && ', $parts);
 

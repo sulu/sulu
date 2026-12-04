@@ -17,7 +17,9 @@ use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterfa
 use Sulu\Bundle\ActivityBundle\Application\Dispatcher\DomainEventDispatcherInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestActionEvent;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
+use Sulu\Page\Domain\Event\PageWorkflowTransitionAppliedEvent;
 use Sulu\Page\Domain\Event\PageWorkflowTransitionRequestEvent;
 use Sulu\Page\Domain\Model\PageInterface;
 use Sulu\Page\Domain\Repository\PageRepositoryInterface;
@@ -69,6 +71,14 @@ class PageWorkflowTransitionRequestSubscriber implements EventSubscriberInterfac
             return;
         }
 
+        if (WorkflowTransitionRequestActionEvent::SUBMITTED === $event->getAction()) {
+            $this->domainEventCollector->collect(
+                new PageWorkflowTransitionAppliedEvent($page, $this->resolveRequestTransition($page, $locale), $locale),
+            );
+
+            return;
+        }
+
         $domainEvent = new PageWorkflowTransitionRequestEvent($page, $event->getAction(), $locale, $event->getContext());
 
         // The verdicts were written outside the unit of work, so no flush follows that would store a
@@ -80,5 +90,23 @@ class PageWorkflowTransitionRequestSubscriber implements EventSubscriberInterfac
         }
 
         $this->domainEventCollector->collect($domainEvent);
+    }
+
+    /**
+     * The request does not store which transition created it. The submit has just moved the content
+     * into review, so its place tells.
+     */
+    private function resolveRequestTransition(PageInterface $page, string $locale): string
+    {
+        foreach ($page->getDimensionContents() as $dimensionContent) {
+            if (DimensionContentInterface::STAGE_DRAFT === $dimensionContent->getStage()
+                && $locale === $dimensionContent->getLocale()
+                && WorkflowInterface::WORKFLOW_PLACE_REVIEW_DRAFT === $dimensionContent->getWorkflowPlace()
+            ) {
+                return WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT;
+            }
+        }
+
+        return WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW;
     }
 }

@@ -15,6 +15,7 @@ namespace Sulu\Content\Domain\Exception;
 
 use Sulu\Component\Rest\Exception\TranslationErrorMessageExceptionInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 
 class WorkflowTransitionRequestClosedException extends \RuntimeException implements TranslationErrorMessageExceptionInterface
 {
@@ -36,6 +37,10 @@ class WorkflowTransitionRequestClosedException extends \RuntimeException impleme
 
     public function getMessageTranslationKey(): string
     {
+        if (WorkflowTransitionRequestPlaceEnum::CREATED->value === $this->place) {
+            return 'sulu_content.workflow_transition_request.not_submitted';
+        }
+
         return 'sulu_content.workflow_transition_request.closed';
     }
 

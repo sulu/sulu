@@ -165,7 +165,9 @@ export default class ReviewWorkflowTransitionRequestToolbarAction extends Abstra
             return;
         }
 
-        if (!this.resourceFormStore.data.activeWorkflowTransitionRequest) {
+        const request = this.resourceFormStore.data.activeWorkflowTransitionRequest;
+
+        if (!request || request.place === 'created') {
             return;
         }
 

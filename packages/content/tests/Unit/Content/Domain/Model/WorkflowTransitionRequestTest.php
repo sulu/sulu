@@ -20,6 +20,7 @@ use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Content\Application\RequestWorkflow\RequestWorkflow;
 use Sulu\Content\Domain\Exception\SelfReviewNotAllowedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecision;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionMessage;
@@ -48,9 +49,85 @@ class WorkflowTransitionRequestTest extends TestCase
         $this->assertSame([], $request->getDecisions());
     }
 
-    public function testDataIsEmptyUntilItIsSet(): void
+    public function testACreatedRequestIsActiveButNotReviewable(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
+        $this->assertTrue($request->isActive());
+        $this->assertFalse($request->isReviewable());
+        $this->assertSame('pages:4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0:en', $request->getActiveKey());
+    }
+
+    public function testACreatedRequestStaysPendingEvenWithoutRequiredApprovals(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $this->assertSame(WorkflowTransitionRequestStatusEnum::PENDING, $request->getStatus(0));
+    }
+
+    public function testACreatedRequestRefusesDecisions(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $this->expectException(WorkflowTransitionRequestClosedException::class);
+
+        $request->addApproval($this->createUser());
+    }
+
+    public function testSubmitStoresTheDataAndOpensTheRequest(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $request->submit(['publishAt' => '2026-12-01T10:00:00+00:00']);
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::OPEN, $request->getPlace());
+        $this->assertTrue($request->isReviewable());
+        $this->assertSame(['publishAt' => '2026-12-01T10:00:00+00:00'], $request->getData());
+        $this->assertSame('pages:4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0:en', $request->getActiveKey());
+    }
+
+    public function testSubmitThrowsWhenTheRequestIsNotCreated(): void
+    {
+        $request = $this->createRequest();
+
+        $this->expectException(WorkflowTransitionRequestNotCreatedException::class);
+
+        $request->submit(['publishAt' => 'now']);
+    }
+
+    public function testCancelClosesACreatedRequestAndFreesTheActiveKey(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $request->cancel();
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CANCELLED, $request->getPlace());
+        $this->assertNull($request->getActiveKey());
+    }
+
+    public function testPublishClosesACreatedRequest(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $request->publish();
+
+        $this->assertSame(WorkflowTransitionRequestStatusEnum::PUBLISHED, $request->getStatus(1));
+        $this->assertNull($request->getActiveKey());
+    }
+
+    public function testARequestIsCreatedUnlessItsPlaceIsGiven(): void
     {
         $request = new WorkflowTransitionRequest('examples', '1', 'en', 'default');
+
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::CREATED, $request->getPlace());
+        $this->assertFalse($request->isReviewable());
+        $this->assertSame([], $request->getDecisions());
+    }
+
+    public function testDataIsEmptyUntilItIsSet(): void
+    {
+        $request = new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
 
         $this->assertSame([], $request->getData());
 
@@ -154,6 +231,27 @@ class WorkflowTransitionRequestTest extends TestCase
         $request->addApproval($this->createUser());
     }
 
+    public function testClosedExceptionPointsAtTheClosedTextForACancelledRequest(): void
+    {
+        $request = $this->createRequest();
+        $request->cancel();
+
+        $this->assertSame(
+            'sulu_content.workflow_transition_request.closed',
+            (new WorkflowTransitionRequestClosedException($request))->getMessageTranslationKey(),
+        );
+    }
+
+    public function testClosedExceptionPointsAtTheNotSubmittedTextForACreatedRequest(): void
+    {
+        $request = $this->createCreatedRequest();
+
+        $this->assertSame(
+            'sulu_content.workflow_transition_request.not_submitted',
+            (new WorkflowTransitionRequestClosedException($request))->getMessageTranslationKey(),
+        );
+    }
+
     public function testCreatorCannotApproveOwnRequest(): void
     {
         $creator = $this->createUser();
@@ -166,7 +264,7 @@ class WorkflowTransitionRequestTest extends TestCase
 
     public function testApprovalWithDeletedCreatorIsAllowed(): void
     {
-        $request = new WorkflowTransitionRequest('pages', '4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', '4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
 
         $request->addApproval($this->createUser());
 
@@ -187,7 +285,7 @@ class WorkflowTransitionRequestTest extends TestCase
 
         $this->assertSame(WorkflowTransitionRequestStatusEnum::CANCELLED, $request->getStatus(1));
         $this->assertNull($request->getActiveKey(), 'A cancelled request must not block the next one.');
-        $this->assertFalse($request->isOpen());
+        $this->assertFalse($request->isActive());
     }
 
     public function testCancelOnAlreadyCancelledRequestIsNoOp(): void
@@ -219,7 +317,7 @@ class WorkflowTransitionRequestTest extends TestCase
         $this->assertSame(WorkflowTransitionRequestPlaceEnum::BYPASSED, $request->getPlace());
         $this->assertSame(WorkflowTransitionRequestStatusEnum::BYPASSED, $request->getStatus(1));
         $this->assertNull($request->getActiveKey(), 'A bypassed request must not block the next one.');
-        $this->assertFalse($request->isOpen());
+        $this->assertFalse($request->isReviewable());
     }
 
     public function testBypassOnAClosedRequestIsNoOp(): void
@@ -316,6 +414,17 @@ class WorkflowTransitionRequestTest extends TestCase
         );
     }
 
+    private function createCreatedRequest(): WorkflowTransitionRequest
+    {
+        return new WorkflowTransitionRequest(
+            resourceKey: 'pages',
+            resourceId: '4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0',
+            locale: 'en',
+            workflowName: WorkflowTransitionRequest::DEFAULT_WORKFLOW_NAME,
+            place: WorkflowTransitionRequestPlaceEnum::CREATED,
+        );
+    }
+
     private function createRequest(): WorkflowTransitionRequest
     {
         $request = new WorkflowTransitionRequest(
@@ -323,6 +432,7 @@ class WorkflowTransitionRequestTest extends TestCase
             resourceId: '4d3e0d90-4cc8-46c4-a6dc-9f0ad643f5a0',
             locale: 'en',
             workflowName: WorkflowTransitionRequest::DEFAULT_WORKFLOW_NAME,
+            place: WorkflowTransitionRequestPlaceEnum::OPEN,
         );
 
         // A creator distinct from every reviewer stub, so the self-review guard never fires by accident.

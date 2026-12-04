@@ -26,6 +26,7 @@ use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionR
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
@@ -39,7 +40,7 @@ class RetryWorkflowTransitionRequestValidationMessageHandlerTest extends TestCas
 
     public function testInvokeDispatchesTheRetriedEventAndTheValidation(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('seo_required');
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
@@ -77,7 +78,7 @@ class RetryWorkflowTransitionRequestValidationMessageHandlerTest extends TestCas
 
     public function testInvokeDispatchesNothingForAnUnknownValidator(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('seo_required');
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
@@ -101,8 +102,32 @@ class RetryWorkflowTransitionRequestValidationMessageHandlerTest extends TestCas
 
     public function testInvokeDispatchesNothingForAClosedRequest(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->cancel();
+
+        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
+        $repository->getOneBy(['id' => $request->getId()])->willReturn($request);
+
+        $messageBus = $this->prophesize(MessageBusInterface::class);
+        $messageBus->dispatch(Argument::any())->shouldNotBeCalled();
+
+        $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
+        $eventDispatcher->dispatch(Argument::any())->shouldNotBeCalled();
+
+        $handler = new RetryWorkflowTransitionRequestValidationMessageHandler(
+            $repository->reveal(),
+            $messageBus->reveal(),
+            $eventDispatcher->reveal(),
+            $this->prophesize(WorkflowTransitionAdminAuthorizerInterface::class)->reveal(),
+        );
+
+        $this->expectException(WorkflowTransitionRequestClosedException::class);
+        $handler(new RetryWorkflowTransitionRequestValidationMessage($request->getId(), 'seo_required'));
+    }
+
+    public function testInvokeDispatchesNothingForACreatedRequest(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
 
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
         $repository->getOneBy(['id' => $request->getId()])->willReturn($request);
@@ -126,7 +151,7 @@ class RetryWorkflowTransitionRequestValidationMessageHandlerTest extends TestCas
 
     public function testInvokeRefusesAUserWithoutTheEditPermission(): void
     {
-        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', 'res-1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->addValidatorDecision('seo_required');
         $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
         $repository->getOneBy(['id' => $request->getId()])->willReturn($request);

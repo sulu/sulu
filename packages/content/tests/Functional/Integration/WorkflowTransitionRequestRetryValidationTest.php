@@ -179,7 +179,7 @@ class WorkflowTransitionRequestRetryValidationTest extends SuluTestCase
         static::getEntityManager()->flush();
 
         $request = $this->findRequest($example);
-        $this->assertFalse($request->isOpen(), 'Publishing has to close the request.');
+        $this->assertFalse($request->isActive(), 'Publishing has to close the request.');
 
         $this->client->request(
             'POST',
@@ -205,12 +205,9 @@ class WorkflowTransitionRequestRetryValidationTest extends SuluTestCase
     {
         $example = $this->createExampleAtDraft('example-configured-workflow');
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         return $example;
     }

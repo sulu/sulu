@@ -532,15 +532,15 @@ class ContentViewBuilderFactoryTest extends TestCase
         $allEntries = $save->getOptions()['toolbarActions'];
         $entries = \array_slice($allEntries, 4);
 
-        $this->assertSame('(liveCondition) && (!active) && !activeWorkflowTransitionRequest', $entries[0]->getOptions()['visible_condition']);
+        $this->assertSame("(liveCondition) && (!active) && (!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entries[0]->getOptions()['visible_condition']);
         $this->assertSame(PermissionTypes::LIVE, $entries[0]->getOptions()['permission']);
-        $this->assertSame('(saveCondition) && !activeWorkflowTransitionRequest', $entries[1]->getOptions()['visible_condition']);
+        $this->assertSame("(saveCondition) && (!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entries[1]->getOptions()['visible_condition']);
         $this->assertSame(
-            ['visible_condition' => '!activeWorkflowTransitionRequest'],
+            ['visible_condition' => "(!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')"],
             $entries[2]->getOptions(),
-            'An entry without a permission is still hidden while a request is open.',
+            'An entry without a permission is still hidden while a request locks the content.',
         );
-        $this->assertSame('(own) && !activeWorkflowTransitionRequest', $entries[3]->getOptions()['visible_condition']);
+        $this->assertSame("(own) && (!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entries[3]->getOptions()['visible_condition']);
     }
 
     public function testAnEntryOfAProviderKeepsItsClass(): void
@@ -569,7 +569,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         $this->assertInstanceOf(SaveWithFormDialogToolbarAction::class, $entry);
         $this->assertSame('app_form', $entry->getOptions()['formKey']);
         $this->assertSame('app.title', $entry->getOptions()['title']);
-        $this->assertSame('!activeWorkflowTransitionRequest', $entry->getOptions()['visible_condition']);
+        $this->assertSame("(!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entry->getOptions()['visible_condition']);
     }
 
     public function testAnEntryOfAProviderWithAnUnsupportedPermissionThrows(): void

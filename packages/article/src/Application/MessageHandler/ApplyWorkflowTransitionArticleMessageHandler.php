@@ -18,6 +18,7 @@ use Sulu\Article\Domain\Repository\ArticleRepositoryInterface;
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
@@ -33,6 +34,7 @@ final class ApplyWorkflowTransitionArticleMessageHandler
         private ContentWorkflowInterface $contentWorkflow,
         private DomainEventCollectorInterface $domainEventCollector,
         private ?ActiveWorkflowTransitionRequestProviderInterface $activeWorkflowTransitionRequestProvider,
+        private ?WorkflowTransitionRequestCreator $workflowTransitionRequestCreator,
     ) {
     }
 
@@ -48,24 +50,39 @@ final class ApplyWorkflowTransitionArticleMessageHandler
             $article = $this->loadArticle($message, [$locale, ...$relatedLocales]);
         }
 
+        $transitionName = $message->getTransitionName();
+        $isRequestForReview = \in_array($transitionName, [
+            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW,
+            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
+        ], true);
+
+        // The content enters review when the request is submitted, which also logs the activity. The click
+        // only creates the request. Without the admin context there is no request, so the transition applies.
+        if ($isRequestForReview && null !== $this->workflowTransitionRequestCreator) {
+            $this->workflowTransitionRequestCreator->create($article, $locale);
+
+            return $article;
+        }
+
         // The publish closes the request, so it is looked up before and read again afterwards.
-        $workflowTransitionRequest = WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH === $message->getTransitionName()
+        $workflowTransitionRequest = WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH === $transitionName
             ? $this->activeWorkflowTransitionRequestProvider?->find(ArticleInterface::RESOURCE_KEY, (string) $article->getId(), $locale)
             : null;
 
         $this->contentWorkflow->apply(
             $article,
             ['locale' => $locale],
-            $message->getTransitionName(),
-            $message->getWorkflowTransitionRequestData(),
+            $transitionName,
         );
 
-        $this->domainEventCollector->collect(new ArticleWorkflowTransitionAppliedEvent(
-            $article,
-            $message->getTransitionName(),
-            $locale,
-            $workflowTransitionRequest,
-        ));
+        if (!$isRequestForReview) {
+            $this->domainEventCollector->collect(new ArticleWorkflowTransitionAppliedEvent(
+                $article,
+                $transitionName,
+                $locale,
+                $workflowTransitionRequest,
+            ));
+        }
 
         return $article;
     }

@@ -18,6 +18,7 @@ use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleWorkflowTransitionRequestAction;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
@@ -351,6 +352,28 @@ class WorkflowTransitionRequestControllerTest extends SuluTestCase
         );
     }
 
+    public function testApproveOnCreatedReturnsTheNotSubmittedDetail(): void
+    {
+        $created = new WorkflowTransitionRequest('examples', '1', 'en', 'review', WorkflowTransitionRequestPlaceEnum::CREATED);
+        static::getEntityManager()->persist($created);
+        static::getEntityManager()->flush();
+
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=approve', $created->getId()),
+        );
+
+        $response = $this->client->getResponse();
+        $this->assertSame(409, $response->getStatusCode());
+
+        /** @var array<string, mixed> $content */
+        $content = \json_decode((string) $response->getContent(), true);
+        $this->assertSame(
+            'This request has not been submitted yet and cannot be decided.',
+            $content['detail'] ?? null,
+        );
+    }
+
     public function testUnknownActionReturns400(): void
     {
         $workflowTransitionRequest = $this->persistWorkflowTransitionRequest('examples', '1', 'en');
@@ -473,7 +496,7 @@ class WorkflowTransitionRequestControllerTest extends SuluTestCase
 
     private function persistWorkflowTransitionRequest(string $resourceKey, string $resourceId, string $locale, ?User $creator = null): WorkflowTransitionRequest
     {
-        $workflowTransitionRequest = new WorkflowTransitionRequest($resourceKey, $resourceId, $locale, 'review');
+        $workflowTransitionRequest = new WorkflowTransitionRequest($resourceKey, $resourceId, $locale, 'review', WorkflowTransitionRequestPlaceEnum::OPEN);
         if (null !== $creator) {
             $workflowTransitionRequest->setCreator($creator);
         }

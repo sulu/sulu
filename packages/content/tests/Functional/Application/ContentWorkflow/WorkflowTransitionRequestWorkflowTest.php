@@ -22,6 +22,7 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
@@ -48,11 +49,7 @@ class WorkflowTransitionRequestWorkflowTest extends SuluTestCase
     {
         $example = $this->createExampleAtDraft();
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
 
         $request = $this->workflowTransitionRequestRepository->findOneBy([
@@ -70,17 +67,13 @@ class WorkflowTransitionRequestWorkflowTest extends SuluTestCase
     {
         $example = $this->createExampleAtDraft();
 
-        $activeRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, (string) $example->getId(), 'en', 'default');
+        $activeRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, (string) $example->getId(), 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $this->workflowTransitionRequestRepository->add($activeRequest);
         static::getEntityManager()->flush();
 
         $this->expectException(DuplicateActiveWorkflowTransitionRequestException::class);
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
     }
 
     /**
@@ -109,12 +102,9 @@ class WorkflowTransitionRequestWorkflowTest extends SuluTestCase
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $dimensionContent = $this->contentManager->applyTransition(
             $example,
@@ -135,14 +125,39 @@ class WorkflowTransitionRequestWorkflowTest extends SuluTestCase
         $this->assertSame(WorkflowTransitionRequestStatusEnum::BYPASSED, $this->resolveRequestStatus($request));
     }
 
+    /**
+     * A request that was never submitted has no review to settle, so publishing only takes it out of the way.
+     */
+    public function testPublishWithACreatedRequestRemovesIt(): void
+    {
+        $example = $this->createExampleAtDraft();
+
+        $this->requestForReview($example);
+
+        $dimensionContent = $this->contentManager->applyTransition(
+            $example,
+            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
+            WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH,
+        );
+        static::getEntityManager()->flush();
+
+        $this->assertSame(WorkflowInterface::WORKFLOW_PLACE_PUBLISHED, $dimensionContent->getWorkflowPlace());
+        $this->assertNull($this->workflowTransitionRequestRepository->findOneBy([
+            'resourceKey' => Example::RESOURCE_KEY,
+            'resourceId' => (string) $example->getId(),
+            'locale' => 'en',
+        ]));
+    }
+
     public function testCancelReviewClosesTheRequestAndReturnsContentToUnpublished(): void
     {
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
         $this->contentManager->applyTransition($example, $dimensionAttributes, WorkflowInterface::WORKFLOW_TRANSITION_UNPUBLISH);
-        $this->contentManager->applyTransition($example, $dimensionAttributes, WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW);
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -177,8 +192,9 @@ class WorkflowTransitionRequestWorkflowTest extends SuluTestCase
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
         $this->contentManager->applyTransition($example, $dimensionAttributes, WorkflowInterface::WORKFLOW_TRANSITION_UNPUBLISH);
-        $this->contentManager->applyTransition($example, $dimensionAttributes, WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW);
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -206,12 +222,9 @@ class WorkflowTransitionRequestWorkflowTest extends SuluTestCase
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -244,12 +257,9 @@ class WorkflowTransitionRequestWorkflowTest extends SuluTestCase
         $example = $this->createExampleAtDraft();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -298,11 +308,7 @@ class WorkflowTransitionRequestWorkflowTest extends SuluTestCase
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
         try {
-            $this->contentManager->applyTransition(
-                $example,
-                $dimensionAttributes,
-                WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-            );
+            $this->requestForReview($example);
             $this->fail('Expected the transition to be refused for a template tagged workflow="none".');
         } catch (NoRequestWorkflowException $exception) {
             $this->assertSame(

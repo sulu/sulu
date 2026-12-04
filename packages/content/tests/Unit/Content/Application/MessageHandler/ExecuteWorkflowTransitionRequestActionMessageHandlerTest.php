@@ -25,6 +25,7 @@ use Sulu\Content\Domain\Exception\WorkflowTransitionRequestActionNotAvailableExc
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Tests\Unit\Content\Application\WorkflowTransitionRequest\Action\StubWorkflowTransitionRequestAction;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -35,7 +36,7 @@ class ExecuteWorkflowTransitionRequestActionMessageHandlerTest extends TestCase
 
     public function testExecutesTheActionOnTheRequest(): void
     {
-        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $action = new StubWorkflowTransitionRequestAction();
 
         $result = $this->createHandler($request, $action)(
@@ -48,7 +49,7 @@ class ExecuteWorkflowTransitionRequestActionMessageHandlerTest extends TestCase
 
     public function testRefusesAClosedRequest(): void
     {
-        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $request->cancel();
         $action = new StubWorkflowTransitionRequestAction();
 
@@ -62,9 +63,24 @@ class ExecuteWorkflowTransitionRequestActionMessageHandlerTest extends TestCase
         }
     }
 
+    public function testRefusesACreatedRequest(): void
+    {
+        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $action = new StubWorkflowTransitionRequestAction();
+
+        try {
+            $this->createHandler($request, $action)(
+                new ExecuteWorkflowTransitionRequestActionMessage($request->getId(), 'stub'),
+            );
+            $this->fail('A created request has no reviewers yet and must refuse the action.');
+        } catch (WorkflowTransitionRequestClosedException) {
+            $this->assertSame([], $action->executed);
+        }
+    }
+
     public function testRefusesAnActionThatDoesNotFitTheRequest(): void
     {
-        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $action = new StubWorkflowTransitionRequestAction(available: false);
 
         try {
@@ -79,7 +95,7 @@ class ExecuteWorkflowTransitionRequestActionMessageHandlerTest extends TestCase
 
     public function testRefusesAnUnknownAction(): void
     {
-        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
 
         $this->expectException(WorkflowTransitionRequestActionNotAvailableException::class);
 
@@ -93,7 +109,7 @@ class ExecuteWorkflowTransitionRequestActionMessageHandlerTest extends TestCase
      */
     public function testRefusesAUserWithoutThePermissionOfTheAction(): void
     {
-        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default');
+        $request = new WorkflowTransitionRequest('pages', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $action = new StubWorkflowTransitionRequestAction(permission: PermissionTypes::LIVE);
         $authorizer = $this->prophesize(WorkflowTransitionAdminAuthorizerInterface::class);
         $authorizer->assertHasPermission('pages', '1', 'en', PermissionTypes::LIVE)->willThrow(new AccessDeniedException('no'));
