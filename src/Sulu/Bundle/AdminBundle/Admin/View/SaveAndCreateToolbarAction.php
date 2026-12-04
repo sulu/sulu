@@ -23,7 +23,7 @@ class SaveAndCreateToolbarAction extends ToolbarAction
      * @param string|null $after Name of the entry of the save dropdown to follow, one of the `ENTRY_*` constants of
      *                           the ContentViewBuilderFactory. Without it the entry follows the publish entry.
      * @param string|null $publishDateField Name of a field of the dialog form. When its date is not in the future,
-     *                                       the action publishes the content at once instead of creating the item.
+     *                                      the action publishes the content at once instead of creating the item.
      */
     public function __construct(
         string $label,
