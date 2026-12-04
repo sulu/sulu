@@ -2,6 +2,27 @@
 
 ## 3.0.12
 
+### Article smart content is limited to 100 items by default
+
+An article smart content that sets neither a limit nor `max_per_page` returned every matching article. Like in
+Sulu 2, it now returns at most 100, also in the admin preview. Raise the limit in the configuration if you need more:
+
+```yaml
+sulu_article:
+    smart_content:
+        default_limit: 500
+```
+
+### Article endpoints check the permissions of the article group
+
+The article REST endpoints check the permissions of the group the template of the article belongs to (with the same
+fallback to the umbrella permission as the admin), no longer the umbrella `sulu.article.articles` permission alone. A role
+holding only `sulu.article.articles` therefore gets a `403` on the articles of a custom group. Grant the permissions
+(including `live`) on `sulu.article.articles_<group>` to every role that works on those articles.
+
+A role holding only `sulu.article.articles_<group>` can now work on the articles of that group, but not on those of the
+default group. The list contains the articles of the viewable groups only (a `403` if there are none).
+
 ### Route defaults providers throw a ResourceNotFoundException
 
 `PageRouteDefaultsProvider` and `ArticleRouteDefaultsProvider` throw a `ResourceNotFoundException` instead of a
@@ -11,6 +32,47 @@ and expects the exceptions of the `RequestMatcherInterface`. A `NotFoundHttpExce
 escaped from the exception listener and turned the `404` into a `500`.
 
 Projects with their own `RouteDefaultsProviderInterface` should throw a `ResourceNotFoundException` as well.
+
+### New constructor argument for the ArticleTwigExtension
+
+`ArticleTwigExtension` takes the `request_stack` as its last argument, which `sulu_article_load_recent` uses to
+leave out the article of the current request. Projects that extend this class or define their own service for it
+need to pass it. Leaving it out triggers a deprecation.
+
+### Changed signature of sulu_article_load_recent
+
+The Twig function `sulu_article_load_recent` of the 2.x `SuluArticleBundle` was
+`sulu_article_load_recent(limit, types, locale, ignoreWebspaces)`. It is now
+`sulu_article_load_recent(limit, properties, templateKeys, locale, ignoreWebspaces)`: `properties` selects the
+returned fields, as in `sulu_article_load`, and `templateKeys` filters by article template instead of article
+type. `limit` and `properties` are now required. Templates ported from 2.x need to pass both, and template keys where
+they passed types:
+
+```twig
+{# Before #}
+{% set articles = sulu_article_load_recent(5, ['blog']) %}
+
+{# After #}
+{% set articles = sulu_article_load_recent(5, {title: 'title'}, ['blog']) %}
+```
+
+### Smart content providers exclude the rendered resource
+
+Custom smart content providers need to exclude the ids in the `excluded` filter. The rendered id reaches only
+providers whose `getType()` is the resource key or starts with `<resourceKey>_`.
+
+### Custom smart content providers and selection property resolvers and `exclude_duplicates`
+
+Custom smart content providers need to exclude the `getIds()` of the `sulu_content.deduplication_store` for their
+resource key when the `excludeDuplicates` filter is set, and `add()` the ids that `findFlatBy()` returns. Custom
+selection property resolvers need to `add()` the ids they show.
+
+### New constructor argument for the selection property resolvers and smart content providers
+
+The selection property resolvers, `TeaserSelectionPropertyResolver`, `ImageMapPropertyResolver` and the smart content
+providers take the `sulu_content.deduplication_store` as their last argument. Projects that extend one of these classes
+or define their own service for it need to pass it, otherwise `exclude_duplicates` has no effect for them. Leaving it
+out triggers a deprecation.
 
 ## 3.0.10
 

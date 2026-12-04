@@ -103,6 +103,8 @@ final class ArticleRepository implements ArticleRepositoryInterface
             throw new ArticleNotFoundException($filters, 0, $e);
         }
 
+        $this->preloadAssociations($queryBuilder, [$article]);
+
         return $article;
     }
 
@@ -116,6 +118,8 @@ final class ArticleRepository implements ArticleRepositoryInterface
         } catch (NoResultException $e) {
             return null;
         }
+
+        $this->preloadAssociations($queryBuilder, [$article]);
 
         return $article;
     }
@@ -145,6 +149,7 @@ final class ArticleRepository implements ArticleRepositoryInterface
 
         /** @var iterable<ArticleInterface> $articles */
         $articles = $queryBuilder->getQuery()->getResult();
+        $this->preloadAssociations($queryBuilder, $articles);
 
         foreach ($articles as $article) {
             yield $article;
@@ -199,6 +204,8 @@ final class ArticleRepository implements ArticleRepositoryInterface
      *     tagNames?: string[],
      *     tagOperator?: 'AND'|'OR',
      *     templateKeys?: string[],
+     *     webspaceKey?: string,
+     *     version?: int,
      *     loadGhost?: bool,
      *     page?: int,
      *     limit?: int,
@@ -206,6 +213,7 @@ final class ArticleRepository implements ArticleRepositoryInterface
      * @param array{
      *     uuid?: 'asc'|'desc',
      *     title?: 'asc'|'desc',
+     *     authored?: 'asc'|'desc',
      *     created?: 'asc'|'desc',
      * } $sortBy
      * @param array{
@@ -268,6 +276,14 @@ final class ArticleRepository implements ArticleRepositoryInterface
                 $filters,
                 $sortBy,
             );
+
+            $webspaceKey = $filters['webspaceKey'] ?? null;
+            if (null !== $webspaceKey) {
+                Assert::string($webspaceKey); // @phpstan-ignore staticMethod.alreadyNarrowedType
+                $queryBuilder->leftJoin('filterDimensionContent.additionalWebspaces', 'filterAdditionalWebspace')
+                    ->andWhere('filterDimensionContent.mainWebspace = :webspaceKey OR filterAdditionalWebspace.additionalWebspace = :webspaceKey')
+                    ->setParameter('webspaceKey', $webspaceKey);
+            }
         }
 
         if ([] !== $sortBy) {
@@ -307,5 +323,13 @@ final class ArticleRepository implements ArticleRepositoryInterface
         }
 
         return $queryBuilder;
+    }
+
+    /**
+     * @param iterable<ArticleInterface> $articles
+     */
+    private function preloadAssociations(QueryBuilder $queryBuilder, iterable $articles): void
+    {
+        $this->dimensionContentQueryEnhancer->preloadAssociations($queryBuilder, $articles, ['additionalWebspaces']);
     }
 }

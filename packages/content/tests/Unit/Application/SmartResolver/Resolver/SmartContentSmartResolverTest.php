@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sulu\Content\Tests\Unit\Application\SmartResolver\Resolver;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -69,12 +70,15 @@ class SmartContentSmartResolverTest extends TestCase
                 'websiteTagOperator' => 'OR',
                 'limit' => 5,
                 'page' => 1,
+                'excludeDuplicates' => false,
             ],
             'sortBys' => ['title' => 'asc'],
             'parameters' => ['provider' => 'pages', 'categoryRoot' => null],
         ];
 
         $smartResolvable->getData()->willReturn($data);
+        $smartResolvable->getMetadata()->willReturn(null);
+        $smartResolvable->getContext()->willReturn([]);
 
         $this->serviceLocator->has('pages')->willReturn(true);
         $this->serviceLocator->get('pages')->willReturn($smartContentProvider->reveal());
@@ -112,6 +116,184 @@ class SmartContentSmartResolverTest extends TestCase
         $view = $result->getView();
         $this->assertArrayHasKey('total', $view);
         $this->assertSame(5, $view['total']); // min(limit (5), fullTotal (10)) = 5
+    }
+
+    public function testResolveExcludesTheRenderedResource(): void
+    {
+        $excludedIds = ['other-page', 'self-page'];
+        $smartContentProvider = $this->prophesizeProvider();
+        $smartContentProvider->countBy(
+            Argument::that(static fn (array $filters): bool => $excludedIds === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn(0)->shouldBeCalled();
+        $smartContentProvider->findFlatBy(
+            Argument::that(static fn (array $filters): bool => $excludedIds === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn([])->shouldBeCalled();
+
+        $resolvable = $this->createResolvable(['other-page'])
+            ->withContext(['_resource' => ['resourceKey' => 'pages', 'id' => 'self-page']]);
+        $result = $this->smartResolver->resolve($resolvable, 'en');
+
+        $this->assertSame($excludedIds, $result->getView()['excluded']);
+    }
+
+    public function testResolveExcludesTheRenderedIntegerIdOfItsOwnResourceKey(): void
+    {
+        $smartContentProvider = $this->prophesizeProvider();
+        $smartContentProvider->countBy(
+            Argument::that(static fn (array $filters): bool => [5] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn(0)->shouldBeCalled();
+        $smartContentProvider->findFlatBy(
+            Argument::that(static fn (array $filters): bool => [5] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn([])->shouldBeCalled();
+
+        $resolvable = $this->createResolvable()->withContext(['_resource' => ['resourceKey' => 'pages', 'id' => 5]]);
+        $this->smartResolver->resolve($resolvable, 'en');
+    }
+
+    public function testResolveKeepsTheRenderedIntegerIdOfAnotherResourceKey(): void
+    {
+        $smartContentProvider = $this->prophesizeProvider();
+        $smartContentProvider->countBy(
+            Argument::that(static fn (array $filters): bool => [] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn(0)->shouldBeCalled();
+        $smartContentProvider->findFlatBy(
+            Argument::that(static fn (array $filters): bool => [] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn([])->shouldBeCalled();
+
+        $resolvable = $this->createResolvable()->withContext(['_resource' => ['resourceKey' => 'examples', 'id' => '5']]);
+        $this->smartResolver->resolve($resolvable, 'en');
+    }
+
+    public function testResolveExcludesTheRenderedArticleFromThePageTreeArticleProvider(): void
+    {
+        $smartContentProvider = $this->prophesizeProvider();
+        $smartContentProvider->getType()->willReturn('articles_page_tree');
+        $smartContentProvider->countBy(
+            Argument::that(static fn (array $filters): bool => ['article-uuid'] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn(0)->shouldBeCalled();
+        $smartContentProvider->findFlatBy(
+            Argument::that(static fn (array $filters): bool => ['article-uuid'] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn([])->shouldBeCalled();
+
+        $resolvable = $this->createResolvable()
+            ->withContext(['_resource' => ['resourceKey' => 'articles', 'id' => 'article-uuid']]);
+        $result = $this->smartResolver->resolve($resolvable, 'en');
+
+        $this->assertSame(['article-uuid'], $result->getView()['excluded']);
+    }
+
+    public function testResolveKeepsTheRenderedPageUuidAwayFromAnArticleProvider(): void
+    {
+        $smartContentProvider = $this->prophesizeProvider();
+        $smartContentProvider->getType()->willReturn('articles');
+        $smartContentProvider->countBy(
+            Argument::that(static fn (array $filters): bool => [] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn(0)->shouldBeCalled();
+        $smartContentProvider->findFlatBy(
+            Argument::that(static fn (array $filters): bool => [] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn([])->shouldBeCalled();
+
+        $resolvable = $this->createResolvable()
+            ->withContext(['_resource' => ['resourceKey' => 'pages', 'id' => 'page-uuid']]);
+        $result = $this->smartResolver->resolve($resolvable, 'en');
+
+        $this->assertSame([], $result->getView()['excluded']);
+    }
+
+    public function testResolveWithoutResourceKeepsTheExcludedFilter(): void
+    {
+        $smartContentProvider = $this->prophesizeProvider();
+        $smartContentProvider->countBy(
+            Argument::that(static fn (array $filters): bool => ['other-page'] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn(0)->shouldBeCalled();
+        $smartContentProvider->findFlatBy(
+            Argument::that(static fn (array $filters): bool => ['other-page'] === $filters['excluded']),
+            Argument::cetera(),
+        )->willReturn([])->shouldBeCalled();
+
+        $result = $this->smartResolver->resolve($this->createResolvable(['other-page']), 'en');
+
+        $this->assertSame(['other-page'], $result->getView()['excluded']);
+    }
+
+    public function testResolveCountsBeforeItFindsTheItems(): void
+    {
+        $calls = [];
+        $smartContentProvider = $this->prophesizeProvider();
+        $smartContentProvider->countBy(Argument::cetera())->will(function() use (&$calls): int {
+            $calls[] = 'countBy';
+
+            return 0;
+        });
+        $smartContentProvider->findFlatBy(Argument::cetera())->will(function() use (&$calls): array {
+            $calls[] = 'findFlatBy';
+
+            return [];
+        });
+
+        $this->smartResolver->resolve($this->createResolvable(), 'en');
+
+        $this->assertSame(['countBy', 'findFlatBy'], $calls);
+    }
+
+    /**
+     * @return ObjectProphecy<SmartContentProviderInterface>
+     */
+    private function prophesizeProvider(): ObjectProphecy
+    {
+        $smartContentProvider = $this->prophesize(SmartContentProviderInterface::class);
+        $smartContentProvider->getResourceLoaderKey()->willReturn('pages');
+        $smartContentProvider->getType()->willReturn('pages');
+        $smartContentProvider->getConfiguration()->willReturn(new ProviderConfiguration());
+
+        $this->serviceLocator->has('pages')->willReturn(true);
+        $this->serviceLocator->get('pages')->willReturn($smartContentProvider->reveal());
+
+        return $smartContentProvider;
+    }
+
+    /**
+     * @param string[] $excluded
+     */
+    private function createResolvable(array $excluded = []): SmartResolvable
+    {
+        return new SmartResolvable(
+            [
+                'value' => [],
+                'filters' => [
+                    'dataSource' => 'root',
+                    'includeSubFolders' => true,
+                    'categories' => [],
+                    'categoryOperator' => 'OR',
+                    'tagOperator' => 'OR',
+                    'types' => [],
+                    'typesOperator' => 'OR',
+                    'websiteCategories' => [],
+                    'websiteCategoryOperator' => 'OR',
+                    'websiteTags' => [],
+                    'websiteTagOperator' => 'OR',
+                    'limit' => null,
+                    'page' => 1,
+                    'excludeDuplicates' => true,
+                    'excluded' => $excluded,
+                ],
+                'sortBys' => [],
+                'parameters' => ['provider' => 'pages'],
+            ],
+            'smart_content',
+            100,
+        );
     }
 
     public function testResolveWithInvalidProvider(): void
@@ -176,12 +358,15 @@ class SmartContentSmartResolverTest extends TestCase
                 'websiteCategoryOperator' => 'OR',
                 'websiteTags' => [],
                 'websiteTagOperator' => 'OR',
+                'excludeDuplicates' => false,
             ],
             'sortBys' => [],
             'parameters' => ['provider' => 'pages'],
         ];
 
         $smartResolvable->getData()->willReturn($data);
+        $smartResolvable->getMetadata()->willReturn(null);
+        $smartResolvable->getContext()->willReturn([]);
 
         $this->serviceLocator->has('pages')->willReturn(true);
         $this->serviceLocator->get('pages')->willReturn($smartContentProvider->reveal());
@@ -221,6 +406,92 @@ class SmartContentSmartResolverTest extends TestCase
         $this->assertSame(3, $view['total']); // Since result count equals limit, total equals count
     }
 
+    #[DataProvider('providePaginatedLimits')]
+    public function testResolvePaginatedKeepsThePageWithinTheLimit(?int $limit, int $page, int $expectedOffset, int $expectedLimit): void
+    {
+        $smartContentProvider = $this->prophesize(SmartContentProviderInterface::class);
+        $smartResolvable = $this->createPaginatedResolvable($smartContentProvider, $limit, $page);
+
+        $smartContentProvider->findFlatBy(
+            Argument::that(fn (array $filters) => $expectedOffset === $filters['offset'] && $expectedLimit === $filters['limit']),
+            [],
+            Argument::any(),
+        )->shouldBeCalledOnce()->willReturn([['id' => 1]]);
+
+        $view = $this->smartResolver->resolve($smartResolvable->reveal(), 'en')->getView();
+
+        $this->assertSame($limit ? \min($limit, 30) : 30, $view['total']);
+    }
+
+    /**
+     * @return iterable<string, array{int|null, int, int, int}>
+     */
+    public static function providePaginatedLimits(): iterable
+    {
+        yield 'limit below the page size' => [6, 1, 0, 6];
+        yield 'limit ends within the second page' => [15, 2, 12, 3];
+        yield 'limit above the loaded pages' => [24, 2, 12, 12];
+        yield 'no limit' => [null, 2, 12, 12];
+    }
+
+    public function testResolvePaginatedPageAfterTheLimitIsEmpty(): void
+    {
+        $smartContentProvider = $this->prophesize(SmartContentProviderInterface::class);
+        $smartResolvable = $this->createPaginatedResolvable($smartContentProvider, 6, 2);
+
+        $smartContentProvider->findFlatBy(Argument::cetera())->shouldNotBeCalled();
+
+        $result = $this->smartResolver->resolve($smartResolvable->reveal(), 'en');
+
+        $this->assertSame([], $result->getContent());
+        $this->assertSame(6, $result->getView()['total']);
+        $this->assertFalse($result->getView()['hasNextPage']);
+    }
+
+    /**
+     * @param ObjectProphecy<SmartContentProviderInterface> $smartContentProvider
+     *
+     * @return ObjectProphecy<SmartResolvable>
+     */
+    private function createPaginatedResolvable(ObjectProphecy $smartContentProvider, ?int $limit, int $page): ObjectProphecy
+    {
+        $smartResolvable = $this->prophesize(SmartResolvable::class);
+        $smartResolvable->getData()->willReturn([
+            'value' => [],
+            'filters' => [
+                'limit' => $limit,
+                'maxPerPage' => 12,
+                'page' => $page,
+                'dataSource' => null,
+                'includeSubFolders' => false,
+                'categories' => [],
+                'categoryOperator' => 'OR',
+                'tagOperator' => 'OR',
+                'types' => [],
+                'typesOperator' => 'OR',
+                'websiteCategories' => [],
+                'websiteCategoryOperator' => 'OR',
+                'websiteTags' => [],
+                'websiteTagOperator' => 'OR',
+                'excludeDuplicates' => false,
+            ],
+            'sortBys' => [],
+            'parameters' => ['provider' => 'pages'],
+        ]);
+        $smartResolvable->getMetadata()->willReturn(null);
+        $smartResolvable->getContext()->willReturn([]);
+
+        $this->serviceLocator->has('pages')->willReturn(true);
+        $this->serviceLocator->get('pages')->willReturn($smartContentProvider->reveal());
+
+        $smartContentProvider->countBy(Argument::cetera())->willReturn(30);
+        $smartContentProvider->getResourceLoaderKey()->willReturn('pages');
+        $smartContentProvider->getType()->willReturn('pages');
+        $smartContentProvider->getConfiguration()->willReturn(new ProviderConfiguration());
+
+        return $smartResolvable;
+    }
+
     public function testResolveExposesTagsAndCategoriesAsResolvablesInView(): void
     {
         $smartResolvable = $this->prophesize(SmartResolvable::class);
@@ -242,12 +513,15 @@ class SmartContentSmartResolverTest extends TestCase
                 'websiteTagOperator' => 'OR',
                 'limit' => null,
                 'page' => 1,
+                'excludeDuplicates' => false,
             ],
             'sortBys' => [],
             'parameters' => ['provider' => 'articles'],
         ];
 
         $smartResolvable->getData()->willReturn($data);
+        $smartResolvable->getMetadata()->willReturn(null);
+        $smartResolvable->getContext()->willReturn([]);
 
         $this->serviceLocator->has('articles')->willReturn(true);
         $this->serviceLocator->get('articles')->willReturn($smartContentProvider->reveal());
@@ -298,6 +572,7 @@ class SmartContentSmartResolverTest extends TestCase
                 'websiteTagOperator' => 'OR',
                 'limit' => null,
                 'page' => 1,
+                'excludeDuplicates' => false,
             ],
             'sortBys' => [],
             'parameters' => [
@@ -308,6 +583,8 @@ class SmartContentSmartResolverTest extends TestCase
         ];
 
         $smartResolvable->getData()->willReturn($data);
+        $smartResolvable->getMetadata()->willReturn(null);
+        $smartResolvable->getContext()->willReturn([]);
 
         $this->serviceLocator->has('articles')->willReturn(true);
         $this->serviceLocator->get('articles')->willReturn($smartContentProvider->reveal());

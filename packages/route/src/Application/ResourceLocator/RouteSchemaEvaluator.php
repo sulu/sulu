@@ -109,7 +109,8 @@ final class RouteSchemaEvaluator implements RouteSchemaEvaluatorInterface
     private function buildContext(ResourceLocatorRequest $request): array
     {
         return [
-            'object' => new ArrayAccessObject($request->parts),
+            // only the route schema may add URL levels, a slash in a value must not
+            'object' => new ArrayAccessObject(\str_replace('/', '-', $request->parts)),
             'translator' => $this->translator,
             'locale' => $request->locale,
         ];

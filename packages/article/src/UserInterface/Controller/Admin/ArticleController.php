@@ -22,7 +22,6 @@ use Sulu\Article\Application\Message\RestoreArticleVersionMessage;
 use Sulu\Article\Domain\Exception\ArticleNotFoundException;
 use Sulu\Article\Domain\Model\ArticleInterface;
 use Sulu\Article\Domain\Repository\ArticleRepositoryInterface;
-use Sulu\Article\Infrastructure\Sulu\Admin\ArticleAdmin;
 use Sulu\Bundle\AdminBundle\Metadata\GroupProviderInterface;
 use Sulu\Component\Rest\Exception\EntityNotFoundException;
 use Sulu\Component\Rest\ListBuilder\Doctrine\DoctrineListBuilder;
@@ -31,13 +30,11 @@ use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineFieldDescri
 use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
 use Sulu\Component\Rest\RestHelperInterface;
-use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Sulu\Component\Security\Authorization\SecurityCondition;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupPermissionChecker;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -56,17 +53,6 @@ final class ArticleController implements SecuredControllerInterface
 {
     use HandleTrait;
 
-    /**
-     * Permissions the request method based check of the SuluSecurityListener does not cover:
-     * the live actions change the live content, copying creates an article.
-     */
-    private const ACTION_PERMISSIONS = [
-        WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH => PermissionTypes::LIVE,
-        WorkflowInterface::WORKFLOW_TRANSITION_UNPUBLISH => PermissionTypes::LIVE,
-        WorkflowInterface::WORKFLOW_TRANSITION_REMOVE_DRAFT => PermissionTypes::LIVE,
-        'copy' => PermissionTypes::ADD,
-    ];
-
     public function __construct(
         private ArticleRepositoryInterface $articleRepository,
         MessageBusInterface $messageBus,
@@ -77,7 +63,7 @@ final class ArticleController implements SecuredControllerInterface
         private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private RestHelperInterface $restHelper,
-        private SecurityCheckerInterface $securityChecker,
+        private TemplateGroupPermissionChecker $permissionChecker,
         private bool $isSingleLocale = false,
     ) {
         $this->messageBus = $messageBus;
@@ -130,6 +116,8 @@ final class ArticleController implements SecuredControllerInterface
             $listBuilder->addSelectField($fieldDescriptors['ghostLocale']);
         }
         $listBuilder->setParameter('locale', $this->getLocale($request));
+        $this->permissionChecker->restrictToViewableGroups($listBuilder, $fieldDescriptors['templateKey'], $groups, $this->getLocale($request));
+
         if (0 !== \count($templateKeys)) {
             $listBuilder->in($fieldDescriptors['templateKey'], $templateKeys);
         }
@@ -158,6 +146,7 @@ final class ArticleController implements SecuredControllerInterface
     public function getVersionsAction(Request $request, string $id): JsonResponse
     {
         $locale = $this->getLocale($request);
+        $this->permissionChecker->checkView($id, $locale);
 
         /** @var DoctrineFieldDescriptorInterface[] $fieldDescriptors */
         $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('articles_versions');
@@ -187,6 +176,11 @@ final class ArticleController implements SecuredControllerInterface
     }
 
     public function getAction(Request $request, string $id): Response // TODO route should be a uuid?
+    {
+        return $this->createArticleResponse($request, $id, true);
+    }
+
+    private function createArticleResponse(Request $request, string $id, bool $checkViewPermission = false): Response
     {
         $dimensionAttributes = [
             'locale' => $request->query->getString('locale', $request->getLocale()),
@@ -218,6 +212,32 @@ final class ArticleController implements SecuredControllerInterface
         // TODO the `$article` should just be serialized
         //      Instead of calling the content resolver service which triggers an additional query.
         $dimensionContent = $this->contentManager->resolve($article, $dimensionAttributes);
+
+        $templateKey = $dimensionContent->getTemplateKey();
+        $ghostLocale = $dimensionContent->getGhostLocale();
+        if (null === $templateKey && null !== $ghostLocale) {
+            // $article is already managed by the entity manager for the requested locale, so
+            // fetching it again for $ghostLocale would return the same, already-loaded
+            // dimension contents instead of querying them again. Look up just the template
+            // key for the ghosted locale through the list builder instead.
+            /** @var DoctrineFieldDescriptorInterface[] $ghostFieldDescriptors */
+            $ghostFieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors(ArticleInterface::RESOURCE_KEY);
+            /** @var DoctrineListBuilder $ghostListBuilder */
+            $ghostListBuilder = $this->listBuilderFactory->create(ArticleInterface::class);
+            $ghostListBuilder->setIdField($ghostFieldDescriptors['id']);
+            $ghostListBuilder->addSelectField($ghostFieldDescriptors['templateKey']);
+            $ghostListBuilder->setIds([$id]);
+            $ghostListBuilder->setParameter('locale', $ghostLocale);
+
+            /** @var array{templateKey?: string|null}[] $ghostResult */
+            $ghostResult = $ghostListBuilder->execute();
+            $templateKey = $ghostResult[0]['templateKey'] ?? null;
+        }
+
+        if ($checkViewPermission) {
+            $this->permissionChecker->checkViewOfTemplate($templateKey, $this->getLocale($request));
+        }
+
         $normalizedContent = $this->contentManager->normalize($dimensionContent);
 
         return new JsonResponse($this->normalizer->normalize(
@@ -229,9 +249,11 @@ final class ArticleController implements SecuredControllerInterface
 
     public function postAction(Request $request): Response
     {
-        $this->checkActionPermission($request);
+        $data = $this->getData($request);
+        $templateKey = $this->getTemplateKey($data);
+        $this->permissionChecker->checkCreate($request, $this->getLocale($request), $templateKey);
 
-        $message = new CreateArticleMessage($this->getData($request));
+        $message = new CreateArticleMessage($data);
 
         /** @see \Sulu\Article\Application\MessageHandler\CreateArticleMessageHandler */
         /** @var ArticleInterface $article */
@@ -240,37 +262,47 @@ final class ArticleController implements SecuredControllerInterface
 
         $this->handleAction($request, $uuid);
 
-        $response = $this->getAction($request, $uuid);
+        $response = $this->createArticleResponse($request, $uuid);
 
         return $response->setStatusCode(201);
     }
 
     public function putAction(Request $request, string $id): Response // TODO route should be a uuid?
     {
-        $this->checkActionPermission($request);
+        $data = $this->getData($request);
 
-        $message = new ModifyArticleMessage(['uuid' => $id], $this->getData($request));
+        $this->permissionChecker->checkModify(
+            $request,
+            $id,
+            $this->getLocale($request),
+            $this->getTemplateKey($data),
+            true === ($data['shadowOn'] ?? false),
+        );
+
+        $message = new ModifyArticleMessage(['uuid' => $id], $data);
         /** @see \Sulu\Article\Application\MessageHandler\ModifyArticleMessageHandler */
         $this->handle(new Envelope($message, [new EnableFlushStamp()]));
 
         $this->handleAction($request, $id);
 
-        return $this->getAction($request, $id);
+        return $this->createArticleResponse($request, $id);
     }
 
     public function postTriggerAction(Request $request, string $id): Response
     {
-        $this->checkActionPermission($request);
+        $this->permissionChecker->checkTrigger($request, $id, $this->getLocale($request));
 
         $result = $this->handleAction($request, $id);
 
-        return $this->getAction($request, $result?->getUuid() ?? $id);
+        return $this->createArticleResponse($request, $result?->getUuid() ?? $id);
     }
 
     public function deleteAction(Request $request, string $id): Response // TODO route should be a uuid
     {
         $deleteLocale = $request->query->getBoolean('deleteLocale', false);
         $locale = $this->getLocale($request);
+
+        $this->permissionChecker->checkDelete($id, $locale, $deleteLocale);
 
         if ($deleteLocale) {
             $message = new RemoveArticleTranslationMessage(['uuid' => $id], $locale);
@@ -321,7 +353,7 @@ final class ArticleController implements SecuredControllerInterface
 
         if ('copy_locale' === $action) {
             $srcLocale = (string) ($request->query->get('src') ?: $request->query->get('locale'));
-            $destLocales = \array_filter(\array_map('trim', \explode(',', (string) $request->query->get('dest'))));
+            $destLocales = $this->getDestinationLocales($request);
 
             $result = null;
             foreach ($destLocales as $destLocale) {
@@ -370,22 +402,32 @@ final class ArticleController implements SecuredControllerInterface
         return $this->handle(new Envelope($message, [new EnableFlushStamp()]));
     }
 
-    public function getSecurityContext()
+    /**
+     * @return list<string>
+     */
+    private function getDestinationLocales(Request $request): array
     {
-        return ArticleAdmin::SECURITY_CONTEXT;
+        return \array_values(\array_filter(\array_map('trim', \explode(',', (string) $request->query->get('dest')))));
     }
 
-    private function checkActionPermission(Request $request): void
+    /**
+     * @return string|null
+     *
+     * @phpstan-ignore return.type
+     */
+    public function getSecurityContext()
     {
-        $permission = self::ACTION_PERMISSIONS[$request->query->getString('action')] ?? null;
+        // the context depends on the group of the article, so every action checks it itself
+        return null;
+    }
 
-        if (null === $permission) {
-            return;
-        }
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function getTemplateKey(array $data): ?string
+    {
+        $templateKey = $data['template'] ?? null;
 
-        $this->securityChecker->checkPermission(
-            new SecurityCondition($this->getSecurityContext(), $this->getLocale($request)),
-            $permission,
-        );
+        return \is_string($templateKey) ? $templateKey : null;
     }
 }

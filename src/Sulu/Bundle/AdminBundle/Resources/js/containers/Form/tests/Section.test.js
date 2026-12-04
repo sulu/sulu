@@ -38,6 +38,7 @@ function renderSection(props: Object = {}) {
     return render(
         <Section
             data={data}
+            dataPath="/section"
             formInspector={formInspector}
             name="section"
             schema={{label: 'Section', type: 'section', ...props.schema}}

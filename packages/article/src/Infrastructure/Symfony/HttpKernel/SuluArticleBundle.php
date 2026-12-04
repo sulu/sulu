@@ -71,6 +71,8 @@ use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStore;
 use Sulu\Bundle\PersistenceBundle\DependencyInjection\PersistenceExtensionTrait;
 use Sulu\Bundle\PersistenceBundle\PersistenceBundleTrait;
 use Sulu\Content\Infrastructure\Sulu\Preview\ContentObjectProvider;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupPermissionChecker;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupSecurityContextResolver;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -140,6 +142,16 @@ final class SuluArticleBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('smart_content')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('default_limit')
+                            ->defaultValue(ArticleSmartContentProvider::DEFAULT_LIMIT)
+                            ->min(1)
+                            ->info('The maximum number of articles a smart content returns when it sets neither a limit nor a page size')
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -160,6 +172,9 @@ final class SuluArticleBundle extends AbstractBundle
         $defaultAdditionalWebspaces = $config['default_additional_webspaces'] ?? [];
         $builder->setParameter('sulu_article.default_main_webspace', $defaultMainWebspace);
         $builder->setParameter('sulu_article.default_additional_webspaces', $defaultAdditionalWebspaces);
+        /** @var array{default_limit: int} $smartContent */
+        $smartContent = $config['smart_content'];
+        $builder->setParameter('sulu_article.smart_content.default_limit', $smartContent['default_limit']);
 
         $services = $container->services();
 
@@ -305,17 +320,23 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_core.list_builder.field_descriptor_factory'),
                 new Reference('sulu_core.doctrine_list_builder_factory'),
                 new Reference('sulu_core.doctrine_rest_helper'),
-                new Reference('sulu_security.security_checker'),
+                new Reference('sulu_article.permission_checker'),
                 param('sulu_core.is_single_locale'),
             ])
             ->tag('sulu.context', ['context' => 'admin']);
 
         $services->set('sulu_article.single_article_selection_property_resolver')
             ->class(SingleArticleSelectionPropertyResolver::class)
+            ->args([
+                new Reference('sulu_content.deduplication_store'),
+            ])
             ->tag('sulu_content.property_resolver');
 
         $services->set('sulu_article.article_selection_property_resolver')
             ->class(ArticleSelectionPropertyResolver::class)
+            ->args([
+                new Reference('sulu_content.deduplication_store'),
+            ])
             ->tag('sulu_content.property_resolver');
 
         $services->set('sulu_article.article_resource_loader')
@@ -371,6 +392,8 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_admin.smart_content_query_enhancer'),
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_admin.metadata_group_provider'),
+                new Reference('sulu_content.deduplication_store'),
+                '%sulu_article.smart_content.default_limit%',
             ])
         ->tag('sulu_content.smart_content_provider', ['type' => ArticleInterface::RESOURCE_KEY]);
 
@@ -381,6 +404,8 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_admin.smart_content_query_enhancer'),
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_admin.metadata_group_provider'),
+                new Reference('sulu_content.deduplication_store'),
+                '%sulu_article.smart_content.default_limit%',
             ])
             ->tag('sulu_content.smart_content_provider', ['type' => PageTreeArticleSmartContentProvider::PROVIDER_TYPE]);
 
@@ -397,6 +422,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_core.webspace.request_analyzer'),
                 new Reference('sulu_http_cache.reference_store'),
                 new Reference('sulu_content.content_resolver'),
+                new Reference('request_stack'),
             ])
             ->tag('twig.extension');
 
@@ -480,6 +506,27 @@ final class SuluArticleBundle extends AbstractBundle
             ->tag('kernel.event_listener', ['event' => ArticleTranslationAddedEvent::class, 'method' => 'onArticleChanged'])
             ->tag('kernel.event_listener', ['event' => ArticleTranslationRemovedEvent::class, 'method' => 'onArticleChanged'])
             ->tag('kernel.event_listener', ['event' => ArticleTranslationCopiedEvent::class, 'method' => 'onArticleChanged']);
+
+        $services->set('sulu_article.security_context_resolver')
+            ->class(TemplateGroupSecurityContextResolver::class)
+            ->args([
+                new Reference('doctrine.orm.entity_manager'),
+                new Reference('sulu_admin.metadata_group_provider'),
+                new Reference('sulu_admin.metadata_provider_registry'),
+                ArticleDimensionContentInterface::class,
+                'article',
+                ArticleInterface::TEMPLATE_TYPE,
+                ArticleAdmin::SECURITY_CONTEXT,
+            ])
+            ->tag('sulu.context', ['context' => 'admin']);
+
+        $services->set('sulu_article.permission_checker')
+            ->class(TemplateGroupPermissionChecker::class)
+            ->args([
+                new Reference('sulu_security.security_checker'),
+                new Reference('sulu_article.security_context_resolver'),
+            ])
+            ->tag('sulu.context', ['context' => 'admin']);
 
         $services->set('sulu_article.admin_article_reindex_provider')
             ->class(AdminArticleReindexProvider::class)
@@ -646,7 +693,7 @@ final class SuluArticleBundle extends AbstractBundle
             $suluSearchConfigs = $builder->getExtensionConfig('sulu_search');
 
             foreach ($suluSearchConfigs as $suluSearchConfig) {
-                if (isset($suluSearchConfig['website']) && \is_array($suluSearchConfig['website']) && isset($suluSearchConfig['website']['indexes'])) {
+                if (\is_array($suluSearchConfig) && isset($suluSearchConfig['website']) && \is_array($suluSearchConfig['website']) && isset($suluSearchConfig['website']['indexes'])) {
                     $builder->prependExtensionConfig(
                         'sulu_search',
                         [

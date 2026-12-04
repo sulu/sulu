@@ -157,6 +157,11 @@ readonly class ContentResolver implements ContentResolverInterface
             $context['_shadowLocale'] = $dimensionContent->getShadowLocale();
         }
 
+        $context['_resource'] = [
+            'resourceKey' => $dimensionContent::getResourceKey(),
+            'id' => $dimensionContent->getResource()->getId(),
+        ];
+
         // Initial resolution to gather ResolvableResources
         /** @var array<int, array<string, array<int, array<int|string, array<string, ResolvableInterface>>>>> $priorityQueue */
         $priorityQueue = [];
@@ -266,7 +271,10 @@ readonly class ContentResolver implements ContentResolverInterface
 
                             // Add resolvable resources to priority queue
                             $priorityQueue = $this->resolvableResourceQueueProcessor->mergeResolvableResources(
-                                $normalizedContentData['resolvableResources'],
+                                $this->resolvableResourceQueueProcessor->alignWithQueuedPriorities(
+                                    $normalizedContentData['resolvableResources'],
+                                    $priorityQueue,
+                                ),
                                 $priorityQueue,
                             );
 
