@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Sulu\Bundle\SnippetBundle\Tests\Unit\EventListener;
 
 use PHPUnit\Framework\TestCase;
-use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\HttpCacheBundle\Cache\CacheManager;
@@ -30,7 +29,6 @@ use Sulu\Bundle\SnippetBundle\EventListener\CacheInvalidationSubscriber;
 use Sulu\Bundle\SnippetBundle\Snippet\DefaultSnippetManagerInterface;
 use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Component\DocumentManager\Event\RemoveEvent;
-use Sulu\Component\Webspace\Webspace;
 
 class CacheInvalidationSubscriberTest extends TestCase
 {
@@ -92,7 +90,7 @@ class CacheInvalidationSubscriberTest extends TestCase
         $this->assignDefaultSnippet('1234', ['sulu_io' => ['area1']]);
         $this->cacheInvalidationSubscriber->collectAreasOfRemovedSnippet($this->createRemoveEvent('1234'));
         // the removal removes the snippet from its areas
-        $this->defaultSnippetManager->loadWebspaces('1234')->willReturn([]);
+        $this->defaultSnippetManager->loadWebspacesWithAreas('1234')->willReturn([]);
 
         $this->cacheManager->invalidateReference('snippet_area', 'area1')
             ->shouldBeCalled();
@@ -134,7 +132,7 @@ class CacheInvalidationSubscriberTest extends TestCase
         $snippet = new SnippetDocument();
         self::setPrivateProperty($snippet, 'uuid', '1234');
         $event = new SnippetModifiedEvent($snippet, 'de', []);
-        $this->defaultSnippetManager->loadWebspaces('1234')
+        $this->defaultSnippetManager->loadWebspacesWithAreas('1234')
             ->shouldNotBeCalled();
 
         $cacheInvalidationSubscriber->invalidateSnippetAreaOnModified($event);
@@ -208,19 +206,6 @@ class CacheInvalidationSubscriberTest extends TestCase
      */
     private function assignDefaultSnippet(string $uuid, array $assignments): void
     {
-        $webspaces = [];
-        $this->defaultSnippetManager->loadIdentifier(Argument::any(), Argument::any())->willReturn(null);
-
-        foreach ($assignments as $webspaceKey => $areaKeys) {
-            $webspace = new Webspace();
-            $webspace->setKey($webspaceKey);
-            $webspaces[] = $webspace;
-
-            foreach ($areaKeys as $areaKey) {
-                $this->defaultSnippetManager->loadIdentifier($webspaceKey, $areaKey)->willReturn($uuid);
-            }
-        }
-
-        $this->defaultSnippetManager->loadWebspaces($uuid)->willReturn($webspaces);
+        $this->defaultSnippetManager->loadWebspacesWithAreas($uuid)->willReturn($assignments);
     }
 }

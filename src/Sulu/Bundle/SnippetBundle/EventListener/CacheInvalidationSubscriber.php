@@ -124,16 +124,6 @@ class CacheInvalidationSubscriber implements EventSubscriberInterface
      */
     private function loadAreaKeys(string $snippetUuid): array
     {
-        $areaKeys = [];
-
-        foreach ($this->defaultSnippetManager->loadWebspaces($snippetUuid) as $webspace) {
-            foreach ($this->areas as $area) {
-                if ($this->defaultSnippetManager->loadIdentifier($webspace->getKey(), $area['key']) === $snippetUuid) {
-                    $areaKeys[] = $area['key'];
-                }
-            }
-        }
-
-        return $areaKeys;
+        return \array_merge([], ...\array_values($this->defaultSnippetManager->loadWebspacesWithAreas($snippetUuid)));
     }
 }
