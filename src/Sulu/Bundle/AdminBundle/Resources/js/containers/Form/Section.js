@@ -1,6 +1,6 @@
 // @flow
 import React from 'react';
-import {computed} from 'mobx';
+import {action, computed, observable} from 'mobx';
 import {observer} from 'mobx-react';
 import jexl from 'jexl';
 import Form from '../../components/Form';
@@ -21,6 +21,14 @@ type Props = {|
 
 @observer
 class Section extends React.Component<Props> {
+    @observable expanded: boolean;
+
+    constructor(props: Props) {
+        super(props);
+
+        this.expanded = props.schema.collapsable !== 'close';
+    }
+
     @computed get conditionData() {
         const {data, dataPath, formInspector} = this.props;
 
@@ -42,16 +50,32 @@ class Section extends React.Component<Props> {
         return jexl.evalSync(schema.visibleCondition, this.conditionData);
     }
 
+    @action handleCollapse = () => {
+        this.expanded = false;
+    };
+
+    @action handleExpand = () => {
+        this.expanded = true;
+    };
+
     render() {
         if (!this.visible) {
             return null;
         }
 
         const {children, name, schema} = this.props;
-        const {colSpan, label} = schema;
+        const {collapsable, colSpan, description, label} = schema;
 
         return (
-            <Form.Section colSpan={colSpan} key={name} label={label}>
+            <Form.Section
+                colSpan={colSpan}
+                description={description}
+                expanded={this.expanded}
+                key={name}
+                label={label}
+                onCollapse={collapsable ? this.handleCollapse : undefined}
+                onExpand={collapsable ? this.handleExpand : undefined}
+            >
                 {children}
             </Form.Section>
         );

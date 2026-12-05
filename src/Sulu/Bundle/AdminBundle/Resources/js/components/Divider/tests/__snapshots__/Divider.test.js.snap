@@ -10,6 +10,42 @@ exports[`Render a Divider with text 1`] = `
 </div>
 `;
 
+exports[`Render a Divider with text and description 1`] = `
+<div>
+  <div
+    class="divider"
+  >
+    Test
+  </div>
+  <div
+    class="description"
+  >
+    Description
+  </div>
+</div>
+`;
+
+exports[`Render a collapsible Divider with text and description 1`] = `
+<div>
+  <button
+    aria-expanded="true"
+    class="collapsibleDivider"
+    type="button"
+  >
+    <span
+      aria-hidden="true"
+      class="su-angle-up toggleIcon"
+    />
+    Test
+  </button>
+  <div
+    class="collapsibleDescription"
+  >
+    Description
+  </div>
+</div>
+`;
+
 exports[`Render an empty Divider 1`] = `
 <div>
   <div

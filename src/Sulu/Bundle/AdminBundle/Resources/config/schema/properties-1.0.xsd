@@ -65,6 +65,13 @@
         <xs:attributeGroup ref="defaultAttributes"/>
     </xs:complexType>
 
+    <xs:simpleType name="collapsableType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="open"/>
+            <xs:enumeration value="close"/>
+        </xs:restriction>
+    </xs:simpleType>
+
     <xs:complexType name="sectionType">
         <xs:sequence minOccurs="1" maxOccurs="1">
             <xs:element type="metaType" name="meta" minOccurs="0" maxOccurs="1"/>
@@ -76,6 +83,7 @@
         <xs:attribute type="xs:integer" name="colspan" use="optional" default="12"/>
         <xs:attribute type="xs:string" name="disabledCondition" use="optional"/>
         <xs:attribute type="xs:string" name="visibleCondition" use="optional"/>
+        <xs:attribute type="collapsableType" name="collapsable" use="optional"/>
         <xs:attributeGroup ref="defaultAttributes"/>
     </xs:complexType>
 

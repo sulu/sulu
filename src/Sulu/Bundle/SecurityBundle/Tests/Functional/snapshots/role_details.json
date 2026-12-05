@@ -101,6 +101,7 @@
                     "tags": []
                 }
             },
+            "collapsable": null,
             "label": "System"
         }
     },
