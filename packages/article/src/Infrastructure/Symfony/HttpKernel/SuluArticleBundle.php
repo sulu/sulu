@@ -67,7 +67,6 @@ use Sulu\Article\Infrastructure\Sulu\Trash\ArticleTrashItemHandler;
 use Sulu\Article\Infrastructure\Symfony\HttpKernel\Compiler\ValidateDefaultMainWebspacePass;
 use Sulu\Article\Infrastructure\Symfony\Twig\ArticleTwigExtension;
 use Sulu\Article\UserInterface\Controller\Admin\ArticleController;
-use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStore;
 use Sulu\Bundle\PersistenceBundle\DependencyInjection\PersistenceExtensionTrait;
 use Sulu\Bundle\PersistenceBundle\PersistenceBundleTrait;
 use Sulu\Content\Infrastructure\Sulu\Preview\ContentObjectProvider;
@@ -408,10 +407,6 @@ final class SuluArticleBundle extends AbstractBundle
                 '%sulu_article.smart_content.default_limit%',
             ])
             ->tag('sulu_content.smart_content_provider', ['type' => PageTreeArticleSmartContentProvider::PROVIDER_TYPE]);
-
-        $services->set('sulu_article.article_reference_store')
-            ->class(ReferenceStore::class)
-            ->tag('sulu_website.reference_store', ['alias' => ArticleInterface::RESOURCE_KEY]);
 
         // Twig Extensions
         $services->set('sulu_article.article_twig_extension')
