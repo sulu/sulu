@@ -109,6 +109,29 @@ class SnippetAreaTwigExtensionTest extends SuluTestCase
         $this->assertArrayNotHasKey('image', $result);
     }
 
+    public function testLoadSnippetByAreaAddsTagsToTheHttpCacheReferenceStore(): void
+    {
+        $snippet = static::createSnippet([
+            'en' => ['live' => ['template' => 'snippet', 'title' => 'Tagged Snippet']],
+        ]);
+        static::createSnippetArea('hotel', 'sulu-io', $snippet);
+        self::getEntityManager()->flush();
+        self::getEntityManager()->clear();
+
+        /** @var ReferenceStoreInterface $referenceStore */
+        $referenceStore = self::getContainer()->get('sulu_http_cache.reference_store');
+
+        $this->snippetAreaTwigExtension->loadSnippetByArea('hotel', ['title' => 'title'], 'sulu-io', 'en');
+
+        $tags = $referenceStore->getAll();
+        $this->assertContains($snippet->getUuid(), $tags);
+        $this->assertContains('snippet_areas-hotel', $tags);
+
+        // The store has to be empty for the next request of a long running process.
+        self::getContainer()->get('services_resetter')->reset();
+        $this->assertSame([], $referenceStore->getAll());
+    }
+
     public function testLoadSnippetByAreaInTwoLocales(): void
     {
         $snippet = static::createSnippet([
