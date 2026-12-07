@@ -25,9 +25,7 @@ class DoctrineRestHelperTest extends TestCase
 
     public function setUp(): void
     {
-        $listRestHelper = $this->getMockBuilder(ListRestHelper::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $listRestHelper = $this->createMock(ListRestHelper::class);
 
         $this->restHelper = new DoctrineRestHelper($listRestHelper);
     }
