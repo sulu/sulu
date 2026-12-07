@@ -86,8 +86,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
                         );
                     } elseif ($propertyMetadata instanceof CountPropertyMetadata) {
                         $fieldDescriptor = $this->getCountFieldDescriptor(
-                            $propertyMetadata,
-                            $options
+                            $propertyMetadata
                         );
                     } elseif ($propertyMetadata instanceof CasePropertyMetadata) {
                         $fieldDescriptor = $this->getCaseFieldDescriptor(
@@ -218,8 +217,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
     }
 
     private function getCountFieldDescriptor(
-        AbstractPropertyMetadata $propertyMetadata,
-        $options
+        AbstractPropertyMetadata $propertyMetadata
     ) {
         $joins = [];
         foreach ($propertyMetadata->getField()->getJoins() as $joinMetadata) {

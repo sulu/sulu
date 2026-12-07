@@ -43,7 +43,7 @@ class WorkflowDataMapper implements DataMapperInterface
      */
     private function setWorkflowData(WorkflowInterface $object, array $data): void
     {
-        $this->setInitialPlaceToDraftDimension($object, $data);
+        $this->setInitialPlaceToDraftDimension($object);
         $this->setPublishedToLiveDimension($object, $data);
     }
 
@@ -51,9 +51,8 @@ class WorkflowDataMapper implements DataMapperInterface
      * @template T of DimensionContentInterface
      *
      * @param WorkflowInterface&T $object
-     * @param mixed[] $data
      */
-    private function setInitialPlaceToDraftDimension(WorkflowInterface $object, array $data): void
+    private function setInitialPlaceToDraftDimension(WorkflowInterface $object): void
     {
         // we want to set the initial place only to the draft dimension, the live dimension should not have a place
         // after the place was set by this mapper initially, the place should only be changed by the ContentWorkflow
