@@ -187,26 +187,24 @@ class RouteRepository implements RouteRepositoryInterface
                 ->setParameter('excludeHistoryResourceId', $excludeResource['resourceKey'] . '::' . $excludeResource['resourceId']);
         }
 
-        if ([] !== $sortBys) {
-            foreach ($sortBys as $field => $order) {
-                $order = match (true) {
-                    // if we filter by webspaceOrNull and order by webspace we need invert the order for specific platforms
-                    // TODO if possible in future use something like ASC NULLS FIRST / DESC NULLS LAST directly
-                    ('webspace' === $field // @phpstan-ignore-line identical.alwaysTrue
-                        && (
-                            $this->entityManager->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform
-                            || $this->entityManager->getConnection()->getDatabasePlatform() instanceof OraclePlatform
-                        )
-                        && \array_key_exists('webspaceOrNull', $filters)
-                    ) => match ($order) {
-                        'asc' => 'desc',
-                        'desc' => 'asc',
-                    },
-                    default => $order,
-                };
+        foreach ($sortBys as $field => $order) {
+            $order = match (true) {
+                // if we filter by webspaceOrNull and order by webspace we need invert the order for specific platforms
+                // TODO if possible in future use something like ASC NULLS FIRST / DESC NULLS LAST directly
+                ('webspace' === $field // @phpstan-ignore-line identical.alwaysTrue
+                    && (
+                        $this->entityManager->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform
+                        || $this->entityManager->getConnection()->getDatabasePlatform() instanceof OraclePlatform
+                    )
+                    && \array_key_exists('webspaceOrNull', $filters)
+                ) => match ($order) {
+                    'asc' => 'desc',
+                    'desc' => 'asc',
+                },
+                default => $order,
+            };
 
-                $queryBuilder->addOrderBy(\sprintf('route.%s', $field), $order);
-            }
+            $queryBuilder->addOrderBy(\sprintf('route.%s', $field), $order);
         }
 
         return $queryBuilder;
