@@ -77,14 +77,6 @@ class Kernel extends SuluTestKernel implements CompilerPassInterface
         }
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    protected function getKernelParameters(): array
-    {
-        return parent::getKernelParameters();
-    }
-
     public function handle(Request $request, int $type = HttpKernelInterface::MAIN_REQUEST, bool $catch = true): Response
     {
         if (\str_starts_with($request->getPathInfo(), '/en/')) { // use for the CmfRouteProviderTest
