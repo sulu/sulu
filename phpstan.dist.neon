@@ -17,12 +17,6 @@ parameters:
     parallel:
         processTimeout: 300.0
     reportUnmatchedIgnoredErrors: false
-    ignoreErrors:
-        # only flysystem 1.x has no publicUrl method
-        -
-            message: '#^Call to function method_exists\(\) with .+Filesystem.+ and .publicUrl. will always evaluate to true\.$#'
-            identifier: function.alreadyNarrowedType
-            path: src/Sulu/Bundle/MediaBundle/DependencyInjection/SuluMediaExtension.php
     excludePaths:
         - %currentWorkingDirectory%/node_modules/*
         - %currentWorkingDirectory%/var/*
