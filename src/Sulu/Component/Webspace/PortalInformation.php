@@ -387,9 +387,8 @@ class PortalInformation implements ArrayableInterface
     private function getHostLength()
     {
         $hostLength = \strpos($this->url, '/');
-        $hostLength = (false === $hostLength) ? \strlen($this->url) : $hostLength;
 
-        return $hostLength;
+        return (false === $hostLength) ? \strlen($this->url) : $hostLength;
     }
 
     /**

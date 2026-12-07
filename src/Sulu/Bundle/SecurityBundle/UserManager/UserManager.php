@@ -78,7 +78,7 @@ class UserManager implements UserManagerInterface
      */
     public function delete()
     {
-        $delete = function($id): void {
+        return function($id): void {
             $user = $this->userRepository->findUserById($id);
             if (!$user) {
                 throw new EntityNotFoundException($this->userRepository->getClassName(), $id);
@@ -97,8 +97,6 @@ class UserManager implements UserManagerInterface
 
             $this->em->flush();
         };
-
-        return $delete;
     }
 
     /**

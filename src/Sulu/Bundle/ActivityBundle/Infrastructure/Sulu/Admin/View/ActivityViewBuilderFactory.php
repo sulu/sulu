@@ -32,7 +32,7 @@ class ActivityViewBuilderFactory implements ActivityViewBuilderFactoryInterface
         string $resourceKey,
         string $resourceIdRouterAttribute = 'id'
     ): ListViewBuilderInterface {
-        $activityListViewBuilder = $this->viewBuilderFactory
+        return $this->viewBuilderFactory
             ->createListViewBuilder($name, $path)
             ->setResourceKey(ActivityInterface::RESOURCE_KEY)
             ->setListKey(ActivityInterface::LIST_KEY)
@@ -51,8 +51,6 @@ class ActivityViewBuilderFactory implements ActivityViewBuilderFactoryInterface
             ->disableFiltering()
             ->addRouterAttributesToListRequest([$resourceIdRouterAttribute => 'resourceId'])
             ->addRequestParameters(['resourceKey' => $resourceKey]);
-
-        return $activityListViewBuilder;
     }
 
     public function hasActivityListPermission(): bool

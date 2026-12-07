@@ -191,9 +191,7 @@ class LocalFormatCache implements FormatCacheInterface
             throw new ImageProxyInvalidUrl('No `format` was found in the url');
         }
 
-        $format = $formatParts[1];
-
-        return $format;
+        return $formatParts[1];
     }
 
     /**

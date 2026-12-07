@@ -82,9 +82,7 @@ class ContactRepository extends EntityRepository implements DataProviderReposito
         $query->setParameter('id', $id);
 
         try {
-            $contact = $query->getSingleResult();
-
-            return $contact;
+            return $query->getSingleResult();
         } catch (NoResultException $nre) {
             return;
         }
@@ -221,9 +219,7 @@ class ContactRepository extends EntityRepository implements DataProviderReposito
         $query->setParameter('id', $id);
 
         try {
-            $contact = $query->getSingleResult();
-
-            return $contact;
+            return $query->getSingleResult();
         } catch (NoResultException $nre) {
             return;
         }
@@ -405,9 +401,7 @@ class ContactRepository extends EntityRepository implements DataProviderReposito
         $query->setParameter('id', $id);
 
         try {
-            $contact = $query->getSingleResult();
-
-            return $contact;
+            return $query->getSingleResult();
         } catch (NoResultException $nre) {
             return;
         }

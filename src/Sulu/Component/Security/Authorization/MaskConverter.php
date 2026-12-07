@@ -43,7 +43,7 @@ class MaskConverter implements MaskConverterInterface
 
     public function convertPermissionsToArray($permissions)
     {
-        $permissionsData = [
+        return [
             PermissionTypes::VIEW => (bool) ($permissions & $this->permissions[PermissionTypes::VIEW]),
             PermissionTypes::ADD => (bool) ($permissions & $this->permissions[PermissionTypes::ADD]),
             PermissionTypes::EDIT => (bool) ($permissions & $this->permissions[PermissionTypes::EDIT]),
@@ -52,7 +52,5 @@ class MaskConverter implements MaskConverterInterface
             PermissionTypes::LIVE => (bool) ($permissions & $this->permissions[PermissionTypes::LIVE]),
             PermissionTypes::SECURITY => (bool) ($permissions & $this->permissions[PermissionTypes::SECURITY]),
         ];
-
-        return $permissionsData;
     }
 }

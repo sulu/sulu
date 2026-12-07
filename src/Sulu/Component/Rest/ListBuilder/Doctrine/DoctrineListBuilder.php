@@ -397,14 +397,12 @@ class DoctrineListBuilder extends AbstractListBuilder
             return [];
         }
 
-        $ids = \array_map(
+        return \array_map(
             function($array) {
                 return $array[$this->idField->getName()];
             },
             $ids
         );
-
-        return $ids;
     }
 
     private function assignParameters(QueryBuilder $queryBuilder): void

@@ -399,9 +399,7 @@ class AccountController extends AbstractRestController implements ClassResourceI
      */
     protected function generateFlatListBuilder()
     {
-        $listBuilder = $this->listBuilderFactory->create($this->getAccountEntityName());
-
-        return $listBuilder;
+        return $this->listBuilderFactory->create($this->getAccountEntityName());
     }
 
     /**
