@@ -169,6 +169,120 @@ class GlobalBlocksTypedFormMetadataVisitorTest extends TestCase
         $this->assertSame('Test Block Title', $fieldType1->getTitle($locale));
     }
 
+    public function testGlobalBlockMetadataIsCachedPerLocale(): void
+    {
+        $createRoot = function(string $globalBlockName, ?FormMetadata &$type): TypedFormMetadata {
+            $typedFormMetadata = new TypedFormMetadata();
+            $form = new FormMetadata();
+            $form->setSchema(new SchemaMetadata());
+            $typedFormMetadata->addForm('test', $form);
+
+            $field = new FieldMetadata('field');
+            $form->addItem($field);
+
+            $tag = new TagMetadata();
+            $tag->setName('sulu.global_block');
+            $tag->setAttributes(['global_block' => $globalBlockName]);
+
+            $type = new FormMetadata();
+            $type->setKey('type');
+            $type->addTag($tag);
+            $field->addType($type);
+
+            return $typedFormMetadata;
+        };
+
+        foreach (['en' => 'English title', 'de' => 'Deutscher Titel'] as $locale => $title) {
+            $globalBlocks = new TypedFormMetadata();
+            $globalBlock = new FormMetadata();
+            $globalBlock->setKey('test_block');
+            $globalBlock->setSchema(new SchemaMetadata());
+            $globalBlock->setTitles([$locale => $title]);
+            $globalBlocks->addForm('test_block', $globalBlock);
+
+            $this->metadataProviderProphecy->getMetadata('block', $locale, [
+                'ignore_global_blocks' => true,
+            ])->shouldBeCalledTimes(1)->willReturn($globalBlocks);
+        }
+
+        $enType = null;
+        $this->globalBlocksTypedFormMetadataVisitor->visitTypedFormMetadata($createRoot('test_block', $enType), 'key', 'en');
+        $deType = null;
+        $this->globalBlocksTypedFormMetadataVisitor->visitTypedFormMetadata($createRoot('test_block', $deType), 'key', 'de');
+
+        $this->assertSame('English title', $enType->getTitle('en'));
+        $this->assertSame('Deutscher Titel', $deType->getTitle('de'));
+    }
+
+    public function testNestedGlobalBlockIsOnlyExpandedOnce(): void
+    {
+        $createReference = function(string $name): FormMetadata {
+            $tag = new TagMetadata();
+            $tag->setName('sulu.global_block');
+            $tag->setAttributes(['global_block' => $name]);
+
+            $type = new FormMetadata();
+            $type->setKey('ref_' . $name);
+            $type->addTag($tag);
+
+            return $type;
+        };
+
+        $nestedBlock = new class() extends FormMetadata {
+            public int $getItemsCalls = 0;
+
+            public function getItems(): array
+            {
+                ++$this->getItemsCalls;
+
+                return parent::getItems();
+            }
+        };
+        $nestedBlock->setKey('nested_block');
+        $nestedBlock->setSchema(new SchemaMetadata());
+        $nestedBlock->setTitles(['en' => 'Nested']);
+
+        $outerBlock = new FormMetadata();
+        $outerBlock->setKey('outer_block');
+        $outerBlock->setSchema(new SchemaMetadata());
+        $outerBlock->setTitles(['en' => 'Outer']);
+        $outerField = new FieldMetadata('blocks');
+        $outerField->addType($createReference('nested_block'));
+        $outerBlock->addItem($outerField);
+
+        $globalBlocks = new TypedFormMetadata();
+        $globalBlocks->addForm('outer_block', $outerBlock);
+        $globalBlocks->addForm('nested_block', $nestedBlock);
+
+        $this->metadataProviderProphecy->getMetadata('block', 'en', [
+            'ignore_global_blocks' => true,
+        ])->shouldBeCalledTimes(1)->willReturn($globalBlocks);
+
+        $forms = [];
+        $typedFormMetadata = new TypedFormMetadata();
+        foreach (['page_1', 'page_2', 'page_3'] as $key) {
+            $form = new FormMetadata();
+            $form->setSchema(new SchemaMetadata());
+            $field = new FieldMetadata('content');
+            $field->addType($createReference('outer_block'));
+            $field->addType($createReference('nested_block'));
+            $form->addItem($field);
+            $typedFormMetadata->addForm($key, $form);
+            $forms[] = $form;
+        }
+
+        $this->globalBlocksTypedFormMetadataVisitor->visitTypedFormMetadata($typedFormMetadata, 'key', 'en');
+
+        $this->assertSame(1, $nestedBlock->getItemsCalls);
+        foreach ($forms as $form) {
+            $this->assertSame(
+                ['outer_block', 'nested_block'],
+                \array_keys($form->getSchema()->toJsonSchema()['definitions'] ?? [])
+            );
+        }
+        $this->assertSame('Nested', $field->getTypes()['ref_nested_block']->getTitle('en'));
+    }
+
     public function testDefinitionIgnore(): void
     {
         $locale = 'en';
