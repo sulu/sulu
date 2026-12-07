@@ -49,24 +49,6 @@ parameters:
 			path: config/router.php
 
 		-
-			message: '#^Method Sulu\\Content\\Application\\ContentWorkflow\\Subscriber\\PublishTransitionSubscriber\:\:onPublish\(\) has parameter \$transitionEvent with generic class Symfony\\Component\\Workflow\\Event\\TransitionEvent but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: packages/content/src/Application/ContentWorkflow/Subscriber/PublishTransitionSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Content\\Application\\ContentWorkflow\\Subscriber\\RemoveDraftTransitionSubscriber\:\:onRemoveDraft\(\) has parameter \$transitionEvent with generic class Symfony\\Component\\Workflow\\Event\\TransitionEvent but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: packages/content/src/Application/ContentWorkflow/Subscriber/RemoveDraftTransitionSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Content\\Application\\ContentWorkflow\\Subscriber\\UnpublishTransitionSubscriber\:\:onUnpublish\(\) has parameter \$transitionEvent with generic class Symfony\\Component\\Workflow\\Event\\TransitionEvent but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: packages/content/src/Application/ContentWorkflow/Subscriber/UnpublishTransitionSubscriber.php
-
-		-
 			message: '#^Parameter \#1 \$datetime of class DateTime constructor expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 4
@@ -999,7 +981,7 @@ parameters:
 		-
 			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 3
+			count: 2
 			path: src/Sulu/Bundle/AdminBundle/Command/UpdateBuildCommand.php
 
 		-
@@ -12133,12 +12115,6 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Contact/AccountFactory.php
 
 		-
-			message: '#^Call to an undefined method Sulu\\Bundle\\MediaBundle\\Entity\\MediaRepositoryInterface\:\:findById\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Contact/AccountManager.php
-
-		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -12239,12 +12215,6 @@ parameters:
 			identifier: booleanOr.alwaysFalse
 			count: 2
 			path: src/Sulu/Bundle/ContactBundle/Contact/AccountManager.php
-
-		-
-			message: '#^Call to an undefined method Sulu\\Bundle\\MediaBundle\\Entity\\MediaRepositoryInterface\:\:findById\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Contact/ContactManager.php
 
 		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
@@ -19579,19 +19549,7 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Controller/MediaController.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Sulu\\Bundle\\MediaBundle\\Media\\Manager\\MediaManagerInterface\:\:delete\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Controller/MediaController.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Sulu\\Bundle\\MediaBundle\\Media\\Manager\\MediaManagerInterface\:\:getById\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Controller/MediaController.php
-
-		-
-			message: '#^Parameter \#2 \$id of class Sulu\\Component\\Rest\\Exception\\EntityNotFoundException constructor expects int\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Controller/MediaController.php
@@ -19599,12 +19557,6 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$userId of method Sulu\\Bundle\\MediaBundle\\Media\\Manager\\MediaManagerInterface\:\:save\(\) expects int\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Controller/MediaController.php
-
-		-
-			message: '#^Property Sulu\\Bundle\\MediaBundle\\Controller\\MediaController\:\:\$entityManager is never read, only written\.$#'
-			identifier: property.onlyWritten
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Controller/MediaController.php
 
@@ -26059,21 +26011,9 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Controller/RoleController.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Sulu\\Component\\Rest\\AbstractRestController\:\:responseDelete\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/RoleController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Sulu\\Component\\Rest\\AbstractRestController\:\:responseGetById\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/RoleController.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Sulu\\Component\\Security\\Authentication\\RoleRepositoryInterface\:\:findRoleById\(\) expects int, mixed given\.$#'
 			identifier: argument.type
-			count: 3
+			count: 2
 			path: src/Sulu/Bundle/SecurityBundle/Controller/RoleController.php
 
 		-
@@ -26108,12 +26048,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$id of class Sulu\\Component\\Rest\\Exception\\EntityNotFoundException constructor expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Sulu/Bundle/SecurityBundle/Controller/RoleController.php
-
-		-
-			message: '#^Parameter \#2 \$requestEntities of method Sulu\\Component\\Rest\\RestHelperInterface\:\:processSubEntities\(\) expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Controller/RoleController.php
@@ -27385,20 +27319,8 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/UserControllerTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\AccessControlRepositoryTest\:\:createAccessControl\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/AccessControlRepositoryTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\AccessControlRepositoryTest\:\:createAccessControl\(\) has parameter \$entityId with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/AccessControlRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\AccessControlRepositoryTest\:\:createRole\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/AccessControlRepositoryTest.php
 
@@ -27406,12 +27328,6 @@ parameters:
 			message: '#^Parameter \#1 \$entityId of method Sulu\\Bundle\\SecurityBundle\\Entity\\AccessControl\:\:setEntityId\(\) expects int\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/AccessControlRepositoryTest.php
-
-		-
-			message: '#^Parameter \#3 \$role of method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\AccessControlRepositoryTest\:\:createAccessControl\(\) expects Sulu\\Bundle\\SecurityBundle\\Entity\\Role, mixed given\.$#'
-			identifier: argument.type
-			count: 3
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/AccessControlRepositoryTest.php
 
 		-
@@ -29317,18 +29233,6 @@ parameters:
 			path: src/Sulu/Bundle/TrashBundle/Tests/Functional/UserInterface/Controller/Admin/TrashItemControllerTest.php
 
 		-
-			message: '#^Property Sulu\\Bundle\\TrashBundle\\Tests\\Functional\\UserInterface\\Controller\\Admin\\TrashItemControllerTest\:\:\$entityManager is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/Sulu/Bundle/TrashBundle/Tests/Functional/UserInterface/Controller/Admin/TrashItemControllerTest.php
-
-		-
-			message: '#^Property Sulu\\Bundle\\TrashBundle\\Tests\\Functional\\UserInterface\\Controller\\Admin\\TrashItemControllerTest\:\:\$repository is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/Sulu/Bundle/TrashBundle/Tests/Functional/UserInterface/Controller/Admin/TrashItemControllerTest.php
-
-		-
 			message: '#^Property Sulu\\Bundle\\TrashBundle\\Tests\\Unit\\Application\\TrashManager\\TrashManagerTest\:\:\$removeTrashItemHandlerLocator with generic class Symfony\\Component\\DependencyInjection\\ServiceLocator does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
@@ -29963,12 +29867,6 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: src/Sulu/Bundle/WebsiteBundle/EventListener/RedirectExceptionSubscriber.php
-
-		-
-			message: '#^Method Symfony\\Component\\HttpKernel\\EventListener\\RouterListener\:\:onKernelFinishRequest\(\) invoked with 1 parameter, 0 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: src/Sulu/Bundle/WebsiteBundle/EventListener/RouterListener.php
 
 		-
 			message: '#^Parameter \#1 \$key of method Symfony\\Component\\HttpFoundation\\ParameterBag\:\:getBoolean\(\) expects string, mixed given\.$#'
@@ -31167,7 +31065,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''references'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
+			count: 2
 			path: src/Sulu/Component/Doctrine/ReferencesOption.php
 
 		-
@@ -31185,18 +31083,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Component\\Doctrine\\ReferencesOption\:\:postGenerateSchemaTable\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Doctrine/ReferencesOption.php
-
-		-
-			message: '#^Parameter \#1 \$fieldName of method Doctrine\\ORM\\Mapping\\ClassMetadata\<object\>\:\:setAttributeOverride\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Component/Doctrine/ReferencesOption.php
-
-		-
-			message: '#^Parameter \#2 \$overrideMapping of method Doctrine\\ORM\\Mapping\\ClassMetadata\<object\>\:\:setAttributeOverride\(\) expects array\<string, mixed\>, Doctrine\\ORM\\Mapping\\FieldMapping given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Sulu/Component/Doctrine/ReferencesOption.php
 
@@ -33489,7 +33375,7 @@ parameters:
 		-
 			message: '#^Cannot call method getName\(\) on mixed\.$#'
 			identifier: method.nonObject
-			count: 2
+			count: 1
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
 		-
@@ -33759,7 +33645,7 @@ parameters:
 		-
 			message: '#^Possibly invalid array key type mixed\.$#'
 			identifier: offsetAccess.invalidOffset
-			count: 4
+			count: 3
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
 		-
@@ -35524,12 +35410,6 @@ parameters:
 			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/Sulu/Component/Security/Authorization/AccessControl/DoctrineAccessControlProvider.php
-
-		-
-			message: '#^Parameter \#2 \$id of method Sulu\\Component\\Security\\Authorization\\AccessControl\\AccessControlRepositoryInterface\:\:findByTypeAndId\(\) expects int, string given\.$#'
-			identifier: argument.type
-			count: 2
 			path: src/Sulu/Component/Security/Authorization/AccessControl/DoctrineAccessControlProvider.php
 
 		-
@@ -37973,12 +37853,6 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: src/Sulu/Component/Webspace/Tests/Unit/Loader/XmlFileLoader10Test.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with Sulu\\Component\\Localization\\Localization will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: src/Sulu/Component/Webspace/Tests/Unit/Loader/XmlFileLoader11Test.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with string will always evaluate to false\.$#'
