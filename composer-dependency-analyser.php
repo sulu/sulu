@@ -41,21 +41,22 @@ return $config
     ->ignoreErrorsOnPackages(
         [
             'guzzlehttp/guzzle', // bc layer replaced later by symfony/http-client
-            'aws/aws-sdk-php', // bc layer replaced later by flysystem v3
+            'league/flysystem-local', // part of league/flysystem 3.x
         ],
         [ErrorType::SHADOW_DEPENDENCY]
     )
     // UnknownClasses
     ->ignoreUnknownClasses([
         ...$optionalIgnoreUnknownClasses,
-        // flysystem 3.x for the FlysystemV3Storage, the lint job installs the flysystem 1.x packages
-        'League\Flysystem\FilesystemAdapter',
-        'League\Flysystem\FilesystemOperator',
-        'League\Flysystem\InMemory\InMemoryFilesystemAdapter',
-        'League\Flysystem\Local\LocalFilesystemAdapter',
-        'League\Flysystem\UnableToDeleteFile',
-        'League\Flysystem\UnableToReadFile',
-        'League\Flysystem\Visibility',
+        // flysystem 1.x storages, the dev packages use flysystem 3.x
+        'Aws\S3\S3Client',
+        'League\Flysystem\AdapterInterface',
+        'League\Flysystem\AwsS3v3\AwsS3Adapter',
+        'League\Flysystem\AzureBlobStorage\AzureBlobStorageAdapter',
+        'League\Flysystem\FileExistsException',
+        'League\Flysystem\FileNotFoundException',
+        'League\Flysystem\FilesystemInterface',
+        'Superbalist\Flysystem\GoogleStorage\GoogleStorageAdapter',
         // bc layer for lowest
         'FOS\RestBundle\Controller\FOSRestController',
         'Swift_Events_SendEvent',
@@ -81,8 +82,7 @@ return $config
         [
             'google/cloud-storage',
             'league/flysystem',
-            'league/flysystem-aws-s3-v3',
-            'league/flysystem-azure-blob-storage',
+            'league/flysystem-memory',
             'microsoft/azure-storage-blob',
             'php-ffmpeg/php-ffmpeg',
             'rokka/imagine-vips',
@@ -92,7 +92,6 @@ return $config
             'scheb/2fa-google-authenticator',
             'scheb/2fa-totp',
             'scheb/2fa-trusted-device',
-            'superbalist/flysystem-google-storage',
             'symfony/stopwatch',
             'symfony/monolog-bundle', // false positive only used in SuluTestKernel
         ],
