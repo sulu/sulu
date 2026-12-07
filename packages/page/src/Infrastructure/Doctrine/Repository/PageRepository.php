@@ -105,9 +105,7 @@ final class PageRepository implements PageRepositoryInterface
 
     public function createNew(?string $uuid = null): PageInterface
     {
-        $className = $this->pageClassName;
-
-        return new $className($uuid);
+        return new $this->pageClassName($uuid);
     }
 
     public function getOneBy(array $filters, array $selects = []): PageInterface

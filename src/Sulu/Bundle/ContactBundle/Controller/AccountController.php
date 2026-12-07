@@ -654,7 +654,6 @@ class AccountController extends AbstractRestController implements SecuredControl
      */
     protected function doPatch(AccountInterface $account, Request $request, ObjectManager $entityManager)
     {
-        $accountManager = $this->accountManager;
         $payload = $request->getPayload();
 
         $accountModified = false;
@@ -676,14 +675,14 @@ class AccountController extends AbstractRestController implements SecuredControl
         }
         $logo = $payload->all('logo');
         if (\array_key_exists('id', $logo)) {
-            $accountManager->setLogo($account, $logo['id']);
+            $this->accountManager->setLogo($account, $logo['id']);
             $accountModified = true;
         }
 
         if ($payload->has('medias')) {
             /** @var array<int> $medias */
             $medias = $payload->all('medias');
-            $accountManager->setMedias($account, $medias);
+            $this->accountManager->setMedias($account, $medias);
         }
 
         $mainContact = null;
@@ -694,7 +693,7 @@ class AccountController extends AbstractRestController implements SecuredControl
         }
 
         if ($payload->has('bankAccounts')) {
-            $accountManager->processBankAccounts($account, $payload->all('bankAccounts'));
+            $this->accountManager->processBankAccounts($account, $payload->all('bankAccounts'));
             $accountModified = true;
         }
 
