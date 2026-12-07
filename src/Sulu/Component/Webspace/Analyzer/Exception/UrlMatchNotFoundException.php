@@ -28,7 +28,7 @@ class UrlMatchNotFoundException extends \Exception
             $message .= ', the URL should begin with one of the following Portal URLs: "' . \implode('", "', $portalUrls) . '"';
         }
 
-        parent::__construct($message, 0);
+        parent::__construct($message);
     }
 
     /**

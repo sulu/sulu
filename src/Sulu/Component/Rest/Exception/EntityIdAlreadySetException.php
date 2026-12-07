@@ -25,7 +25,7 @@ class EntityIdAlreadySetException extends RestException
         protected $id
     ) {
         $message = 'The id-field of the  "' . $entity . '"-Entity already has an id with the value "' . $id . '" .';
-        parent::__construct($message, 0);
+        parent::__construct($message);
     }
 
     /**

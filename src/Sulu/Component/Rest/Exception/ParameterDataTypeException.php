@@ -22,7 +22,7 @@ class ParameterDataTypeException extends RestException
      */
     public function __construct(private $controller, private $name)
     {
-        parent::__construct(\sprintf('Parameter %s has wrong data type in %s', $name, $controller), 0);
+        parent::__construct(\sprintf('Parameter %s has wrong data type in %s', $name, $controller));
     }
 
     /**
