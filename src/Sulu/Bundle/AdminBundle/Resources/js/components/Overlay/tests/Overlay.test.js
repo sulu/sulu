@@ -285,6 +285,16 @@ test('The component should show a check and announce the message when a close su
     expect(screen.getByRole('status')).toHaveTextContent('Changes saved');
 });
 
+test('The component should render the close button of the toolbar with the light skin', () => {
+    renderOverlay({
+        toolbar: <div>toolbar content</div>,
+    });
+
+    const closeIcon = screen.getByLabelText('su-times', {selector: 'button > span'});
+
+    expect(closeIcon.parentElement).toHaveClass('light');
+});
+
 test('The component should render the snackbar between the toolbar and the content', () => {
     renderOverlay({
         snackbarMessage: 'Something went wrong',

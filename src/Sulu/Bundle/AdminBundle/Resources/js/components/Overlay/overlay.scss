@@ -1,4 +1,5 @@
 @import '../../containers/Application/colors.scss';
+@import '../Toolbar/variables.scss';
 @import './variables.scss';
 
 $primaryBackground: $concrete;
@@ -85,15 +86,17 @@ $transitionDuration: 300ms;
     }
 
     .toolbar {
+        position: relative;
         display: flex;
         background: $toolbarBackground;
+        box-shadow: $toolbarShadow;
     }
 
     .toolbar-actions {
         flex: 1;
         min-width: 0;
 
-        /* the application toolbar paints its own bar and shadow, in here it is the plain top row */
+        /* the bar and shadow are painted by the row, which includes the close button */
         nav {
             background: transparent;
             box-shadow: none;
@@ -155,8 +158,10 @@ $transitionDuration: 300ms;
 }
 
 /* the snackbar sits directly under the header or toolbar; it collapses to no height while hidden,
-   so its own margin transition pushes the content down as it appears */
+   so its own margin transition pushes the content down as it appears;
+   positioned so it paints over the toolbar shadow */
 .snackbar {
+    position: relative;
     display: flex;
     flex-direction: column;
 }
