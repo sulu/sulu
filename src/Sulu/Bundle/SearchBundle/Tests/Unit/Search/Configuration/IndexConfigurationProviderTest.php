@@ -116,7 +116,7 @@ class IndexConfigurationProviderTest extends TestCase
 
     public function testReset(): void
     {
-        $this->translator->trans('test.index', [], 'admin')->willReturn('Schnipsel', 'Snippets');
+        $this->translator->trans(Argument::cetera())->willReturn('Schnipsel', 'Snippets');
 
         $indexConfigurationProvider = new IndexConfigurationProvider(
             $this->translator->reveal(),
