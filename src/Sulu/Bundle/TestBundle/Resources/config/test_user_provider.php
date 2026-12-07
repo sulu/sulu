@@ -15,7 +15,7 @@ use Sulu\Bundle\TestBundle\Testing\TestUserProvider;
 use Sulu\Bundle\TestBundle\Testing\TestVoter;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('test_user_provider', TestUserProvider::class)

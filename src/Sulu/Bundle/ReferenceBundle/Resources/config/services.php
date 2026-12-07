@@ -21,7 +21,7 @@ use Sulu\Bundle\ReferenceBundle\UserInterface\Command\RefreshCommand;
 use Sulu\Bundle\ReferenceBundle\UserInterface\Controller\Admin\ReferenceController;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_reference.reference_repository', ReferenceRepository::class)

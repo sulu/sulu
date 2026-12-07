@@ -273,7 +273,7 @@ class RoleController extends AbstractRestController implements SecuredController
      */
     public function deleteAction($id)
     {
-        $delete = function($id) {
+        $delete = function($id): void {
             $role = $this->roleRepository->findRoleById($id);
 
             if (!$role) {
@@ -311,7 +311,7 @@ class RoleController extends AbstractRestController implements SecuredController
             return $entity->getId();
         };
 
-        $delete = function($permission) {
+        $delete = function($permission): void {
             $this->entityManager->remove($permission);
         };
 

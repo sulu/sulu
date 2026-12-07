@@ -37,7 +37,7 @@ use Sulu\Bundle\AudienceTargetingBundle\TargetGroup\TargetGroupStore;
 use Sulu\Bundle\AudienceTargetingBundle\Visitor\AudienceTargetingSmartContentFiltersVisitor;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_audience_targeting.admin', AudienceTargetingAdmin::class)

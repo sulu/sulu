@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\Filesystem\Filesystem;
 
-return static function(PhpFileLoader $loader, ContainerBuilder $container) {
+return static function(PhpFileLoader $loader, ContainerBuilder $container): void {
     $filesystem = new Filesystem();
 
     $context = $container->getParameter('sulu.context');

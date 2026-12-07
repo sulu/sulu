@@ -16,7 +16,7 @@ use Sulu\Component\Hash\RequestHashChecker;
 use Sulu\Component\Hash\Serializer\Subscriber\HashSerializeEventSubscriber;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_hash.auditable_hasher', AuditableHasher::class);

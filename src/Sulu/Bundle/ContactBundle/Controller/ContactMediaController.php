@@ -74,7 +74,7 @@ class ContactMediaController extends AbstractMediaController implements SecuredC
 
     public function deleteAction(int $contactId, int $id)
     {
-        $dispatchDomainEventCallback = function(ContactInterface $contact, MediaInterface $media) {
+        $dispatchDomainEventCallback = function(ContactInterface $contact, MediaInterface $media): void {
             $this->domainEventCollector->collect(
                 new ContactMediaRemovedEvent($contact, $media)
             );
@@ -87,7 +87,7 @@ class ContactMediaController extends AbstractMediaController implements SecuredC
     {
         $mediaId = $request->getPayload()->get('mediaId', '');
 
-        $dispatchDomainEventCallback = function(ContactInterface $contact, MediaInterface $media) {
+        $dispatchDomainEventCallback = function(ContactInterface $contact, MediaInterface $media): void {
             $this->domainEventCollector->collect(
                 new ContactMediaAddedEvent($contact, $media)
             );

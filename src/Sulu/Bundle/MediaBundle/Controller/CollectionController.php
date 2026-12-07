@@ -257,7 +257,7 @@ class CollectionController extends AbstractRestController implements SecuredCont
 
         $this->checkSystemCollection($id, $parent);
 
-        $delete = function($id) {
+        $delete = function($id): void {
             try {
                 $this->collectionManager->delete($id);
             } catch (CollectionNotFoundException $cnf) {

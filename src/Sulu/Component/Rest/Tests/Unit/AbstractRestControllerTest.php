@@ -67,15 +67,15 @@ class AbstractRestControllerTest extends TestCase
 
     public function testProcessPutEmpty(): void
     {
-        $delete = function() {
+        $delete = function(): void {
             $this->fail('delete should not be called');
         };
 
-        $update = function() {
+        $update = function(): void {
             $this->fail('update should not be called');
         };
 
-        $add = function() {
+        $add = function(): void {
             $this->fail('add should not be called');
         };
 
@@ -89,15 +89,15 @@ class AbstractRestControllerTest extends TestCase
     public function testProcessPutWithDelete(): void
     {
         $deleteCalled = false;
-        $delete = function() use (&$deleteCalled) {
+        $delete = function() use (&$deleteCalled): void {
             $deleteCalled = true;
         };
 
-        $update = function() {
+        $update = function(): void {
             $this->fail('update should not be called');
         };
 
-        $add = function() {
+        $add = function(): void {
             $this->fail('add should not be called');
         };
 
@@ -123,16 +123,16 @@ class AbstractRestControllerTest extends TestCase
 
     public function testProcessPutWithUpdate(): void
     {
-        $delete = function() {
+        $delete = function(): void {
             $this->fail('delete should not be called');
         };
 
         $updateCalled = false;
-        $update = function() use (&$updateCalled) {
+        $update = function() use (&$updateCalled): void {
             $updateCalled = true;
         };
 
-        $add = function() {
+        $add = function(): void {
             $this->fail('add should not be called');
         };
 
@@ -162,16 +162,16 @@ class AbstractRestControllerTest extends TestCase
 
     public function testProcessPutWithAdd(): void
     {
-        $delete = function() {
+        $delete = function(): void {
             $this->fail('delete should not be called');
         };
 
-        $update = function() {
+        $update = function(): void {
             $this->fail('update shoudl not be called');
         };
 
         $addCalled = false;
-        $add = function() use (&$addCalled) {
+        $add = function() use (&$addCalled): void {
             $addCalled = true;
         };
 
@@ -217,7 +217,7 @@ class AbstractRestControllerTest extends TestCase
         $method->setAccessible(true);
 
         $id = 1;
-        $deleteCallBack = function($id) {
+        $deleteCallBack = function($id): void {
             throw new EntityNotFoundException('Sulu\Bundle\CoreBundle\Entity\Example', 7);
         };
 
@@ -233,7 +233,7 @@ class AbstractRestControllerTest extends TestCase
         $method->setAccessible(true);
 
         $id = 1;
-        $deleteCallBack = function($id) {
+        $deleteCallBack = function($id): void {
             throw new RestException();
         };
 

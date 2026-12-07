@@ -20,7 +20,7 @@ use Sulu\Bundle\SecurityBundle\SingleSignOn\SingleSignOnTokenExtractor;
 use Sulu\Bundle\SecurityBundle\SingleSignOn\SingleSignOnTokenHandler;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_security.open_id_login_subscriber', SingleSignOnLoginRequestSubscriber::class)
