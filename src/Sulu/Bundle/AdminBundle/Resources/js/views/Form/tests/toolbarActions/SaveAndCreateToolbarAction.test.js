@@ -1,5 +1,6 @@
 // @flow
 import mockReact from 'react';
+import {autorun, configure, observable} from 'mobx';
 import {ResourceFormStore} from '../../../../containers/Form';
 import ResourceRequester from '../../../../services/ResourceRequester';
 import Router from '../../../../services/Router';
@@ -20,13 +21,15 @@ jest.mock('../../../../containers/Form/Form', () => class extends mockReact.Comp
 jest.mock('../../../../containers/Form/stores/ResourceFormStore', () => class {
     resourceStore;
     id = 'content-id';
+    dirty = true;
+    mockData = {};
     locale = {get: () => 'en'};
     constructor(resourceStore) {
         this.resourceStore = resourceStore;
     }
 
     get data() {
-        return {};
+        return this.mockData;
     }
 
     get saving() {
@@ -48,6 +51,10 @@ jest.mock('../../../../views/Form', () => jest.fn(function() {
         return Promise.resolve({id: 'content-id'}).then((response) => continuation(response));
     });
     this.showSuccessSnackbar = jest.fn();
+    this.submit = jest.fn();
+    this.trigger = jest.fn(() => Promise.resolve());
+    this.showPreValidationResults = jest.fn();
+    this.handleTransitionError = jest.fn();
 }));
 
 const OPTIONS = {
@@ -112,6 +119,14 @@ test('Throw an error if no resourceKey is passed', () => {
 
 test('Use the delivered title for the dialog', () => {
     expect(createAction().getNode().props.title).toEqual('Publish at date');
+});
+
+test('Give the dialogs of several entries different keys', () => {
+    const first: any = createAction();
+    const second: any = createAction();
+
+    expect(first.getNode(0).key).not.toEqual(second.getNode(1).key);
+    expect(first.getNode().key).toEqual(first.getNode(0).key);
 });
 
 test('Open the dialog when the entry is clicked and close it on cancel', () => {
@@ -228,4 +243,135 @@ test('Destroy the store of the dialog form when being destroyed', () => {
     saveAndCreateToolbarAction.destroy();
 
     expect(saveAndCreateToolbarAction.dialogFormStore.destroy).toHaveBeenCalledWith();
+});
+
+test('Keep the entry that saves enabled on a saved form, so a failed creation can be retried', () => {
+    const saveAndCreateToolbarAction: any = createAction();
+
+    expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: false}));
+
+    saveAndCreateToolbarAction.resourceFormStore.dirty = false;
+    expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: false}));
+});
+
+test('Disable the entry that saves while the form is saving', () => {
+    const saveAndCreateToolbarAction: any = createAction();
+    saveAndCreateToolbarAction.resourceFormStore.resourceStore.saving = true;
+
+    expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: true}));
+});
+
+test('Enable the entry without save only for saved, unpublished changes, like Publish', () => {
+    const saveAndCreateToolbarAction: any = createAction({...OPTIONS, save: false});
+    const store = saveAndCreateToolbarAction.resourceFormStore;
+    const isDisabled = () => saveAndCreateToolbarAction.getToolbarItemConfig().disabled;
+
+    store.dirty = false;
+    store.mockData = {publishedState: false};
+    expect(isDisabled()).toEqual(false);
+
+    store.dirty = true;
+    expect(isDisabled()).toEqual(true);
+
+    store.dirty = false;
+    store.mockData = {publishedState: true};
+    expect(isDisabled()).toEqual(true);
+
+    store.mockData = {};
+    expect(isDisabled()).toEqual(true);
+});
+
+test('Create the item without a save when the option save is false', () => {
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, save: false});
+
+    return saveAndCreateToolbarAction.handleSubmit().then(() => {
+        expect(saveAndCreateToolbarAction.form.submitAndContinue).not.toHaveBeenCalled();
+        expect(saveAndCreateToolbarAction.form.submit).not.toHaveBeenCalled();
+        expect(ResourceRequester.post).toHaveBeenCalledWith(
+            'tasks',
+            {handlerClass: 'Handler', schedule: '2026-11-25T10:00:00+00:00'},
+            {entityClass: 'Entity', entityId: 'content-id', locale: 'en'}
+        );
+    });
+});
+
+test('Publish with the save of the form instead of creating the item for a past date', () => {
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, publishDateField: 'schedule'});
+
+    saveAndCreateToolbarAction.handleSubmit();
+
+    expect(saveAndCreateToolbarAction.form.submit).toHaveBeenCalledWith({action: 'publish'});
+    expect(saveAndCreateToolbarAction.form.submitAndContinue).not.toHaveBeenCalled();
+    expect(ResourceRequester.post).not.toHaveBeenCalled();
+});
+
+test('Publish with the transition of the form without a save for a past date and save false', () => {
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, save: false, publishDateField: 'schedule'});
+
+    return Promise.resolve(saveAndCreateToolbarAction.handleSubmit()).then(() => {
+        expect(saveAndCreateToolbarAction.form.trigger).toHaveBeenCalledWith('publish');
+        expect(saveAndCreateToolbarAction.form.submit).not.toHaveBeenCalled();
+        expect(ResourceRequester.post).not.toHaveBeenCalled();
+    });
+});
+
+test('Create the item for a future date although the option publishDateField is set', () => {
+    const saveAndCreateToolbarAction: any = createAction({...OPTIONS, publishDateField: 'schedule'});
+    saveAndCreateToolbarAction.dialogFormStore.data = {schedule: '2999-01-01T10:00:00+00:00'};
+
+    return saveAndCreateToolbarAction.handleSubmit().then(() => {
+        expect(ResourceRequester.post).toHaveBeenCalled();
+        expect(saveAndCreateToolbarAction.form.submit).not.toHaveBeenCalled();
+    });
+});
+
+test('Throw an error if the option publishDateField is not a string', () => {
+    expect(() => createAction({...OPTIONS, publishDateField: true})).toThrow(/"publishDateField"/);
+});
+
+test('Show the checks of the pre-validators without the reload of the form instead of showing an error', () => {
+    const saveAndCreateToolbarAction = createAction({...OPTIONS, save: false});
+    const body = {code: 1108, preValidationResults: [{key: 'seo_required', passed: false, messages: []}]};
+    ResourceRequester.post.mockReturnValueOnce(Promise.reject({status: 422, json: () => Promise.resolve(body)}));
+
+    return saveAndCreateToolbarAction.handleSubmit().then(() => {
+        expect(saveAndCreateToolbarAction.form.showPreValidationResults)
+            .toHaveBeenCalledWith(body.preValidationResults);
+        expect(saveAndCreateToolbarAction.form.handleTransitionError).not.toHaveBeenCalled();
+        expect(saveAndCreateToolbarAction.form.errors).toEqual([]);
+        expect(saveAndCreateToolbarAction.form.showSuccessSnackbar).not.toHaveBeenCalled();
+    });
+});
+
+test('Show the error for another 422 answer', () => {
+    const saveAndCreateToolbarAction = createAction();
+    ResourceRequester.post.mockReturnValueOnce(
+        Promise.reject({status: 422, json: () => Promise.resolve({code: 5, detail: 'Invalid'})})
+    );
+
+    return saveAndCreateToolbarAction.handleSubmit().then(() => {
+        expect(saveAndCreateToolbarAction.form.showPreValidationResults).not.toHaveBeenCalled();
+        expect(saveAndCreateToolbarAction.form.errors).toEqual(['Invalid']);
+    });
+});
+
+test.each([
+    ['a refusal with a message', {status: 422, json: () => Promise.resolve({detail: 'Invalid'})}, 'Invalid'],
+    ['a body that is no JSON', {status: 500, json: () => Promise.reject()}, 'sulu_admin.form_save_server_error'],
+    ['no response', new Error('Network'), 'sulu_admin.form_save_server_error'],
+])('Show the error for %s while actions are enforced like in the admin', (name, error, message) => {
+    configure({enforceActions: 'observed'});
+    const saveAndCreateToolbarAction: any = createAction({...OPTIONS, save: false});
+    saveAndCreateToolbarAction.form.errors = observable([]);
+    const dispose = autorun(() => saveAndCreateToolbarAction.form.errors.length);
+    ResourceRequester.post.mockReturnValueOnce(Promise.reject(error));
+
+    return saveAndCreateToolbarAction.handleSubmit()
+        .then(() => {
+            expect(saveAndCreateToolbarAction.form.errors.slice()).toEqual([message]);
+        })
+        .finally(() => {
+            dispose();
+            configure({enforceActions: 'never'});
+        });
 });
