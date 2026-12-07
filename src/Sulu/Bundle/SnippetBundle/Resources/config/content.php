@@ -22,7 +22,7 @@ use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStore;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_snippet.reference_store.snippet', ReferenceStore::class)

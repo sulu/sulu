@@ -211,7 +211,7 @@ class ContactTitleController extends AbstractRestController implements ClassReso
     public function deleteAction($id)
     {
         try {
-            $delete = function($id) {
+            $delete = function($id): void {
                 /* @var ContactTitle $title */
                 $title = $this->contactTitleRepository->find($id);
 

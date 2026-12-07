@@ -14,7 +14,7 @@ use Sulu\Bundle\LocationBundle\Controller\GeolocatorController;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $parameters = $container->parameters();
     $parameters->set('sulu_location.content.type.location.class', LocationContentType::class);
 

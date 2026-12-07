@@ -218,7 +218,7 @@ class PositionController extends AbstractRestController implements ClassResource
     public function deleteAction($id)
     {
         try {
-            $delete = function($id) {
+            $delete = function($id): void {
                 /* @var Position $position */
                 $position = $this->positionRepository->find($id);
 

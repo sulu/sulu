@@ -15,7 +15,7 @@ use Sulu\Bundle\SnippetBundle\EventListener\SnippetTrashSubscriber;
 use Sulu\Bundle\SnippetBundle\Trash\SnippetTrashItemHandler;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_snippet.snippet_trash_subscriber', SnippetTrashSubscriber::class)

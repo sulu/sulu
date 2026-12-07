@@ -16,7 +16,7 @@ use Sulu\Bundle\RouteBundle\Manager\RouteManager;
 use Sulu\Bundle\RouteBundle\Manager\RouteManagerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_route.manager.conflict_resolver.auto_increment', AutoIncrementConflictResolver::class)

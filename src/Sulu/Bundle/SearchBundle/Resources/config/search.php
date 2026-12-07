@@ -18,7 +18,7 @@ use Sulu\Bundle\SearchBundle\Search\Converter\StructureConverter;
 use Sulu\Bundle\SearchBundle\Search\Factory;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
     $parameters = $container->parameters();
     $parameters->set('sulu_search.controller.search.class', SearchController::class);

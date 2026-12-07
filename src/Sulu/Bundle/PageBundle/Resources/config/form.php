@@ -16,7 +16,7 @@ use Sulu\Bundle\PageBundle\Form\Type\PageDocumentType;
 use Sulu\Component\Content\Form\Type\DocumentObjectType;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('dtl_content.form.factory.document_type', DocumentObjectType::class)

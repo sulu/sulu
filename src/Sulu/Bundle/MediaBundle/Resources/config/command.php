@@ -16,7 +16,7 @@ use Sulu\Bundle\MediaBundle\Command\InitCommand;
 use Sulu\Bundle\MediaBundle\Command\MediaTypeUpdateCommand;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_media.command.init', InitCommand::class)

@@ -53,7 +53,7 @@ class FormXmlLoaderTest extends TestCase
 
         $propertyMetadataMapperRegistry = $this->prophesize(PropertyMetadataMapperRegistry::class);
         $propertyMetadataMapperRegistry->has(Argument::cetera())->willReturn(false);
-        $propertyMetadataMapperRegistry->get(Argument::cetera())->will(function($arguments) {
+        $propertyMetadataMapperRegistry->get(Argument::cetera())->will(function($arguments): void {
             throw new PropertyMetadataMapperNotFoundException($arguments[0]);
         });
 

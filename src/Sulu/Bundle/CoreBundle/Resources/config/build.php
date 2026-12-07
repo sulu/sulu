@@ -17,7 +17,7 @@ use Sulu\Bundle\CoreBundle\Build\PhpcrBuilder;
 use Sulu\Bundle\CoreBundle\Build\PhpcrMigrationsBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
     $parameters = $container->parameters();
     $parameters->set('sulu_core.build.builder.database.class', DatabaseBuilder::class);

@@ -174,7 +174,7 @@ class MediaTwigExtensionTest extends TestCase
     {
         $mediaManager = $this->prophesize(MediaManagerInterface::class);
         $extension = new MediaTwigExtension($mediaManager->reveal());
-        $mediaManager->getById(404, 'en')->will(function($args) {
+        $mediaManager->getById(404, 'en')->will(function($args): void {
             throw new MediaNotFoundException($args[0]);
         });
 

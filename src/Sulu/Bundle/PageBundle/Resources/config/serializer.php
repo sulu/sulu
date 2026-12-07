@@ -25,7 +25,7 @@ use Sulu\Component\Content\Compat\Serializer\PageBridgeHandler;
 use Sulu\Component\Content\Compat\Serializer\PageBridgeSubscriber;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_page.document.serializer.handler.structure', StructureHandler::class)

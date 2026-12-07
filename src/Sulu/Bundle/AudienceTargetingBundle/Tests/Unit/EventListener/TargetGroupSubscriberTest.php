@@ -547,7 +547,7 @@ class TargetGroupSubscriberTest extends TestCase
 
         $request = new Request();
         $request->setMethod(Request::METHOD_GET);
-        $response = new StreamedResponse(function() {});
+        $response = new StreamedResponse(function(): void {});
         $response->headers->set('Content-Type', 'text/html');
         $event = $this->createResponseEvent($request, $response);
 

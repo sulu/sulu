@@ -15,7 +15,7 @@ use Sulu\Bundle\PageBundle\Reference\Provider\PageReferenceProvider;
 use Sulu\Bundle\PageBundle\Reference\Refresh\PageReferenceRefresher;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_page.reference_provider', PageReferenceProvider::class)

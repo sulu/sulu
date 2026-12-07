@@ -699,7 +699,7 @@ class ContentRepository implements ContentRepositoryInterface, DescendantProvide
             \array_walk(
                 $locales,
                 /** @var array<string, string|null> $urls */
-                function($locale) use (&$urls, $row) {
+                function($locale) use (&$urls, $row): void {
                     $urls[$locale] = $this->resolveUrl($row, $locale);
                 }
             );

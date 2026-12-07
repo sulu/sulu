@@ -20,7 +20,7 @@ use Sulu\Bundle\WebsiteBundle\Locale\RequestDefaultLocaleProvider;
 use Sulu\Bundle\WebsiteBundle\Routing\ContentRouteProvider;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
     $parameters = $container->parameters();
     $parameters->set('sulu_website.data_collector.sulu_collector.class', SuluCollector::class);

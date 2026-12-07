@@ -27,7 +27,7 @@ use Sulu\Bundle\PageBundle\Content\Types\Time;
 use Sulu\Bundle\PageBundle\Content\Types\Url;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu.content.type.page_selection', PageSelection::class)

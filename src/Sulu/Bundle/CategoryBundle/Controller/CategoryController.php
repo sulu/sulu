@@ -162,7 +162,7 @@ class CategoryController extends AbstractRestController implements ClassResource
 
     public function deleteAction($id)
     {
-        $deleteCallback = function($id) {
+        $deleteCallback = function($id): void {
             $this->categoryManager->delete($id);
         };
 

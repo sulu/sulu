@@ -372,7 +372,7 @@ class PageController extends AbstractRestController implements ClassResourceInte
 
         $view = $this->responseDelete(
             $id,
-            function($id) use ($request, $locale, $deleteLocale) {
+            function($id) use ($request, $locale, $deleteLocale): void {
                 try {
                     $document = $this->documentManager->find($id);
 

@@ -33,7 +33,7 @@ trait PurgeDatabaseTrait
         $isMysql = 'mysql' === $connection->getDriver()->getDatabasePlatform()->getName();
         $isPostgreSQL = 'postgresql' === $connection->getDriver()->getDatabasePlatform()->getName();
 
-        $executeDoctrineStatement = function(string $sql) use ($connection) {
+        $executeDoctrineStatement = function(string $sql) use ($connection): void {
             if (\method_exists($connection, 'executeStatement')) {
                 $connection->executeStatement($sql);
             } else {

@@ -13,7 +13,7 @@ use Sulu\Bundle\SecurityBundle\TwoFactor\AuthCodeMailer;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_security.two_factor_mailer', AuthCodeMailer::class)

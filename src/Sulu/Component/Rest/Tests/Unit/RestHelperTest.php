@@ -54,13 +54,13 @@ class RestHelperTest extends TestCase
         $this->listRestHelper->getLimit()->willReturn(10);
 
         $this->listBuilder = $this->prophesize(ListBuilderInterface::class);
-        $this->listBuilder->limit(Argument::any())->should(function() {});
-        $this->listBuilder->setCurrentPage(Argument::any())->should(function() {});
-        $this->listBuilder->setFieldDescriptors(Argument::any())->should(function() {});
-        $this->listBuilder->setIds(Argument::any())->should(function() {});
-        $this->listBuilder->setExcludedIds(Argument::any())->should(function() {});
-        $this->listBuilder->filter(Argument::any())->should(function() {});
-        $this->listBuilder->setSelectFields(Argument::any())->should(function() {});
+        $this->listBuilder->limit(Argument::any())->should(function(): void {});
+        $this->listBuilder->setCurrentPage(Argument::any())->should(function(): void {});
+        $this->listBuilder->setFieldDescriptors(Argument::any())->should(function(): void {});
+        $this->listBuilder->setIds(Argument::any())->should(function(): void {});
+        $this->listBuilder->setExcludedIds(Argument::any())->should(function(): void {});
+        $this->listBuilder->filter(Argument::any())->should(function(): void {});
+        $this->listBuilder->setSelectFields(Argument::any())->should(function(): void {});
 
         $this->restHelper = new RestHelper($this->listRestHelper->reveal());
     }
@@ -224,19 +224,19 @@ class RestHelperTest extends TestCase
         $mock->expects($this->never())->method('add');
         $mock->expects($this->never())->method('get');
 
-        $get = function() use ($mock) {
+        $get = function() use ($mock): void {
             $mock->get();
         };
 
-        $delete = function() use ($mock) {
+        $delete = function() use ($mock): void {
             $mock->delete();
         };
 
-        $update = function() use ($mock) {
+        $update = function() use ($mock): void {
             $mock->update();
         };
 
-        $add = function() use ($mock) {
+        $add = function() use ($mock): void {
             $mock->add();
         };
 
@@ -254,19 +254,19 @@ class RestHelperTest extends TestCase
         $mock->expects($this->never())->method('add');
         $mock->expects($this->never())->method('get');
 
-        $get = function() use ($mock) {
+        $get = function() use ($mock): void {
             $mock->get();
         };
 
-        $delete = function() use ($mock) {
+        $delete = function() use ($mock): void {
             $mock->delete();
         };
 
-        $update = function() use ($mock) {
+        $update = function() use ($mock): void {
             $mock->update();
         };
 
-        $add = function() use ($mock) {
+        $add = function() use ($mock): void {
             $mock->add();
         };
 
@@ -297,15 +297,15 @@ class RestHelperTest extends TestCase
             return $mock->get();
         };
 
-        $delete = function() use ($mock) {
+        $delete = function() use ($mock): void {
             $mock->delete();
         };
 
-        $update = function() use ($mock) {
+        $update = function() use ($mock): void {
             $mock->update();
         };
 
-        $add = function() use ($mock) {
+        $add = function() use ($mock): void {
             $mock->add();
         };
 
@@ -333,19 +333,19 @@ class RestHelperTest extends TestCase
         $mock->expects($this->once())->method('add');
         $mock->expects($this->never())->method('get');
 
-        $get = function() use ($mock) {
+        $get = function() use ($mock): void {
             $mock->get();
         };
 
-        $delete = function() use ($mock) {
+        $delete = function() use ($mock): void {
             $mock->delete();
         };
 
-        $update = function() use ($mock) {
+        $update = function() use ($mock): void {
             $mock->update();
         };
 
-        $add = function() use ($mock) {
+        $add = function() use ($mock): void {
             $mock->add();
         };
 

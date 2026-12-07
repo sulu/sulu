@@ -17,7 +17,7 @@ use MicrosoftAzure\Storage\Blob\BlobRestProxy;
 use Sulu\Bundle\MediaBundle\Media\Storage\AzureBlobStorage;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_media.storage.azure_blob.client', BlobRestProxy::class)

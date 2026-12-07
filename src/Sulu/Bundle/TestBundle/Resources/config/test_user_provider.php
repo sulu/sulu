@@ -14,7 +14,7 @@ use Sulu\Bundle\TestBundle\Testing\TestVoter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $parameters = $container->parameters();
     $parameters->set('sulu.test_user_provider.class', TestUserProvider::class);
     $parameters->set('sulu.test_voter.class', TestVoter::class);

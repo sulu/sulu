@@ -30,7 +30,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
 
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $parameters = $container->parameters();
     $parameters->set('sulu_preview.events.pre-render', Events::PRE_RENDER);
 

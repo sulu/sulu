@@ -18,7 +18,7 @@ use Sulu\Bundle\MediaBundle\Media\Storage\GoogleCloudStorage;
 use Superbalist\Flysystem\GoogleStorage\GoogleStorageAdapter;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_media.storage.google_cloud.client', StorageClient::class)

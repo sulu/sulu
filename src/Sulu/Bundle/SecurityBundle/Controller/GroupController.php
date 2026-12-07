@@ -204,7 +204,7 @@ class GroupController extends AbstractRestController implements ClassResourceInt
             return $entity->getId();
         };
 
-        $delete = function($role) {
+        $delete = function($role): void {
             $this->entityManager->remove($role);
         };
 
@@ -226,7 +226,7 @@ class GroupController extends AbstractRestController implements ClassResourceInt
      */
     public function deleteAction($id)
     {
-        $delete = function($id) {
+        $delete = function($id): void {
             $group = $this->entityManager->getRepository(static::$entityName)->findGroupById($id);
 
             if (!$group) {
