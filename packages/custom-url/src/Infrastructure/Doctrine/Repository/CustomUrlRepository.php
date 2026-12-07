@@ -61,7 +61,7 @@ class CustomUrlRepository implements CustomUrlRepositoryInterface
      */
     public function findBy(array $filters = [], array $sortBy = [], array $selects = []): iterable
     {
-        $queryBuilder = $this->createQueryBuilder($filters, $sortBy, $selects);
+        $queryBuilder = $this->createQueryBuilder($filters);
 
         /** @var iterable<CustomUrlInterface> $result */
         $result = $queryBuilder->getQuery()->getResult();
@@ -90,7 +90,7 @@ class CustomUrlRepository implements CustomUrlRepositoryInterface
 
     public function findOneBy(array $filters, array $selects = []): ?CustomUrlInterface
     {
-        $queryBuilder = $this->createQueryBuilder($filters, [], $selects);
+        $queryBuilder = $this->createQueryBuilder($filters);
 
         /** @var CustomUrlInterface|null $result */
         $result = $queryBuilder->getQuery()->getOneOrNullResult();
@@ -108,10 +108,8 @@ class CustomUrlRepository implements CustomUrlRepositoryInterface
      *     webspace?: string,
      *     targetDocument?: string,
      * } $filters
-     * @param array{} $sortBy
-     * @param array{} $selects
      */
-    private function createQueryBuilder(array $filters, array $sortBy = [], array $selects = []): QueryBuilder
+    private function createQueryBuilder(array $filters): QueryBuilder
     {
         $queryBuilder = $this->entityRepository->createQueryBuilder('customUrl');
 
