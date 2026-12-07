@@ -17,6 +17,7 @@ use Sulu\Component\Content\Compat\PropertyInterface;
 use Sulu\Component\Content\Compat\Structure\LegacyPropertyFactory;
 use Sulu\Component\Content\Compat\Structure\StructureBridge;
 use Sulu\Component\Content\ContentTypeManagerInterface;
+use Sulu\Component\Content\Metadata\Factory\Exception\StructureTypeNotFoundException;
 use Sulu\Component\Content\Metadata\StructureMetadata;
 
 /**
@@ -57,8 +58,6 @@ class ManagedStructure extends Structure
 
     public function getProperty($name)
     {
-        $this->init();
-
         if (isset($this->properties[$name])) {
             return $this->properties[$name];
         }
@@ -67,12 +66,14 @@ class ManagedStructure extends Structure
             $this->node = $this->inspector->getNode($this->document);
         }
 
-        $structureProperty = $this->structureMetadata->getProperty($name);
+        $structureMetadata = $this->getStructureMetadata();
+
+        $structureProperty = $structureMetadata->getProperty($name);
 
         $contentTypeName = $structureProperty->getType();
 
         $bridge = new StructureBridge(
-            $this->structureMetadata,
+            $structureMetadata,
             $this->inspector,
             $this->legacyPropertyFactory,
             $this->document
@@ -110,11 +111,13 @@ class ManagedStructure extends Structure
             return $this->propertyValues[$name];
         }
 
+        $structureMetadata = $this->getStructureMetadata();
+
         // initialize the legacy property
         $this->getProperty($name);
         $legacyProperty = $this->legacyProperties[$name];
 
-        $structureProperty = $this->structureMetadata->getProperty($name);
+        $structureProperty = $structureMetadata->getProperty($name);
         $contentTypeName = $structureProperty->getType();
         $contentType = $this->contentTypeManager->get($contentTypeName);
         $propertyValue = new PropertyValue(
@@ -141,9 +144,10 @@ class ManagedStructure extends Structure
      */
     public function toArray()
     {
-        $this->init();
+        $structureMetadata = $this->getStructureMetadata();
+
         $values = [];
-        foreach (\array_keys($this->structureMetadata->getProperties()) as $childName) {
+        foreach (\array_keys($structureMetadata->getProperties()) as $childName) {
             $values[$childName] = $this->normalize($this->getProperty($childName)->getValue());
         }
 
@@ -153,16 +157,16 @@ class ManagedStructure extends Structure
     #[\ReturnTypeWillChange]
     public function offsetExists($offset)
     {
-        $this->init();
+        $structureMetadata = $this->getStructureMetadata();
 
-        return $this->structureMetadata->hasProperty($offset);
+        return $structureMetadata->hasProperty($offset);
     }
 
     public function bind($data, $clearMissing = true)
     {
-        $this->init();
+        $structureMetadata = $this->getStructureMetadata();
 
-        foreach ($this->structureMetadata->getProperties() as $childName => $child) {
+        foreach ($structureMetadata->getProperties() as $childName => $child) {
             if (false === $clearMissing && !\array_key_exists($childName, $data)) {
                 continue;
             }
@@ -174,10 +178,19 @@ class ManagedStructure extends Structure
         }
     }
 
-    private function init()
+    private function getStructureMetadata(): StructureMetadata
     {
         if (!$this->structureMetadata) {
             $this->structureMetadata = $this->inspector->getStructureMetadata($this->document);
+
+            if (!$this->structureMetadata) {
+                throw new StructureTypeNotFoundException(\sprintf(
+                    'Could not load the structure metadata for the document "%s".',
+                    \get_class($this->document)
+                ));
+            }
         }
+
+        return $this->structureMetadata;
     }
 }
