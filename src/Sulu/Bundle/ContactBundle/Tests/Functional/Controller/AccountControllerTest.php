@@ -1741,7 +1741,7 @@ class AccountControllerTest extends SuluTestCase
         $phoneType = $this->createPhoneType('Private');
         $faxType = $this->createFaxType('Private');
         $addressType = $this->createAddressType('Private');
-        $account = $this->createAccount('Company', null);
+        $account = $this->createAccount('Company');
         $this->em->flush();
         $this->em->clear();
 
@@ -1912,7 +1912,7 @@ class AccountControllerTest extends SuluTestCase
         $urlType = $this->createUrlType('Private');
         $emailType = $this->createEmailType('Private');
         $addressType = $this->createAddressType('Private');
-        $account = $this->createAccount('Company', null);
+        $account = $this->createAccount('Company');
         $this->em->flush();
         $this->em->clear();
 

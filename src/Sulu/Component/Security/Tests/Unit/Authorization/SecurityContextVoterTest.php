@@ -169,7 +169,7 @@ class SecurityContextVoterTest extends TestCase
 
     public function testPositiveVoteWithMultipleAttributes(): void
     {
-        $securityCondition = new SecurityCondition('sulu.security.roles', null);
+        $securityCondition = new SecurityCondition('sulu.security.roles');
 
         $this->accessControlManager->getUserPermissions($securityCondition, $this->user)->willReturn([
             'view' => true,
@@ -187,7 +187,7 @@ class SecurityContextVoterTest extends TestCase
 
     public function testNegativeVoteWithMultipleAttributes(): void
     {
-        $securityCondition = new SecurityCondition('sulu.security.roles', null);
+        $securityCondition = new SecurityCondition('sulu.security.roles');
 
         $this->accessControlManager->getUserPermissions($securityCondition, $this->user)->willReturn([
             'view' => true,
