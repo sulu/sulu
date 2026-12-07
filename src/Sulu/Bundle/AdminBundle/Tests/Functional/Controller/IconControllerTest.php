@@ -102,7 +102,7 @@ class IconControllerTest extends SuluTestCase
         $icons = $embedded['icons'] ?? [];
 
         $this->assertCount(1, $icons);
-        $this->assertSame($icons[0]['id'], 'sulu-only');
+        $this->assertSame('sulu-only', $icons[0]['id']);
         $this->assertStringStartsWith('<svg', $icons[0]['content']);
     }
 }

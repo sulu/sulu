@@ -23,18 +23,11 @@ class DoctrineRestHelperTest extends TestCase
      */
     private $restHelper;
 
-    /**
-     * @var \PHPUnit\Framework\MockObject_MockObject
-     */
-    private $listRestHelper;
-
     public function setUp(): void
     {
-        $this->listRestHelper = $this->getMockBuilder(ListRestHelper::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $listRestHelper = $this->createMock(ListRestHelper::class);
 
-        $this->restHelper = new DoctrineRestHelper($this->listRestHelper);
+        $this->restHelper = new DoctrineRestHelper($listRestHelper);
     }
 
     public function testProcessSubEntities(): void
@@ -44,6 +37,6 @@ class DoctrineRestHelperTest extends TestCase
 
         $this->restHelper->processSubEntities($entities, [], function(): void {});
 
-        $this->assertSame($entities->toArray(), [true, null, false]);
+        $this->assertSame([true, null, false], $entities->toArray());
     }
 }

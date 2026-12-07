@@ -25,7 +25,7 @@ class UserPasswordResettedEventTest extends TestCase
         $user = $this->prophesize(UserInterface::class);
         $event = new UserPasswordResettedEvent($user->reveal());
 
-        $this->assertSame($event->getEventType(), 'password_resetted');
+        $this->assertSame('password_resetted', $event->getEventType());
     }
 
     public function testGetResourceKey(): void

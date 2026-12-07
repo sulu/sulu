@@ -262,10 +262,10 @@ class WebspaceCollectionBuilderTest extends WebspaceTestCase
             'usa.sulu.io',
         ], \array_keys($portalInformations));
 
-        $this->assertSame($portalInformations['austria.sulu.io/de']->getPriority(), 10);
-        $this->assertSame($portalInformations['austria.sulu.io']->getPriority(), 9);
-        $this->assertSame($portalInformations['usa.sulu.io/en']->getPriority(), 10);
-        $this->assertSame($portalInformations['usa.sulu.io']->getPriority(), 9);
+        $this->assertSame(10, $portalInformations['austria.sulu.io/de']->getPriority());
+        $this->assertSame(9, $portalInformations['austria.sulu.io']->getPriority());
+        $this->assertSame(10, $portalInformations['usa.sulu.io/en']->getPriority());
+        $this->assertSame(9, $portalInformations['usa.sulu.io']->getPriority());
     }
 
     public function testThrowForMissingDefaultTemplate(): void

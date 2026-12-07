@@ -258,7 +258,7 @@ class AccountControllerTest extends SuluTestCase
         $this->assertEquals($logo->getId(), $response->logo->id);
         $this->assertTrue(\property_exists($response->logo, 'thumbnails'));
         $this->assertTrue(\property_exists($response->logo->thumbnails, 'sulu-100x100'));
-        $this->assertTrue(\is_string($response->logo->thumbnails->{'sulu-100x100'}));
+        $this->assertIsString($response->logo->thumbnails->{'sulu-100x100'});
     }
 
     public function testGetByIdNotExisting(): void
@@ -539,7 +539,7 @@ class AccountControllerTest extends SuluTestCase
         $this->assertEquals($logo->getId(), $response->logo->id);
         $this->assertTrue(\property_exists($response->logo, 'thumbnails'));
         $this->assertTrue(\property_exists($response->logo->thumbnails, 'sulu-100x100'));
-        $this->assertTrue(\is_string($response->logo->thumbnails->{'sulu-100x100'}));
+        $this->assertIsString($response->logo->thumbnails->{'sulu-100x100'});
 
         $this->assertEquals(2, \count($response->categories));
         $this->assertEquals($category1->getId(), $response->categories[0]);
@@ -1071,7 +1071,7 @@ class AccountControllerTest extends SuluTestCase
         $this->assertEquals($logo->getId(), $response->logo->id);
         $this->assertTrue(\property_exists($response->logo, 'thumbnails'));
         $this->assertTrue(\property_exists($response->logo->thumbnails, 'sulu-100x100'));
-        $this->assertTrue(\is_string($response->logo->thumbnails->{'sulu-100x100'}));
+        $this->assertIsString($response->logo->thumbnails->{'sulu-100x100'});
 
         $this->assertEquals(1, \count($response->categories));
         $this->assertEquals($category3->getId(), $response->categories[0]);
