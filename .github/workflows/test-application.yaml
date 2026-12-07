@@ -278,6 +278,7 @@ jobs:
                       league/flysystem-aws-s3-v3:"^1.0.1" \
                       league/flysystem-azure-blob-storage:"^0.1 || ^1.0" \
                       superbalist/flysystem-google-storage:"^7.1" \
+                      microsoft/azure-storage-blob:"^1.2" \
                       --dev --no-interaction --no-update
 
             - name: Install additional lowest dependencies

@@ -40,7 +40,6 @@ return $config
     )
     ->ignoreErrorsOnPackages(
         [
-            'guzzlehttp/guzzle', // bc layer replaced later by symfony/http-client
             'league/flysystem-local', // part of league/flysystem 3.x
         ],
         [ErrorType::SHADOW_DEPENDENCY]
@@ -50,12 +49,15 @@ return $config
         ...$optionalIgnoreUnknownClasses,
         // flysystem 1.x storages, the dev packages use flysystem 3.x
         'Aws\S3\S3Client',
+        'Google\Cloud\Storage\Bucket',
+        'Google\Cloud\Storage\StorageClient',
         'League\Flysystem\AdapterInterface',
         'League\Flysystem\AwsS3v3\AwsS3Adapter',
         'League\Flysystem\AzureBlobStorage\AzureBlobStorageAdapter',
         'League\Flysystem\FileExistsException',
         'League\Flysystem\FileNotFoundException',
         'League\Flysystem\FilesystemInterface',
+        'MicrosoftAzure\Storage\Blob\BlobRestProxy',
         'Superbalist\Flysystem\GoogleStorage\GoogleStorageAdapter',
         // bc layer for lowest
         'FOS\RestBundle\Controller\FOSRestController',
@@ -80,10 +82,9 @@ return $config
     // DEV_DEPENDENCY_IN_PROD: optional dependency
     ->ignoreErrorsOnPackages(
         [
-            'google/cloud-storage',
+            'guzzlehttp/guzzle', // bc layer replaced later by symfony/http-client
             'league/flysystem',
             'league/flysystem-memory',
-            'microsoft/azure-storage-blob',
             'php-ffmpeg/php-ffmpeg',
             'rokka/imagine-vips',
             'scheb/2fa-backup-code',

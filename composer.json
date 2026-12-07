@@ -127,7 +127,7 @@
         "webmozart/assert": "^1.9 || ^2.0"
     },
     "require-dev": {
-        "google/cloud-storage": "^1.0",
+        "guzzlehttp/guzzle": "^6.5 || ^7.0",
         "handcraftedinthealps/zendsearch": "^2.0",
         "jackalope/jackalope-doctrine-dbal": "^1.6 || ^2.0",
         "jangregor/phpstan-prophecy": "^2.0",
@@ -135,7 +135,6 @@
         "league/flysystem-memory": "^3.0",
         "matthiasnoback/symfony-config-test": "^4.3 || ^5.0 || ^6.0",
         "matthiasnoback/symfony-dependency-injection-test": "^4.3 || ^5.0 || ^6.0",
-        "microsoft/azure-storage-blob": "^1.2",
         "monolog/monolog": "^1.26.1 || ^2.3 || ^3.0",
         "php-cs-fixer/shim": "^3.14",
         "php-ffmpeg/php-ffmpeg": "^0.17 || ^1.0",
