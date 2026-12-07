@@ -407,7 +407,7 @@ class DoctrineListBuilder extends AbstractListBuilder
         return $ids;
     }
 
-    private function assignParameters(QueryBuilder $queryBuilder)
+    private function assignParameters(QueryBuilder $queryBuilder): void
     {
         $dql = $queryBuilder->getDQL();
 

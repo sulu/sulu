@@ -240,7 +240,7 @@ class ProfileController implements ClassResourceInterface
      *
      * @throws MissingArgumentException
      */
-    private function checkArguments(Request $request)
+    private function checkArguments(Request $request): void
     {
         if (null === $request->get('firstName')) {
             throw new MissingArgumentException($this->contactClass, 'firstName');

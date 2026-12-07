@@ -187,7 +187,7 @@ class RecoverCommand extends Command
     /**
      * Set every category where depth > 0 and has no parents to depth 0.
      */
-    private function fixCategoriesWithoutParents()
+    private function fixCategoriesWithoutParents(): void
     {
         // fix categories that have no parent but depth > 0
         $qb = $this->categoryRepository->createQueryBuilder('c2')

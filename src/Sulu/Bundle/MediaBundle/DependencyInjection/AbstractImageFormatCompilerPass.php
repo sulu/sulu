@@ -64,7 +64,7 @@ abstract class AbstractImageFormatCompilerPass implements CompilerPassInterface
      *
      * @param string $path
      */
-    private function loadFormatsFromFile($path, array &$formats)
+    private function loadFormatsFromFile($path, array &$formats): void
     {
         $folder = \dirname($path);
         $file = \basename($path);

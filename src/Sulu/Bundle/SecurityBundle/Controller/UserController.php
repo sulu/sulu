@@ -89,7 +89,7 @@ class UserController extends AbstractRestController implements ClassResourceInte
         return $this->fieldDescriptors;
     }
 
-    private function initFieldDescriptors()
+    private function initFieldDescriptors(): void
     {
         $this->fieldDescriptors = [];
         $this->fieldDescriptors['id'] = new DoctrineFieldDescriptor(
@@ -326,7 +326,7 @@ class UserController extends AbstractRestController implements ClassResourceInte
     /**
      * Adds the necessary serialization groups to the given view.
      */
-    private function addSerializationGroups($view)
+    private function addSerializationGroups($view): void
     {
         $context = new Context();
 

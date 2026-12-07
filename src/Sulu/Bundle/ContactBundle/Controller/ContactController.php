@@ -124,7 +124,7 @@ class ContactController extends AbstractRestController implements ClassResourceI
         return $this->accountContactFieldDescriptors;
     }
 
-    private function initFieldDescriptors()
+    private function initFieldDescriptors(): void
     {
         $this->fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('contacts');
 
@@ -482,7 +482,7 @@ class ContactController extends AbstractRestController implements ClassResourceI
     // TODO: Use schema validation see:
     // https://github.com/sulu-io/sulu/issues/1136
 
-    private function checkArguments(Request $request)
+    private function checkArguments(Request $request): void
     {
         if (null === $request->get('firstName')) {
             throw new MissingArgumentException($this->contactClass, 'firstName');

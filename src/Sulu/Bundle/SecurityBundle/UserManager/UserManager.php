@@ -694,7 +694,7 @@ class UserManager implements UserManagerInterface
      *
      * @throws EmailNotUniqueException
      */
-    private function processEmail(UserInterface $user, $email, $contact = null)
+    private function processEmail(UserInterface $user, $email, $contact = null): void
     {
         if ($contact) {
             // if no email passed try to use the contact's first email

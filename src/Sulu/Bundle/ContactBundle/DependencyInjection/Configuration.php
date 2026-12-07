@@ -87,7 +87,7 @@ class Configuration implements ConfigurationInterface
     /**
      * Adds `objects` section.
      */
-    private function addObjectsSection(ArrayNodeDefinition $node)
+    private function addObjectsSection(ArrayNodeDefinition $node): void
     {
         $node
             ->children()

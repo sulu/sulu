@@ -85,7 +85,7 @@ class RoleController extends AbstractRestController implements ClassResourceInte
         return $this->fieldDescriptors;
     }
 
-    private function initFieldDescriptors()
+    private function initFieldDescriptors(): void
     {
         $this->fieldDescriptors = $this->fieldDescriptorFactory
              ->getFieldDescriptors('roles');
