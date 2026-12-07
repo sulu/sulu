@@ -14,16 +14,11 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 class PropertiesMetadata implements SchemaMetadataInterface
 {
     /**
-     * @var PropertyMetadata[]
-     */
-    private $properties;
-
-    /**
      * @param PropertyMetadata[] $properties
      */
-    public function __construct(array $properties)
-    {
-        $this->properties = $properties;
+    public function __construct(
+        private array $properties,
+    ) {
     }
 
     /**

@@ -13,36 +13,12 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 
 class StringMetadata implements SchemaMetadataInterface
 {
-    /**
-     * @var int|null
-     */
-    private $minLength;
-
-    /**
-     * @var int|null
-     */
-    private $maxLength;
-
-    /**
-     * @var string|null
-     */
-    private $pattern;
-
-    /**
-     * @var string|null
-     */
-    private $format;
-
     public function __construct(
-        ?int $minLength = null,
-        ?int $maxLength = null,
-        ?string $pattern = null,
-        ?string $format = null
+        private ?int $minLength = null,
+        private ?int $maxLength = null,
+        private ?string $pattern = null,
+        private ?string $format = null,
     ) {
-        $this->minLength = $minLength;
-        $this->maxLength = $maxLength;
-        $this->pattern = $pattern;
-        $this->format = $format;
     }
 
     public function toJsonSchema(): array

@@ -20,25 +20,13 @@ class ReferrerRule implements RuleInterface
     public const REFERRER = 'referrer';
 
     /**
-     * @var RequestStack
+     * @param string $referrerHeader
      */
-    private $requestStack;
-
-    /**
-     * @var TranslatorInterface
-     */
-    private $translator;
-
-    /**
-     * @var string
-     */
-    private $referrerHeader;
-
-    public function __construct(RequestStack $requestStack, TranslatorInterface $translator, $referrerHeader = null)
-    {
-        $this->requestStack = $requestStack;
-        $this->translator = $translator;
-        $this->referrerHeader = $referrerHeader;
+    public function __construct(
+        private RequestStack $requestStack,
+        private TranslatorInterface $translator,
+        private $referrerHeader = null,
+    ) {
     }
 
     /**

@@ -19,14 +19,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SaveWithFormDialogToolbarActionSubscriber implements EventSubscriberInterface
 {
-    /**
-     * @var TranslatorInterface
-     */
-    private $translator;
-
-    public function __construct(TranslatorInterface $translator)
-    {
-        $this->translator = $translator;
+    public function __construct(
+        private TranslatorInterface $translator,
+    ) {
     }
 
     public static function getSubscribedEvents(): array
