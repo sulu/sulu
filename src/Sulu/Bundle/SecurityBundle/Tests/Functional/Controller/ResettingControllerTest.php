@@ -106,7 +106,7 @@ class ResettingControllerTest extends SuluTestCase
             User::class,
             $this->users[0]->getId()
         );
-        $this->assertTrue(\is_string($user->getPasswordResetToken()));
+        $this->assertIsString($user->getPasswordResetToken());
         $this->assertGreaterThan(new \DateTime(), $user->getPasswordResetTokenExpiresAt());
 
         $messages = $mailCollector->getEvents()->getMessages();
@@ -152,7 +152,7 @@ class ResettingControllerTest extends SuluTestCase
             User::class,
             $this->users[0]->getId()
         );
-        $this->assertTrue(\is_string($user->getPasswordResetToken()));
+        $this->assertIsString($user->getPasswordResetToken());
         $this->assertGreaterThan(new \DateTime(), $user->getPasswordResetTokenExpiresAt());
         $this->assertEquals(1, $user->getPasswordResetTokenEmailsSent());
 
@@ -199,7 +199,7 @@ class ResettingControllerTest extends SuluTestCase
             User::class,
             $this->users[1]->getId()
         );
-        $this->assertTrue(\is_string($user->getPasswordResetToken()));
+        $this->assertIsString($user->getPasswordResetToken());
         $this->assertGreaterThan(new \DateTime(), $user->getPasswordResetTokenExpiresAt());
         $this->assertEquals(1, $user->getPasswordResetTokenEmailsSent());
 

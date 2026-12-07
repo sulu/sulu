@@ -156,7 +156,7 @@ class ContactControllerTest extends SuluTestCase
         $this->assertTrue(\property_exists($response, 'avatar'));
         $this->assertTrue(\property_exists($response->avatar, 'thumbnails'));
         $this->assertTrue(\property_exists($response->avatar->thumbnails, 'sulu-100x100'));
-        $this->assertTrue(\is_string($response->avatar->thumbnails->{'sulu-100x100'}));
+        $this->assertIsString($response->avatar->thumbnails->{'sulu-100x100'});
 
         $this->assertEquals(1, $response->formOfAddress);
         $this->assertEquals('Sehr geehrter Herr Dr Mustermann', $response->salutation);
@@ -462,7 +462,7 @@ class ContactControllerTest extends SuluTestCase
         $this->assertTrue(\property_exists($response, 'avatar'));
         $this->assertTrue(\property_exists($response->avatar, 'thumbnails'));
         $this->assertTrue(\property_exists($response->avatar->thumbnails, 'sulu-100x100'));
-        $this->assertTrue(\is_string($response->avatar->thumbnails->{'sulu-100x100'}));
+        $this->assertIsString($response->avatar->thumbnails->{'sulu-100x100'});
 
         $this->assertEquals(0, $response->formOfAddress);
         $this->assertEquals('Sehr geehrte Frau Dr Mustermann', $response->salutation);
