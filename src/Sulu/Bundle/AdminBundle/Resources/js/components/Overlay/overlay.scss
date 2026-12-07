@@ -89,7 +89,7 @@ $transitionDuration: 300ms;
         position: relative;
         display: flex;
         background: $toolbarBackground;
-        box-shadow: 2px 6px 12px 0 rgba($shadowColor, .5);
+        box-shadow: $toolbarShadow;
     }
 
     .toolbar-actions {
@@ -158,8 +158,10 @@ $transitionDuration: 300ms;
 }
 
 /* the snackbar sits directly under the header or toolbar; it collapses to no height while hidden,
-   so its own margin transition pushes the content down as it appears */
+   so its own margin transition pushes the content down as it appears;
+   positioned so it paints over the toolbar shadow */
 .snackbar {
+    position: relative;
     display: flex;
     flex-direction: column;
 }
