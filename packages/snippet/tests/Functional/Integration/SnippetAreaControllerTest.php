@@ -80,6 +80,34 @@ class SnippetAreaControllerTest extends SuluTestCase
         $this->assertResponseSnapshot('snippet_area_cget_partially_filled.json', $this->client->getResponse(), 200);
     }
 
+    public function testGetListIsNotPaginated(): void
+    {
+        $this->client->jsonRequest('POST', '/admin/api/snippets?locale=en&action=publish', [
+            'template' => 'snippet',
+            'title' => 'Test Snippet',
+        ]);
+        $responseContent = \json_decode((string) $this->client->getResponse()->getContent(), true) ?? [];
+        /** @var array{id: string} $responseContent */
+        $id = $responseContent['id'];
+
+        foreach (['hotel', 'test', 'with-cache'] as $areaKey) {
+            $this->client->jsonRequest('PUT', '/admin/api/snippet-areas/' . $areaKey . '?webspaceKey=sulu-io', [
+                'snippetUuid' => $id,
+            ]);
+            $this->assertResponseStatusCodeSame(200);
+        }
+
+        $this->client->jsonRequest('GET', '/admin/api/snippet-areas?webspaceKey=sulu-io&limit=1&page=2');
+        $this->assertResponseStatusCodeSame(200);
+
+        $responseContent = \json_decode((string) $this->client->getResponse()->getContent(), true) ?? [];
+        /** @var array{_embedded: array{snippet_areas: array<array{key: string, snippetUuid: ?string}>}} $responseContent */
+        $snippetUuids = \array_column($responseContent['_embedded']['snippet_areas'], 'snippetUuid', 'key');
+        \ksort($snippetUuids);
+
+        $this->assertSame(['hotel' => $id, 'test' => $id, 'with-cache' => $id], $snippetUuids);
+    }
+
     public function testPostWithInvalidSnippetUuid(): void
     {
         $this->client->jsonRequest('PUT', '/admin/api/snippet-areas/hotel?webspaceKey=sulu-io', [
