@@ -53,6 +53,6 @@ class ContactTitle implements \Stringable, \JsonSerializable
 
     public function __toString(): string
     {
-        return (string) $this->getTitle();
+        return $this->getTitle();
     }
 }
