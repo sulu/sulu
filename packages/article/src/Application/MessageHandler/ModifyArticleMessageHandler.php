@@ -28,11 +28,11 @@ use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 final class ModifyArticleMessageHandler
 {
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
+        private readonly ArticleRepositoryInterface $articleRepository,
         /** @var iterable<ArticleMapperInterface> */
-        private iterable $articleMappers,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ContentHashChecker $contentHashChecker,
+        private readonly iterable $articleMappers,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ContentHashChecker $contentHashChecker,
     ) {
     }
 

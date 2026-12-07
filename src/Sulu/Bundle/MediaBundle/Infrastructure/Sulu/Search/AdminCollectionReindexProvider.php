@@ -39,7 +39,7 @@ final class AdminCollectionReindexProvider implements StaticReindexProviderInter
     /**
      * @var EntityRepository<CollectionMeta>
      */
-    private EntityRepository $collectionMetaRepository;
+    private readonly EntityRepository $collectionMetaRepository;
 
     /**
      * @param iterable<AdminCollectionReindexProviderEnhancerInterface> $enhancers

@@ -20,7 +20,7 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 class ContentHashNormalizer implements NormalizerInterface
 {
     public function __construct(
-        private HasherInterface $hasher,
+        private readonly HasherInterface $hasher,
     ) {
     }
 

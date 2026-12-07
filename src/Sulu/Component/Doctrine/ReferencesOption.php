@@ -57,8 +57,8 @@ class ReferencesOption
     ];
 
     public function __construct(
-        private ManagerRegistry $managerRegistry,
-        private array $targetEntityMapping,
+        private readonly ManagerRegistry $managerRegistry,
+        private readonly array $targetEntityMapping,
     ) {
     }
 

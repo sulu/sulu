@@ -55,13 +55,13 @@ class ContactManager extends AbstractContactManager
         ObjectManager $em,
         TagManagerInterface $tagManager,
         MediaManagerInterface $mediaManager,
-        private AccountRepositoryInterface $accountRepository,
-        private ContactTitleRepository $contactTitleRepository,
-        private ContactRepository $contactRepository,
+        private readonly AccountRepositoryInterface $accountRepository,
+        private readonly ContactTitleRepository $contactTitleRepository,
+        private readonly ContactRepository $contactRepository,
         protected MediaRepositoryInterface $mediaRepository,
         protected DomainEventCollectorInterface $domainEventCollector,
         protected UserRepository $userRepository,
-        private ?TrashManagerInterface $trashManager
+        private readonly ?TrashManagerInterface $trashManager
     ) {
         parent::__construct($em, $tagManager, $mediaManager);
     }

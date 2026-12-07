@@ -22,8 +22,8 @@ use Sulu\Content\Domain\Model\DimensionContentCollection;
 class ArticleTranslationRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private ArticleInterface $article,
-        private string $locale
+        private readonly ArticleInterface $article,
+        private readonly string $locale
     ) {
         parent::__construct();
     }

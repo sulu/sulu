@@ -32,15 +32,15 @@ use Sulu\Bundle\MediaBundle\Media\Storage\StorageInterface;
 class ImagineImageConverter implements ImageConverterInterface
 {
     public function __construct(
-        private ImagineInterface $imagine,
-        private StorageInterface $storage,
-        private MediaImageExtractorInterface $mediaImageExtractor,
-        private TransformationPoolInterface $transformationPool,
-        private FocusInterface $focus,
-        private ScalerInterface $scaler,
-        private CropperInterface $cropper,
-        private array $formats,
-        private array $supportedMimeTypes,
+        private readonly ImagineInterface $imagine,
+        private readonly StorageInterface $storage,
+        private readonly MediaImageExtractorInterface $mediaImageExtractor,
+        private readonly TransformationPoolInterface $transformationPool,
+        private readonly FocusInterface $focus,
+        private readonly ScalerInterface $scaler,
+        private readonly CropperInterface $cropper,
+        private readonly array $formats,
+        private readonly array $supportedMimeTypes,
         private ?ImagineInterface $svgImagine = null,
     ) {
     }

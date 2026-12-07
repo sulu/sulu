@@ -17,12 +17,12 @@ use Sulu\Snippet\Domain\Model\SnippetAreaInterface;
 
 class SnippetAreaNotFoundException extends \Exception
 {
-    private string $model;
+    private readonly string $model;
 
     /**
      * @var array<string, mixed>
      */
-    private array $filters;
+    private readonly array $filters;
 
     /**
      * @param array<string, mixed> $filters

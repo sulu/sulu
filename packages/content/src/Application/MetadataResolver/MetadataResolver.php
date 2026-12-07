@@ -27,7 +27,7 @@ use Sulu\Content\Application\PropertyResolver\Resolver\PropertyResolverMetadataA
 class MetadataResolver
 {
     public function __construct(
-        private PropertyResolverProviderInterface $propertyResolverProvider
+        private readonly PropertyResolverProviderInterface $propertyResolverProvider
     ) {
     }
 

@@ -22,9 +22,9 @@ class XmlSitemapDumper implements XmlSitemapDumperInterface
      * @param string $baseDirectory
      */
     public function __construct(
-        private XmlSitemapRendererInterface $sitemapRenderer,
-        private SitemapProviderPoolInterface $sitemapProviderPool,
-        private Filesystem $filesystem,
+        private readonly XmlSitemapRendererInterface $sitemapRenderer,
+        private readonly SitemapProviderPoolInterface $sitemapProviderPool,
+        private readonly Filesystem $filesystem,
         private $baseDirectory,
     ) {
     }

@@ -24,10 +24,10 @@ class DoctrineConcatenationFieldDescriptor extends AbstractDoctrineFieldDescript
      * @param DoctrineFieldDescriptorInterface[] $fieldDescriptors the field descriptors which will be concatenated
      */
     public function __construct(
-        private array $fieldDescriptors,
+        private readonly array $fieldDescriptors,
         string $name,
         ?string $translation = null,
-        private string $glue = ' ',
+        private readonly string $glue = ' ',
         string $visibility = FieldDescriptorInterface::VISIBILITY_YES,
         string $searchability = FieldDescriptorInterface::SEARCHABILITY_NEVER,
         string $type = '',

@@ -28,8 +28,8 @@ use Symfony\Component\Routing\RequestContextAwareInterface;
 class RequestListener implements EventSubscriberInterface
 {
     public function __construct(
-        private RequestContextAwareInterface $router,
-        private RequestAnalyzerInterface $requestAnalyzer,
+        private readonly RequestContextAwareInterface $router,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
     ) {
     }
 

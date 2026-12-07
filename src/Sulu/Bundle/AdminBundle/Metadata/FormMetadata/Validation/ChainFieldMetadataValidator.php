@@ -18,7 +18,7 @@ class ChainFieldMetadataValidator implements FieldMetadataValidatorInterface
     /**
      * @param iterable<FieldMetadataValidatorInterface> $validators
      */
-    public function __construct(private iterable $validators)
+    public function __construct(private readonly iterable $validators)
     {
     }
 

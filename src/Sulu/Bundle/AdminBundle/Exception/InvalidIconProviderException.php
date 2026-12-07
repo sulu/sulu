@@ -16,7 +16,7 @@ class InvalidIconProviderException extends \Exception
     /**
      * @param string[] $supportedProviders
      */
-    public function __construct(private string $provider, private array $supportedProviders)
+    public function __construct(private readonly string $provider, private readonly array $supportedProviders)
     {
         parent::__construct(
             \sprintf('The icon provider "%s" is not supported. SupportedProviders are "%s"', $provider, \implode('", "', $supportedProviders))

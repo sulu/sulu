@@ -21,9 +21,9 @@ class CreatePageMessage
      * @param mixed[] $data
      */
     public function __construct(
-        private string $webspaceKey,
-        private string $parentId,
-        private array $data
+        private readonly string $webspaceKey,
+        private readonly string $parentId,
+        private readonly array $data
     ) {
         $uuid = $data['uuid'] ?? null;
 

@@ -22,9 +22,9 @@ use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
 class PageWorkflowTransitionAppliedEvent extends DomainEvent
 {
     public function __construct(
-        private PageInterface $page,
-        private string $workflowTransitionName,
-        private string $locale,
+        private readonly PageInterface $page,
+        private readonly string $workflowTransitionName,
+        private readonly string $locale,
     ) {
         parent::__construct();
     }

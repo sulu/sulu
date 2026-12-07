@@ -28,7 +28,7 @@ use Sulu\Bundle\TagBundle\Tag\TagInterface;
  */
 class CacheInvalidationListener
 {
-    public function __construct(private ?CacheManagerInterface $cacheManager)
+    public function __construct(private readonly ?CacheManagerInterface $cacheManager)
     {
     }
 

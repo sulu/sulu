@@ -24,11 +24,11 @@ class MediaRemovedEvent extends DomainEvent
      * } $context
      */
     public function __construct(
-        private int $mediaId,
-        private int $collectionId,
-        private ?string $mediaTitle,
-        private ?string $mediaTitleLocale,
-        private array $context = [],
+        private readonly int $mediaId,
+        private readonly int $collectionId,
+        private readonly ?string $mediaTitle,
+        private readonly ?string $mediaTitleLocale,
+        private readonly array $context = [],
     ) {
         parent::__construct();
     }

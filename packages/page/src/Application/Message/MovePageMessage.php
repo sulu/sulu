@@ -22,9 +22,9 @@ class MovePageMessage
      * } $targetParentIdentifier
      */
     public function __construct(
-        private array $identifier,
-        private array $targetParentIdentifier,
-        private string $locale,
+        private readonly array $identifier,
+        private readonly array $targetParentIdentifier,
+        private readonly string $locale,
     ) {
     }
 

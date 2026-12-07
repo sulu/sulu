@@ -24,7 +24,7 @@ class AdminRequestProcessor implements RequestProcessorInterface
     /**
      * @param string $environment
      */
-    public function __construct(private WebspaceManagerInterface $webspaceManager, private $environment)
+    public function __construct(private readonly WebspaceManagerInterface $webspaceManager, private $environment)
     {
     }
 

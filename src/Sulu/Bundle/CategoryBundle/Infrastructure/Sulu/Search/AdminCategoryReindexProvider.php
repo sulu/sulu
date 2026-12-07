@@ -39,7 +39,7 @@ final class AdminCategoryReindexProvider implements StaticReindexProviderInterfa
     /**
      * @var EntityRepository<CategoryTranslationInterface>
      */
-    private EntityRepository $categoryTranslationRepository;
+    private readonly EntityRepository $categoryTranslationRepository;
 
     /**
      * @param iterable<AdminCategoryReindexProviderEnhancerInterface> $enhancers

@@ -28,12 +28,12 @@ use Sulu\Bundle\WebsiteBundle\Entity\DomainRepository;
 class AnalyticsManager implements AnalyticsManagerInterface
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private AnalyticsRepositoryInterface $analyticsRepository,
-        private DomainRepository $domainRepository,
-        private string $environment,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TrashManagerInterface $trashManager = null,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly AnalyticsRepositoryInterface $analyticsRepository,
+        private readonly DomainRepository $domainRepository,
+        private readonly string $environment,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TrashManagerInterface $trashManager = null,
     ) {
     }
 

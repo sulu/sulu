@@ -54,7 +54,7 @@ class SmartContentSmartResolver implements SmartResolverInterface
      * @param ServiceLocator<SmartContentProviderInterface> $smartContentProviders
      */
     public function __construct(
-        private ServiceLocator $smartContentProviders,
+        private readonly ServiceLocator $smartContentProviders,
     ) {
     }
 

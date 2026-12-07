@@ -33,9 +33,9 @@ use Webmozart\Assert\Assert;
 final class ValidateBuildCommand extends Command
 {
     public function __construct(
-        private Packages $assets,
-        private string $projectDir,
-        private string $suluVersion,
+        private readonly Packages $assets,
+        private readonly string $projectDir,
+        private readonly string $suluVersion,
     ) {
         parent::__construct();
     }

@@ -31,10 +31,10 @@ class AnalyticsController extends AbstractRestController implements SecuredContr
 {
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private AnalyticsManagerInterface $analyticsManager,
-        private EntityManagerInterface $entityManager,
-        private CacheClearerInterface $cacheClearer,
-        private RequestStack $requestStack
+        private readonly AnalyticsManagerInterface $analyticsManager,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly CacheClearerInterface $cacheClearer,
+        private readonly RequestStack $requestStack
     ) {
         parent::__construct($viewHandler);
     }

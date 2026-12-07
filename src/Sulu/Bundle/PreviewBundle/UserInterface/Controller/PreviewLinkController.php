@@ -32,12 +32,12 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class PreviewLinkController extends AbstractRestController
 {
     public function __construct(
-        private PreviewLinkRepositoryInterface $previewLinkRepository,
-        private PreviewLinkManagerInterface $previewLinkManager,
+        private readonly PreviewLinkRepositoryInterface $previewLinkRepository,
+        private readonly PreviewLinkManagerInterface $previewLinkManager,
         ViewHandlerInterface $viewHandler,
         ?TokenStorageInterface $tokenStorage = null,
-        private ?PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry = null,
-        private ?SecurityCheckerInterface $securityChecker = null,
+        private readonly ?PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry = null,
+        private readonly ?SecurityCheckerInterface $securityChecker = null,
     ) {
         parent::__construct($viewHandler, $tokenStorage);
     }

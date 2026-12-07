@@ -18,9 +18,9 @@ use Sulu\Bundle\TagBundle\Tag\TagInterface;
 class TagMergedEvent extends DomainEvent
 {
     public function __construct(
-        private TagInterface $destinationTag,
-        private int $sourceTagId,
-        private string $sourceTagName
+        private readonly TagInterface $destinationTag,
+        private readonly int $sourceTagId,
+        private readonly string $sourceTagName
     ) {
         parent::__construct();
     }

@@ -42,7 +42,7 @@ class WebsitePageReindexContentEnhancer implements WebsitePageReindexProviderEnh
     ];
 
     public function __construct(
-        private MetadataProviderInterface $formMetadataProvider,
+        private readonly MetadataProviderInterface $formMetadataProvider,
     ) {
     }
 

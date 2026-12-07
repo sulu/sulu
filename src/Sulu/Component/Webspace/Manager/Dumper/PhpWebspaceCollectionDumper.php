@@ -15,7 +15,7 @@ use Sulu\Component\Webspace\Manager\WebspaceCollection;
 
 class PhpWebspaceCollectionDumper extends WebspaceCollectionDumper
 {
-    public function __construct(private WebspaceCollection $webspaceCollection)
+    public function __construct(private readonly WebspaceCollection $webspaceCollection)
     {
     }
 

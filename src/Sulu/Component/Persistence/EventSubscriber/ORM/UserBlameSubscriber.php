@@ -33,7 +33,7 @@ class UserBlameSubscriber
 
     public const CREATOR_FIELD = 'creator';
 
-    public function __construct(private ?TokenStorageInterface $tokenStorage = null)
+    public function __construct(private readonly ?TokenStorageInterface $tokenStorage = null)
     {
     }
 

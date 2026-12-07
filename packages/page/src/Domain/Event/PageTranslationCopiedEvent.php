@@ -25,10 +25,10 @@ class PageTranslationCopiedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private PageInterface $page,
-        private string $locale,
-        private string $sourceLocale,
-        private array $payload
+        private readonly PageInterface $page,
+        private readonly string $locale,
+        private readonly string $sourceLocale,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

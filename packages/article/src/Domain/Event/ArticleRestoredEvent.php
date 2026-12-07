@@ -26,10 +26,10 @@ class ArticleRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private ArticleInterface $article,
-        private ?string $articleTitle,
-        private array $context,
-        private array $payload,
+        private readonly ArticleInterface $article,
+        private readonly ?string $articleTitle,
+        private readonly array $context,
+        private readonly array $payload,
     ) {
         parent::__construct();
     }

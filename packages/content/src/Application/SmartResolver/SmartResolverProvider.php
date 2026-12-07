@@ -21,7 +21,7 @@ class SmartResolverProvider implements SmartResolverProviderInterface
     /**
      * @param ServiceLocator<SmartResolverInterface> $smartResolvers
      */
-    public function __construct(private ServiceLocator $smartResolvers)
+    public function __construct(private readonly ServiceLocator $smartResolvers)
     {
     }
 

@@ -23,10 +23,10 @@ class CategoryRemovedEvent extends DomainEvent
      * } $context
      */
     public function __construct(
-        private int $categoryId,
-        private ?string $categoryTitle,
-        private ?string $categoryTitleLocale,
-        private ?array $context = [],
+        private readonly int $categoryId,
+        private readonly ?string $categoryTitle,
+        private readonly ?string $categoryTitleLocale,
+        private readonly ?array $context = [],
     ) {
         parent::__construct();
     }

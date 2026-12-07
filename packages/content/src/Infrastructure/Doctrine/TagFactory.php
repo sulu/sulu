@@ -27,8 +27,8 @@ class TagFactory implements TagFactoryInterface
      * @param EntityRepository<TagInterface> $tagRepository
      */
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private EntityRepository $tagRepository
+        private readonly EntityManagerInterface $entityManager,
+        private readonly EntityRepository $tagRepository
     ) {
     }
 

@@ -23,8 +23,8 @@ use Symfony\Component\Config\FileLocator;
 class PasteTransformation implements TransformationInterface
 {
     public function __construct(
-        private ImagineInterface $imagine,
-        private FileLocator $fileLocator,
+        private readonly ImagineInterface $imagine,
+        private readonly FileLocator $fileLocator,
     ) {
     }
 

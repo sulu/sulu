@@ -61,15 +61,15 @@ class SecurityAdmin extends Admin
      * @param string[] $twoFactorMethods the methods a user can activate, without "trusted_devices"
      */
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker,
-        private UrlGeneratorInterface $urlGenerator,
-        private TranslatorInterface $translator,
-        private AdminPool $adminPool,
-        private array $resources,
-        private bool $twoFactorBackupCodesEnabled = false,
-        private ?TwoFactorForceChecker $twoFactorForceChecker = null,
-        private ?TokenStorageInterface $tokenStorage = null,
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly TranslatorInterface $translator,
+        private readonly AdminPool $adminPool,
+        private readonly array $resources,
+        private readonly bool $twoFactorBackupCodesEnabled = false,
+        private readonly ?TwoFactorForceChecker $twoFactorForceChecker = null,
+        private readonly ?TokenStorageInterface $tokenStorage = null,
         private array $twoFactorMethods = [],
     ) {
     }

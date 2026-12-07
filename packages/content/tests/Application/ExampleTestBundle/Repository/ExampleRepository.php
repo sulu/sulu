@@ -72,8 +72,8 @@ class ExampleRepository
     private $entityRepository;
 
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private DimensionContentQueryEnhancer $dimensionContentQueryEnhancer
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DimensionContentQueryEnhancer $dimensionContentQueryEnhancer
     ) {
         $this->entityRepository = $entityManager->getRepository(Example::class);
     }

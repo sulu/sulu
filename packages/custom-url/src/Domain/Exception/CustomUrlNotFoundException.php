@@ -15,12 +15,12 @@ use Sulu\CustomUrl\Domain\Model\CustomUrlInterface;
 
 class CustomUrlNotFoundException extends \Exception
 {
-    private string $model;
+    private readonly string $model;
 
     /**
      * @var array<string, mixed>
      */
-    private array $filters;
+    private readonly array $filters;
 
     /**
      * @param array<string, mixed> $filters

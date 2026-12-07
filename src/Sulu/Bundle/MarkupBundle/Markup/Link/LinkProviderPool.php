@@ -16,7 +16,7 @@ final class LinkProviderPool implements LinkProviderPoolInterface
     /**
      * @var array<string, LinkProviderInterface>
      */
-    private array $providers;
+    private readonly array $providers;
 
     /**
      * @param iterable<string, LinkProviderInterface> $providers

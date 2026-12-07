@@ -25,8 +25,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class MediaTypeUpdateCommand extends Command
 {
     public function __construct(
-        private TypeManagerInterface $mediaTypeManager,
-        private EntityManagerInterface $entityManager,
+        private readonly TypeManagerInterface $mediaTypeManager,
+        private readonly EntityManagerInterface $entityManager,
     ) {
         parent::__construct();
     }

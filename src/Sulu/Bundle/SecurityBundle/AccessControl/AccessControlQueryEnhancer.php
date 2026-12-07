@@ -21,8 +21,8 @@ use Sulu\Component\Security\Authentication\UserInterface;
 class AccessControlQueryEnhancer implements AccessControlQueryEnhancerInterface
 {
     public function __construct(
-        private SystemStoreInterface $systemStore,
-        private EntityManagerInterface $entityManager,
+        private readonly SystemStoreInterface $systemStore,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 

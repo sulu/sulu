@@ -38,13 +38,13 @@ class PageReferenceRefresher implements ReferenceRefresherInterface
     /**
      * @var EntityRepository<PageDimensionContentInterface>
      */
-    private EntityRepository $pageDimensionContentRepository;
+    private readonly EntityRepository $pageDimensionContentRepository;
 
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private ReferenceRepositoryInterface $referenceRepository,
-        private ContentViewResolverInterface $contentViewResolver,
-        private ContentMergerInterface $contentMerger,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ReferenceRepositoryInterface $referenceRepository,
+        private readonly ContentViewResolverInterface $contentViewResolver,
+        private readonly ContentMergerInterface $contentMerger,
     ) {
         /** @var EntityRepository<PageDimensionContentInterface> $repository */
         $repository = $this->entityManager->getRepository(PageDimensionContentInterface::class);

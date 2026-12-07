@@ -17,7 +17,7 @@ use Sulu\Content\Application\Visitor\SmartContentFiltersVisitorInterface;
 class AudienceTargetingSmartContentFiltersVisitor implements SmartContentFiltersVisitorInterface
 {
     public function __construct(
-        private TargetGroupStoreInterface $targetGroupStore,
+        private readonly TargetGroupStoreInterface $targetGroupStore,
     ) {
     }
 

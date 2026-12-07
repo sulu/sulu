@@ -24,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class MediaRedirectController
 {
     public function __construct(
-        private MediaManagerInterface $mediaManager
+        private readonly MediaManagerInterface $mediaManager
     ) {
     }
 

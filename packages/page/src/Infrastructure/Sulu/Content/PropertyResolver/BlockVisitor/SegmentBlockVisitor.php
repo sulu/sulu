@@ -16,7 +16,7 @@ use Sulu\Content\Application\PropertyResolver\BlockVisitor\BlockVisitorInterface
 
 class SegmentBlockVisitor implements BlockVisitorInterface
 {
-    public function __construct(private RequestAnalyzerInterface $requestAnalyzer)
+    public function __construct(private readonly RequestAnalyzerInterface $requestAnalyzer)
     {
     }
 

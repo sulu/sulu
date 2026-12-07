@@ -50,12 +50,12 @@ final class SnippetAreaController
      */
     public function __construct(
         MessageBusInterface $messageBus,
-        private NormalizerInterface $normalizer,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelperInterface $restHelper,
+        private readonly NormalizerInterface $normalizer,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelperInterface $restHelper,
         protected SecurityCheckerInterface $securityChecker,
-        private array $snippetAreas,
+        private readonly array $snippetAreas,
     ) {
         $this->messageBus = $messageBus;
     }

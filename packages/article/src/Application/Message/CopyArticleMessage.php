@@ -19,9 +19,9 @@ class CopyArticleMessage
      * } $sourceIdentifier
      */
     public function __construct(
-        private array $sourceIdentifier,
-        private string $locale,
-        private ?string $targetUuid = null,
+        private readonly array $sourceIdentifier,
+        private readonly string $locale,
+        private readonly ?string $targetUuid = null,
     ) {
     }
 

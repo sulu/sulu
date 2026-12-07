@@ -55,12 +55,12 @@ class PageAdmin extends Admin
     public const EDIT_FORM_VIEW = 'sulu_page.page_edit_form';
 
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private WebspaceManagerInterface $webspaceManager,
-        private SecurityCheckerInterface $securityChecker,
-        private ContentViewBuilderFactoryInterface $contentViewBuilderFactory,
-        private ActivityViewBuilderFactoryInterface $activityViewBuilderFactory,
-        private TeaserProviderPoolInterface $teaserProviderPool,
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly ContentViewBuilderFactoryInterface $contentViewBuilderFactory,
+        private readonly ActivityViewBuilderFactoryInterface $activityViewBuilderFactory,
+        private readonly TeaserProviderPoolInterface $teaserProviderPool,
     ) {
     }
 

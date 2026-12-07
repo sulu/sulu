@@ -25,8 +25,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class ResetTwoFactorCommand extends Command
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private UserRepository $userRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly UserRepository $userRepository,
     ) {
         parent::__construct();
     }

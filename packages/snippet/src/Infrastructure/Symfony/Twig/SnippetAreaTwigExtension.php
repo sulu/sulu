@@ -30,12 +30,12 @@ use Twig\TwigFunction;
 class SnippetAreaTwigExtension extends AbstractExtension
 {
     public function __construct(
-        private SnippetAreaRepositoryInterface $snippetAreaRepository,
-        private SnippetRepositoryInterface $snippetRepository,
-        private ContentAggregatorInterface $contentAggregator,
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private ReferenceStoreInterface $referenceStore,
-        private ContentResolverInterface $contentResolver,
+        private readonly SnippetAreaRepositoryInterface $snippetAreaRepository,
+        private readonly SnippetRepositoryInterface $snippetRepository,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly ReferenceStoreInterface $referenceStore,
+        private readonly ContentResolverInterface $contentResolver,
     ) {
     }
 

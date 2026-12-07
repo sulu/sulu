@@ -36,13 +36,13 @@ use Webmozart\Assert\Assert;
 class AnalyticsTrashItemHandler implements StoreTrashItemHandlerInterface, RestoreTrashItemHandlerInterface, RestoreConfigurationProviderInterface
 {
     public function __construct(
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private AnalyticsRepositoryInterface $analyticsRepository,
-        private DomainRepository $domainRepository,
-        private DoctrineRestoreHelperInterface $doctrineRestoreHelper,
-        private EntityManagerInterface $entityManager,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private string $environment,
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly AnalyticsRepositoryInterface $analyticsRepository,
+        private readonly DomainRepository $domainRepository,
+        private readonly DoctrineRestoreHelperInterface $doctrineRestoreHelper,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly string $environment,
     ) {
     }
 

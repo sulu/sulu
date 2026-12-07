@@ -47,12 +47,12 @@ final class ArticleTrashItemHandler implements
      * @param iterable<ArticleMapperInterface> $articleMappers
      */
     public function __construct(
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private ArticleRepositoryInterface $articleRepository,
-        private ContentNormalizerInterface $contentNormalizer,
-        private ContentMergerInterface $contentMerger,
-        private iterable $articleMappers,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly ContentNormalizerInterface $contentNormalizer,
+        private readonly ContentMergerInterface $contentMerger,
+        private readonly iterable $articleMappers,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

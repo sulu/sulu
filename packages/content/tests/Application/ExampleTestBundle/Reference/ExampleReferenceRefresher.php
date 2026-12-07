@@ -32,13 +32,13 @@ class ExampleReferenceRefresher implements ReferenceRefresherInterface
     /**
      * @var EntityRepository<ExampleDimensionContent>
      */
-    private EntityRepository $exampleDimensionContentRepository;
+    private readonly EntityRepository $exampleDimensionContentRepository;
 
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private ReferenceRepositoryInterface $referenceRepository,
-        private ContentViewResolverInterface $contentViewResolver,
-        private ContentMergerInterface $contentMerger,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ReferenceRepositoryInterface $referenceRepository,
+        private readonly ContentViewResolverInterface $contentViewResolver,
+        private readonly ContentMergerInterface $contentMerger,
     ) {
         /** @var EntityRepository<ExampleDimensionContent> $repository */
         $repository = $this->entityManager->getRepository(ExampleDimensionContent::class);
