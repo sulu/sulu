@@ -53,7 +53,7 @@ class DimensionContentCollectionTest extends TestCase
         ], $attributes);
 
         $this->assertCount(2, $dimensionContentCollection);
-        $this->assertSame(2, \count($dimensionContentCollection)); // @phpstan-ignore-line
+        $this->assertCount(2, $dimensionContentCollection); // @phpstan-ignore-line
         $this->assertSame(2, $dimensionContentCollection->count()); // @phpstan-ignore-line
     }
 
