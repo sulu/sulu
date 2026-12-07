@@ -14,7 +14,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Sulu\Content\Infrastructure\Sulu\Reference\ReferenceDoctrineEventListener;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_content.reference_doctrine_event_listener', ReferenceDoctrineEventListener::class)

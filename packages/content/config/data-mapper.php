@@ -24,7 +24,7 @@ use Sulu\Content\Application\ContentDataMapper\DataMapper\WorkflowDataMapper;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_content.template_data_mapper', TemplateDataMapper::class)

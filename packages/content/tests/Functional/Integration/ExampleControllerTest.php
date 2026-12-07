@@ -137,7 +137,7 @@ class ExampleControllerTest extends SuluTestCase
         $this->assertStringContainsString('EXAMPLE 2 TEMPLATE', $content);
 
         $urls = [];
-        $crawler->filter('nav[aria-label="Language switcher"] a')->each(function(Crawler $node) use (&$urls) {
+        $crawler->filter('nav[aria-label="Language switcher"] a')->each(function(Crawler $node) use (&$urls): void {
             $urls[$node->text()] = $node->attr('href');
         });
 
