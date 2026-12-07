@@ -63,7 +63,7 @@ class FlysystemStorageTest extends TestCase
 
         $newStorageOptions = $this->flysystemStorage->save(__FILE__, 'code.php', $storageOptions);
 
-        self::assertEquals($newStorageOptions['fileName'] ?? '', 'code.php');
+        self::assertEquals('code.php', $newStorageOptions['fileName'] ?? '');
         self::assertEquals(3, \strlen((string) ($newStorageOptions['segment'] ?? '')));
 
         self::assertTrue($this->flysystem->has(($newStorageOptions['segment'] ?? '') . '/code.php'));
