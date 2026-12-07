@@ -39,9 +39,7 @@ class CustomUrlRepository implements CustomUrlRepositoryInterface
 
     public function createNew(?string $uuid = null): CustomUrlInterface
     {
-        $className = $this->customUrlClassName;
-
-        return new $className($uuid);
+        return new $this->customUrlClassName($uuid);
     }
 
     public function add(CustomUrlInterface $customUrl): void
