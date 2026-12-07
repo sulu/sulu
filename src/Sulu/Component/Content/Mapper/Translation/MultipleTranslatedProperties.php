@@ -37,7 +37,9 @@ class MultipleTranslatedProperties
     private $structureType = Structure::TYPE_PAGE;
 
     /**
+     * @param array<string> $names
      * @param string $languageNamespace
+     * @param string $namespace
      */
     public function __construct(
         $names,
