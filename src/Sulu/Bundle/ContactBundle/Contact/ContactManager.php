@@ -604,7 +604,7 @@ class ContactManager extends AbstractContactManager implements DataProviderRepos
      *
      * @throws EntityNotFoundException
      */
-    private function setAvatar(ContactInterface $contact, $avatar)
+    private function setAvatar(ContactInterface $contact, $avatar): void
     {
         $mediaEntity = null;
         if (\is_array($avatar) && $this->getProperty($avatar, 'id')) {
@@ -626,7 +626,7 @@ class ContactManager extends AbstractContactManager implements DataProviderRepos
      *
      * @throws EntityNotFoundException
      */
-    private function setMedias(ContactInterface $contact, $mediaIds)
+    private function setMedias(ContactInterface $contact, $mediaIds): void
     {
         // findMedia() fetch-joins the current file version, which the domain events below read
         /** @var MediaInterface[] $foundMedias */

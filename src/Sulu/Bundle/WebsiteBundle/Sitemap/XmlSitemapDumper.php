@@ -108,7 +108,7 @@ class XmlSitemapDumper implements XmlSitemapDumperInterface
      * @param string $scheme
      * @param string $host
      */
-    private function dumpProviderSitemap($alias, $scheme, $host)
+    private function dumpProviderSitemap($alias, $scheme, $host): void
     {
         $maxPage = $this->sitemapProviderPool->getProvider($alias)->getMaxPage($scheme, $host);
         for ($page = 1; $page <= $maxPage; ++$page) {
@@ -137,7 +137,7 @@ class XmlSitemapDumper implements XmlSitemapDumperInterface
      * @param string $filePath
      * @param string $content
      */
-    private function dumpFile($filePath, $content)
+    private function dumpFile($filePath, $content): void
     {
         $this->filesystem->dumpFile($filePath, $content);
     }

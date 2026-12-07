@@ -186,7 +186,7 @@ class AccountRecoverCommand extends Command
     /**
      * Set every node where depth > 0 and has no parents to depth 0.
      */
-    private function fixNodesWithoutParents()
+    private function fixNodesWithoutParents(): void
     {
         // fix nodes that have no parent but depth > 0
         $qb = $this->accountRepository->createQueryBuilder('c2')

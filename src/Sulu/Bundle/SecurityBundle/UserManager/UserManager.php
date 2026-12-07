@@ -499,11 +499,9 @@ class UserManager implements UserManagerInterface
     /**
      * Updates an existing UserRole with the given data.
      *
-     * @return bool
-     *
      * @throws EntityNotFoundException
      */
-    private function updateUserRole(UserRole $userRole, $userRoleData)
+    private function updateUserRole(UserRole $userRole, $userRoleData): bool
     {
         $role = $this->roleRepository->findRoleById($userRoleData['role']['id']);
 
@@ -524,11 +522,9 @@ class UserManager implements UserManagerInterface
     /**
      * Adds a new UserRole to the given user.
      *
-     * @return bool
-     *
      * @throws EntityNotFoundException
      */
-    private function addUserRole(UserInterface $user, $userRoleData)
+    private function addUserRole(UserInterface $user, $userRoleData): bool
     {
         $alreadyContains = false;
 
@@ -694,7 +690,7 @@ class UserManager implements UserManagerInterface
      *
      * @throws EmailNotUniqueException
      */
-    private function processEmail(UserInterface $user, $email, $contact = null)
+    private function processEmail(UserInterface $user, $email, $contact = null): void
     {
         if ($contact) {
             // if no email passed try to use the contact's first email

@@ -78,10 +78,8 @@ class CacheController
     /**
      * Check the permissions for all webspaces.
      * Returns true if the user has live permission in all webspaces.
-     *
-     * @return bool
      */
-    private function checkLivePermissionForAllWebspaces()
+    private function checkLivePermissionForAllWebspaces(): bool
     {
         foreach ($this->webspaceManager->getWebspaceCollection() as $webspace) {
             $context = PageAdmin::getPageSecurityContext($webspace->getKey());

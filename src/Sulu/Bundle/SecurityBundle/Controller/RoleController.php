@@ -85,7 +85,7 @@ class RoleController extends AbstractRestController implements ClassResourceInte
         return $this->fieldDescriptors;
     }
 
-    private function initFieldDescriptors()
+    private function initFieldDescriptors(): void
     {
         $this->fieldDescriptors = $this->fieldDescriptorFactory
              ->getFieldDescriptors('roles');
@@ -364,10 +364,8 @@ class RoleController extends AbstractRestController implements ClassResourceInte
 
     /**
      * Updates an already existing permission.
-     *
-     * @return bool
      */
-    private function updatePermission(Permission $permission, $permissionData)
+    private function updatePermission(Permission $permission, $permissionData): bool
     {
         $permission->setContext($permissionData['context']);
 

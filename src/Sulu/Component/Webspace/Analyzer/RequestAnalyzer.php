@@ -81,7 +81,7 @@ class RequestAnalyzer implements RequestAnalyzerInterface
         return $request->attributes->get(static::SULU_ATTRIBUTE);
     }
 
-    private function setAttributes(RequestAttributes $attributes)
+    private function setAttributes(RequestAttributes $attributes): void
     {
         $request = $this->requestStack->getCurrentRequest();
 
