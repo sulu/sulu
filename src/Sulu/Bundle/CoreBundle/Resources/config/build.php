@@ -15,7 +15,7 @@ use Sulu\Bundle\CoreBundle\Build\DatabaseBuilder;
 use Sulu\Bundle\CoreBundle\Build\FixturesBuilder;
 use Sulu\Bundle\CoreBundle\Build\SearchBuilder;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_core.build.builder.database', DatabaseBuilder::class)

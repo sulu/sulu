@@ -243,7 +243,7 @@ class LinkTagTest extends TestCase
 
     public function testParseAllWithoutUrlHelper(): void
     {
-        $this->linkTag = new LinkTag($this->providerPool->reveal(), true, null);
+        $this->linkTag = new LinkTag($this->providerPool->reveal(), true);
 
         $tag = '<sulu-link href="123-123-123" title="Test-Title" provider="article"/>';
 

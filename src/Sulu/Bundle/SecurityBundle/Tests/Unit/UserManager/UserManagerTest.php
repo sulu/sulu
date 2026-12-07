@@ -85,8 +85,7 @@ class UserManagerTest extends TestCase
             $this->contactManager->reveal(),
             $this->saltGenerator->reveal(),
             $this->userRepository->reveal(),
-            $this->eventCollector->reveal(),
-            null
+            $this->eventCollector->reveal()
         );
     }
 
@@ -153,8 +152,7 @@ class UserManagerTest extends TestCase
             $this->contactManager->reveal(),
             $this->saltGenerator->reveal(),
             $userRepository->reveal(),
-            $this->eventCollector->reveal(),
-            null
+            $this->eventCollector->reveal()
         );
 
         $result = $userManager->save($data, locale: 'en', id: null);
@@ -188,8 +186,7 @@ class UserManagerTest extends TestCase
             $this->contactManager->reveal(),
             $this->saltGenerator->reveal(),
             $userRepository->reveal(),
-            $this->eventCollector->reveal(),
-            null
+            $this->eventCollector->reveal()
         );
 
         $this->expectException(EmailNotUniqueException::class);

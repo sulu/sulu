@@ -534,7 +534,7 @@ class PropertiesXmlParser
 
     private function normalizePropertyData($data): array
     {
-        $data = \array_replace_recursive(
+        return \array_replace_recursive(
             [
                 'type' => null,
                 'multilingual' => true,
@@ -547,8 +547,6 @@ class PropertiesXmlParser
             ],
             $this->normalizeItem($data)
         );
-
-        return $data;
     }
 
     private function normalizeConditionData($data): ?string
@@ -562,7 +560,7 @@ class PropertiesXmlParser
 
     private function normalizeItem($data): array
     {
-        $data = \array_merge_recursive(
+        return \array_merge_recursive(
             [
                 'meta' => [
                     'title' => [],
@@ -574,8 +572,6 @@ class PropertiesXmlParser
             ],
             $data
         );
-
-        return $data;
     }
 
     private function mapOptionMeta(array $parameterValue, OptionMetadata $option): void

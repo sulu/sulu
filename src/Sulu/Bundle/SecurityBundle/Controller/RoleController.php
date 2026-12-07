@@ -81,7 +81,7 @@ class RoleController extends AbstractRestController implements SecuredController
         return $this->fieldDescriptors;
     }
 
-    private function initFieldDescriptors()
+    private function initFieldDescriptors(): void
     {
         $this->fieldDescriptors = $this->fieldDescriptorFactory
              ->getFieldDescriptors('roles');
@@ -273,7 +273,7 @@ class RoleController extends AbstractRestController implements SecuredController
      */
     public function deleteAction($id)
     {
-        $delete = function($id) {
+        $delete = function($id): void {
             $role = $this->roleRepository->findRoleById($id);
 
             if (!$role) {
@@ -311,7 +311,7 @@ class RoleController extends AbstractRestController implements SecuredController
             return $entity->getId();
         };
 
-        $delete = function($permission) {
+        $delete = function($permission): void {
             $this->entityManager->remove($permission);
         };
 
@@ -370,10 +370,8 @@ class RoleController extends AbstractRestController implements SecuredController
      * Updates an already existing permission.
      *
      * @param array{id?: int|string, context: string, permissions: Permissions} $permissionData
-     *
-     * @return bool
      */
-    private function updatePermission(Permission $permission, $permissionData)
+    private function updatePermission(Permission $permission, $permissionData): bool
     {
         $permission->setContext($permissionData['context']);
 

@@ -79,6 +79,8 @@ final class SnippetAreaController
         $listBuilder->setParameter('locale', $this->getLocale($request));
 
         $this->restHelper->initializeListBuilder($listBuilder, $fieldDescriptors);
+        // The snippet areas are defined by the configuration, so their list is not paginated
+        $listBuilder->limit(null);
 
         if ($webspaceKey) {
             $listBuilder->where($fieldDescriptors['webspaceKey'], $webspaceKey);

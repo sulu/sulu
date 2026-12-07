@@ -14,7 +14,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Sulu\Bundle\TrashBundle\Tests\Application\Trash\TestTrashItemHandler;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('test_trash_item_handler', TestTrashItemHandler::class)

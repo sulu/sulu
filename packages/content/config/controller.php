@@ -19,7 +19,7 @@ use Sulu\Content\UserInterface\Controller\Website\ContentController;
 use Symfony\Component\DependencyInjection\ContainerInterface as DIContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_content.content_controller', ContentController::class)

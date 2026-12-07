@@ -62,7 +62,7 @@ class SnippetWorkflowTransitionAppliedEvent extends DomainEvent
 
     public function getResourceId(): string
     {
-        return (string) $this->snippet->getUuid();
+        return $this->snippet->getUuid();
     }
 
     public function getResourceLocale(): ?string

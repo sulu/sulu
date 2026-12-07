@@ -298,7 +298,7 @@ class ListXmlLoader
         return $field;
     }
 
-    private function getJoinsMetadata(\DOMXPath $xpath, \DOMElement $joinsNode, FieldMetadata $field)
+    private function getJoinsMetadata(\DOMXPath $xpath, \DOMElement $joinsNode, FieldMetadata $field): void
     {
         if (null !== $reference = XmlUtil::getValueFromXPath('@ref', $xpath, $joinsNode)) {
             $nodeList = $xpath->query(\sprintf('/x:list/x:joins[@name="%s"]', $reference));

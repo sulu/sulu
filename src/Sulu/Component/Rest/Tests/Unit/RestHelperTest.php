@@ -54,13 +54,13 @@ class RestHelperTest extends TestCase
         $this->listRestHelper->getLimit()->willReturn(10);
 
         $this->listBuilder = $this->prophesize(ListBuilderInterface::class);
-        $this->listBuilder->limit(Argument::any())->should(function() {});
-        $this->listBuilder->setCurrentPage(Argument::any())->should(function() {});
-        $this->listBuilder->setFieldDescriptors(Argument::any())->should(function() {});
-        $this->listBuilder->setIds(Argument::any())->should(function() {});
-        $this->listBuilder->setExcludedIds(Argument::any())->should(function() {});
-        $this->listBuilder->filter(Argument::any())->should(function() {});
-        $this->listBuilder->setSelectFields(Argument::any())->should(function() {});
+        $this->listBuilder->limit(Argument::any())->should(function(): void {});
+        $this->listBuilder->setCurrentPage(Argument::any())->should(function(): void {});
+        $this->listBuilder->setFieldDescriptors(Argument::any())->should(function(): void {});
+        $this->listBuilder->setIds(Argument::any())->should(function(): void {});
+        $this->listBuilder->setExcludedIds(Argument::any())->should(function(): void {});
+        $this->listBuilder->filter(Argument::any())->should(function(): void {});
+        $this->listBuilder->setSelectFields(Argument::any())->should(function(): void {});
 
         $this->restHelper = new RestHelper($this->listRestHelper->reveal());
     }
@@ -218,25 +218,25 @@ class RestHelperTest extends TestCase
 
     public function testprocessSubEntitiesEmpty(): void
     {
-        $mock = $this->getMockBuilder(MockInterface::class)->getMock();
+        $mock = $this->createMock(MockInterface::class);
         $mock->expects($this->never())->method('delete');
         $mock->expects($this->never())->method('update');
         $mock->expects($this->never())->method('add');
         $mock->expects($this->never())->method('get');
 
-        $get = function() use ($mock) {
+        $get = function() use ($mock): void {
             $mock->get();
         };
 
-        $delete = function() use ($mock) {
+        $delete = function() use ($mock): void {
             $mock->delete();
         };
 
-        $update = function() use ($mock) {
+        $update = function() use ($mock): void {
             $mock->update();
         };
 
-        $add = function() use ($mock) {
+        $add = function() use ($mock): void {
             $mock->add();
         };
 
@@ -245,28 +245,28 @@ class RestHelperTest extends TestCase
 
     public function testprocessSubEntitiesWithDelete(): void
     {
-        $mockedObject = $this->getMockBuilder(MockInterface::class)->getMock();
-        $mockedObject->expects($this->any())->method('getId')->willReturn(1);
+        $mockedObject = $this->createMock(MockInterface::class);
+        $mockedObject->method('getId')->willReturn(1);
 
-        $mock = $this->getMockBuilder(MockInterface::class)->getMock();
+        $mock = $this->createMock(MockInterface::class);
         $mock->expects($this->once())->method('delete');
         $mock->expects($this->never())->method('update');
         $mock->expects($this->never())->method('add');
         $mock->expects($this->never())->method('get');
 
-        $get = function() use ($mock) {
+        $get = function() use ($mock): void {
             $mock->get();
         };
 
-        $delete = function() use ($mock) {
+        $delete = function() use ($mock): void {
             $mock->delete();
         };
 
-        $update = function() use ($mock) {
+        $update = function() use ($mock): void {
             $mock->update();
         };
 
-        $add = function() use ($mock) {
+        $add = function() use ($mock): void {
             $mock->add();
         };
 
@@ -284,10 +284,10 @@ class RestHelperTest extends TestCase
 
     public function testprocessSubEntitiesWithUpdate(): void
     {
-        $mockedObject = $this->getMockBuilder(MockInterface::class)->getMock();
-        $mockedObject->expects($this->any())->method('getId')->willReturn(1);
+        $mockedObject = $this->createMock(MockInterface::class);
+        $mockedObject->method('getId')->willReturn(1);
 
-        $mock = $this->getMockBuilder(MockInterface::class)->getMock();
+        $mock = $this->createMock(MockInterface::class);
         $mock->expects($this->never())->method('delete');
         $mock->expects($this->once())->method('update');
         $mock->expects($this->never())->method('add');
@@ -297,15 +297,15 @@ class RestHelperTest extends TestCase
             return $mock->get();
         };
 
-        $delete = function() use ($mock) {
+        $delete = function() use ($mock): void {
             $mock->delete();
         };
 
-        $update = function() use ($mock) {
+        $update = function() use ($mock): void {
             $mock->update();
         };
 
-        $add = function() use ($mock) {
+        $add = function() use ($mock): void {
             $mock->add();
         };
 
@@ -327,25 +327,25 @@ class RestHelperTest extends TestCase
 
     public function testprocessSubEntitiesWithAdd(): void
     {
-        $mock = $this->getMockBuilder(MockInterface::class)->getMock();
+        $mock = $this->createMock(MockInterface::class);
         $mock->expects($this->never())->method('delete');
         $mock->expects($this->never())->method('update');
         $mock->expects($this->once())->method('add');
         $mock->expects($this->never())->method('get');
 
-        $get = function() use ($mock) {
+        $get = function() use ($mock): void {
             $mock->get();
         };
 
-        $delete = function() use ($mock) {
+        $delete = function() use ($mock): void {
             $mock->delete();
         };
 
-        $update = function() use ($mock) {
+        $update = function() use ($mock): void {
             $mock->update();
         };
 
-        $add = function() use ($mock) {
+        $add = function() use ($mock): void {
             $mock->add();
         };
 
@@ -365,18 +365,18 @@ class RestHelperTest extends TestCase
 
     public function testCompareEntitiesWithData(): void
     {
-        $mockedObject = $this->getMockBuilder(MockInterface::class)->getMock();
-        $mockedObject->expects($this->any())->method('getId')->willReturn(1);
-        $mockedObject->expects($this->any())->method('getValue')->willReturn(2);
+        $mockedObject = $this->createMock(MockInterface::class);
+        $mockedObject->method('getId')->willReturn(1);
+        $mockedObject->method('getValue')->willReturn(2);
 
         $mockedObject2 = clone $mockedObject;
         $mockedObject3 = clone $mockedObject;
 
-        $mock = $this->getMockBuilder(MockInterface::class)->getMock();
+        $mock = $this->createMock(MockInterface::class);
         $mock->expects($this->once())->method('delete');
-        $mock->expects($this->any())->method('update');
+        $mock->method('update');
         $mock->expects($this->once())->method('add');
-        $mock->expects($this->any())->method('get');
+        $mock->method('get');
 
         $get = function($entity, $data) {
             return

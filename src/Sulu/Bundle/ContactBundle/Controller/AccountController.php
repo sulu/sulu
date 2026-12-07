@@ -373,9 +373,7 @@ class AccountController extends AbstractRestController implements SecuredControl
      */
     protected function generateFlatListBuilder()
     {
-        $listBuilder = $this->listBuilderFactory->create($this->getAccountEntityName());
-
-        return $listBuilder;
+        return $this->listBuilderFactory->create($this->getAccountEntityName());
     }
 
     /**
@@ -730,7 +728,7 @@ class AccountController extends AbstractRestController implements SecuredControl
             return $this->handleView($this->view($data, 409));
         }
 
-        $delete = function($id) use ($request) {
+        $delete = function($id) use ($request): void {
             $account = $this->accountRepository->findAccountByIdAndDelete($id);
 
             if (!$account) {

@@ -106,7 +106,7 @@ class ContactController extends AbstractRestController implements SecuredControl
         return $this->accountContactFieldDescriptors;
     }
 
-    private function initFieldDescriptors()
+    private function initFieldDescriptors(): void
     {
         $this->fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('contacts');
 
@@ -420,7 +420,7 @@ class ContactController extends AbstractRestController implements SecuredControl
     // TODO: Use schema validation see:
     // https://github.com/sulu-io/sulu/issues/1136
 
-    private function checkArguments(Request $request)
+    private function checkArguments(Request $request): void
     {
         $payload = $request->getPayload();
 

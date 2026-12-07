@@ -40,7 +40,7 @@ final class Configuration implements ConfigurationInterface
     /**
      * @param NodeBuilder<null> $rootNode
      */
-    private function getCoreConfiguration(NodeBuilder $rootNode)
+    private function getCoreConfiguration(NodeBuilder $rootNode): void
     {
         $rootNode->scalarNode('cache_dir')->defaultValue('%kernel.cache_dir%/sulu')->end();
     }
@@ -48,7 +48,7 @@ final class Configuration implements ConfigurationInterface
     /**
      * @param NodeBuilder<null> $rootNode
      */
-    private function getLocaleConfiguration(NodeBuilder $rootNode)
+    private function getLocaleConfiguration(NodeBuilder $rootNode): void
     {
         $rootNode
             ->arrayNode('locales')
@@ -66,7 +66,7 @@ final class Configuration implements ConfigurationInterface
     /**
      * @param NodeBuilder<null> $rootNode
      */
-    private function getWebspaceConfiguration(NodeBuilder $rootNode)
+    private function getWebspaceConfiguration(NodeBuilder $rootNode): void
     {
         $rootNode->arrayNode('webspace')
             ->addDefaultsIfNotSet()
@@ -81,7 +81,7 @@ final class Configuration implements ConfigurationInterface
     /**
      * @param NodeBuilder<null> $rootNode
      */
-    private function getFieldsConfiguration(NodeBuilder $rootNode)
+    private function getFieldsConfiguration(NodeBuilder $rootNode): void
     {
         $rootNode->arrayNode('fields_defaults')
             ->addDefaultsIfNotSet()
@@ -109,7 +109,7 @@ final class Configuration implements ConfigurationInterface
     /**
      * @param NodeBuilder<null> $rootNode
      */
-    private function getCacheConfiguration(NodeBuilder $rootNode)
+    private function getCacheConfiguration(NodeBuilder $rootNode): void
     {
         $rootNode->arrayNode('cache')
             ->addDefaultsIfNotSet()

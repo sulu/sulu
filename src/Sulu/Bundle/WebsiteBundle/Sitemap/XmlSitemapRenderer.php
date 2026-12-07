@@ -74,10 +74,8 @@ class XmlSitemapRenderer implements XmlSitemapRendererInterface
 
     /**
      * Returns true if a index exists.
-     *
-     * @return bool
      */
-    private function needsIndex($scheme, $host)
+    private function needsIndex($scheme, $host): bool
     {
         return 1 < \array_reduce(
             $this->sitemapProviderPool->getIndex($scheme, $host),

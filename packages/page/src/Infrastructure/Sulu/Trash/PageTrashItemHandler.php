@@ -231,7 +231,6 @@ final class PageTrashItemHandler implements
             'restore_page',
             PageAdmin::EDIT_FORM_VIEW,
             ['id' => 'id', 'webspace' => 'webspace'],
-            null,
         );
     }
 }

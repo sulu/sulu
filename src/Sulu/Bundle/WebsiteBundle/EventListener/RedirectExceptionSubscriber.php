@@ -144,10 +144,8 @@ class RedirectExceptionSubscriber implements EventSubscriberInterface
      * Returns true if given url exists.
      *
      * @param string $url
-     *
-     * @return bool
      */
-    private function matchUrl($url)
+    private function matchUrl($url): bool
     {
         $request = Request::create($url);
         $this->requestAnalyzer->analyze($request);

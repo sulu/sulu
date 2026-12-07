@@ -62,7 +62,7 @@ class ArticleWorkflowTransitionAppliedEvent extends DomainEvent
 
     public function getResourceId(): string
     {
-        return (string) $this->article->getUuid();
+        return $this->article->getUuid();
     }
 
     public function getResourceLocale(): ?string

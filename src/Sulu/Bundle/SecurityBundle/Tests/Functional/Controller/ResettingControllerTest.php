@@ -38,11 +38,6 @@ class ResettingControllerTest extends SuluTestCase
     private $users = [];
 
     /**
-     * @var Role
-     */
-    private $role;
-
-    /**
      * @var KernelBrowser
      */
     private $client;
@@ -59,18 +54,18 @@ class ResettingControllerTest extends SuluTestCase
         $this->activityRepository = $this->em->getRepository(ActivityInterface::class);
         $this->purgeDatabase();
 
-        $this->role = $this->createRole('Sulu');
-        $this->em->persist($this->role);
+        $role = $this->createRole('Sulu');
+        $this->em->persist($role);
 
         // User 1
         $this->users[] = $user = $this->createUser(1, 'user1@test.com');
         $this->em->persist($user);
-        $this->em->persist($this->createUserRole($user, $this->role));
+        $this->em->persist($this->createUserRole($user, $role));
 
         // User 2
         $this->users[] = $user = $this->createUser(2);
         $this->em->persist($user);
-        $this->em->persist($this->createUserRole($user, $this->role));
+        $this->em->persist($this->createUserRole($user, $role));
 
         // User 3
         $this->users[] = $user = $this->createUser(3, 'user3@test.com');
@@ -78,7 +73,7 @@ class ResettingControllerTest extends SuluTestCase
         $user->setPasswordResetTokenExpiresAt((new \DateTime())->add(new \DateInterval('PT24H')));
         $user->setPasswordResetTokenEmailsSent(1);
         $this->em->persist($user);
-        $this->em->persist($this->createUserRole($user, $this->role));
+        $this->em->persist($this->createUserRole($user, $role));
 
         $this->em->flush();
         $this->em->clear();
@@ -105,7 +100,7 @@ class ResettingControllerTest extends SuluTestCase
             User::class,
             $this->users[0]->getId()
         );
-        $this->assertTrue(\is_string($user->getPasswordResetToken()));
+        $this->assertIsString($user->getPasswordResetToken());
         $this->assertGreaterThan(new \DateTime(), $user->getPasswordResetTokenExpiresAt());
 
         $messages = $mailCollector->getEvents()->getMessages();
@@ -142,7 +137,7 @@ class ResettingControllerTest extends SuluTestCase
             User::class,
             $this->users[0]->getId()
         );
-        $this->assertTrue(\is_string($user->getPasswordResetToken()));
+        $this->assertIsString($user->getPasswordResetToken());
         $this->assertGreaterThan(new \DateTime(), $user->getPasswordResetTokenExpiresAt());
         $this->assertEquals(1, $user->getPasswordResetTokenEmailsSent());
 
@@ -181,7 +176,7 @@ class ResettingControllerTest extends SuluTestCase
             User::class,
             $this->users[1]->getId()
         );
-        $this->assertTrue(\is_string($user->getPasswordResetToken()));
+        $this->assertIsString($user->getPasswordResetToken());
         $this->assertGreaterThan(new \DateTime(), $user->getPasswordResetTokenExpiresAt());
         $this->assertEquals(1, $user->getPasswordResetTokenEmailsSent());
 

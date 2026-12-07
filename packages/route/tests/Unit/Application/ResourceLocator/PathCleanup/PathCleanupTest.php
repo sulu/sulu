@@ -89,7 +89,7 @@ class PathCleanupTest extends TestCase
 
         /** @var array<string, array<string, string>> $fromToPerLocale */
         $fromToPerLocale = [];
-        $crawler->each(function(Crawler $node) use (&$fromToPerLocale) {
+        $crawler->each(function(Crawler $node) use (&$fromToPerLocale): void {
             $locale = $node->filter('column[name=locale]')->text(null, false);
             $from = $node->filter('column[name=from]')->text(null, false);
             $to = $node->filter('column[name=to]')->text(null, false);

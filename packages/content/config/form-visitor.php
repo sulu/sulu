@@ -18,7 +18,7 @@ use Sulu\Content\Infrastructure\Sulu\Form\SeoFormMetadataVisitor;
 use Sulu\Content\Infrastructure\Sulu\Form\SettingsFormMetadataVisitor;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_content.settings_author_visitor', SettingsFormMetadataVisitor::class)

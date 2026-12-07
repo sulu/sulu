@@ -26,7 +26,6 @@ use Sulu\Content\Application\SmartResolver\SmartResolverProviderInterface;
 class ResolvableResourceLoaderTest extends TestCase
 {
     private ResolvableResourceLoader $resourceLoader;
-    private ResourceLoaderProvider $resourceLoaderProvider;
     private SmartResolverProviderInterface $smartResolverProvider;
 
     protected function setUp(): void
@@ -63,7 +62,7 @@ class ResolvableResourceLoaderTest extends TestCase
             }
         };
 
-        $this->resourceLoaderProvider = new ResourceLoaderProvider([
+        $resourceLoaderProvider = new ResourceLoaderProvider([
             'example' => $exampleResourceLoader,
         ]);
 
@@ -88,7 +87,7 @@ class ResolvableResourceLoaderTest extends TestCase
         };
 
         $this->resourceLoader = new ResolvableResourceLoader(
-            $this->resourceLoaderProvider,
+            $resourceLoaderProvider,
             $this->smartResolverProvider
         );
     }

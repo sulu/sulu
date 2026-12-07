@@ -76,7 +76,7 @@ class TimestampableSubscriber
      * Set the timestamps. If created is NULL then set it. Always
      * set the changed field.
      */
-    private function handleTimestamp(LifecycleEventArgs $event)
+    private function handleTimestamp(LifecycleEventArgs $event): void
     {
         $entity = $event->getObject();
 

@@ -115,11 +115,9 @@ trait DimensionContentMockWrapperTrait
         // Ignore keys that are not part of the default attributes
         $dimensionAttributes = \array_intersect_key($dimensionAttributes, $defaultValues);
 
-        $dimensionAttributes = \array_merge(
+        return \array_merge(
             $defaultValues,
             $dimensionAttributes
         );
-
-        return $dimensionAttributes;
     }
 }

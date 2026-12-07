@@ -200,7 +200,7 @@ class ContactTitleController extends AbstractRestController implements SecuredCo
     public function deleteAction($id)
     {
         try {
-            $delete = function($id) {
+            $delete = function($id): void {
                 /* @var ContactTitle $title */
                 $title = $this->contactTitleRepository->find($id);
 

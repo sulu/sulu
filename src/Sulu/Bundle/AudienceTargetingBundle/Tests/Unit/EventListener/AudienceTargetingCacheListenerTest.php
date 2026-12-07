@@ -124,9 +124,7 @@ class AudienceTargetingCacheListenerTest extends TestCase
 
     protected function getResponse(): Response
     {
-        $response = new Response();
-
-        return $response;
+        return new Response();
     }
 
     protected function getCacheEvent(SuluHttpCache $httpCache, Request $request, Response $response): CacheEvent

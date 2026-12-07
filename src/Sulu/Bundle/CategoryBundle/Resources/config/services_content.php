@@ -15,7 +15,7 @@ use Sulu\Bundle\CategoryBundle\Infrastructure\Sulu\Content\PropertyResolver\Cate
 use Sulu\Bundle\CategoryBundle\Infrastructure\Sulu\Content\PropertyResolver\SingleCategorySelectionPropertyResolver;
 use Sulu\Bundle\CategoryBundle\Infrastructure\Sulu\Content\ResourceLoader\CategoryResourceLoader;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_category.category_selection_property_resolver', CategorySelectionPropertyResolver::class)

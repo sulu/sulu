@@ -74,8 +74,6 @@ class SearchController
 
         $parameters = $this->templateAttributeResolver->resolve($parameters);
 
-        $response = new Response($this->twig->render($template, $parameters));
-
-        return $response;
+        return new Response($this->twig->render($template, $parameters));
     }
 }

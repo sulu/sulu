@@ -132,7 +132,7 @@ abstract class AbstractTagNameToIdMigrationTestCase extends SuluTestCase
         $em->persist($tag);
         $em->flush();
 
-        return (int) $tag->getId();
+        return $tag->getId();
     }
 
     /**

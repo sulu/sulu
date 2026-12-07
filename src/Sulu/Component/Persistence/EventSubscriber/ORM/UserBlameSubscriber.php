@@ -103,7 +103,7 @@ class UserBlameSubscriber
         $this->handleUserBlame($event, $user, false);
     }
 
-    private function handleUserBlame(OnFlushEventArgs $event, UserInterface $user, bool $insertions)
+    private function handleUserBlame(OnFlushEventArgs $event, UserInterface $user, bool $insertions): void
     {
         $manager = $event->getObjectManager();
 

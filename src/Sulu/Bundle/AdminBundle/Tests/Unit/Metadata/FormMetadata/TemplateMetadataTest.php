@@ -53,7 +53,7 @@ class TemplateMetadataTest extends TestCase
             new CacheLifetimeMetadata('seconds', '3600')
         );
 
-        $otherTemplate = new TemplateMetadata(null, null, null);
+        $otherTemplate = new TemplateMetadata();
 
         $merged = $template->merge($otherTemplate);
 
@@ -72,9 +72,7 @@ class TemplateMetadataTest extends TestCase
         );
 
         $otherTemplate = new TemplateMetadata(
-            'App\Controller\OverrideController::indexAction',
-            null,
-            null
+            'App\Controller\OverrideController::indexAction'
         );
 
         $merged = $template->merge($otherTemplate);
@@ -96,8 +94,7 @@ class TemplateMetadataTest extends TestCase
 
         $otherTemplate = new TemplateMetadata(
             'App\Controller\OverrideController::indexAction',
-            '',
-            null
+            ''
         );
 
         $merged = $template->merge($otherTemplate);
@@ -122,8 +119,7 @@ class TemplateMetadataTest extends TestCase
 
         $otherTemplate = new TemplateMetadata(
             'App\Controller\TestController::indexAction',
-            '@Test/view',
-            null
+            '@Test/view'
         );
 
         $merged = $template->merge($otherTemplate);
