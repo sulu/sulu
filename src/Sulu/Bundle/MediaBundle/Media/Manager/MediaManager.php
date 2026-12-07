@@ -141,7 +141,7 @@ class MediaManager implements MediaManagerInterface
     {
         $mediaEntity = $this->getEntityById($id);
 
-        return $this->addFormatsAndUrl(new Media($mediaEntity, $locale, null));
+        return $this->addFormatsAndUrl(new Media($mediaEntity, $locale));
     }
 
     public function getEntityById($id)
@@ -167,7 +167,7 @@ class MediaManager implements MediaManagerInterface
         $this->count = \count($mediaEntities);
         foreach ($mediaEntities as $mediaEntity) {
             $media[\array_search($mediaEntity->getId(), $ids)] = $this->addFormatsAndUrl(
-                new Media($mediaEntity, $locale, null)
+                new Media($mediaEntity, $locale)
             );
         }
 
@@ -189,7 +189,7 @@ class MediaManager implements MediaManagerInterface
         $this->count = $this->mediaRepository->count($filter);
 
         foreach ($mediaEntities as $mediaEntity) {
-            $media[] = $this->addFormatsAndUrl(new Media($mediaEntity, $locale, null));
+            $media[] = $this->addFormatsAndUrl(new Media($mediaEntity, $locale));
         }
 
         return $media;
@@ -338,7 +338,7 @@ class MediaManager implements MediaManagerInterface
         }
 
         $locale = $data['locale'];
-        $media = new Media($mediaEntity, $locale, null);
+        $media = new Media($mediaEntity, $locale);
 
         $isNewLocale = true;
         $latestFileVersion = $mediaEntity->getFiles()[0]->getLatestFileVersion();
@@ -456,7 +456,7 @@ class MediaManager implements MediaManagerInterface
         $file->addFileVersion($fileVersion);
         $mediaEntity->addFile($file);
 
-        $media = new Media($mediaEntity, $data['locale'], null);
+        $media = new Media($mediaEntity, $data['locale']);
 
         $media = $this->setDataToMedia(
             $media,
@@ -760,7 +760,7 @@ class MediaManager implements MediaManagerInterface
 
         $this->em->flush();
 
-        return $this->addFormatsAndUrl(new Media($mediaEntity, $locale, null));
+        return $this->addFormatsAndUrl(new Media($mediaEntity, $locale));
     }
 
     public function increaseDownloadCounter($fileVersionId)
