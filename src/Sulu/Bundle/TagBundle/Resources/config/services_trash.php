@@ -14,7 +14,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Sulu\Bundle\TagBundle\Trash\TagTrashItemHandler;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_tag.tag_trash_item_handler', TagTrashItemHandler::class)

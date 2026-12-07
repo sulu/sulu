@@ -18,7 +18,7 @@ use Sulu\Bundle\RouteBundle\Document\Subscriber\RoutableSubscriber;
 use Sulu\Bundle\RouteBundle\PageTree\NullPageTreeUpdater;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_route.content_type', RouteContentType::class)

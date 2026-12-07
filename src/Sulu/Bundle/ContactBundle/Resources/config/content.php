@@ -18,7 +18,7 @@ use Sulu\Bundle\ContactBundle\Content\Types\SingleAccountSelection;
 use Sulu\Bundle\ContactBundle\Content\Types\SingleContactSelection;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_contact.content.contact_account_selection', ContactAccountSelection::class)

@@ -26,7 +26,7 @@ use Sulu\Bundle\SnippetBundle\Twig\SnippetTwigExtension;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
     $parameters = $container->parameters();
     $parameters->set('sulu_snippet.repository.class', SnippetRepository::class);

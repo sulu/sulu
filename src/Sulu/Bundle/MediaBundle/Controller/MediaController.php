@@ -417,7 +417,7 @@ class MediaController extends AbstractMediaController implements
             }
         }
 
-        $delete = function(int|string $id) {
+        $delete = function(int|string $id): void {
             try {
                 $this->mediaManager->delete((int) $id, true);
             } catch (MediaNotFoundException $e) {

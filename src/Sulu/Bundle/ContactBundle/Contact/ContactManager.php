@@ -118,7 +118,7 @@ class ContactManager extends AbstractContactManager implements DataProviderRepos
          * iteration the logic was just moved from the Controller
          * to this class due to better reusability.
          */
-        $delete = function($id) {
+        $delete = function($id): void {
             /** @var Contact $contact */
             $contact = $this->contactRepository->findByIdAndDelete($id);
 

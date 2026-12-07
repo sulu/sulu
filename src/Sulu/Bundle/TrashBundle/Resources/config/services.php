@@ -25,7 +25,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_lo
 
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     // Repository

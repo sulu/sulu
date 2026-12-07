@@ -146,7 +146,7 @@ class DoctrineListBuilderTest extends TestCase
         $this->queryBuilder->getDQL()->willReturn('');
 
         $this->queryBuilder->distinct(Argument::any())->willReturn($this->queryBuilder->reveal());
-        $this->queryBuilder->setParameter('ids', ['1', '2', '3'])->should(function() {});
+        $this->queryBuilder->setParameter('ids', ['1', '2', '3'])->should(function(): void {});
         $this->queryBuilder->addOrderBy(Argument::cetera())->shouldBeCalled();
 
         $this->query->getArrayResult()->willReturn($this->idResult);

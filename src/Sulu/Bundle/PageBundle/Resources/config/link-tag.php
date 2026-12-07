@@ -15,7 +15,7 @@ use Sulu\Bundle\PageBundle\Markup\Link\PageLinkProvider;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_page.link_tag.page_provider', PageLinkProvider::class)

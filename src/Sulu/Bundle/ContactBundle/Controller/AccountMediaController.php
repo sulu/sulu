@@ -78,7 +78,7 @@ class AccountMediaController extends AbstractMediaController implements ClassRes
 
     public function deleteAction(int $contactId, int $id)
     {
-        $dispatchDomainEventCallback = function(AccountInterface $account, MediaInterface $media) {
+        $dispatchDomainEventCallback = function(AccountInterface $account, MediaInterface $media): void {
             $this->domainEventCollector->collect(
                 new AccountMediaRemovedEvent($account, $media)
             );
@@ -89,7 +89,7 @@ class AccountMediaController extends AbstractMediaController implements ClassRes
 
     public function postAction(int $contactId, Request $request)
     {
-        $dispatchDomainEventCallback = function(AccountInterface $account, MediaInterface $media) {
+        $dispatchDomainEventCallback = function(AccountInterface $account, MediaInterface $media): void {
             $this->domainEventCollector->collect(
                 new AccountMediaAddedEvent($account, $media)
             );

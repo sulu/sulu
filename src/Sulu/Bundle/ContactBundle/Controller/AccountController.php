@@ -740,7 +740,7 @@ class AccountController extends AbstractRestController implements ClassResourceI
             return $this->handleView($this->view($data, 409));
         }
 
-        $delete = function($id) use ($request) {
+        $delete = function($id) use ($request): void {
             $account = $this->accountRepository->findAccountByIdAndDelete($id);
 
             if (!$account) {

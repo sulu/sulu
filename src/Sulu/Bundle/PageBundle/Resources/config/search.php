@@ -17,7 +17,7 @@ use Sulu\Bundle\PageBundle\Search\EventSubscriber\StructureSubscriber;
 use Sulu\Bundle\PageBundle\Search\Reindex\StructureProvider;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
     $parameters = $container->parameters();
     $parameters->set('sulu_page.search.metadata.provider.structure.class', \Sulu\Bundle\PageBundle\Search\Metadata\StructureProvider::class);

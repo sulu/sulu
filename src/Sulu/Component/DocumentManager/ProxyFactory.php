@@ -66,7 +66,7 @@ class ProxyFactory
             $targetNode,
             $options,
             $locale
-        ) {
+        ): void {
             $hydrateEvent = new HydrateEvent($targetNode, $locale, $options);
             $hydrateEvent->setDocument($document);
             $this->dispatcher->dispatch($hydrateEvent, Events::HYDRATE);

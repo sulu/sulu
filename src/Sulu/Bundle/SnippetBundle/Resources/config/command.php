@@ -17,7 +17,7 @@ use Sulu\Bundle\SnippetBundle\Command\SnippetLocaleCopyCommand;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_snippet.command.export', SnippetExportCommand::class)

@@ -21,7 +21,7 @@ use Sulu\Bundle\PageBundle\Teaser\TeaserManager;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_page.teaser.provider_pool', TeaserProviderPool::class)

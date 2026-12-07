@@ -17,7 +17,7 @@ use League\Flysystem\Filesystem;
 use Sulu\Bundle\MediaBundle\Media\Storage\S3Storage;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_media.storage.s3.client', S3Client::class)

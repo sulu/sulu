@@ -27,7 +27,7 @@ class ContainerExpressionLanguageProvider implements ExpressionFunctionProviderI
         return [
             new ExpressionFunction(
                 'service',
-                function() {
+                function(): void {
                 },
                 function(array $variables, $value) {
                     return $this->container->get($value);
@@ -36,7 +36,7 @@ class ContainerExpressionLanguageProvider implements ExpressionFunctionProviderI
 
             new ExpressionFunction(
                 'parameter',
-                function() {
+                function(): void {
                 },
                 function(array $variables, $value) {
                     return $this->container->getParameter($value);

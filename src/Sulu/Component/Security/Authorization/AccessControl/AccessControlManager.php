@@ -318,7 +318,7 @@ class AccessControlManager implements AccessControlManagerInterface
             if ($checkPermissionType) {
                 $userPermission = $this->maskConverter->convertPermissionsToArray($permission->getPermissions());
             } else {
-                \array_walk($userPermission, function(&$permission) {
+                \array_walk($userPermission, function(&$permission): void {
                     $permission = true;
                 });
             }

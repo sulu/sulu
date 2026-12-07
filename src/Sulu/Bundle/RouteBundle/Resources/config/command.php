@@ -15,7 +15,7 @@ use Sulu\Bundle\RouteBundle\Command\MovePageTreeCommand;
 use Sulu\Bundle\RouteBundle\Command\UpdateRouteCommand;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_route.command.update_route', UpdateRouteCommand::class)

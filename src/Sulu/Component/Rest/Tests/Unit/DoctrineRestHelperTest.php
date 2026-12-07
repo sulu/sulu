@@ -42,7 +42,7 @@ class DoctrineRestHelperTest extends TestCase
         /** @var ArrayCollection<array-key, mixed> $entities */
         $entities = new ArrayCollection(['test' => true, 'hello' => null, 'foo' => false]);
 
-        $this->restHelper->processSubEntities($entities, [], function() {});
+        $this->restHelper->processSubEntities($entities, [], function(): void {});
 
         $this->assertSame($entities->toArray(), [true, null, false]);
     }

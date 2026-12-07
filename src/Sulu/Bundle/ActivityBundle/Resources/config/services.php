@@ -29,7 +29,7 @@ use Sulu\Bundle\ActivityBundle\UserInterface\Controller\ActivityController;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_activity.domain_event_dispatcher', DomainEventDispatcher::class)

@@ -19,7 +19,7 @@ use Sulu\Component\Import\Format\Xliff12;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
     $parameters = $container->parameters();
     $parameters->set('sulu_page.export.webspace.formats', ['1.2.xliff' => '@SuluPage/Export/Webspace/1.2.xliff.twig']);

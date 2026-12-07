@@ -34,7 +34,7 @@ use Sulu\Component\Content\Document\Subscriber\WebspaceSubscriber;
 use Sulu\Component\Content\Document\Subscriber\WorkflowStageSubscriber;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_page.document.subscriber.content', StructureSubscriber::class)

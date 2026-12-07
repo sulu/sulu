@@ -600,7 +600,7 @@ class PHPCRCleanupSingleNodeCommandTest extends TestCase
 
         $staleProperty = $this->prophesize(PropertyInterface::class);
         $staleProperty->getName()->willReturn('i18n:sv-template');
-        $staleProperty->remove()->will(function() use (&$calls) {
+        $staleProperty->remove()->will(function() use (&$calls): void {
             $calls[] = 'remove stale';
         })->shouldBeCalledOnce();
 
@@ -617,10 +617,10 @@ class PHPCRCleanupSingleNodeCommandTest extends TestCase
 
         $this->session->getNodeByIdentifier('uuid-1')->willReturn($node->reveal());
         $this->liveSession->getNode($path)->willThrow(PathNotFoundException::class);
-        $this->session->save()->will(function() use (&$calls) {
+        $this->session->save()->will(function() use (&$calls): void {
             $calls[] = 'save';
         });
-        $this->documentManager->clear()->will(function() use (&$calls) {
+        $this->documentManager->clear()->will(function() use (&$calls): void {
             $calls[] = 'clear';
         });
 

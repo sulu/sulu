@@ -15,7 +15,7 @@ use Sulu\Bundle\CustomUrlBundle\EventListener\CustomUrlTrashSubscriber;
 use Sulu\Bundle\CustomUrlBundle\Trash\CustomUrlTrashItemHandler;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_custom_urls.custom_url_trash_subscriber', CustomUrlTrashSubscriber::class)
