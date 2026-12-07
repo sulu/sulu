@@ -30,7 +30,7 @@ final class SecurityBuilder extends SuluBuilder
         return ['fixtures', 'database'];
     }
 
-    public function build()
+    public function build(): void
     {
         $this->execCommand(
             'Initialize security: ',
