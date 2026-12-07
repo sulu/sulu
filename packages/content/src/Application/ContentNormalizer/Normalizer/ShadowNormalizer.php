@@ -36,10 +36,6 @@ class ShadowNormalizer implements NormalizerInterface
 
     public function getIgnoredAttributes(object $object): array
     {
-        if (!$object instanceof ShadowInterface) {
-            return [];
-        }
-
         return [];
     }
 }
