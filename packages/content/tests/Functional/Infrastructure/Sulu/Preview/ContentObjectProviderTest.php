@@ -20,6 +20,7 @@ use Sulu\Content\Infrastructure\Sulu\Preview\ContentObjectProvider;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionContent;
 use Sulu\Content\Tests\Traits\CreateExampleTrait;
+use Sulu\Content\UserInterface\Controller\Website\ContentController;
 
 class ContentObjectProviderTest extends SuluTestCase
 {
@@ -54,7 +55,7 @@ class ContentObjectProviderTest extends SuluTestCase
         $previewContext = new PreviewContext(1, 'de');
         $defaults = [
             'object' => $localizedDimensionContent,
-            '_controller' => 'Sulu\Content\UserInterface\Controller\Website\ContentController::indexAction',
+            '_controller' => ContentController::class . '::indexAction',
             'view' => 'pages/default',
         ];
         $data = [

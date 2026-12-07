@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Sulu\CustomUrl\Tests\Unit\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
+use Sulu\Component\Persistence\Model\TimestampableTrait;
 use Sulu\CustomUrl\Domain\Model\CustomUrl;
 use Sulu\CustomUrl\Domain\Model\CustomUrlRoute;
 use Symfony\Component\Uid\Uuid;
@@ -308,7 +309,7 @@ class CustomUrlRouteTest extends TestCase
         $traitNames = $reflectionClass->getTraitNames();
 
         $this->assertContains(
-            'Sulu\Component\Persistence\Model\TimestampableTrait',
+            TimestampableTrait::class,
             $traitNames,
             'CustomUrlRoute should use TimestampableTrait'
         );
