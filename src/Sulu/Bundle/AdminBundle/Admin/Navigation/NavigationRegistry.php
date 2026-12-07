@@ -13,9 +13,10 @@ namespace Sulu\Bundle\AdminBundle\Admin\Navigation;
 
 use Sulu\Bundle\AdminBundle\Admin\AdminPool;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewRegistry;
+use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class NavigationRegistry
+class NavigationRegistry implements ResetInterface
 {
     /**
      * @var NavigationItem[]
@@ -42,6 +43,11 @@ class NavigationRegistry
         $this->translator = $translator;
         $this->adminPool = $adminPool;
         $this->viewRegistry = $viewRegistry;
+    }
+
+    public function reset(): void
+    {
+        $this->navigationItems = [];
     }
 
     /**

@@ -449,7 +449,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference('sulu_media.system_collections.cache'),
             '%kernel.default_locale%',
-        ]);
+        ])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->alias(SystemCollectionManagerInterface::class, 'sulu_media.system_collections.manager');
 

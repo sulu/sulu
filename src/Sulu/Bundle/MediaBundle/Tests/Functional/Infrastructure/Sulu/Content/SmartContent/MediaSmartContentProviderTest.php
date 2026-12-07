@@ -349,6 +349,27 @@ class MediaSmartContentProviderTest extends SuluTestCase
         }
     }
 
+    public function testFindFlatByFallsBackToTheDefaultMetaWithoutMetaInTheLocale(): void
+    {
+        $expected = $this->smartContentProvider->findFlatBy([...$this->getDefaultFilters(), 'locale' => 'en'], []);
+
+        $result = $this->smartContentProvider->findFlatBy([...$this->getDefaultFilters(), 'locale' => 'de'], []);
+
+        $this->assertCount(15, $result);
+        $this->assertSame(15, $this->smartContentProvider->countBy([...$this->getDefaultFilters(), 'locale' => 'de']));
+        $this->assertEqualsCanonicalizing($expected, $result);
+    }
+
+    public function testFindFlatBySortsByTheDefaultMetaTitleWithoutMetaInTheLocale(): void
+    {
+        $sortBys = ['fileVersionMeta.title' => 'asc'];
+        $expected = $this->smartContentProvider->findFlatBy([...$this->getDefaultFilters(), 'locale' => 'en'], $sortBys);
+
+        $result = $this->smartContentProvider->findFlatBy([...$this->getDefaultFilters(), 'locale' => 'de'], $sortBys);
+
+        $this->assertSame($expected, $result);
+    }
+
     /**
      * @return array<string, array{0: string|null}>
      */

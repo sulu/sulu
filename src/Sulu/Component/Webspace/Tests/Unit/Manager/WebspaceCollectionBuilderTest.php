@@ -288,6 +288,27 @@ class WebspaceCollectionBuilderTest extends WebspaceTestCase
         $webspaceCollection = $webspaceCollectionBuilder->build();
     }
 
+    public function testBuildIndexesPortalsByKey(): void
+    {
+        $webspaceCollectionBuilder = new WebspaceCollectionBuilder(
+            $this->loader,
+            new Replacer(),
+            $this->getResourceDirectory() . '/DataFixtures/Webspace/multiple',
+            ['default', 'overview']
+        );
+
+        /** @var WebspaceCollection $webspaceCollection */
+        $webspaceCollection = $webspaceCollectionBuilder->build();
+
+        $portals = $webspaceCollection->getPortals();
+        $this->assertNotEmpty($portals);
+
+        foreach ($portals as $key => $portal) {
+            $this->assertSame($portal->getKey(), $key);
+            $this->assertSame($portal, $webspaceCollection->getPortal($key));
+        }
+    }
+
     public function testBuildSorting(): void
     {
         $webspaceCollectionBuilder = new WebspaceCollectionBuilder(

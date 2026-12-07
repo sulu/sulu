@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Sulu\Snippet\Infrastructure\Symfony\HttpKernel;
 
-use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStore;
 use Sulu\Bundle\PersistenceBundle\DependencyInjection\PersistenceExtensionTrait;
 use Sulu\Bundle\PersistenceBundle\PersistenceBundleTrait;
 use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupPermissionChecker;
@@ -289,7 +288,7 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_snippet.snippet_repository'),
                 new Reference('sulu_content.content_aggregator'),
                 new Reference('sulu_core.webspace.request_analyzer'),
-                new Reference('sulu_snippet.snippet_reference_store'),
+                new Reference('sulu_http_cache.reference_store'),
                 new Reference('sulu_content.content_resolver'),
             ])
             ->tag('twig.extension');
@@ -355,10 +354,6 @@ final class SuluSnippetBundle extends AbstractBundle
             ])
             ->tag('sulu.context', ['context' => 'admin']);
 
-        $services->set('sulu_snippet.snippet_reference_store')
-            ->class(ReferenceStore::class)
-            ->tag('sulu_website.reference_store', ['alias' => SnippetInterface::RESOURCE_KEY]);
-
         $services->set('sulu_snippet.admin_snippet_area_controller')
             ->class(SnippetAreaController::class)
             ->public()
@@ -406,11 +401,6 @@ final class SuluSnippetBundle extends AbstractBundle
             ])
             ->tag('sulu_content.resource_loader', ['type' => SnippetResourceLoader::RESOURCE_LOADER_KEY]);
 
-        // Content services
-        $services->set('sulu_snippet.snippet_reference_store')
-            ->class(ReferenceStore::class)
-            ->tag('sulu_website.reference_store', ['alias' => SnippetInterface::RESOURCE_KEY]);
-
         // Smart Content services
         $services->set('sulu_snippet.snippet_smart_content_provider')
             ->class(SnippetSmartContentProvider::class)
@@ -440,6 +430,7 @@ final class SuluSnippetBundle extends AbstractBundle
             ->args([
                 new Reference('sulu_http_cache.cache_manager', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference('sulu_content.content_aggregator'),
+                new Reference('sulu_snippet.snippet_area_repository'),
                 param(SnippetAreaCompilerPass::SNIPPET_AREA_PARAM),
             ])
             ->tag('kernel.event_subscriber');

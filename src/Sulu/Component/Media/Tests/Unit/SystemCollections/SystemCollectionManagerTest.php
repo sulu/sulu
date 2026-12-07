@@ -519,4 +519,27 @@ class SystemCollectionManagerTest extends TestCase
             $tmp->shouldBeCalled();
         }
     }
+
+    public function testReset(): void
+    {
+        $cache = $this->prophesize(CacheInterface::class);
+        $cache->isFresh()->willReturn(true);
+        $cache->read()->willReturn(['root' => 1], ['root' => 2]);
+
+        $manager = new SystemCollectionManager(
+            [],
+            $this->prophesize(CollectionManagerInterface::class)->reveal(),
+            $this->prophesize(EntityManagerInterface::class)->reveal(),
+            null,
+            $cache->reveal(),
+            'en'
+        );
+
+        $this->assertSame(1, $manager->getSystemCollection('root'));
+        $this->assertSame(1, $manager->getSystemCollection('root'));
+
+        $manager->reset();
+
+        $this->assertSame(2, $manager->getSystemCollection('root'));
+    }
 }

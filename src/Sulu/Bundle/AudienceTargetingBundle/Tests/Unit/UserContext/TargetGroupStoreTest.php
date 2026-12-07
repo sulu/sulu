@@ -66,4 +66,16 @@ class TargetGroupStoreTest extends TestCase
         $this->assertEquals('2', $this->targetGroupStore->getTargetGroupId());
         $this->assertFalse($this->targetGroupStore->hasChangedTargetGroup());
     }
+
+    public function testReset(): void
+    {
+        $this->targetGroupStore->updateTargetGroupId('2');
+        $this->targetGroupStore->getTargetGroupId();
+
+        $this->targetGroupStore->reset();
+
+        $this->assertFalse($this->targetGroupStore->hasChangedTargetGroup());
+        $this->assertFalse($this->targetGroupStore->hasInfluencedContent());
+        $this->assertNull($this->targetGroupStore->getTargetGroupId(true));
+    }
 }

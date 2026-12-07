@@ -133,7 +133,7 @@ trait CreateExampleTrait
 
                 // map data
                 $liveDimensionContentCollection = new DimensionContentCollection(
-                    new ArrayCollection(\array_filter([$liveUnlocalizedDimension, $liveLocalizedDimension])),
+                    new ArrayCollection([$liveUnlocalizedDimension, $liveLocalizedDimension]),
                     ['stage' => DimensionContentInterface::STAGE_LIVE, 'locale' => $locale],
                     ExampleDimensionContent::class
                 );
