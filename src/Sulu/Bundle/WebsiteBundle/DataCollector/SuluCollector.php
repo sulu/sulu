@@ -150,7 +150,7 @@ class SuluCollector extends DataCollector
             return;
         }
         foreach ($localizations as &$localization) {
-            $localization = (string) $localization['language'] . ($localization['default'] ? ' (default)' : '');
+            $localization = $localization['language'] . ($localization['default'] ? ' (default)' : '');
         }
     }
 
