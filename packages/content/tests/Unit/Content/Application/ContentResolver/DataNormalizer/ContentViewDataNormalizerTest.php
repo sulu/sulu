@@ -21,12 +21,11 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 class ContentViewDataNormalizerTest extends TestCase
 {
     private ContentViewDataNormalizer $normalizer;
-    private PropertyAccessor $propertyAccessor;
 
     protected function setUp(): void
     {
-        $this->propertyAccessor = new PropertyAccessor();
-        $this->normalizer = new ContentViewDataNormalizer($this->propertyAccessor);
+        $propertyAccessor = new PropertyAccessor();
+        $this->normalizer = new ContentViewDataNormalizer($propertyAccessor);
     }
 
     public function testFormatContentOutput(): void
