@@ -1,6 +1,6 @@
 /* eslint-disable flowtype/require-valid-file-annotation */
 import React from 'react';
-import {observable} from 'mobx';
+import {action, observable} from 'mobx';
 import {act, render, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AbstractFormToolbarAction from '../toolbarActions/AbstractFormToolbarAction';
@@ -1743,6 +1743,16 @@ test('Should navigate to the edit view after the continuation when it has no che
     expect(continuation).toHaveBeenCalledTimes(1);
     expect(router.navigate).toHaveBeenCalledWith('edit_view', expect.objectContaining({id: 8}));
     expect(continuation.mock.invocationCallOrder[0]).toBeLessThan(router.navigate.mock.invocationCallOrder[0]);
+});
+
+test('Should stay on the add form when the continuation reports an error', async() => {
+    const {form, resourceStore, router, ResourceRequester} = await setUpContinuationForm({editView: 'edit_view'});
+    resourceStore.destroy = jest.fn();
+    ResourceRequester.put.mockReturnValue(Promise.resolve({}));
+
+    await form.submitAndContinue({action: 'draft'}, action(() => form.errors.push('refused')));
+
+    expect(router.navigate).not.toHaveBeenCalled();
 });
 
 test('Should keep the continuation across the has-changed dialog and run it after the forced save', async() => {

@@ -455,7 +455,7 @@ class Form extends React.Component<Props> {
                     // must be read first.
                     if (navigateToEditView && this.preValidationResults.length > 0) {
                         this.navigateAfterPreValidation = navigateToEditView;
-                    } else {
+                    } else if (this.errors.length === 0) {
                         navigateToEditView?.();
                     }
 
