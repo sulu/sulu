@@ -76,11 +76,11 @@ class UploadFileSubscriberTest extends TestCase
         $mimeType = 'image/svg+xml';
         $uploadedFile = $this->createMock(UploadedFile::class);
 
-        $uploadedFile->expects($this->any())
+        $uploadedFile
             ->method('getMimeType')
             ->willReturn($mimeType);
 
-        $uploadedFile->expects($this->any())
+        $uploadedFile
             ->method('getClientMimeType')
             ->willReturn('image/jpeg');
 
@@ -101,11 +101,11 @@ class UploadFileSubscriberTest extends TestCase
         $mimeType = 'image/svg+xml';
         $uploadedFile = $this->createMock(UploadedFile::class);
 
-        $uploadedFile->expects($this->any())
+        $uploadedFile
             ->method('getMimeType')
             ->willReturn(null);
 
-        $uploadedFile->expects($this->any())
+        $uploadedFile
             ->method('getClientMimeType')
             ->willReturn($mimeType);
 

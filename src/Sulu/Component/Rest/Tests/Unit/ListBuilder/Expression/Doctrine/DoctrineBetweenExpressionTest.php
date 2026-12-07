@@ -41,7 +41,7 @@ class DoctrineBetweenExpressionTest extends TestCase
     {
         $this->queryBuilder = $this->createMock(QueryBuilder::class);
 
-        $this->queryBuilder->expects($this->any())->method('setParameter')->willReturnSelf();
+        $this->queryBuilder->method('setParameter')->willReturnSelf();
     }
 
     public function testGetStatement(): void

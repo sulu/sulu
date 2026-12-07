@@ -246,7 +246,7 @@ class RestHelperTest extends TestCase
     public function testprocessSubEntitiesWithDelete(): void
     {
         $mockedObject = $this->createMock(MockInterface::class);
-        $mockedObject->expects($this->any())->method('getId')->willReturn(1);
+        $mockedObject->method('getId')->willReturn(1);
 
         $mock = $this->createMock(MockInterface::class);
         $mock->expects($this->once())->method('delete');
@@ -285,7 +285,7 @@ class RestHelperTest extends TestCase
     public function testprocessSubEntitiesWithUpdate(): void
     {
         $mockedObject = $this->createMock(MockInterface::class);
-        $mockedObject->expects($this->any())->method('getId')->willReturn(1);
+        $mockedObject->method('getId')->willReturn(1);
 
         $mock = $this->createMock(MockInterface::class);
         $mock->expects($this->never())->method('delete');
@@ -366,17 +366,17 @@ class RestHelperTest extends TestCase
     public function testCompareEntitiesWithData(): void
     {
         $mockedObject = $this->createMock(MockInterface::class);
-        $mockedObject->expects($this->any())->method('getId')->willReturn(1);
-        $mockedObject->expects($this->any())->method('getValue')->willReturn(2);
+        $mockedObject->method('getId')->willReturn(1);
+        $mockedObject->method('getValue')->willReturn(2);
 
         $mockedObject2 = clone $mockedObject;
         $mockedObject3 = clone $mockedObject;
 
         $mock = $this->createMock(MockInterface::class);
         $mock->expects($this->once())->method('delete');
-        $mock->expects($this->any())->method('update');
+        $mock->method('update');
         $mock->expects($this->once())->method('add');
-        $mock->expects($this->any())->method('get');
+        $mock->method('get');
 
         $get = function($entity, $data) {
             return
