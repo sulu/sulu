@@ -72,7 +72,7 @@ class FormMetadataTest extends TestCase
         $overrideForm = new FormMetadata();
         $overrideForm->setKey('test_key');
 
-        $overrideTemplate = new TemplateMetadata('App\\Controller\\TestController', 'templates/default', null);
+        $overrideTemplate = new TemplateMetadata('App\\Controller\\TestController', 'templates/default');
         $overrideForm->setTemplate($overrideTemplate);
 
         $mergedForm = $originalForm->merge($overrideForm);

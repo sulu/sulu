@@ -266,8 +266,8 @@ class FormMetadata extends AbstractMetadata
         $mergedFormTemplate = null;
 
         if (isset($this->template) || isset($otherForm->template)) {
-            $formTemplate = $this->template ?? new TemplateMetadata(null, null, null);
-            $otherFormTemplate = $otherForm->template ?? new TemplateMetadata(null, null, null);
+            $formTemplate = $this->template ?? new TemplateMetadata();
+            $otherFormTemplate = $otherForm->template ?? new TemplateMetadata();
 
             $mergedFormTemplate = $formTemplate->merge($otherFormTemplate);
         }
