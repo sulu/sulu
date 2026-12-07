@@ -40,6 +40,6 @@ final readonly class SelectPropertyMetadataMapper implements PropertyMetadataMap
             ]);
         }
 
-        return new PropertyMetadata((string) $fieldMetadata->getName(), $mandatory, $selectMetadata);
+        return new PropertyMetadata($fieldMetadata->getName(), $mandatory, $selectMetadata);
     }
 }

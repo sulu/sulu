@@ -84,7 +84,7 @@ final class TrashManager implements TrashManagerInterface
 
         $this->domainEventCollector->collect(
             new TrashItemRemovedEvent(
-                (int) $trashItem->getId(),
+                $trashItem->getId(),
                 $trashItem->getResourceKey(),
                 $trashItem->getResourceId(),
                 $translation->getTitle(),
