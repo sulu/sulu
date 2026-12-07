@@ -54,7 +54,7 @@ final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
         ];
     }
 
-    public function onPostSerialize(ObjectEvent $event)
+    public function onPostSerialize(ObjectEvent $event): void
     {
         $webspace = $event->getObject();
         $visitor = $event->getVisitor();
