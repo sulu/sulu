@@ -453,10 +453,8 @@ class ResettingController
 
     /**
      * Check if given user has sulu-system.
-     *
-     * @return bool
      */
-    private function hasSystem(SuluUserInterface $user)
+    private function hasSystem(SuluUserInterface $user): bool
     {
         $system = $this->getSystem();
         foreach ($user->getRoleObjects() as $role) {

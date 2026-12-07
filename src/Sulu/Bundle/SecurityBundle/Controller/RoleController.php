@@ -364,10 +364,8 @@ class RoleController extends AbstractRestController implements ClassResourceInte
 
     /**
      * Updates an already existing permission.
-     *
-     * @return bool
      */
-    private function updatePermission(Permission $permission, $permissionData)
+    private function updatePermission(Permission $permission, $permissionData): bool
     {
         $permission->setContext($permissionData['context']);
 
