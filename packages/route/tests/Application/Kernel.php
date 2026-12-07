@@ -52,7 +52,7 @@ class Kernel extends SuluTestKernel implements CompilerPassInterface
         $bundles = [...parent::registerBundles()];
 
         $hasDynamicRouting = false;
-        foreach ($bundles as $key => $bundle) {
+        foreach ($bundles as $bundle) {
             // remove old route bundle to avoid conflicts
             if (CmfRoutingBundle::class === $bundle::class) {
                 $hasDynamicRouting = true;
