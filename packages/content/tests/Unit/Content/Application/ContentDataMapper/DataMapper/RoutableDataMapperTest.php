@@ -307,7 +307,7 @@ class RoutableDataMapperTest extends TestCase
         $localizedDimensionContent->setLocale('en');
 
         $this->routeRepository->add(Argument::any())->shouldBeCalled();
-        $parentRoute = new Route('pages', $uuid, 'en', '/parent', 'sulu-io', null);
+        $parentRoute = new Route('pages', $uuid, 'en', '/parent', 'sulu-io');
         $this->routeRepository->findOneBy([
             'resourceKey' => 'pages',
             'resourceId' => $uuid,
@@ -348,7 +348,7 @@ class RoutableDataMapperTest extends TestCase
         $localizedDimensionContent->setLocale('en');
 
         $this->routeRepository->add(Argument::any())->shouldBeCalled();
-        $parentRoute = new Route('pages', $uuid, 'en', '/news', 'sulu-io', null);
+        $parentRoute = new Route('pages', $uuid, 'en', '/news', 'sulu-io');
         $this->routeRepository->findOneBy([
             'resourceKey' => 'pages',
             'resourceId' => $uuid,
@@ -478,7 +478,7 @@ class RoutableDataMapperTest extends TestCase
         $localizedDimensionContent->setStage('live');
         $localizedDimensionContent->setLocale('en');
 
-        $route = new Route(Example::RESOURCE_KEY, '1', 'en', '/test', null, null);
+        $route = new Route(Example::RESOURCE_KEY, '1', 'en', '/test');
 
         $this->routeRepository->findOneBy([
             'locale' => 'en',
@@ -585,8 +585,6 @@ class RoutableDataMapperTest extends TestCase
             '1',
             'en',
             '/test',
-            null,
-            null,
         );
 
         $example = new Example();

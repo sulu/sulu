@@ -40,10 +40,10 @@ class RouteRepositoryTest extends KernelTestCase
         $unexpectedLocalesRouteEs = new Route('example', '1', 'es', '/ejemplo', 'the_site');
         $entityManager->persist($unexpectedLocalesRouteEs);
 
-        $multiWebspaceRouteEn = new Route('multisite', '1', 'en', '/example', null);
+        $multiWebspaceRouteEn = new Route('multisite', '1', 'en', '/example');
         $entityManager->persist($multiWebspaceRouteEn);
 
-        $multiWebspaceRouteDe = new Route('multisite', '1', 'de', '/beispiel', null);
+        $multiWebspaceRouteDe = new Route('multisite', '1', 'de', '/beispiel');
         $entityManager->persist($multiWebspaceRouteDe);
 
         $entityManager->flush();
