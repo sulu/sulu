@@ -39,11 +39,6 @@ class MediaControllerTest extends SuluTestCase
     private $em;
 
     /**
-     * @var CollectionType
-     */
-    private $systemCollectionType;
-
-    /**
      * @var Collection
      */
     private $collection;
@@ -876,7 +871,7 @@ class MediaControllerTest extends SuluTestCase
         $this->getEntityManager()->flush();
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -939,7 +934,7 @@ class MediaControllerTest extends SuluTestCase
     public function testPostWithoutDetails(): void
     {
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -969,7 +964,7 @@ class MediaControllerTest extends SuluTestCase
     public function testPostWithoutExtension(): void
     {
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo', 'image/jpeg');
 
         $this->client->request(
@@ -998,7 +993,7 @@ class MediaControllerTest extends SuluTestCase
     public function testPostWithSmallFile(): void
     {
         $filePath = $this->getFilePath();
-        $this->assertTrue(\file_exists($filePath));
+        $this->assertFileExists($filePath);
         $photo = new UploadedFile($filePath, 'small.txt', 'text/plain');
 
         $this->client->request(
@@ -1029,7 +1024,7 @@ class MediaControllerTest extends SuluTestCase
         $media = $this->createMedia('photo');
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -1073,7 +1068,7 @@ class MediaControllerTest extends SuluTestCase
         $mediaId = $media->getId();
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -1146,7 +1141,7 @@ class MediaControllerTest extends SuluTestCase
         $media = $this->createMedia('photo');
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -1302,7 +1297,7 @@ class MediaControllerTest extends SuluTestCase
         $media = $this->createMedia('photo');
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -1361,7 +1356,7 @@ class MediaControllerTest extends SuluTestCase
         $this->assertEquals(5015, $response->code);
         $this->assertObjectHasProperty('message', $response);
 
-        $this->assertFalse(\file_exists($this->getStoragePath() . '/1/photo.jpeg'));
+        $this->assertFileDoesNotExist($this->getStoragePath() . '/1/photo.jpeg');
     }
 
     public function testDeleteByIdWithReferences(): void
@@ -1440,7 +1435,7 @@ class MediaControllerTest extends SuluTestCase
 
         /** @var string $storagePath */
         $storagePath = $this->getStoragePath();
-        $this->assertFalse(\file_exists($storagePath . '/1/photo.jpeg'));
+        $this->assertFileDoesNotExist($storagePath . '/1/photo.jpeg');
     }
 
     public function testDeleteByIdWithReferencesInMultipleLocales(): void

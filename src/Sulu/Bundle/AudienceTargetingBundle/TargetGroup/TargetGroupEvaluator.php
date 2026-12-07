@@ -80,10 +80,8 @@ class TargetGroupEvaluator implements TargetGroupEvaluatorInterface
     /**
      * Evaluates if one of the rules of the given TargetGroup match. If one of these rules are matching the entire
      * target group is matching.
-     *
-     * @return bool
      */
-    private function evaluateTargetGroup(TargetGroupInterface $targetGroup)
+    private function evaluateTargetGroup(TargetGroupInterface $targetGroup): bool
     {
         foreach ($targetGroup->getRules() as $targetGroupRule) {
             if ($this->evaluateTargetGroupRule($targetGroupRule)) {
@@ -96,10 +94,8 @@ class TargetGroupEvaluator implements TargetGroupEvaluatorInterface
 
     /**
      * Evaluates if the given rule is matching. Only returns true if all of the conditions are matching.
-     *
-     * @return bool
      */
-    private function evaluateTargetGroupRule(TargetGroupRuleInterface $targetGroupRule)
+    private function evaluateTargetGroupRule(TargetGroupRuleInterface $targetGroupRule): bool
     {
         foreach ($targetGroupRule->getConditions() as $targetGroupCondition) {
             $rule = $this->ruleCollection->getRule($targetGroupCondition->getType());

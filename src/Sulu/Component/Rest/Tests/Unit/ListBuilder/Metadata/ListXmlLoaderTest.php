@@ -432,31 +432,31 @@ class ListXmlLoaderTest extends TestCase
         );
     }
 
-    private function assertSingleMetadata(array $expected, AbstractPropertyMetadata $metadata)
+    private function assertSingleMetadata(array $expected, AbstractPropertyMetadata $metadata): void
     {
         $this->assertInstanceOf(SinglePropertyMetadata::class, $metadata);
         $this->assertPropertyMetadata($expected, $metadata);
     }
 
-    private function assertGroupConcatMetadata(array $expected, AbstractPropertyMetadata $metadata)
+    private function assertGroupConcatMetadata(array $expected, AbstractPropertyMetadata $metadata): void
     {
         $this->assertInstanceOf(GroupConcatPropertyMetadata::class, $metadata);
         $this->assertPropertyMetadata($expected, $metadata);
     }
 
-    private function assertIdentityMetadata(array $expected, AbstractPropertyMetadata $metadata)
+    private function assertIdentityMetadata(array $expected, AbstractPropertyMetadata $metadata): void
     {
         $this->assertInstanceOf(IdentityPropertyMetadata::class, $metadata);
         $this->assertPropertyMetadata($expected, $metadata);
     }
 
-    private function assertCountMetadata(array $expected, AbstractPropertyMetadata $metadata)
+    private function assertCountMetadata(array $expected, AbstractPropertyMetadata $metadata): void
     {
         $this->assertInstanceOf(CountPropertyMetadata::class, $metadata);
         $this->assertPropertyMetadata($expected, $metadata);
     }
 
-    private function assertPropertyMetadata(array $expected, AbstractPropertyMetadata $metadata)
+    private function assertPropertyMetadata(array $expected, AbstractPropertyMetadata $metadata): void
     {
         $expected = \array_merge(
             [
@@ -494,7 +494,7 @@ class ListXmlLoaderTest extends TestCase
         }
     }
 
-    private function assertFieldMetadata(array $expected, FieldMetadata $fieldMetadata)
+    private function assertFieldMetadata(array $expected, FieldMetadata $fieldMetadata): void
     {
         $expected = \array_merge(
             [
@@ -513,7 +513,7 @@ class ListXmlLoaderTest extends TestCase
         }
     }
 
-    private function assertJoin(array $expected, JoinMetadata $metadata)
+    private function assertJoin(array $expected, JoinMetadata $metadata): void
     {
         $expected = \array_merge(
             [
@@ -533,7 +533,7 @@ class ListXmlLoaderTest extends TestCase
         $this->assertEquals($expected['method'], $metadata->getMethod());
     }
 
-    private function assertConcatenationMetadata($expected, AbstractPropertyMetadata $metadata)
+    private function assertConcatenationMetadata($expected, AbstractPropertyMetadata $metadata): void
     {
         $expected = \array_merge(
             [

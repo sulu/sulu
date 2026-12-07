@@ -74,15 +74,13 @@ class UploadFileSubscriberTest extends TestCase
     public function testOnKernelRequestWithMockedFile(): void
     {
         $mimeType = 'image/svg+xml';
-        $uploadedFile = $this->getMockBuilder(UploadedFile::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $uploadedFile = $this->createMock(UploadedFile::class);
 
-        $uploadedFile->expects($this->any())
+        $uploadedFile
             ->method('getMimeType')
             ->willReturn($mimeType);
 
-        $uploadedFile->expects($this->any())
+        $uploadedFile
             ->method('getClientMimeType')
             ->willReturn('image/jpeg');
 
@@ -101,15 +99,13 @@ class UploadFileSubscriberTest extends TestCase
     public function testOnKernelRequestWithMockedFileAndClientMimeType(): void
     {
         $mimeType = 'image/svg+xml';
-        $uploadedFile = $this->getMockBuilder(UploadedFile::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $uploadedFile = $this->createMock(UploadedFile::class);
 
-        $uploadedFile->expects($this->any())
+        $uploadedFile
             ->method('getMimeType')
             ->willReturn(null);
 
-        $uploadedFile->expects($this->any())
+        $uploadedFile
             ->method('getClientMimeType')
             ->willReturn($mimeType);
 

@@ -252,11 +252,11 @@ class DoctrineAccessControlProviderTest extends TestCase
         $this->accessControlRepository->findByTypeAndId('AcmeBundle\Example', 1, null)->willReturn($accessControls);
 
         $this->assertEquals(
-            $this->doctrineAccessControlProvider->getPermissions('AcmeBundle\Example', 1),
             [
                 1 => ['view' => true, 'edit' => false],
                 2 => ['view' => true, 'edit' => true],
-            ]
+            ],
+            $this->doctrineAccessControlProvider->getPermissions('AcmeBundle\Example', 1)
         );
     }
 
@@ -287,17 +287,17 @@ class DoctrineAccessControlProviderTest extends TestCase
             ->willReturn([$accessControl2]);
 
         $this->assertEquals(
-            $this->doctrineAccessControlProvider->getPermissions('AcmeBundle\Example', 1, 'Sulu'),
             [
                 1 => ['view' => true, 'edit' => false],
-            ]
+            ],
+            $this->doctrineAccessControlProvider->getPermissions('AcmeBundle\Example', 1, 'Sulu')
         );
 
         $this->assertEquals(
-            $this->doctrineAccessControlProvider->getPermissions('AcmeBundle\Example', 1, 'Website'),
             [
                 2 => ['view' => true, 'edit' => true],
-            ]
+            ],
+            $this->doctrineAccessControlProvider->getPermissions('AcmeBundle\Example', 1, 'Website')
         );
     }
 
@@ -306,8 +306,8 @@ class DoctrineAccessControlProviderTest extends TestCase
         $this->accessControlRepository->findByTypeAndId('AcmeBundle\Example', 1, null)->willReturn([]);
 
         $this->assertEquals(
-            $this->doctrineAccessControlProvider->getPermissions('AcmeBundle\Example', 1),
-            []
+            [],
+            $this->doctrineAccessControlProvider->getPermissions('AcmeBundle\Example', 1)
         );
     }
 

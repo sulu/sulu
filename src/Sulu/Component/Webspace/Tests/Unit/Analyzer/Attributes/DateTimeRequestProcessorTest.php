@@ -31,6 +31,6 @@ class DateTimeRequestProcessorTest extends TestCase
     public function testProcess(): void
     {
         $attributes = $this->dateTimeRequestProcessor->process(new Request(), new RequestAttributes());
-        $this->assertEqualsWithDelta($attributes->getAttribute('dateTime'), new \DateTime(), 1);
+        $this->assertEqualsWithDelta(new \DateTime(), $attributes->getAttribute('dateTime'), 1);
     }
 }

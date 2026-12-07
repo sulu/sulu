@@ -327,7 +327,7 @@ class FieldDescriptorFactoryTest extends TestCase
         );
     }
 
-    private function assertFieldDescriptors(array $expected, ?array $fieldDescriptors)
+    private function assertFieldDescriptors(array $expected, ?array $fieldDescriptors): void
     {
         $this->assertNotNull($fieldDescriptors);
 
@@ -336,7 +336,7 @@ class FieldDescriptorFactoryTest extends TestCase
         }
     }
 
-    private function assertFieldDescriptor(array $expected, FieldDescriptorInterface $fieldDescriptor)
+    private function assertFieldDescriptor(array $expected, FieldDescriptorInterface $fieldDescriptor): void
     {
         $expected = \array_merge(
             [
@@ -368,7 +368,7 @@ class FieldDescriptorFactoryTest extends TestCase
         }
     }
 
-    private function assertJoin(array $expected, DoctrineJoinDescriptor $join)
+    private function assertJoin(array $expected, DoctrineJoinDescriptor $join): void
     {
         $expected = \array_merge(
             [

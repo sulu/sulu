@@ -240,7 +240,7 @@ class ProfileController
      *
      * @throws MissingArgumentException
      */
-    private function checkArguments(Request $request)
+    private function checkArguments(Request $request): void
     {
         $payload = $request->getPayload();
 

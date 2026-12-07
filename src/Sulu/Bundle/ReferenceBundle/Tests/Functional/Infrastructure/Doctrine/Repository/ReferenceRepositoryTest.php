@@ -312,7 +312,7 @@ class ReferenceRepositoryTest extends SuluTestCase
 
     private function createReference(): ReferenceInterface
     {
-        $reference = $this->referenceRepository->create(
+        return $this->referenceRepository->create(
             'media',
             '1',
             'pages',
@@ -323,8 +323,6 @@ class ReferenceRepositoryTest extends SuluTestCase
             'headerImage',
             ['locale' => 'en']
         );
-
-        return $reference;
     }
 
     /**

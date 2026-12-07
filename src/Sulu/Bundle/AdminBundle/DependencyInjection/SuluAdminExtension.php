@@ -221,7 +221,7 @@ class SuluAdminExtension extends Extension implements PrependExtensionInterface
         }
     }
 
-    private function registerPropertyMetadataMappers(array $fieldTypeOptionsConfig, ContainerBuilder $container)
+    private function registerPropertyMetadataMappers(array $fieldTypeOptionsConfig, ContainerBuilder $container): void
     {
         foreach ($fieldTypeOptionsConfig as $baseFieldType => $baseFieldTypeConfig) {
             if (!\in_array($baseFieldType, ['selection', 'single_selection'], true)) {

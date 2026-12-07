@@ -101,7 +101,7 @@ class AnalyticsManager implements AnalyticsManagerInterface
      * @param string $webspaceKey
      * @param array $data
      */
-    private function setData(AnalyticsInterface $analytics, $webspaceKey, $data)
+    private function setData(AnalyticsInterface $analytics, $webspaceKey, $data): void
     {
         $analytics->setTitle($this->getValue($data, 'title'));
         $analytics->setType($this->getValue($data, 'type'));

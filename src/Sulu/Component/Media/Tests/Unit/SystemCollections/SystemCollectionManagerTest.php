@@ -473,7 +473,7 @@ class SystemCollectionManagerTest extends TestCase
         return $collection->reveal();
     }
 
-    private function appendExistingCollection($collectionManager, $id, $key, $title, $locale, $setTitle, $parent)
+    private function appendExistingCollection($collectionManager, $id, $key, $title, $locale, $setTitle, $parent): void
     {
         $data = [
             'id' => $id,
@@ -501,7 +501,7 @@ class SystemCollectionManagerTest extends TestCase
         $setTitle,
         $parent,
         $shouldBeCalled
-    ) {
+    ): void {
         $data = [
             'title' => $setTitle,
             'key' => $key,

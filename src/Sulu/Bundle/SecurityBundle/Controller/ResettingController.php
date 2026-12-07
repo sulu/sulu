@@ -306,7 +306,7 @@ class ResettingController
     /**
      * Gives a user a token, so she's logged in.
      */
-    private function loginUser(UserInterface $user, $request)
+    private function loginUser(UserInterface $user, $request): void
     {
         $token = new UsernamePasswordToken($user, 'admin', $user->getRoles());
         $this->tokenStorage->setToken($token); //now the user is logged in
@@ -319,7 +319,7 @@ class ResettingController
     /**
      * Deletes the user's reset-password-token.
      */
-    private function deleteToken(UserInterface $user)
+    private function deleteToken(UserInterface $user): void
     {
         $user->setPasswordResetToken(null);
         $user->setPasswordResetTokenExpiresAt(null);
@@ -336,7 +336,7 @@ class ResettingController
      *
      * @throws TokenEmailsLimitReachedException
      */
-    private function sendTokenEmail(UserInterface $user, string $from, string $to, string $token)
+    private function sendTokenEmail(UserInterface $user, string $from, string $to, string $token): void
     {
         $message = (new Email())
             ->subject($this->getSubject())
@@ -354,7 +354,7 @@ class ResettingController
      *
      * @throws MissingPasswordException
      */
-    private function changePassword(User $user, $password)
+    private function changePassword(User $user, $password): void
     {
         if ('' === $password) {
             throw new MissingPasswordException();
@@ -428,10 +428,8 @@ class ResettingController
 
     /**
      * Check if given user has sulu-system.
-     *
-     * @return bool
      */
-    private function hasSystem(SuluUserInterface $user)
+    private function hasSystem(SuluUserInterface $user): bool
     {
         $system = $this->getSystem();
         foreach ($user->getRoleObjects() as $role) {

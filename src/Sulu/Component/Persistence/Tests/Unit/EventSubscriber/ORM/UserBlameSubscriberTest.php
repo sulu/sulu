@@ -101,10 +101,10 @@ class UserBlameSubscriberTest extends TestCase
         $this->token = $this->prophesize(TokenInterface::class);
         $this->tokenStorage = $this->prophesize(TokenStorageInterface::class);
 
-        $this->unitOfWork = $this->getMockBuilder(UnitOfWork::class)->disableOriginalConstructor()->getMock();
+        $this->unitOfWork = $this->createMock(UnitOfWork::class);
 
         $this->subscriber = new UserBlameSubscriber($this->tokenStorage->reveal());
-        $this->unitOfWork = $this->getMockBuilder(UnitOfWork::class)->disableOriginalConstructor()->getMock();
+        $this->unitOfWork = $this->createMock(UnitOfWork::class);
 
         $this->tokenStorage->getToken()->willReturn($this->token->reveal());
         $this->token->getUser()->willReturn($this->user->reveal());

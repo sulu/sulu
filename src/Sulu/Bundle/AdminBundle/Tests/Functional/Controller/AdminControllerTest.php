@@ -165,9 +165,9 @@ class AdminControllerTest extends SuluTestCase
         /** @var array{defaultType: string|null, types: array<string, array<mixed>>} $metaData */
         $metaData = \json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
 
-        $this->assertSame($metaData['defaultType'], null);
+        $this->assertNull($metaData['defaultType']);
         foreach ($metaData['types'] as $type) {
-            $this->assertSame($type, []);
+            $this->assertSame([], $type);
         }
     }
 

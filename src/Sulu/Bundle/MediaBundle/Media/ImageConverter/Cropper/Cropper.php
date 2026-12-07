@@ -46,10 +46,8 @@ class Cropper implements CropperInterface
      * @param int $y
      * @param int $width
      * @param int $height
-     *
-     * @return bool
      */
-    private function isInsideImage(ImageInterface $image, $x, $y, $width, $height)
+    private function isInsideImage(ImageInterface $image, $x, $y, $width, $height): bool
     {
         if ($x < 0 || $y < 0) {
             return false;
@@ -69,10 +67,8 @@ class Cropper implements CropperInterface
      *
      * @param int $width
      * @param int $height
-     *
-     * @return bool
      */
-    private function isNotSmallerThanFormat($width, $height, array $format)
+    private function isNotSmallerThanFormat($width, $height, array $format): bool
     {
         if (isset($format['scale']['x']) && $width < $format['scale']['x']) {
             return false;
@@ -84,7 +80,7 @@ class Cropper implements CropperInterface
         return true;
     }
 
-    private function isMaxSizeForImage(ImageInterface $image, $width, $height)
+    private function isMaxSizeForImage(ImageInterface $image, $width, $height): bool
     {
         if ($width === $image->getSize()->getWidth()) {
             return true;

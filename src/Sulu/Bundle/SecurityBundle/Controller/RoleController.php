@@ -81,7 +81,7 @@ class RoleController extends AbstractRestController implements SecuredController
         return $this->fieldDescriptors;
     }
 
-    private function initFieldDescriptors()
+    private function initFieldDescriptors(): void
     {
         $this->fieldDescriptors = $this->fieldDescriptorFactory
              ->getFieldDescriptors('roles');
@@ -370,10 +370,8 @@ class RoleController extends AbstractRestController implements SecuredController
      * Updates an already existing permission.
      *
      * @param array{id?: int|string, context: string, permissions: Permissions} $permissionData
-     *
-     * @return bool
      */
-    private function updatePermission(Permission $permission, $permissionData)
+    private function updatePermission(Permission $permission, $permissionData): bool
     {
         $permission->setContext($permissionData['context']);
 

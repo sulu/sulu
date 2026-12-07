@@ -231,14 +231,12 @@ class FormatManager implements FormatManagerInterface
             $title = \array_values($format['meta']['title'])[0];
         }
 
-        $formatArray = [
+        return [
             'internal' => $format['internal'],
             'key' => $format['key'],
             'title' => $title,
             'scale' => $format['scale'],
         ];
-
-        return $formatArray;
     }
 
     public function getFormatDefinitions($locale = null)

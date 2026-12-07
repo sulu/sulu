@@ -116,8 +116,7 @@ abstract class AbstractMediaController extends AbstractRestController
             $view = $this->view(
                 new Media(
                     $media,
-                    $this->getUser()->getLocale(),
-                    null
+                    $this->getUser()->getLocale()
                 ),
                 200
             );
