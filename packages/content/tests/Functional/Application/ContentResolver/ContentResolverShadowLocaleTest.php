@@ -120,6 +120,6 @@ class ContentResolverShadowLocaleTest extends SuluTestCase
 
         $result = $this->contentResolver->resolve($dimensionContent);
 
-        self::assertFalse(\is_array($result['content']['snippet']), 'Snippet should not be resolved without shadow fallback');
+        self::assertIsNotArray($result['content']['snippet'], 'Snippet should not be resolved without shadow fallback');
     }
 }
