@@ -40,11 +40,6 @@ class MediaControllerTest extends SuluTestCase
     private $em;
 
     /**
-     * @var CollectionType
-     */
-    private $systemCollectionType;
-
-    /**
      * @var Collection
      */
     private $collection;

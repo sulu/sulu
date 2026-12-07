@@ -11,7 +11,6 @@
 
 namespace Sulu\Bundle\SecurityBundle\Tests\Functional\Controller;
 
-use Doctrine\Persistence\ObjectManager;
 use Doctrine\Persistence\ObjectRepository;
 use Sulu\Bundle\ActivityBundle\Domain\Model\ActivityInterface;
 use Sulu\Bundle\SecurityBundle\Entity\Permission;
@@ -23,11 +22,6 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 class RoleControllerTest extends SuluTestCase
 {
-    /**
-     * @var ObjectManager
-     */
-    private $em;
-
     /**
      * @var Role
      */
@@ -71,66 +65,66 @@ class RoleControllerTest extends SuluTestCase
     public function setUp(): void
     {
         $this->client = $this->createAuthenticatedClient();
-        $this->em = $this->getEntityManager();
-        $this->activityRepository = $this->em->getRepository(ActivityInterface::class);
+        $em = $this->getEntityManager();
+        $this->activityRepository = $em->getRepository(ActivityInterface::class);
         $this->purgeDatabase();
 
         $this->securityType1 = new SecurityType();
         $this->securityType1->setName('Security Type 1');
-        $this->em->persist($this->securityType1);
+        $em->persist($this->securityType1);
 
         $this->securityType2 = new SecurityType();
         $this->securityType2->setName('Security Type 2');
-        $this->em->persist($this->securityType2);
+        $em->persist($this->securityType2);
 
         $role1 = new Role();
         $role1->setName('Sulu Administrator');
         $role1->setKey('sulu_administrator');
         $role1->setSystem('Sulu');
         $role1->setSecurityType($this->securityType1);
-        $this->em->persist($role1);
+        $em->persist($role1);
         $this->role1 = $role1;
 
         $role2 = new Role();
         $role2->setName('Sulu Editor');
         $role2->setSystem('Sulu');
-        $this->em->persist($role2);
+        $em->persist($role2);
         $this->role2 = $role2;
 
         $role3 = new Role();
         $role3->setName('Anonymous Role');
         $role3->setSystem('Website');
         $role3->setAnonymous(true);
-        $this->em->persist($role3);
+        $em->persist($role3);
 
         $permission1 = new Permission();
         $permission1->setRole($role1);
         $permission1->setContext('context1');
         $permission1->setPermissions(15);
-        $this->em->persist($permission1);
+        $em->persist($permission1);
         $this->permission1 = $permission1;
 
         $permission2 = new Permission();
         $permission2->setRole($role1);
         $permission2->setContext('context2');
         $permission2->setPermissions(17);
-        $this->em->persist($permission2);
+        $em->persist($permission2);
         $this->permission2 = $permission2;
 
         $permission3 = new Permission();
         $permission3->setRole($role2);
         $permission3->setContext('context1');
         $permission3->setPermissions(64);
-        $this->em->persist($permission3);
+        $em->persist($permission3);
 
         $permission4 = new Permission();
         $permission4->setRole($role2);
         $permission4->setContext('context2');
         $permission4->setPermissions(35);
-        $this->em->persist($permission4);
+        $em->persist($permission4);
 
-        $this->em->flush();
-        $this->em->clear();
+        $em->flush();
+        $em->clear();
     }
 
     public function testList(): void

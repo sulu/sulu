@@ -15,15 +15,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Component\Security\Authentication\RoleRepositoryInterface;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 class RoleRepositoryTest extends SuluTestCase
 {
-    /**
-     * @var KernelBrowser
-     */
-    private $client;
-
     /**
      * @var EntityManagerInterface
      */
@@ -36,10 +30,10 @@ class RoleRepositoryTest extends SuluTestCase
 
     public function setUp(): void
     {
-        $this->client = $this->createAuthenticatedClient();
+        $client = $this->createAuthenticatedClient();
         $this->em = $this->getEntityManager();
         $this->purgeDatabase();
-        $this->roleRepository = $this->client->getContainer()->get('sulu.repository.role');
+        $this->roleRepository = $client->getContainer()->get('sulu.repository.role');
     }
 
     public function testFindRoleIdsBySystem(): void

@@ -18,15 +18,9 @@ use Sulu\Bundle\SecurityBundle\Entity\AccessControl;
 use Sulu\Bundle\SecurityBundle\Entity\AccessControlRepository;
 use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 class AccessControlRepositoryTest extends SuluTestCase
 {
-    /**
-     * @var KernelBrowser
-     */
-    private $client;
-
     /**
      * @var EntityManagerInterface
      */
@@ -39,10 +33,10 @@ class AccessControlRepositoryTest extends SuluTestCase
 
     public function setUp(): void
     {
-        $this->client = $this->createAuthenticatedClient();
+        $client = $this->createAuthenticatedClient();
         $this->em = $this->getEntityManager();
         $this->purgeDatabase();
-        $this->accessControlRepository = $this->client->getContainer()->get('sulu.repository.access_control');
+        $this->accessControlRepository = $client->getContainer()->get('sulu.repository.access_control');
     }
 
     public function testFindByTypeAndId(): void

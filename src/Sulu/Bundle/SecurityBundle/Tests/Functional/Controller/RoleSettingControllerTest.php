@@ -11,18 +11,12 @@
 
 namespace Sulu\Bundle\SecurityBundle\Tests\Functional\Controller;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 class RoleSettingControllerTest extends SuluTestCase
 {
-    /**
-     * @var EntityManagerInterface
-     */
-    private $entityManager;
-
     /**
      * @var Role
      */
@@ -36,17 +30,17 @@ class RoleSettingControllerTest extends SuluTestCase
     public function setUp(): void
     {
         $this->client = $this->createAuthenticatedClient();
-        $this->entityManager = $this->getEntityManager();
+        $entityManager = $this->getEntityManager();
         $this->purgeDatabase();
 
         $role = new Role();
         $role->setName('Sulu Editor');
         $role->setSystem('Sulu');
-        $this->entityManager->persist($role);
+        $entityManager->persist($role);
         $this->role = $role;
 
-        $this->entityManager->flush();
-        $this->entityManager->clear();
+        $entityManager->flush();
+        $entityManager->clear();
     }
 
     public function testGetNotExisting(): void

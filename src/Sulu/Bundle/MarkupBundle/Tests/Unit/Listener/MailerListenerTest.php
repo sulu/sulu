@@ -25,19 +25,9 @@ use Symfony\Component\Mime\RawMessage;
 class MailerListenerTest extends TestCase
 {
     /**
-     * @var MarkupParserInterface
-     */
-    private $markupParser;
-
-    /**
      * @var RequestStack
      */
     private $requestStack;
-
-    /**
-     * @var string
-     */
-    private $defaultLocale;
 
     /**
      * @var MailerListener
@@ -46,7 +36,7 @@ class MailerListenerTest extends TestCase
 
     public function setUp(): void
     {
-        $this->markupParser = new class() implements MarkupParserInterface {
+        $markupParser = new class() implements MarkupParserInterface {
             public function parse($content, $locale)
             {
                 // a simple dummy html markup parser for sulu links
@@ -64,12 +54,12 @@ class MailerListenerTest extends TestCase
         };
 
         $this->requestStack = new RequestStack();
-        $this->defaultLocale = 'en';
+        $defaultLocale = 'en';
 
         $this->mailerListener = new MailerListener(
-            $this->markupParser,
+            $markupParser,
             $this->requestStack,
-            $this->defaultLocale
+            $defaultLocale
         );
     }
 

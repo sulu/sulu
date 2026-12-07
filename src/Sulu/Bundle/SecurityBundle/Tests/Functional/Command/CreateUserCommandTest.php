@@ -24,17 +24,12 @@ class CreateUserCommandTest extends SuluTestCase
      */
     private $tester;
 
-    /**
-     * @var CreateUserCommand
-     */
-    private $command;
-
     public function setUp(): void
     {
         $this->purgeDatabase();
         $application = new Application($this->getContainer()->get('kernel'));
 
-        $this->command = new CreateUserCommand(
+        $command = new CreateUserCommand(
             $this->getContainer()->get('doctrine.orm.entity_manager'),
             $this->getContainer()->get('sulu.repository.user'),
             $this->getContainer()->get('sulu.repository.role'),
@@ -44,8 +39,8 @@ class CreateUserCommandTest extends SuluTestCase
             $this->getContainer()->get('sulu_security.encoder_factory'),
             $this->getContainer()->getParameter('sulu_core.locales')
         );
-        $this->command->setApplication($application);
-        $this->tester = new CommandTester($this->command);
+        $command->setApplication($application);
+        $this->tester = new CommandTester($command);
     }
 
     public function testCreateUser(): void
