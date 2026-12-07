@@ -27,7 +27,7 @@ class CollectionResourceLoader implements ResourceLoaderInterface
     public const RESOURCE_LOADER_KEY = 'collection';
 
     public function __construct(
-        private CollectionManagerInterface $collectionManager,
+        private readonly CollectionManagerInterface $collectionManager,
     ) {
     }
 

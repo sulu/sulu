@@ -26,8 +26,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class SecuredEntityNormalizer implements NormalizerInterface
 {
     public function __construct(
-        private AccessControlManagerInterface $accessControlManager,
-        private ?TokenStorageInterface $tokenStorage = null
+        private readonly AccessControlManagerInterface $accessControlManager,
+        private readonly ?TokenStorageInterface $tokenStorage = null
     ) {
     }
 

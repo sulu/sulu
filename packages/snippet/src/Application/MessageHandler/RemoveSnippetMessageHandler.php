@@ -27,9 +27,9 @@ use Sulu\Snippet\Domain\Repository\SnippetRepositoryInterface;
 final class RemoveSnippetMessageHandler
 {
     public function __construct(
-        private SnippetRepositoryInterface $snippetRepository,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TrashManagerInterface $trashManager = null,
+        private readonly SnippetRepositoryInterface $snippetRepository,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TrashManagerInterface $trashManager = null,
     ) {
     }
 

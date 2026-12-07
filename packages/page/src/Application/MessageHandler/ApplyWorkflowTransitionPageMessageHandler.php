@@ -27,9 +27,9 @@ use Sulu\Page\Domain\Repository\PageRepositoryInterface;
 final class ApplyWorkflowTransitionPageMessageHandler
 {
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private ContentWorkflowInterface $contentWorkflow,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly ContentWorkflowInterface $contentWorkflow,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

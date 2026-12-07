@@ -21,8 +21,8 @@ class CreateCustomUrlMessage
      * @param array<string, mixed> $data
      */
     public function __construct(
-        private string $webspaceKey,
-        private array $data,
+        private readonly string $webspaceKey,
+        private readonly array $data,
     ) {
         $uuid = $data['uuid'] ?? null;
 

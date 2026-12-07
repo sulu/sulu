@@ -27,11 +27,11 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 final class TrashManager implements TrashManagerInterface
 {
     public function __construct(
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ServiceLocator $storeTrashItemHandlerLocator,
-        private ServiceLocator $restoreTrashItemHandlerLocator,
-        private ServiceLocator $removeTrashItemHandlerLocator,
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ServiceLocator $storeTrashItemHandlerLocator,
+        private readonly ServiceLocator $restoreTrashItemHandlerLocator,
+        private readonly ServiceLocator $removeTrashItemHandlerLocator,
     ) {
     }
 

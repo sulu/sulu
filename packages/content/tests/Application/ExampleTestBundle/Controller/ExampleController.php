@@ -40,12 +40,12 @@ class ExampleController extends AbstractRestController
     public function __construct(
         ViewHandlerInterface $viewHandler,
         TokenStorageInterface $tokenStorage,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelperInterface $restHelper,
-        private ContentManagerInterface $contentManager,
-        private EntityManagerInterface $entityManager,
-        private ExampleRepository $exampleRepository,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelperInterface $restHelper,
+        private readonly ContentManagerInterface $contentManager,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ExampleRepository $exampleRepository,
     ) {
         parent::__construct($viewHandler, $tokenStorage);
     }

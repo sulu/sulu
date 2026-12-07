@@ -15,8 +15,8 @@ class RemoveArticleTranslationMessage
 {
     public function __construct(
         /** @var array{ uuid?: string } $identifier */
-        private array $identifier,
-        private string $locale
+        private readonly array $identifier,
+        private readonly string $locale
     ) {
     }
 

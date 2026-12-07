@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\File\File;
 
 class VideoPropertiesProvider implements MediaPropertiesProviderInterface
 {
-    public function __construct(private FFProbe $ffprobe)
+    public function __construct(private readonly FFProbe $ffprobe)
     {
     }
 

@@ -32,9 +32,9 @@ class RefreshCommand extends Command
      * @param iterable<string, ReferenceRefresherInterface> $referenceRefreshers
      */
     public function __construct(
-        private iterable $referenceRefreshers,
-        private ReferenceRepositoryInterface $referenceRepository,
-        private string $suluContext,
+        private readonly iterable $referenceRefreshers,
+        private readonly ReferenceRepositoryInterface $referenceRepository,
+        private readonly string $suluContext,
     ) {
         parent::__construct();
     }

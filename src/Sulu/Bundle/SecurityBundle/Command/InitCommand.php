@@ -30,9 +30,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 final class InitCommand extends Command
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private RoleRepositoryInterface $roleRepository,
-        private AdminPool $adminPool
+        private readonly EntityManagerInterface $entityManager,
+        private readonly RoleRepositoryInterface $roleRepository,
+        private readonly AdminPool $adminPool
     ) {
         parent::__construct();
     }

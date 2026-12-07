@@ -60,14 +60,14 @@ class RoleController extends AbstractRestController implements SecuredController
      */
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private RestHelperInterface $restHelper,
-        private DoctrineListBuilderFactoryInterface $doctrineListBuilderFactory,
-        private MaskConverterInterface $maskConverter,
-        private RoleRepositoryInterface $roleRepository,
-        private EntityManagerInterface $entityManager,
-        private DomainEventCollectorInterface $eventCollector,
-        private string $roleClass
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly RestHelperInterface $restHelper,
+        private readonly DoctrineListBuilderFactoryInterface $doctrineListBuilderFactory,
+        private readonly MaskConverterInterface $maskConverter,
+        private readonly RoleRepositoryInterface $roleRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DomainEventCollectorInterface $eventCollector,
+        private readonly string $roleClass
     ) {
         parent::__construct($viewHandler);
     }

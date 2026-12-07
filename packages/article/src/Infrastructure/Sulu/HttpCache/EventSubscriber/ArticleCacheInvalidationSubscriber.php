@@ -38,11 +38,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class ArticleCacheInvalidationSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private ?CacheManagerInterface $cacheManager,
-        private RouteRepositoryInterface $routeRepository,
-        private ContentAggregatorInterface $contentAggregator,
-        private RouteGeneratorInterface $routeGenerator,
-        private WebspaceManagerInterface $webspaceManager
+        private readonly ?CacheManagerInterface $cacheManager,
+        private readonly RouteRepositoryInterface $routeRepository,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly RouteGeneratorInterface $routeGenerator,
+        private readonly WebspaceManagerInterface $webspaceManager
     ) {
     }
 

@@ -26,10 +26,10 @@ class SnippetRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private SnippetInterface $snippet,
-        private ?string $snippetTitle,
-        private array $context,
-        private array $payload,
+        private readonly SnippetInterface $snippet,
+        private readonly ?string $snippetTitle,
+        private readonly array $context,
+        private readonly array $payload,
     ) {
         parent::__construct();
     }

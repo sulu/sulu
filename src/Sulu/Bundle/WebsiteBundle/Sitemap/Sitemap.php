@@ -24,7 +24,7 @@ class Sitemap
     public function __construct(
         private $alias,
         private $maxPage,
-        private ?\DateTime $lastmod = null
+        private readonly ?\DateTime $lastmod = null
     ) {
     }
 

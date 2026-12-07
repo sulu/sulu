@@ -19,11 +19,11 @@ use Sulu\Bundle\CategoryBundle\Entity\CategoryTranslationInterface;
 class CategoryKeywordRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private int $categoryId,
-        private CategoryInterface $category,
-        private string $locale,
-        private int $keywordId,
-        private string $keywordTitle
+        private readonly int $categoryId,
+        private readonly CategoryInterface $category,
+        private readonly string $locale,
+        private readonly int $keywordId,
+        private readonly string $keywordTitle
     ) {
         parent::__construct();
     }

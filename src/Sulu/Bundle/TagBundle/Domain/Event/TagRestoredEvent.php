@@ -21,8 +21,8 @@ class TagRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private TagInterface $tag,
-        private array $payload
+        private readonly TagInterface $tag,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

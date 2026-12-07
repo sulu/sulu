@@ -47,12 +47,12 @@ final class MediaTrashItemHandler implements
     RestoreConfigurationProviderInterface
 {
     public function __construct(
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private MediaRepositoryInterface $mediaRepository,
-        private EntityManagerInterface $entityManager,
-        private DoctrineRestoreHelperInterface $doctrineRestoreHelper,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private StorageInterface $storage,
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly MediaRepositoryInterface $mediaRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DoctrineRestoreHelperInterface $doctrineRestoreHelper,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly StorageInterface $storage,
     ) {
     }
 

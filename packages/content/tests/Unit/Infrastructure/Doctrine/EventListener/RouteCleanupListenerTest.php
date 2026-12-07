@@ -40,7 +40,7 @@ class RouteCleanupListenerTest extends TestCase
         $dimensionContent = new class() implements DimensionContentInterface {
             use DimensionContentTrait;
 
-            private TestEntity $entity;
+            private readonly TestEntity $entity;
 
             public function __construct()
             {
@@ -191,7 +191,7 @@ class TestRoutableDimensionContent implements DimensionContentInterface, Routabl
     use DimensionContentTrait;
     use RoutableTrait;
 
-    private TestEntity $entity;
+    private readonly TestEntity $entity;
 
     public function __construct()
     {

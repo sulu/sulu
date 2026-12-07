@@ -17,7 +17,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 final class SingleSignOnTokenHandler implements AccessTokenHandlerInterface
 {
     public function __construct(
-        private SingleSignOnAdapterProvider $singleSignOnAdapterProvider,
+        private readonly SingleSignOnAdapterProvider $singleSignOnAdapterProvider,
     ) {
     }
 

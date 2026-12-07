@@ -33,11 +33,11 @@ final class PageDescendantSecurityListener implements EventSubscriberInterface
      * @param array<string, int> $permissions
      */
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private AccessControlRepositoryInterface $accessControlRepository,
-        private SystemStoreInterface $systemStore,
-        private ?Security $security,
-        private array $permissions,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly AccessControlRepositoryInterface $accessControlRepository,
+        private readonly SystemStoreInterface $systemStore,
+        private readonly ?Security $security,
+        private readonly array $permissions,
     ) {
     }
 

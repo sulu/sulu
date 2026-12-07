@@ -137,7 +137,7 @@ class CachedFormMetadataProviderTest extends TestCase
              * @param array<string, array<string, MetadataInterface>> $metadataMap
              */
             public function __construct(
-                private array $metadataMap,
+                private readonly array $metadataMap,
                 private int &$callCount,
             ) {
             }

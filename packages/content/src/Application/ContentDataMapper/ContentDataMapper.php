@@ -21,7 +21,7 @@ class ContentDataMapper implements ContentDataMapperInterface
     /**
      * @param iterable<DataMapperInterface> $dataMappers
      */
-    public function __construct(private iterable $dataMappers)
+    public function __construct(private readonly iterable $dataMappers)
     {
     }
 

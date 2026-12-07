@@ -22,9 +22,9 @@ use Sulu\Snippet\Infrastructure\Sulu\Admin\SnippetAdmin;
 class SnippetOrderedEvent extends DomainEvent
 {
     public function __construct(
-        private SnippetInterface $snippet,
-        private string $locale,
-        private int $targetPosition,
+        private readonly SnippetInterface $snippet,
+        private readonly string $locale,
+        private readonly int $targetPosition,
     ) {
         parent::__construct();
     }

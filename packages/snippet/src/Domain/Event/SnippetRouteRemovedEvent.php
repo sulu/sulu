@@ -20,10 +20,10 @@ use Sulu\Snippet\Infrastructure\Sulu\Admin\SnippetAdmin;
 class SnippetRouteRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private string $snippetId,
-        private string $snippetTitle,
-        private string $snippetTitleLocale,
-        private string $route
+        private readonly string $snippetId,
+        private readonly string $snippetTitle,
+        private readonly string $snippetTitleLocale,
+        private readonly string $route
     ) {
         parent::__construct();
     }

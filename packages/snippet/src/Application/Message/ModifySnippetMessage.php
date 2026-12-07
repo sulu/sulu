@@ -20,12 +20,12 @@ class ModifySnippetMessage
      *     uuid?: string
      * }
      */
-    private array $identifier;
+    private readonly array $identifier;
 
     /**
      * @var array<string, mixed>
      */
-    private array $data;
+    private readonly array $data;
 
     /**
      * @param array{

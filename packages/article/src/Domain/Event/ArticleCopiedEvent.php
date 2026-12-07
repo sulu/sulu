@@ -22,10 +22,10 @@ use Sulu\Content\Domain\Model\DimensionContentCollection;
 class ArticleCopiedEvent extends DomainEvent
 {
     public function __construct(
-        private ArticleInterface $article,
-        private string $sourceArticleId,
-        private ?string $sourceArticleTitle,
-        private ?string $sourceArticleTitleLocale,
+        private readonly ArticleInterface $article,
+        private readonly string $sourceArticleId,
+        private readonly ?string $sourceArticleTitle,
+        private readonly ?string $sourceArticleTitleLocale,
     ) {
         parent::__construct();
     }

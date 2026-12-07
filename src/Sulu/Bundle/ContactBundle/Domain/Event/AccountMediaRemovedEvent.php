@@ -20,8 +20,8 @@ use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
 class AccountMediaRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private AccountInterface $account,
-        private MediaInterface $media
+        private readonly AccountInterface $account,
+        private readonly MediaInterface $media
     ) {
         parent::__construct();
     }

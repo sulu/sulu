@@ -22,7 +22,7 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 class DataCache implements CacheInterface
 {
-    public function __construct(private string $file)
+    public function __construct(private readonly string $file)
     {
     }
 

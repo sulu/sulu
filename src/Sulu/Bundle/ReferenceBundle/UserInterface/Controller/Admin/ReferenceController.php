@@ -34,8 +34,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class ReferenceController extends AbstractRestController
 {
     public function __construct(
-        private ReferenceRepositoryInterface $referenceRepository,
-        private SecurityCheckerInterface $securityChecker,
+        private readonly ReferenceRepositoryInterface $referenceRepository,
+        private readonly SecurityCheckerInterface $securityChecker,
         ViewHandlerInterface $viewHandler,
         ?TokenStorageInterface $tokenStorage = null
     ) {

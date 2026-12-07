@@ -32,10 +32,10 @@ final class CreatePageMessageHandler
      * @param iterable<PageMapperInterface> $pageMappers
      */
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private iterable $pageMappers,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TokenStorageInterface $tokenStorage = null,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly iterable $pageMappers,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TokenStorageInterface $tokenStorage = null,
     ) {
     }
 

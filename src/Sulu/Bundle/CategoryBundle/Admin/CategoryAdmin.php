@@ -33,9 +33,9 @@ class CategoryAdmin extends Admin
     public const EDIT_FORM_VIEW = 'sulu_category.edit_form';
 
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker,
-        private LocalizationManagerInterface $localizationManager
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly LocalizationManagerInterface $localizationManager
     ) {
     }
 

@@ -26,7 +26,7 @@ use JMS\Serializer\Metadata\PropertyMetadata;
 class FieldsExclusionStrategy implements ExclusionStrategyInterface
 {
     /** @param array<int, string> $requestedFields */
-    public function __construct(private array $requestedFields)
+    public function __construct(private readonly array $requestedFields)
     {
     }
 

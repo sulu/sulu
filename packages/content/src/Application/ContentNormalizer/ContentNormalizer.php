@@ -30,7 +30,7 @@ class ContentNormalizer implements ContentNormalizerInterface
      * @param iterable<NormalizerInterface> $normalizers
      */
     public function __construct(
-        private iterable $normalizers,
+        private readonly iterable $normalizers,
         ?SymfonyNormalizerInterface $serializer = null
     ) {
         $this->serializer = $serializer ?: $this->createSerializer();

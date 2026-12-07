@@ -43,9 +43,9 @@ class AccountManager extends AbstractContactManager
         ObjectManager $em,
         TagManagerInterface $tagManager,
         MediaManagerInterface $mediaManager,
-        private AccountFactory $accountFactory,
-        private AccountRepositoryInterface $accountRepository,
-        private ContactRepository $contactRepository,
+        private readonly AccountFactory $accountFactory,
+        private readonly AccountRepositoryInterface $accountRepository,
+        private readonly ContactRepository $contactRepository,
         protected MediaRepositoryInterface $mediaRepository,
         protected DomainEventCollectorInterface $domainEventCollector
     ) {

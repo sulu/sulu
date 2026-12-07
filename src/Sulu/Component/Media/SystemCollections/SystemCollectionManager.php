@@ -30,11 +30,11 @@ class SystemCollectionManager implements SystemCollectionManagerInterface, Reset
      * @param string $locale
      */
     public function __construct(
-        private array $config,
-        private CollectionManagerInterface $collectionManager,
-        private EntityManagerInterface $entityManager,
-        private ?TokenStorageInterface $tokenProvider,
-        private CacheInterface $cache,
+        private readonly array $config,
+        private readonly CollectionManagerInterface $collectionManager,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ?TokenStorageInterface $tokenProvider,
+        private readonly CacheInterface $cache,
         private $locale,
     ) {
     }

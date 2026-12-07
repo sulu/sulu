@@ -25,10 +25,10 @@ class PageRemovedEvent extends DomainEvent
      * } $context
      */
     public function __construct(
-        private string $pageId,
-        private string $webspaceKey,
-        private ?string $pageTitle,
-        private array $context = [],
+        private readonly string $pageId,
+        private readonly string $webspaceKey,
+        private readonly ?string $pageTitle,
+        private readonly array $context = [],
     ) {
         parent::__construct();
     }

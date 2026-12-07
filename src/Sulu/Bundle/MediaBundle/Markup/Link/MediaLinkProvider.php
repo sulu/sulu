@@ -27,10 +27,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class MediaLinkProvider implements LinkProviderInterface
 {
     public function __construct(
-        private MediaRepositoryInterface $mediaRepository,
-        private MediaManagerInterface $mediaManager,
-        private TranslatorInterface $translator,
-        private ReferenceStoreInterface $referenceStore,
+        private readonly MediaRepositoryInterface $mediaRepository,
+        private readonly MediaManagerInterface $mediaManager,
+        private readonly TranslatorInterface $translator,
+        private readonly ReferenceStoreInterface $referenceStore,
     ) {
     }
 

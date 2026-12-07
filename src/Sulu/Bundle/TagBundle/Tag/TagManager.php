@@ -32,11 +32,11 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 class TagManager implements TagManagerInterface
 {
     public function __construct(
-        private TagRepositoryInterface $tagRepository,
-        private ObjectManager $em,
-        private EventDispatcherInterface $eventDispatcher,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TrashManagerInterface $trashManager = null
+        private readonly TagRepositoryInterface $tagRepository,
+        private readonly ObjectManager $em,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TrashManagerInterface $trashManager = null
     ) {
     }
 

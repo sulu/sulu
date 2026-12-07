@@ -20,10 +20,10 @@ use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 class ArticleRouteRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private string $articleId,
-        private string $articleTitle,
-        private string $articleTitleLocale,
-        private string $route
+        private readonly string $articleId,
+        private readonly string $articleTitle,
+        private readonly string $articleTitleLocale,
+        private readonly string $route
     ) {
         parent::__construct();
     }

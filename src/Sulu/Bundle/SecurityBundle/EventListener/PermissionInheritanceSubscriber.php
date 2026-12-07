@@ -17,7 +17,7 @@ use Sulu\Component\Security\Authorization\AccessControl\AccessControlManagerInte
 
 class PermissionInheritanceSubscriber
 {
-    public function __construct(private AccessControlManagerInterface $accessControlManager)
+    public function __construct(private readonly AccessControlManagerInterface $accessControlManager)
     {
     }
 

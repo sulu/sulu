@@ -432,7 +432,7 @@ class TargetGroupSubscriberTest extends TestCase
             $object = new class($resource->reveal()) implements DimensionContentInterface {
                 use DimensionContentTrait;
 
-                public function __construct(private ContentRichEntityInterface $resource) // @phpstan-ignore-line missingType.generics
+                public function __construct(private readonly ContentRichEntityInterface $resource) // @phpstan-ignore-line missingType.generics
                 {
                 }
 

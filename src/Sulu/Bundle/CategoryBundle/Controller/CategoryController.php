@@ -42,13 +42,13 @@ class CategoryController extends AbstractRestController implements SecuredContro
      */
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private CategoryRepositoryInterface $categoryRepository,
-        private TranslatorInterface $translator,
-        private RestHelperInterface $restHelper,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private CategoryManagerInterface $categoryManager,
-        private string $categoryClass
+        private readonly CategoryRepositoryInterface $categoryRepository,
+        private readonly TranslatorInterface $translator,
+        private readonly RestHelperInterface $restHelper,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly CategoryManagerInterface $categoryManager,
+        private readonly string $categoryClass
     ) {
         parent::__construct($viewHandler);
     }

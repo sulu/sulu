@@ -22,7 +22,7 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 class ContentHashChecker
 {
     public function __construct(
-        private HasherInterface $hasher,
+        private readonly HasherInterface $hasher,
     ) {
     }
 

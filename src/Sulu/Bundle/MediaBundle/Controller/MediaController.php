@@ -54,16 +54,16 @@ class MediaController extends AbstractMediaController implements
     public function __construct(
         ViewHandlerInterface $viewHandler,
         TokenStorageInterface $tokenStorage,
-        private MediaManagerInterface $mediaManager,
-        private EntityManagerInterface $entityManager,
-        private StorageInterface $storage,
-        private SecurityCheckerInterface $securityChecker,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private string $mediaClass,
-        private MediaListBuilderFactory $mediaListBuilderFactory,
-        private MediaListRepresentationFactory $mediaListRepresentationFactory,
-        private ?ReferenceRepositoryInterface $referenceRepository = null,
-        private ?RequestStack $requestStack = null,
+        private readonly MediaManagerInterface $mediaManager,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly StorageInterface $storage,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly string $mediaClass,
+        private readonly MediaListBuilderFactory $mediaListBuilderFactory,
+        private readonly MediaListRepresentationFactory $mediaListRepresentationFactory,
+        private readonly ?ReferenceRepositoryInterface $referenceRepository = null,
+        private readonly ?RequestStack $requestStack = null,
     ) {
         parent::__construct($viewHandler, $tokenStorage);
 

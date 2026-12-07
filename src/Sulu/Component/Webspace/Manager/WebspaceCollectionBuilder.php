@@ -52,10 +52,10 @@ class WebspaceCollectionBuilder
      * @param array<string> $availableTemplates
      */
     public function __construct(
-        private LoaderInterface $loader,
-        private ReplacerInterface $urlReplacer,
+        private readonly LoaderInterface $loader,
+        private readonly ReplacerInterface $urlReplacer,
         private $path,
-        private array $availableTemplates
+        private readonly array $availableTemplates
     ) {
     }
 

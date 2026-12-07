@@ -24,7 +24,7 @@ class RestHelper implements RestHelperInterface
 {
     use RelationTrait;
 
-    public function __construct(private ListRestHelper $listRestHelper)
+    public function __construct(private readonly ListRestHelper $listRestHelper)
     {
     }
 

@@ -24,8 +24,8 @@ class TwoFactorForceChecker
      */
     public function __construct(
         private ?string $forcePattern,
-        private bool $setupEnabled,
-        private array $setupMethods,
+        private readonly bool $setupEnabled,
+        private readonly array $setupMethods,
     ) {
     }
 

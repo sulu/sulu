@@ -43,7 +43,7 @@ final class AdminArticleReindexProvider implements StaticReindexProviderInterfac
     /**
      * @var EntityRepository<ArticleDimensionContentInterface>
      */
-    private EntityRepository $dimensionContentRepository;
+    private readonly EntityRepository $dimensionContentRepository;
 
     /**
      * @param iterable<AdminArticleReindexProviderEnhancerInterface> $enhancers

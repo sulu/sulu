@@ -27,8 +27,8 @@ class ActivityAdmin extends Admin
     public const LIST_VIEW = 'sulu_activity.activities.list';
 
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker
     ) {
     }
 

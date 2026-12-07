@@ -28,10 +28,10 @@ class MediaFormatController extends AbstractRestController
 {
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private FormatOptionsManagerInterface $formatOptionsManager,
-        private EntityManagerInterface $entityManager,
-        private ?MediaManagerInterface $mediaManager = null,
-        private ?SecurityCheckerInterface $securityChecker = null,
+        private readonly FormatOptionsManagerInterface $formatOptionsManager,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ?MediaManagerInterface $mediaManager = null,
+        private readonly ?SecurityCheckerInterface $securityChecker = null,
     ) {
         parent::__construct($viewHandler);
 

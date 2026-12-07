@@ -16,7 +16,7 @@ use JMS\Serializer\Serializer;
 
 class ArraySerializer implements ArraySerializerInterface
 {
-    public function __construct(private Serializer $serializer)
+    public function __construct(private readonly Serializer $serializer)
     {
     }
 

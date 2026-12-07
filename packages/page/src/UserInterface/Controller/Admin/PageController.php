@@ -84,18 +84,18 @@ final class PageController implements SecuredControllerInterface, SecuredObjectC
     private const ACTION_COPY = 'copy';
 
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
+        private readonly PageRepositoryInterface $pageRepository,
         private MessageBusInterface $messageBus, // @phpstan-ignore property.onlyWritten
-        private NormalizerInterface $normalizer,
-        private ContentManagerInterface $contentManager,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelperInterface $restHelper,
-        private AccessControlManagerInterface $accessControlManager,
-        private TokenStorageInterface $tokenStorage,
-        private WebspaceManagerInterface $webspaceManager,
-        private SecurityCheckerInterface $securityChecker,
-        private bool $isSingleLocale = false,
+        private readonly NormalizerInterface $normalizer,
+        private readonly ContentManagerInterface $contentManager,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelperInterface $restHelper,
+        private readonly AccessControlManagerInterface $accessControlManager,
+        private readonly TokenStorageInterface $tokenStorage,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly bool $isSingleLocale = false,
     ) {
         // TODO controller should not need more then Repository, MessageBus, Serializer
     }
