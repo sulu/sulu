@@ -279,7 +279,7 @@ class XmlFileLoader10 extends BaseXmlFileLoader
 
             $security = new Security();
             $security->setSystem($securitySystemNode->item(0)->nodeValue);
-            $security->setPermissionCheck($permissionCheckAttribute ? 'true' === $permissionCheckAttribute->nodeValue : false);
+            $security->setPermissionCheck($permissionCheckAttribute && 'true' === $permissionCheckAttribute->nodeValue);
             $this->webspace->setSecurity($security);
         }
     }
