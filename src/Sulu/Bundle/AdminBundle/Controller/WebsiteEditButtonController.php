@@ -39,6 +39,8 @@ final class WebsiteEditButtonController
         );
         $response->setPrivate();
         $response->setMaxAge(self::MAX_AGE);
+        // Apache mod_expires adds a year long max age to a response without this header.
+        $response->setExpires(new \DateTimeImmutable(\sprintf('+%d seconds', self::MAX_AGE)));
         // Without this header Symfony resets the max age, because the firewall uses the session.
         $response->headers->set(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER, 'true');
 

@@ -87,8 +87,8 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
     #[DataProvider('provideUrls')]
     public function testRedirectsToDetailView(string $url, string $portalUrl, string $slug): void
     {
-        $this->webspaceManager->findPortalInformationByUrl($portalUrl)
-            ->willReturn($this->createPortalInformation('sulu.io/de', new Localization('de')));
+        $this->webspaceManager->findPortalInformationsByUrl($portalUrl)
+            ->willReturn([$this->createPortalInformation('sulu.io/de', new Localization('de'))]);
         $this->routeRepository->findFirstBy(
             ['webspaceOrNull' => 'sulu_io', 'locale' => 'de', 'slug' => $slug],
             ['webspace' => 'desc'],
@@ -106,8 +106,8 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
 
     public function testUsesDefaultLocalizationOfPortal(): void
     {
-        $this->webspaceManager->findPortalInformationByUrl('sulu.io/blog/news')
-            ->willReturn($this->createPortalInformation('sulu.io', null));
+        $this->webspaceManager->findPortalInformationsByUrl('sulu.io/blog/news')
+            ->willReturn([$this->createPortalInformation('sulu.io', null)]);
         $this->routeRepository->findFirstBy(
             ['webspaceOrNull' => 'sulu_io', 'locale' => 'en', 'slug' => '/blog/news'],
             ['webspace' => 'desc'],
@@ -118,6 +118,24 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
         $response = $this->controller->redirectAction($this->createRequest('https://sulu.io/blog/news'));
 
         $this->assertSame('/admin/#/articles/en/456/details', $response->getTargetUrl());
+    }
+
+    public function testPrefersPortalWithHigherPriorityOverLongerUrl(): void
+    {
+        $this->webspaceManager->findPortalInformationsByUrl('sulu.io/about')->willReturn([
+            $this->createPortalInformation('sulu.io/*', new Localization('de')),
+            $this->createPortalInformation('sulu.io', new Localization('en'), 10),
+        ]);
+        $this->routeRepository->findFirstBy(
+            ['webspaceOrNull' => 'sulu_io', 'locale' => 'en', 'slug' => '/about'],
+            ['webspace' => 'desc'],
+        )->willReturn(new Route('pages', '123-abc', 'en', '/about', 'sulu_io'))->shouldBeCalled();
+        $this->resourceViewUrlGenerator->generate('pages', 'detail', ['id' => '123-abc', 'locale' => 'en', 'webspace' => 'sulu_io'])
+            ->willReturn('/admin/#/webspaces/sulu_io/pages/en/123-abc');
+
+        $response = $this->controller->redirectAction($this->createRequest('https://sulu.io/about'));
+
+        $this->assertSame('/admin/#/webspaces/sulu_io/pages/en/123-abc', $response->getTargetUrl());
     }
 
     /**
@@ -135,7 +153,7 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
     #[DataProvider('provideQueriesWithoutHost')]
     public function testRedirectsToStartPageWithoutHost(array $query): void
     {
-        $this->webspaceManager->findPortalInformationByUrl(Argument::cetera())->shouldNotBeCalled();
+        $this->webspaceManager->findPortalInformationsByUrl(Argument::cetera())->shouldNotBeCalled();
 
         $response = $this->controller->redirectAction(Request::create('/admin/resource-view-url-redirect', 'GET', $query));
 
@@ -144,7 +162,7 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
 
     public function testRedirectsToStartPageForUnknownUrl(): void
     {
-        $this->webspaceManager->findPortalInformationByUrl('unknown.example/about')->willReturn(null);
+        $this->webspaceManager->findPortalInformationsByUrl('unknown.example/about')->willReturn([]);
         $this->routeRepository->findFirstBy(Argument::cetera())->shouldNotBeCalled();
 
         $response = $this->controller->redirectAction($this->createRequest('https://unknown.example/about'));
@@ -154,9 +172,9 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
 
     public function testRedirectsToStartPageForRedirectPortal(): void
     {
-        $this->webspaceManager->findPortalInformationByUrl('sulu.io/')->willReturn(
+        $this->webspaceManager->findPortalInformationsByUrl('sulu.io/')->willReturn([
             new PortalInformation(RequestAnalyzerInterface::MATCH_TYPE_REDIRECT, $this->createWebspace(), null, null, 'sulu.io', 'sulu.io/de'),
-        );
+        ]);
         $this->routeRepository->findFirstBy(Argument::cetera())->shouldNotBeCalled();
 
         $response = $this->controller->redirectAction($this->createRequest('https://sulu.io/'));
@@ -166,8 +184,8 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
 
     public function testRedirectsToStartPageWithoutRoute(): void
     {
-        $this->webspaceManager->findPortalInformationByUrl('sulu.io/de/unknown')
-            ->willReturn($this->createPortalInformation('sulu.io/de', new Localization('de')));
+        $this->webspaceManager->findPortalInformationsByUrl('sulu.io/de/unknown')
+            ->willReturn([$this->createPortalInformation('sulu.io/de', new Localization('de'))]);
         $this->routeRepository->findFirstBy(Argument::cetera())->willReturn(null);
         $this->resourceViewUrlGenerator->generate(Argument::cetera())->shouldNotBeCalled();
 
@@ -189,8 +207,8 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
     #[DataProvider('provideGeneratorExceptions')]
     public function testRedirectsToStartPageWhenViewCannotBeGenerated(\Exception $exception): void
     {
-        $this->webspaceManager->findPortalInformationByUrl('sulu.io/de/about')
-            ->willReturn($this->createPortalInformation('sulu.io/de', new Localization('de')));
+        $this->webspaceManager->findPortalInformationsByUrl('sulu.io/de/about')
+            ->willReturn([$this->createPortalInformation('sulu.io/de', new Localization('de'))]);
         $this->routeRepository->findFirstBy(Argument::cetera())
             ->willReturn(new Route('pages', '123', 'de', '/about', 'sulu_io'));
         $this->resourceViewUrlGenerator->generate('pages', 'detail', Argument::any())->willThrow($exception);
@@ -205,7 +223,7 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
         return Request::create('/admin/resource-view-url-redirect', 'GET', ['url' => $url]);
     }
 
-    private function createPortalInformation(string $url, ?Localization $localization): PortalInformation
+    private function createPortalInformation(string $url, ?Localization $localization, int $priority = 0): PortalInformation
     {
         $defaultLocalization = new Localization('en');
         $defaultLocalization->setDefault(true);
@@ -218,6 +236,7 @@ class AdminResourceViewUrlRedirectControllerTest extends TestCase
             $portal,
             $localization,
             $url,
+            priority: $priority,
         );
     }
 

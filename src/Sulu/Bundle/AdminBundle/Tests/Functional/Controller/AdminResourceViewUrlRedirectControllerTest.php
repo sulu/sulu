@@ -15,11 +15,27 @@ namespace Sulu\Bundle\AdminBundle\Tests\Functional\Controller;
 
 use Sulu\Bundle\AdminBundle\EventListener\WebsiteEditCookieSubscriber;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
+use Sulu\Route\Domain\Model\Route;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminResourceViewUrlRedirectControllerTest extends SuluTestCase
 {
+    public function testRedirectsPageUrlToEditForm(): void
+    {
+        $client = $this->createAuthenticatedClient();
+        static::purgeDatabase();
+        $entityManager = static::getEntityManager();
+        $entityManager->persist(new Route('pages', '123-abc', 'de_at', '/about', 'sulu_io'));
+        $entityManager->flush();
+
+        $client->request('GET', '/admin/resource-view-url-redirect', ['url' => 'http://localhost/about?page=2']);
+
+        $response = $client->getResponse();
+        $this->assertHttpStatusCode(302, $response);
+        $this->assertSame('/admin/#/webspaces/sulu_io/pages/de_at/123-abc', $response->headers->get('Location'));
+    }
+
     public function testRedirectsToStartPageWithoutTarget(): void
     {
         $client = $this->createAuthenticatedClient();

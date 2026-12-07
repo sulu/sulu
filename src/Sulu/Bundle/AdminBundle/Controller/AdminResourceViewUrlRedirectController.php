@@ -19,6 +19,7 @@ use Sulu\Bundle\AdminBundle\Exception\ViewNotFoundException;
 use Sulu\Bundle\AdminBundle\Exception\ViewParameterNotFoundException;
 use Sulu\Component\Webspace\Analyzer\RequestAnalyzerInterface;
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
+use Sulu\Component\Webspace\PortalInformation;
 use Sulu\Route\Domain\Model\Route;
 use Sulu\Route\Domain\Repository\RouteRepositoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -27,7 +28,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Redirects the edit button on the website to the admin detail view of the page at the given
- * website url, or to the admin start page when there is no such view or the user cannot access it.
+ * website url, or to the admin start page when there is no such view.
  *
  * @internal No BC promises are given for this class. It may be changed or removed at any time.
  */
@@ -77,7 +78,10 @@ final class AdminResourceViewUrlRedirectController
         $path = \parse_url($url, \PHP_URL_PATH);
         $url = $host . (\is_string($path) ? $path : '');
 
-        $portalInformation = $this->webspaceManager->findPortalInformationByUrl($url);
+        $portalInformations = $this->webspaceManager->findPortalInformationsByUrl($url);
+        // Highest priority first, then longest url, as the website request picks its portal.
+        \usort($portalInformations, static fn (PortalInformation $a, PortalInformation $b) => [$b->getPriority(), \strlen($b->getUrl())] <=> [$a->getPriority(), \strlen($a->getUrl())]);
+        $portalInformation = \reset($portalInformations);
         if (!$portalInformation || RequestAnalyzerInterface::MATCH_TYPE_FULL !== $portalInformation->getType()) {
             return null;
         }
