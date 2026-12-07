@@ -168,6 +168,31 @@ test('Send the router attribute of "id_router_attribute" as id and keep its name
         .toHaveBeenCalledWith('sulu_webspace.settings', {locale: 'de', webspace: 'sulu'});
 });
 
+test('Pass the router attributes of "router_attributes_to_success_view" when navigating', async() => {
+    const user = userEvent.setup();
+    const postPromise = Promise.resolve();
+    ResourceRequester.post.mockReturnValue(postPromise);
+
+    const itemAction = createItemAction({
+        router_attributes_to_success_view: ['productId'],
+        success_view: 'sulu_product.variant',
+    });
+    itemAction.router.attributes = {id: 'variant-id', locale: 'de', page: 2, productId: 'product-id'};
+    const {rerender} = render(itemAction.getNode());
+
+    openDialog(itemAction, rerender);
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.ok'}));
+
+    await act(async() => {
+        await postPromise;
+    });
+
+    expect(itemAction.router.navigate).toHaveBeenCalledWith(
+        'sulu_product.variant',
+        {id: 'variant-id', locale: 'de', productId: 'product-id'}
+    );
+});
+
 test('Throw error when dialog is confirmed if given "success_view" option is not a string', () => {
     const itemAction = createItemAction({});
     const onClick = itemAction.getItemActionConfig({version: 1234567}).onClick;
