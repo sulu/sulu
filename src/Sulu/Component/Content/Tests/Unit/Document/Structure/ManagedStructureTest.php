@@ -26,6 +26,7 @@ use Sulu\Component\Content\ContentTypeManagerInterface;
 use Sulu\Component\Content\Document\Behavior\StructureBehavior;
 use Sulu\Component\Content\Document\Structure\ManagedStructure;
 use Sulu\Component\Content\Document\Structure\PropertyValue;
+use Sulu\Component\Content\Metadata\Factory\Exception\StructureTypeNotFoundException;
 use Sulu\Component\Content\Metadata\PropertyMetadata;
 use Sulu\Component\Content\Metadata\StructureMetadata;
 
@@ -275,5 +276,15 @@ class ManagedStructureTest extends TestCase
 
         $this->assertInstanceOf(PropertyValue::class, $property);
         $this->assertEquals($name, $property->getName());
+    }
+
+    public function testToArrayWithoutStructureMetadata(): void
+    {
+        $this->inspector->getStructureMetadata($this->document->reveal())->willReturn(null);
+
+        $this->expectException(StructureTypeNotFoundException::class);
+        $this->expectExceptionMessage('Could not load the structure metadata for the document');
+
+        $this->structure->toArray();
     }
 }
