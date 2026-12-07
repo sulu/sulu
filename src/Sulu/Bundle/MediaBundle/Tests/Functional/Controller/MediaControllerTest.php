@@ -965,7 +965,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1028,7 +1028,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1058,7 +1058,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1087,7 +1087,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1131,7 +1131,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1409,7 +1409,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 

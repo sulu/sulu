@@ -662,7 +662,7 @@ class MediaRepositoryTest extends SuluTestCase
         $this->em->clear();
 
         $result = $this->mediaRepository->findMediaDisplayInfo([$media1->getId(), $media3->getId()], 'en-gb');
-        $this->assertEquals(2, \count($result));
+        $this->assertCount(2, $result);
         $this->assertEquals(5, \count($result[0]));
         $this->assertEquals(5, \count($result[1]));
 
@@ -689,7 +689,7 @@ class MediaRepositoryTest extends SuluTestCase
         $result = $this->mediaRepository->findMediaDisplayInfo([-1], 'en-gb');
 
         $this->assertNotNull($result);
-        $this->assertEquals(0, \count($result));
+        $this->assertCount(0, $result);
     }
 
     public function testCount(): void
@@ -722,13 +722,13 @@ class MediaRepositoryTest extends SuluTestCase
 
         $files = $retrievedMedia->getFiles();
         $this->assertEquals($media->getId(), $retrievedMedia->getId());
-        $this->assertEquals(1, \count($files));
-        $this->assertEquals(1, \count($files->get(0)->getFileVersions()));
+        $this->assertCount(1, $files);
+        $this->assertCount(1, $files->get(0)->getFileVersions());
 
         /** @var FileVersion $fileVersion */
         $fileVersion = $files->get(0)->getFileVersions()->get(0);
 
-        $this->assertEquals(1, \count($fileVersion->getFormatOptions()));
+        $this->assertCount(1, $fileVersion->getFormatOptions());
 
         /** @var FormatOptions $formatOptions */
         $formatOptions = $fileVersion->getFormatOptions()->get('my-format');
