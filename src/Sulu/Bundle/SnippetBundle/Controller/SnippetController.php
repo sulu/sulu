@@ -391,10 +391,11 @@ class SnippetController implements SecuredControllerInterface, ClassResourceInte
                     $locale,
                     true
                 );
+                $title = $content->getPropertyValue('title');
                 $items[] = [
                     'id' => $content->getUuid(),
                     'resourceKey' => PageDocument::RESOURCE_KEY,
-                    'title' => $content->getPropertyValue('title'),
+                    'title' => \is_string($title) ? $title : null,
                 ];
             }
         }
