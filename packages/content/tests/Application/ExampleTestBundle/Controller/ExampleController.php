@@ -325,9 +325,7 @@ class ExampleController extends AbstractRestController
      */
     protected function getData(Request $request): array
     {
-        $data = $request->request->all();
-
-        return $data;
+        return $request->request->all();
     }
 
     /**
@@ -337,9 +335,7 @@ class ExampleController extends AbstractRestController
      */
     protected function normalize(Example $example, ExampleDimensionContent $dimensionContent): array
     {
-        $normalizedContent = $this->contentManager->normalize($dimensionContent);
-
-        return $normalizedContent;
+        return $this->contentManager->normalize($dimensionContent);
     }
 
     /**

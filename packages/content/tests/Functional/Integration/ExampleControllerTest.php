@@ -73,9 +73,7 @@ class ExampleControllerTest extends SuluTestCase
         $kernel = new CacheTagsKernel('test', true, SuluKernel::CONTEXT_WEBSITE);
         $kernel->boot();
 
-        $client = new KernelBrowser($kernel);
-
-        return $client;
+        return new KernelBrowser($kernel);
     }
 
     public function testPostPublish(): int
