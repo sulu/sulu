@@ -37,7 +37,7 @@ class WebspaceCollectionBuilder
     /**
      * The portals for the configured path.
      *
-     * @var Portal[]
+     * @var array<string, Portal>
      */
     private $portals;
 
@@ -128,7 +128,7 @@ class WebspaceCollectionBuilder
     private function buildPortals(Webspace $webspace)
     {
         foreach ($webspace->getPortals() as $portal) {
-            $this->portals[] = $portal;
+            $this->portals[$portal->getKey()] = $portal;
 
             $this->buildEnvironments($portal);
         }
