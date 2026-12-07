@@ -75,11 +75,9 @@ class TargetGroupEvaluationController
             $currentTargetGroup
         );
 
-        $response = new Response(null, 200, [
+        return new Response(null, 200, [
             $this->targetGroupHeader => $targetGroup ? $targetGroup->getId() : 0,
         ]);
-
-        return $response;
     }
 
     /**

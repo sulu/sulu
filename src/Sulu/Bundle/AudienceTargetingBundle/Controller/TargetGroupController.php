@@ -156,9 +156,7 @@ class TargetGroupController extends AbstractRestController implements ClassResou
     public function getAction($id)
     {
         $findCallback = function($id) {
-            $targetGroup = $this->targetGroupRepository->find($id);
-
-            return $targetGroup;
+            return $this->targetGroupRepository->find($id);
         };
 
         $view = $this->responseGetById($id, $findCallback);

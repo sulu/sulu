@@ -131,9 +131,8 @@ class AccountRecoverCommand extends Command
             ->select('count(c2.id) as results')
             ->join('c2.parent', 'c1')
             ->where('(c2.depth - 1) <> c1.depth');
-        $depthGapResult = $qb->getQuery()->getSingleScalarResult();
 
-        return $depthGapResult;
+        return $qb->getQuery()->getSingleScalarResult();
     }
 
     /**

@@ -80,9 +80,8 @@ class Configuration implements ConfigurationInterface
     private function addBasicProviderNode($name)
     {
         $builder = new TreeBuilder($name);
-        $node = $builder->getRootNode();
 
-        return $node;
+        return $builder->getRootNode();
     }
 
     /**
