@@ -37,15 +37,15 @@ use Symfony\Component\Workflow\WorkflowInterface as SymfonyWorkflowInterface;
 
 class ContentWorkflow implements ContentWorkflowInterface
 {
-    private Registry $workflowRegistry;
-    private EventDispatcherInterface $eventDispatcher;
+    private readonly Registry $workflowRegistry;
+    private readonly EventDispatcherInterface $eventDispatcher;
 
     public function __construct(
-        private ContentMetadataInspectorInterface $contentMetadataInspector,
-        private ContentMergerInterface $contentMerger,
+        private readonly ContentMetadataInspectorInterface $contentMetadataInspector,
+        private readonly ContentMergerInterface $contentMerger,
         ?Registry $workflowRegistry = null,
         ?EventDispatcherInterface $eventDispatcher = null,
-        private bool $debug = false
+        private readonly bool $debug = false
     ) {
         $this->eventDispatcher = $eventDispatcher ?: new EventDispatcher();
         $this->workflowRegistry = $workflowRegistry ?: new Registry();

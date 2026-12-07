@@ -23,8 +23,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 class MediaSmartContentFiltersVisitor implements SmartContentFiltersVisitorInterface
 {
     public function __construct(
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private RequestStack $requestStack,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly RequestStack $requestStack,
     ) {
     }
 

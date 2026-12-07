@@ -29,8 +29,8 @@ class ContentViewResolver implements ContentViewResolverInterface
      * @param iterable<string, ResolverInterface> $contentResolvers
      */
     public function __construct(
-        private ResolvableResourceQueueProcessorInterface $resolvableResourceQueueProcessor,
-        private iterable $contentResolvers
+        private readonly ResolvableResourceQueueProcessorInterface $resolvableResourceQueueProcessor,
+        private readonly iterable $contentResolvers
     ) {
     }
 

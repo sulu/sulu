@@ -14,7 +14,7 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 class RefSchemaMetadata implements SchemaMetadataInterface
 {
     public function __construct(
-        private string $ref,
+        private readonly string $ref,
     ) {
     }
 

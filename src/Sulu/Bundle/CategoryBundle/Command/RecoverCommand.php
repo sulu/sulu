@@ -27,8 +27,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 class RecoverCommand extends Command
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private CategoryRepositoryInterface $categoryRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly CategoryRepositoryInterface $categoryRepository,
     ) {
         parent::__construct();
     }

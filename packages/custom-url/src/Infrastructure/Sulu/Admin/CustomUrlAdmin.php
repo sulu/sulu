@@ -42,10 +42,10 @@ class CustomUrlAdmin extends Admin
     }
 
     public function __construct(
-        private WebspaceManagerInterface $webspaceManager,
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker,
-        private string $environment
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly string $environment
     ) {
     }
 

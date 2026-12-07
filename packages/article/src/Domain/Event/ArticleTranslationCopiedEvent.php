@@ -25,10 +25,10 @@ class ArticleTranslationCopiedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private ArticleInterface $article,
-        private string $locale,
-        private string $sourceLocale,
-        private array $payload
+        private readonly ArticleInterface $article,
+        private readonly string $locale,
+        private readonly string $sourceLocale,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

@@ -32,8 +32,8 @@ final class SnippetAreaNormalizer implements NormalizerInterface
      * @param SnippetAreaConfig $snippetAreas
      */
     public function __construct(
-        private ObjectNormalizer $objectNormalizer,
-        private array $snippetAreas,
+        private readonly ObjectNormalizer $objectNormalizer,
+        private readonly array $snippetAreas,
     ) {
     }
 

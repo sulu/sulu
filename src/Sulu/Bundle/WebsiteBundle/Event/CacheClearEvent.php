@@ -18,7 +18,7 @@ class CacheClearEvent extends Event
     /**
      * @param string[]|null $tags
      */
-    public function __construct(private ?array $tags = [])
+    public function __construct(private readonly ?array $tags = [])
     {
     }
 

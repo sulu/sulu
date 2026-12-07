@@ -16,8 +16,8 @@ use Sulu\Bundle\AdminBundle\Admin\AdminPool;
 class SecuritySystemsSelect
 {
     public function __construct(
-        private AdminPool $adminPool,
-        private string $suluSecuritySystem,
+        private readonly AdminPool $adminPool,
+        private readonly string $suluSecuritySystem,
     ) {
     }
 

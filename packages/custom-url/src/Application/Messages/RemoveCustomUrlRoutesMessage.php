@@ -19,9 +19,9 @@ class RemoveCustomUrlRoutesMessage
      * @param array<string> $routeIds
      */
     public function __construct(
-        private string $customUrlId,
-        private string $webspaceKey,
-        private array $routeIds
+        private readonly string $customUrlId,
+        private readonly string $webspaceKey,
+        private readonly array $routeIds
     ) {
     }
 

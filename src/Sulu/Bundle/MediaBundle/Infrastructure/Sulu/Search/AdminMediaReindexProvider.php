@@ -39,7 +39,7 @@ final class AdminMediaReindexProvider implements ReindexProviderInterface
     /**
      * @var EntityRepository<MediaInterface>
      */
-    private EntityRepository $mediaRepository;
+    private readonly EntityRepository $mediaRepository;
 
     /**
      * @param iterable<AdminMediaReindexProviderEnhancerInterface> $enhancers

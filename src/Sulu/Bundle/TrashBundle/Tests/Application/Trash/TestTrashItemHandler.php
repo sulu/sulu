@@ -23,7 +23,7 @@ use Sulu\Bundle\TrashBundle\Tests\Application\Entity\TestResource;
 
 class TestTrashItemHandler implements StoreTrashItemHandlerInterface, RestoreTrashItemHandlerInterface, RestoreConfigurationProviderInterface
 {
-    public function __construct(private TrashItemRepositoryInterface $trashItemRepository)
+    public function __construct(private readonly TrashItemRepositoryInterface $trashItemRepository)
     {
     }
 

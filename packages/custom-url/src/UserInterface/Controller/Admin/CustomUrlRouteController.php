@@ -37,13 +37,13 @@ use Webmozart\Assert\Assert;
 class CustomUrlRouteController implements SecuredControllerInterface
 {
     public function __construct(
-        private CustomUrlRepositoryInterface $customUrlRepository,
-        private MessageBusInterface $messageBus,
-        private NormalizerInterface $normalizer,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelper $restHelper,
-        private RequestStack $requestStack,
+        private readonly CustomUrlRepositoryInterface $customUrlRepository,
+        private readonly MessageBusInterface $messageBus,
+        private readonly NormalizerInterface $normalizer,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelper $restHelper,
+        private readonly RequestStack $requestStack,
     ) {
     }
 

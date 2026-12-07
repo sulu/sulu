@@ -23,8 +23,8 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 class ContentAggregator implements ContentAggregatorInterface
 {
     public function __construct(
-        private ContentMergerInterface $contentMerger,
-        private bool $debug = false,
+        private readonly ContentMergerInterface $contentMerger,
+        private readonly bool $debug = false,
     ) {
     }
 

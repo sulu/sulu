@@ -19,9 +19,9 @@ class OrderPageMessage
      * } $identifier
      */
     public function __construct(
-        private array $identifier,
-        private int $position,
-        private string $locale,
+        private readonly array $identifier,
+        private readonly int $position,
+        private readonly string $locale,
     ) {
     }
 

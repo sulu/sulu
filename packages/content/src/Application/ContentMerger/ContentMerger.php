@@ -27,8 +27,8 @@ class ContentMerger implements ContentMergerInterface
      * @param iterable<MergerInterface> $mergers
      */
     public function __construct(
-        private iterable $mergers,
-        private PropertyAccessor $propertyAccessor
+        private readonly iterable $mergers,
+        private readonly PropertyAccessor $propertyAccessor
     ) {
     }
 

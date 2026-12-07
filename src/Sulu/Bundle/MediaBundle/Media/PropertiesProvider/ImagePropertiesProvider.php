@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\File\File;
 class ImagePropertiesProvider implements MediaPropertiesProviderInterface
 {
     public function __construct(
-        private ImagineInterface $imagine,
+        private readonly ImagineInterface $imagine,
         private ?ImagineInterface $svgImagine = null,
     ) {
     }

@@ -21,8 +21,8 @@ class AccountCreatedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private AccountInterface $account,
-        private array $payload
+        private readonly AccountInterface $account,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

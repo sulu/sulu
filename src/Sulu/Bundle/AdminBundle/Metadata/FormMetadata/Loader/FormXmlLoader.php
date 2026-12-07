@@ -39,10 +39,10 @@ class FormXmlLoader extends AbstractLoader
     public const SCHEMA_NAMESPACE_URI = 'http://schemas.sulu.io/template/template';
 
     public function __construct(
-        private PropertiesXmlParser $propertiesXmlParser,
-        private SchemaXmlParser $schemaXmlParser,
-        private TagXmlParser $tagXmlParser,
-        private SchemaMetadataProvider $schemaMetadataProvider,
+        private readonly PropertiesXmlParser $propertiesXmlParser,
+        private readonly SchemaXmlParser $schemaXmlParser,
+        private readonly TagXmlParser $tagXmlParser,
+        private readonly SchemaMetadataProvider $schemaMetadataProvider,
     ) {
         parent::__construct(
             self::SCHEMA_PATH,

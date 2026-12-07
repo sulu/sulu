@@ -28,11 +28,11 @@ use Sulu\Snippet\Domain\Repository\SnippetRepositoryInterface;
 final class ModifySnippetMessageHandler
 {
     public function __construct(
-        private SnippetRepositoryInterface $snippetRepository,
+        private readonly SnippetRepositoryInterface $snippetRepository,
         /** @var iterable<SnippetMapperInterface> */
-        private iterable $snippetMappers,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ContentHashChecker $contentHashChecker,
+        private readonly iterable $snippetMappers,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ContentHashChecker $contentHashChecker,
     ) {
     }
 

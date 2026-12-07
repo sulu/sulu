@@ -38,7 +38,7 @@ final class AdminAccountReindexProvider implements ReindexProviderInterface
     /**
      * @var EntityRepository<AccountInterface>
      */
-    private EntityRepository $accountRepository;
+    private readonly EntityRepository $accountRepository;
 
     /**
      * @param iterable<AdminAccountReindexProviderEnhancerInterface> $enhancers

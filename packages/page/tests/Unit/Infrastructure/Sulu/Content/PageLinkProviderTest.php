@@ -72,7 +72,7 @@ class PageLinkProviderTest extends TestCase
         };
 
         $this->routeGenerator = new class($webspaceRouteGenerator) implements RouteGeneratorInterface {
-            public function __construct(private WebspaceRouteGeneratorInterface $webspaceRouteGenerator)
+            public function __construct(private readonly WebspaceRouteGeneratorInterface $webspaceRouteGenerator)
             {
             }
 

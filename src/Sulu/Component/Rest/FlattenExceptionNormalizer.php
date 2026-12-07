@@ -23,7 +23,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class FlattenExceptionNormalizer implements NormalizerInterface
 {
-    public function __construct(private NormalizerInterface $decoratedNormalizer, private TranslatorInterface $translator)
+    public function __construct(private readonly NormalizerInterface $decoratedNormalizer, private readonly TranslatorInterface $translator)
     {
     }
 

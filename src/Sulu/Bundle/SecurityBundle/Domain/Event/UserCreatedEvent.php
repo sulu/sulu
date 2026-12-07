@@ -20,7 +20,7 @@ class UserCreatedEvent extends DomainEvent
     /**
      * @param mixed[] $payload
      */
-    public function __construct(private UserInterface $resourceUser, private array $payload)
+    public function __construct(private readonly UserInterface $resourceUser, private readonly array $payload)
     {
         parent::__construct();
     }

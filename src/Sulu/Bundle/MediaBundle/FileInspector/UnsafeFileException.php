@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 class UnsafeFileException extends \Exception
 {
     public function __construct(
-        private UploadedFile $uploadedFile,
+        private readonly UploadedFile $uploadedFile,
     ) {
         parent::__construct(\sprintf(
             'The file "%s" is not safe.',

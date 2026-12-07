@@ -34,9 +34,9 @@ use Sulu\Snippet\Infrastructure\Sulu\Content\ResourceLoader\SnippetResourceLoade
 class SnippetAreaSmartResolver implements SmartResolverInterface
 {
     public function __construct(
-        private SnippetAreaRepositoryInterface $snippetAreaRepository,
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private ReferenceStoreInterface $referenceStore,
+        private readonly SnippetAreaRepositoryInterface $snippetAreaRepository,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly ReferenceStoreInterface $referenceStore,
     ) {
     }
 

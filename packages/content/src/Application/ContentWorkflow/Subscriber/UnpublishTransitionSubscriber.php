@@ -33,7 +33,7 @@ use Symfony\Component\Workflow\Event\TransitionEvent;
 class UnpublishTransitionSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private ContentMetadataInspectorInterface $contentMetadataInspector,
+        private readonly ContentMetadataInspectorInterface $contentMetadataInspector,
         protected EntityManagerInterface $entityManager
     ) {
     }

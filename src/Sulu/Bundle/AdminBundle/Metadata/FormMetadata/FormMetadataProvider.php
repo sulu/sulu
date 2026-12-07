@@ -27,10 +27,10 @@ class FormMetadataProvider implements MetadataProviderInterface
      * @param iterable<TypedFormMetadataVisitorInterface> $typedFormMetadataVisitors
      */
     public function __construct(
-        private iterable $formMetadataLoaders,
-        private iterable $formMetadataVisitors,
-        private iterable $typedFormMetadataVisitors,
-        private string $fallbackLocale,
+        private readonly iterable $formMetadataLoaders,
+        private readonly iterable $formMetadataVisitors,
+        private readonly iterable $typedFormMetadataVisitors,
+        private readonly string $fallbackLocale,
     ) {
     }
 

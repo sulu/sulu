@@ -19,10 +19,10 @@ use Sulu\Bundle\CategoryBundle\Entity\CategoryTranslationInterface;
 class CategoryMovedEvent extends DomainEvent
 {
     public function __construct(
-        private CategoryInterface $category,
-        private ?int $previousParentId,
-        private ?string $previousParentTitle,
-        private ?string $previousParentTitleLocale
+        private readonly CategoryInterface $category,
+        private readonly ?int $previousParentId,
+        private readonly ?string $previousParentTitle,
+        private readonly ?string $previousParentTitleLocale
     ) {
         parent::__construct();
     }

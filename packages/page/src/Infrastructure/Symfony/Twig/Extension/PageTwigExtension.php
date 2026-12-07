@@ -28,11 +28,11 @@ use Twig\TwigFunction;
 class PageTwigExtension extends AbstractExtension
 {
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private ContentAggregatorInterface $contentAggregator,
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private ReferenceStoreInterface $referenceStore,
-        private ContentResolverInterface $contentResolver,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly ReferenceStoreInterface $referenceStore,
+        private readonly ContentResolverInterface $contentResolver,
     ) {
     }
 

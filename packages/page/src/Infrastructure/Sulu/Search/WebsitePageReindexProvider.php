@@ -47,14 +47,14 @@ final class WebsitePageReindexProvider implements ReindexProviderInterface
     /**
      * @var EntityRepository<PageDimensionContentInterface>
      */
-    private EntityRepository $dimensionContentRepository;
+    private readonly EntityRepository $dimensionContentRepository;
 
     /**
      * @param iterable<WebsitePageReindexProviderEnhancerInterface> $enhancers
      */
     public function __construct(
         EntityManagerInterface $entityManager,
-        private iterable $enhancers = [],
+        private readonly iterable $enhancers = [],
     ) {
         $dimensionContentRepository = $entityManager->getRepository(PageDimensionContentInterface::class);
 

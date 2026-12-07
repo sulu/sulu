@@ -26,9 +26,9 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 class DimensionContentCollectionFactory implements DimensionContentCollectionFactoryInterface
 {
     public function __construct(
-        private ContentMetadataInspectorInterface $contentMetadataInspector,
-        private ContentDataMapperInterface $contentDataMapper,
-        private PropertyAccessor $propertyAccessor,
+        private readonly ContentMetadataInspectorInterface $contentMetadataInspector,
+        private readonly ContentDataMapperInterface $contentDataMapper,
+        private readonly PropertyAccessor $propertyAccessor,
     ) {
     }
 

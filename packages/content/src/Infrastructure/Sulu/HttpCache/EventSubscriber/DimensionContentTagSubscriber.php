@@ -27,8 +27,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 final class DimensionContentTagSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private ReferenceStoreInterface $referenceStore,
-        private RequestStack $requestStack
+        private readonly ReferenceStoreInterface $referenceStore,
+        private readonly RequestStack $requestStack
     ) {
     }
 

@@ -19,8 +19,8 @@ use Twig\Environment;
 class XmlSitemapRenderer implements XmlSitemapRendererInterface
 {
     public function __construct(
-        private SitemapProviderPoolInterface $sitemapProviderPool,
-        private Environment $engine,
+        private readonly SitemapProviderPoolInterface $sitemapProviderPool,
+        private readonly Environment $engine,
     ) {
     }
 

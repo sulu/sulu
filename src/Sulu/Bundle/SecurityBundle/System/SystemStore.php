@@ -27,7 +27,7 @@ class SystemStore implements SystemStoreInterface, ResetInterface
      */
     private $anonymousRole;
 
-    public function __construct(private RoleRepositoryInterface $roleRepository)
+    public function __construct(private readonly RoleRepositoryInterface $roleRepository)
     {
     }
 

@@ -23,7 +23,7 @@ class RequestAnalyzerResolver implements RequestAnalyzerResolverInterface
      * @param string $environment
      */
     public function __construct(
-        private WebspaceManagerInterface $webspaceManager,
+        private readonly WebspaceManagerInterface $webspaceManager,
         private $environment,
     ) {
     }

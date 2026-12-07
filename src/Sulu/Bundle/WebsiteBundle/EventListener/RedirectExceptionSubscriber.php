@@ -33,10 +33,10 @@ use Symfony\Component\Routing\Matcher\RequestMatcherInterface;
 class RedirectExceptionSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private RequestMatcherInterface $router,
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private DefaultLocaleProviderInterface $defaultLocaleProvider,
-        private ReplacerInterface $urlReplacer,
+        private readonly RequestMatcherInterface $router,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly DefaultLocaleProviderInterface $defaultLocaleProvider,
+        private readonly ReplacerInterface $urlReplacer,
     ) {
     }
 

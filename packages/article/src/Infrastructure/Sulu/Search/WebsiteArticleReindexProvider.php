@@ -46,19 +46,19 @@ final class WebsiteArticleReindexProvider implements ReindexProviderInterface
     /**
      * @var EntityRepository<ArticleDimensionContentInterface>
      */
-    private EntityRepository $dimensionContentRepository;
+    private readonly EntityRepository $dimensionContentRepository;
 
     /**
      * @var EntityRepository<ArticleDimensionContentAdditionalWebspace>
      */
-    private EntityRepository $additionalWebspacesRepository;
+    private readonly EntityRepository $additionalWebspacesRepository;
 
     /**
      * @param iterable<WebsiteArticleReindexProviderEnhancerInterface> $enhancers
      */
     public function __construct(
         EntityManagerInterface $entityManager,
-        private iterable $enhancers = [],
+        private readonly iterable $enhancers = [],
     ) {
         $dimensionContentRepository = $entityManager->getRepository(ArticleDimensionContentInterface::class);
         $additionalWebspacesRepository = $entityManager->getRepository(ArticleDimensionContentAdditionalWebspace::class);

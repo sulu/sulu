@@ -24,7 +24,7 @@ use Sulu\Component\Rest\ApiWrapper;
  */
 class HashSerializeEventSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private HasherInterface $hasher)
+    public function __construct(private readonly HasherInterface $hasher)
     {
     }
 

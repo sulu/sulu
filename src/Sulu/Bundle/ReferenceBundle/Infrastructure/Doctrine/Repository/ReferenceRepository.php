@@ -28,17 +28,17 @@ use Sulu\Bundle\ReferenceBundle\Domain\Repository\ReferenceRepositoryInterface;
  */
 final class ReferenceRepository implements ReferenceRepositoryInterface
 {
-    private EntityManagerInterface $entityManager;
+    private readonly EntityManagerInterface $entityManager;
 
     /**
      * @var EntityRepository<ReferenceInterface>
      */
-    private EntityRepository $entityRepository;
+    private readonly EntityRepository $entityRepository;
 
     /**
      * @var class-string<ReferenceInterface>
      */
-    private string $className;
+    private readonly string $className;
 
     public function __construct(EntityManagerInterface $entityManager)
     {

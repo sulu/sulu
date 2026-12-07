@@ -18,7 +18,7 @@ class CreateArticleMessage
     /**
      * @var array<string, mixed>
      */
-    private array $data;
+    private readonly array $data;
 
     private ?string $uuid = null;
 

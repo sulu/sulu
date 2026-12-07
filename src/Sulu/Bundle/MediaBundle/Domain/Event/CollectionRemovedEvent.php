@@ -24,10 +24,10 @@ class CollectionRemovedEvent extends DomainEvent
      * } $context
      */
     public function __construct(
-        private int $collectionId,
-        private ?string $collectionTitle,
-        private ?string $collectionTitleLocale,
-        private array $context = [],
+        private readonly int $collectionId,
+        private readonly ?string $collectionTitle,
+        private readonly ?string $collectionTitleLocale,
+        private readonly array $context = [],
     ) {
         parent::__construct();
     }

@@ -27,8 +27,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 class AccountRecoverCommand extends Command
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private AccountRepositoryInterface $accountRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly AccountRepositoryInterface $accountRepository,
     ) {
         parent::__construct();
     }

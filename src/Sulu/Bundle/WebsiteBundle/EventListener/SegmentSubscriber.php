@@ -20,9 +20,9 @@ use Symfony\Component\HttpKernel\KernelEvents;
 class SegmentSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private string $segmentHeader,
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private string $segmentCookieName,
+        private readonly string $segmentHeader,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly string $segmentCookieName,
     ) {
     }
 

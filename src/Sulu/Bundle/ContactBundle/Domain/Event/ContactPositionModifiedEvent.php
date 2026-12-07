@@ -21,8 +21,8 @@ class ContactPositionModifiedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private Position $position,
-        private array $payload
+        private readonly Position $position,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

@@ -13,7 +13,7 @@ namespace Sulu\Bundle\AdminBundle\Exception;
 
 class InvalidRootTagException extends \Exception
 {
-    public function __construct(private string $resource, private string $rootTag)
+    public function __construct(private readonly string $resource, private readonly string $rootTag)
     {
         parent::__construct(
             \sprintf('The resource "%s" does not have a root tag named "%s"', $resource, $rootTag)

@@ -25,7 +25,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 final class PageSegmentListener implements EventSubscriberInterface
 {
     public function __construct(
-        private RequestAnalyzerInterface $requestAnalyzer,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
     ) {
     }
 

@@ -22,8 +22,8 @@ use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
 class PageTranslationRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private PageInterface $page,
-        private string $locale
+        private readonly PageInterface $page,
+        private readonly string $locale
     ) {
         parent::__construct();
     }

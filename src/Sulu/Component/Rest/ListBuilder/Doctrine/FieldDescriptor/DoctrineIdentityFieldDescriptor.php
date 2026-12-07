@@ -27,11 +27,11 @@ class DoctrineIdentityFieldDescriptor extends AbstractDoctrineFieldDescriptor
      * @param DoctrineJoinDescriptor[] $joins the joins, which have to be made to get to the result
      */
     public function __construct(
-        private string $fieldName,
+        private readonly string $fieldName,
         string $name,
-        private string $entityName,
+        private readonly string $entityName,
         ?string $translation = null,
-        private array $joins = [],
+        private readonly array $joins = [],
         string $visibility = FieldDescriptorInterface::VISIBILITY_YES,
         string $searchability = FieldDescriptorInterface::SEARCHABILITY_NEVER,
         string $type = '',

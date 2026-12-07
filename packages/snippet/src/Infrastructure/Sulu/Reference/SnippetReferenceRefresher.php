@@ -38,13 +38,13 @@ class SnippetReferenceRefresher implements ReferenceRefresherInterface
     /**
      * @var EntityRepository<SnippetDimensionContentInterface>
      */
-    private EntityRepository $snippetDimensionContentRepository;
+    private readonly EntityRepository $snippetDimensionContentRepository;
 
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private ReferenceRepositoryInterface $referenceRepository,
-        private ContentViewResolverInterface $contentViewResolver,
-        private ContentMergerInterface $contentMerger,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ReferenceRepositoryInterface $referenceRepository,
+        private readonly ContentViewResolverInterface $contentViewResolver,
+        private readonly ContentMergerInterface $contentMerger,
     ) {
         /** @var EntityRepository<SnippetDimensionContentInterface> $repository */
         $repository = $this->entityManager->getRepository(SnippetDimensionContentInterface::class);

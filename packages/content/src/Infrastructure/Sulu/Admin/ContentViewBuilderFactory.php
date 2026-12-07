@@ -52,13 +52,13 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
      * @param array<string, array{instanceOf: class-string}> $seoForms
      */
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private PreviewObjectProviderRegistryInterface $objectProviderRegistry,
-        private ContentMetadataInspectorInterface $contentMetadataInspector,
-        private SecurityCheckerInterface $securityChecker,
-        private array $settingsForms,
-        private array $excerptForms = [],
-        private array $seoForms = []
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly PreviewObjectProviderRegistryInterface $objectProviderRegistry,
+        private readonly ContentMetadataInspectorInterface $contentMetadataInspector,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly array $settingsForms,
+        private readonly array $excerptForms = [],
+        private readonly array $seoForms = []
     ) {
     }
 

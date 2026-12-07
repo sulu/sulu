@@ -28,7 +28,7 @@ class NominatimGeolocator implements GeolocatorInterface
     public function __construct(
         protected HttpClientInterface $client,
         protected string $baseUrl,
-        private string $key
+        private readonly string $key
     ) {
     }
 

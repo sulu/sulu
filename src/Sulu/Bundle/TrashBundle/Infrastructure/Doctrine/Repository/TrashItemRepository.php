@@ -28,7 +28,7 @@ final class TrashItemRepository implements TrashItemRepositoryInterface
      */
     private $entityRepository;
 
-    public function __construct(private EntityManagerInterface $entityManager, private ?Security $security)
+    public function __construct(private readonly EntityManagerInterface $entityManager, private readonly ?Security $security)
     {
         $this->entityRepository = $this->entityManager->getRepository(TrashItemInterface::class);
     }

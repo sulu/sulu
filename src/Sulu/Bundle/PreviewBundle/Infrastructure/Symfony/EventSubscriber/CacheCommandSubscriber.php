@@ -30,7 +30,7 @@ class CacheCommandSubscriber implements EventSubscriberInterface
      */
     private $application;
 
-    public function __construct(private KernelFactoryInterface $kernelFactory)
+    public function __construct(private readonly KernelFactoryInterface $kernelFactory)
     {
     }
 

@@ -25,8 +25,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 class DomainEventEventSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private DomainEventDispatcherInterface $domainEventDispatcher,
-        private WebspaceManagerInterface $webspaceManager,
+        private readonly DomainEventDispatcherInterface $domainEventDispatcher,
+        private readonly WebspaceManagerInterface $webspaceManager,
     ) {
     }
 

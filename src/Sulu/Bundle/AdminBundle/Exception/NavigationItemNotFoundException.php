@@ -13,7 +13,7 @@ namespace Sulu\Bundle\AdminBundle\Exception;
 
 class NavigationItemNotFoundException extends \Exception
 {
-    public function __construct(private string $navigationItem)
+    public function __construct(private readonly string $navigationItem)
     {
         parent::__construct(\sprintf('The NavigationItem with the name "%s" does not exist.', $navigationItem));
     }

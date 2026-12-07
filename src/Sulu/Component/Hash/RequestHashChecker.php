@@ -20,9 +20,9 @@ use Symfony\Component\HttpFoundation\Request;
 class RequestHashChecker implements RequestHashCheckerInterface
 {
     public function __construct(
-        private HasherInterface $hasher,
-        private string $hashParameter = '_hash',
-        private string $forceParameter = 'force'
+        private readonly HasherInterface $hasher,
+        private readonly string $hashParameter = '_hash',
+        private readonly string $forceParameter = 'force'
     ) {
     }
 

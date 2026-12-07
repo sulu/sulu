@@ -20,10 +20,10 @@ use Sulu\Bundle\MediaBundle\Entity\CollectionMeta;
 class CollectionMovedEvent extends DomainEvent
 {
     public function __construct(
-        private CollectionInterface $collection,
-        private ?int $previousParentId,
-        private ?string $previousParentTitle,
-        private ?string $previousParentTitleLocale
+        private readonly CollectionInterface $collection,
+        private readonly ?int $previousParentId,
+        private readonly ?string $previousParentTitle,
+        private readonly ?string $previousParentTitleLocale
     ) {
         parent::__construct();
     }

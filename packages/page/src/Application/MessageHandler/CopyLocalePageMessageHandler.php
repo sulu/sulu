@@ -26,9 +26,9 @@ use Sulu\Page\Domain\Repository\PageRepositoryInterface;
 final class CopyLocalePageMessageHandler
 {
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private ContentCopierInterface $contentCopier,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly ContentCopierInterface $contentCopier,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

@@ -41,7 +41,7 @@ final class AdminPageReindexProvider implements ReindexProviderInterface
     /**
      * @var EntityRepository<PageDimensionContentInterface>
      */
-    private EntityRepository $dimensionContentRepository;
+    private readonly EntityRepository $dimensionContentRepository;
 
     /**
      * @param iterable<AdminPageReindexProviderEnhancerInterface> $enhancers

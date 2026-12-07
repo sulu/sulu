@@ -29,7 +29,7 @@ class DoctrineConjunctionExpression extends AbstractDoctrineExpression implement
      *
      * @throws InsufficientExpressionsException
      */
-    public function __construct(protected $conjunction, private array $expressions)
+    public function __construct(protected $conjunction, private readonly array $expressions)
     {
         if (\count($this->expressions) < 2) {
             throw new InsufficientExpressionsException($this->expressions);

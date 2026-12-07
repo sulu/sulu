@@ -29,10 +29,10 @@ use Sulu\Route\Domain\Repository\RouteRepositoryInterface;
 class MovePageMessageHandler
 {
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private RouteRepositoryInterface $routeRepository,
-        private ResourceLocatorGeneratorInterface $resourceLocatorGenerator,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly RouteRepositoryInterface $routeRepository,
+        private readonly ResourceLocatorGeneratorInterface $resourceLocatorGenerator,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

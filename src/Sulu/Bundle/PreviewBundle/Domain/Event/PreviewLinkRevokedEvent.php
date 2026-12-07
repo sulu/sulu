@@ -16,10 +16,10 @@ use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 class PreviewLinkRevokedEvent extends DomainEvent
 {
     public function __construct(
-        private string $resourceKey,
-        private string $resourceId,
-        private string $link,
-        private ?string $securityContext,
+        private readonly string $resourceKey,
+        private readonly string $resourceId,
+        private readonly string $link,
+        private readonly ?string $securityContext,
     ) {
         parent::__construct();
     }

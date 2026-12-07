@@ -35,7 +35,7 @@ class PageResourceLoader implements ResourceLoaderContentViewEnhancementInterfac
      * @param mixed[]|null $permissions
      */
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
+        private readonly PageRepositoryInterface $pageRepository,
         private readonly ?Security $security,
         private readonly ?array $permissions,
         private readonly RequestAnalyzerInterface $requestAnalyzer,

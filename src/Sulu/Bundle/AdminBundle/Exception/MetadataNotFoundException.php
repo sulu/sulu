@@ -13,7 +13,7 @@ namespace Sulu\Bundle\AdminBundle\Exception;
 
 class MetadataNotFoundException extends \Exception
 {
-    public function __construct(private string $type, private string $key)
+    public function __construct(private readonly string $type, private readonly string $key)
     {
         parent::__construct(
             \sprintf('There is no Metadata available for the type "%s" with the key "%s".', $this->type, $this->key)

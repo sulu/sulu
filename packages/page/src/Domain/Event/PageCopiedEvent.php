@@ -20,11 +20,11 @@ use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
 class PageCopiedEvent extends DomainEvent
 {
     public function __construct(
-        private PageInterface $page,
-        private string $sourcePageId,
-        private string $sourcePageWebspaceKey,
-        private ?string $sourcePageTitle,
-        private ?string $sourcePageTitleLocale
+        private readonly PageInterface $page,
+        private readonly string $sourcePageId,
+        private readonly string $sourcePageWebspaceKey,
+        private readonly ?string $sourcePageTitle,
+        private readonly ?string $sourcePageTitleLocale
     ) {
         parent::__construct();
     }

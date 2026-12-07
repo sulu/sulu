@@ -25,8 +25,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 class WebspaceTagSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private ReferenceStoreInterface $referenceStore,
-        private RequestAnalyzerInterface $requestAnalyzer
+        private readonly ReferenceStoreInterface $referenceStore,
+        private readonly RequestAnalyzerInterface $requestAnalyzer
     ) {
     }
 

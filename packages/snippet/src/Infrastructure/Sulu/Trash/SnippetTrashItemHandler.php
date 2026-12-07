@@ -47,12 +47,12 @@ final class SnippetTrashItemHandler implements
      * @param iterable<SnippetMapperInterface> $snippetMappers
      */
     public function __construct(
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private SnippetRepositoryInterface $snippetRepository,
-        private ContentNormalizerInterface $contentNormalizer,
-        private ContentMergerInterface $contentMerger,
-        private iterable $snippetMappers,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly SnippetRepositoryInterface $snippetRepository,
+        private readonly ContentNormalizerInterface $contentNormalizer,
+        private readonly ContentMergerInterface $contentMerger,
+        private readonly iterable $snippetMappers,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

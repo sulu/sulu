@@ -116,12 +116,12 @@ class DoctrineListBuilder extends AbstractListBuilder
      * @param class-string $entityName
      */
     public function __construct(
-        private EntityManagerInterface $em,
+        private readonly EntityManagerInterface $em,
         private $entityName,
         FilterTypeRegistry $filterTypeRegistry,
-        private EventDispatcherInterface $eventDispatcher,
-        private array $permissions,
-        private AccessControlQueryEnhancerInterface $accessControlQueryEnhancer,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly array $permissions,
+        private readonly AccessControlQueryEnhancerInterface $accessControlQueryEnhancer,
     ) {
         parent::__construct($filterTypeRegistry);
         $this->idField = new DoctrineFieldDescriptor(

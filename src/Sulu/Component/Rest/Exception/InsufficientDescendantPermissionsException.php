@@ -16,8 +16,8 @@ namespace Sulu\Component\Rest\Exception;
 class InsufficientDescendantPermissionsException extends \Exception implements RestExceptionInterface, TranslationErrorMessageExceptionInterface
 {
     public function __construct(
-        private int $unauthorizedDescendantsCount,
-        private string $permissionType
+        private readonly int $unauthorizedDescendantsCount,
+        private readonly string $permissionType
     ) {
         parent::__construct(
             \sprintf(

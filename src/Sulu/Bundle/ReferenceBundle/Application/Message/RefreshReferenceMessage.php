@@ -14,10 +14,10 @@ namespace Sulu\Bundle\ReferenceBundle\Application\Message;
 class RefreshReferenceMessage
 {
     public function __construct(
-        private string $referenceResourceKey,
-        private string $resourceId,
-        private string $locale,
-        private string $stage,
+        private readonly string $referenceResourceKey,
+        private readonly string $resourceId,
+        private readonly string $locale,
+        private readonly string $stage,
     ) {
     }
 

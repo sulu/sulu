@@ -35,7 +35,7 @@ class AuthenticationHandler implements AuthenticationSuccessHandlerInterface, Au
     /**
      * @param string[] $twoFactorMethods
      */
-    public function __construct(private RouterInterface $router, private array $twoFactorMethods = [])
+    public function __construct(private readonly RouterInterface $router, private array $twoFactorMethods = [])
     {
     }
 

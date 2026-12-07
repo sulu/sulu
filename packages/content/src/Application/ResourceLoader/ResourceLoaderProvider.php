@@ -20,7 +20,7 @@ class ResourceLoaderProvider
     /**
      * @var ResourceLoaderInterface[]
      */
-    private array $resourceLoaders;
+    private readonly array $resourceLoaders;
 
     /**
      * @param iterable<ResourceLoaderInterface> $resourceLoaders

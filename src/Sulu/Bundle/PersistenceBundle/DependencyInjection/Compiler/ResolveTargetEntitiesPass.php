@@ -22,7 +22,7 @@ class ResolveTargetEntitiesPass implements CompilerPassInterface
     /**
      * @param array<class-string, string> $interfaces Class name of the interface => either parameter name or class name
      */
-    public function __construct(private array $interfaces)
+    public function __construct(private readonly array $interfaces)
     {
     }
 

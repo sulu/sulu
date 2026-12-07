@@ -21,8 +21,8 @@ use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
 class ContactMediaRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private ContactInterface $contact,
-        private MediaInterface $media
+        private readonly ContactInterface $contact,
+        private readonly MediaInterface $media
     ) {
         parent::__construct();
     }

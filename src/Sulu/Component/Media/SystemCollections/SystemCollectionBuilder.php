@@ -25,7 +25,7 @@ class SystemCollectionBuilder implements BuilderInterface
      */
     protected $output;
 
-    public function __construct(private SystemCollectionManagerInterface $systemCollectionManager)
+    public function __construct(private readonly SystemCollectionManagerInterface $systemCollectionManager)
     {
     }
 

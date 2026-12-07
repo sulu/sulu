@@ -18,7 +18,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 class StoreActivitySubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private ActivityRepositoryInterface $activityRepository
+        private readonly ActivityRepositoryInterface $activityRepository
     ) {
     }
 

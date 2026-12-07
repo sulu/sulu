@@ -27,9 +27,9 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class PreviewController
 {
     public function __construct(
-        private Preview $preview,
-        private TokenStorageInterface $tokenStorage,
-        private ?Profiler $profiler = null,
+        private readonly Preview $preview,
+        private readonly TokenStorageInterface $tokenStorage,
+        private readonly ?Profiler $profiler = null,
     ) {
     }
 

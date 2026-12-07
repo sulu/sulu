@@ -25,11 +25,11 @@ use Twig\Environment;
 class PublicPreviewController
 {
     public function __construct(
-        private PreviewRendererInterface $previewRenderer,
-        private PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry,
-        private PreviewLinkRepositoryInterface $previewLinkRepository,
-        private Environment $twig,
-        private ?Profiler $profiler = null,
+        private readonly PreviewRendererInterface $previewRenderer,
+        private readonly PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry,
+        private readonly PreviewLinkRepositoryInterface $previewLinkRepository,
+        private readonly Environment $twig,
+        private readonly ?Profiler $profiler = null,
     ) {
     }
 

@@ -30,12 +30,12 @@ class MediaListBuilderFactory
      * @param class-string $mediaClass
      */
     public function __construct(
-        private RestHelperInterface $restHelper,
-        private DoctrineListBuilderFactoryInterface $doctrineListBuilderFactory,
-        private CollectionRepositoryInterface $collectionRepository,
-        private SecurityCheckerInterface $securityChecker,
-        private string $mediaClass,
-        private string $collectionClass,
+        private readonly RestHelperInterface $restHelper,
+        private readonly DoctrineListBuilderFactoryInterface $doctrineListBuilderFactory,
+        private readonly CollectionRepositoryInterface $collectionRepository,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly string $mediaClass,
+        private readonly string $collectionClass,
     ) {
     }
 

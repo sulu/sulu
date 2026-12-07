@@ -17,7 +17,7 @@ use Sulu\Component\Security\Authentication\UserInterface;
 
 class UserRemovedEvent extends DomainEvent
 {
-    public function __construct(private int $userId, private string $username)
+    public function __construct(private readonly int $userId, private readonly string $username)
     {
         parent::__construct();
     }

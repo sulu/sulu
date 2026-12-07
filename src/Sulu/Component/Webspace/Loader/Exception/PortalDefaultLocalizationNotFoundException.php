@@ -16,7 +16,7 @@ use Sulu\Component\Webspace\Webspace;
 
 class PortalDefaultLocalizationNotFoundException extends WebspaceException
 {
-    public function __construct(Webspace $webspace, private Portal $portal, ?\Throwable $previous = null)
+    public function __construct(Webspace $webspace, private readonly Portal $portal, ?\Throwable $previous = null)
     {
         $this->webspace = $webspace;
         $message = 'The portal "' . $this->portal->getKey() . '" in the webspace definition "' . $webspace->getKey() . '" ' .

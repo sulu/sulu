@@ -37,14 +37,14 @@ class CreateUserCommand extends Command
      * @param string[] $locales
      */
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private UserRepository $userRepository,
-        private RoleRepositoryInterface $roleRepository,
-        private ContactRepositoryInterface $contactRepository,
-        private LocalizationManagerInterface $localizationManager,
-        private SaltGenerator $saltGenerator,
-        private PasswordHasherFactoryInterface $passwordHasherFactory,
-        private array $locales
+        private readonly EntityManagerInterface $entityManager,
+        private readonly UserRepository $userRepository,
+        private readonly RoleRepositoryInterface $roleRepository,
+        private readonly ContactRepositoryInterface $contactRepository,
+        private readonly LocalizationManagerInterface $localizationManager,
+        private readonly SaltGenerator $saltGenerator,
+        private readonly PasswordHasherFactoryInterface $passwordHasherFactory,
+        private readonly array $locales
     ) {
         parent::__construct();
     }

@@ -25,10 +25,10 @@ use Sulu\Component\Security\Authorization\MaskConverterInterface;
 class DoctrineAccessControlProvider implements AccessControlProviderInterface
 {
     public function __construct(
-        private ObjectManager $objectManager,
-        private RoleRepositoryInterface $roleRepository,
-        private AccessControlRepositoryInterface $accessControlRepository,
-        private MaskConverterInterface $maskConverter,
+        private readonly ObjectManager $objectManager,
+        private readonly RoleRepositoryInterface $roleRepository,
+        private readonly AccessControlRepositoryInterface $accessControlRepository,
+        private readonly MaskConverterInterface $maskConverter,
     ) {
     }
 

@@ -39,7 +39,7 @@ final class AdminContactReindexProvider implements ReindexProviderInterface
     /**
      * @var EntityRepository<ContactInterface>
      */
-    private EntityRepository $contactRepository;
+    private readonly EntityRepository $contactRepository;
 
     /**
      * @param iterable<AdminContactReindexProviderEnhancerInterface> $enhancers

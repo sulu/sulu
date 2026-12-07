@@ -20,8 +20,8 @@ use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
 class MediaVersionRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private MediaInterface $media,
-        private int $version
+        private readonly MediaInterface $media,
+        private readonly int $version
     ) {
         parent::__construct();
     }

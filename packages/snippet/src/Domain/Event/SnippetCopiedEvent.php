@@ -22,10 +22,10 @@ use Sulu\Snippet\Infrastructure\Sulu\Admin\SnippetAdmin;
 class SnippetCopiedEvent extends DomainEvent
 {
     public function __construct(
-        private SnippetInterface $snippet,
-        private string $sourceSnippetId,
-        private ?string $sourceSnippetTitle,
-        private ?string $sourceSnippetTitleLocale,
+        private readonly SnippetInterface $snippet,
+        private readonly string $sourceSnippetId,
+        private readonly ?string $sourceSnippetTitle,
+        private readonly ?string $sourceSnippetTitleLocale,
     ) {
         parent::__construct();
     }

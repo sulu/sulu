@@ -23,9 +23,9 @@ class MediaTranslationAddedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private MediaInterface $media,
-        private string $locale,
-        private array $payload
+        private readonly MediaInterface $media,
+        private readonly string $locale,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

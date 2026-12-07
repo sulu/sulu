@@ -27,7 +27,7 @@ use Symfony\Component\Routing\RouteCollection;
 class PortalLoader extends FileLoader
 {
     public function __construct(
-        private WebspaceManagerInterface $webspaceManager,
+        private readonly WebspaceManagerInterface $webspaceManager,
         ?FileLocatorInterface $fileLocator = null
     ) {
         if (!$fileLocator) {

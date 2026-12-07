@@ -24,7 +24,7 @@ class CachedResourceLoader implements ResourceLoaderContentViewEnhancementInterf
      */
     private array $cache = [];
 
-    public function __construct(private ResourceLoaderInterface $decoratedResourceLoader)
+    public function __construct(private readonly ResourceLoaderInterface $decoratedResourceLoader)
     {
     }
 

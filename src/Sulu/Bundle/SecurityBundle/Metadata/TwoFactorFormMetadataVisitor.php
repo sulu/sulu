@@ -29,7 +29,7 @@ class TwoFactorFormMetadataVisitor implements FormMetadataVisitorInterface
     public function __construct(
         private array $twoFactorMethods,
         private ?string $twoFactorForcePattern,
-        private ?Security $security,
+        private readonly ?Security $security,
     ) {
     }
 

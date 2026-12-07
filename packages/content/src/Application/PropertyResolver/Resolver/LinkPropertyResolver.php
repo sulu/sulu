@@ -28,7 +28,7 @@ class LinkPropertyResolver implements PropertyResolverInterface
     private array $resourceKeys = [];
 
     public function __construct(
-        private LinkProviderPoolInterface $linkProviderPool,
+        private readonly LinkProviderPoolInterface $linkProviderPool,
     ) {
     }
 

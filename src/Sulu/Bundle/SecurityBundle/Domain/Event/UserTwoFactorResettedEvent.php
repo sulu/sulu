@@ -17,7 +17,7 @@ use Sulu\Component\Security\Authentication\UserInterface;
 
 class UserTwoFactorResettedEvent extends DomainEvent
 {
-    public function __construct(private UserInterface $resourceUser)
+    public function __construct(private readonly UserInterface $resourceUser)
     {
         parent::__construct();
     }

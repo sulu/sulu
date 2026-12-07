@@ -38,11 +38,11 @@ class MediaPreviewController extends AbstractMediaController
     public function __construct(
         ViewHandlerInterface $viewHandler,
         TokenStorageInterface $tokenStorage,
-        private MediaManagerInterface $mediaManager,
-        private SystemCollectionManagerInterface $systemCollectionManager,
-        private EntityManagerInterface $entityManager,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?SecurityCheckerInterface $securityChecker = null,
+        private readonly MediaManagerInterface $mediaManager,
+        private readonly SystemCollectionManagerInterface $systemCollectionManager,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?SecurityCheckerInterface $securityChecker = null,
     ) {
         parent::__construct($viewHandler, $tokenStorage);
 

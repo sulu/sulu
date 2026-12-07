@@ -18,11 +18,11 @@ class ApplyWorkflowTransitionArticleMessage
      *     uuid?: string,
      * }
      */
-    private array $identifier;
+    private readonly array $identifier;
 
-    private string $locale;
+    private readonly string $locale;
 
-    private string $transitionName;
+    private readonly string $transitionName;
 
     /**
      * @param array{

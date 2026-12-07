@@ -33,7 +33,7 @@ class MediaResourceLoader implements ResourceLoaderInterface
      * @param mixed[]|null $permissions
      */
     public function __construct(
-        private MediaManagerInterface $mediaManager,
+        private readonly MediaManagerInterface $mediaManager,
         private readonly ?Security $security,
         private readonly ?array $permissions,
         private readonly RequestAnalyzerInterface $requestAnalyzer,

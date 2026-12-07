@@ -35,9 +35,9 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 class UserProvider implements UserProviderInterface, PasswordUpgraderInterface
 {
     public function __construct(
-        private UserRepositoryInterface $userRepository,
-        private SystemStoreInterface $systemStore,
-        private EntityManagerInterface $entityManager,
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly SystemStoreInterface $systemStore,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 

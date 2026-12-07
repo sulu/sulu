@@ -24,7 +24,7 @@ class CacheClearedEvent extends DomainEvent
     /**
      * @param mixed[]|null $tags
      */
-    public function __construct(private string $webspaceKey, ?array $tags)
+    public function __construct(private readonly string $webspaceKey, ?array $tags)
     {
         parent::__construct();
         $this->tags = $tags ?? [];

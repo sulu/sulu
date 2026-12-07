@@ -51,13 +51,13 @@ class WebspaceManager implements WebspaceManagerInterface, ResetInterface
     private $portalUrlCache = [];
 
     public function __construct(
-        private LoaderInterface $loader,
-        private ReplacerInterface $urlReplacer,
-        private RequestStack $requestStack,
+        private readonly LoaderInterface $loader,
+        private readonly ReplacerInterface $urlReplacer,
+        private readonly RequestStack $requestStack,
         array $options,
-        private string $environment,
-        private RequestContext $requestContext,
-        private MetadataProviderRegistry $metadataProviderRegistry,
+        private readonly string $environment,
+        private readonly RequestContext $requestContext,
+        private readonly MetadataProviderRegistry $metadataProviderRegistry,
     ) {
         $this->setOptions($options);
     }

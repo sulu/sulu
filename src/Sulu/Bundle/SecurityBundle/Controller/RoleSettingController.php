@@ -27,8 +27,8 @@ class RoleSettingController extends AbstractRestController implements SecuredCon
 {
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private RoleSettingRepositoryInterface $roleSettingRepository,
-        private EntityManagerInterface $entityManager
+        private readonly RoleSettingRepositoryInterface $roleSettingRepository,
+        private readonly EntityManagerInterface $entityManager
     ) {
         parent::__construct($viewHandler);
     }

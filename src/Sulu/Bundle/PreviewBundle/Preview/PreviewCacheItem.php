@@ -26,9 +26,9 @@ class PreviewCacheItem
      */
     public function __construct(
         private string $id,
-        private ?string $locale,
-        private int $userId,
-        private string $providerKey,
+        private readonly ?string $locale,
+        private readonly int $userId,
+        private readonly string $providerKey,
         private array $object,
     ) {
     }

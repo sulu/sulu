@@ -27,13 +27,13 @@ class CacheClearer implements CacheClearerInterface
      * @param string $kernelEnvironment
      */
     public function __construct(
-        private Filesystem $filesystem,
+        private readonly Filesystem $filesystem,
         private $kernelEnvironment,
-        private RequestStack $requestStack,
-        private EventDispatcherInterface $eventDispatcher,
-        private string $varDir,
-        private ?CacheManager $cacheManager,
-        private bool $tagsEnabled = true,
+        private readonly RequestStack $requestStack,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly string $varDir,
+        private readonly ?CacheManager $cacheManager,
+        private readonly bool $tagsEnabled = true,
     ) {
     }
 

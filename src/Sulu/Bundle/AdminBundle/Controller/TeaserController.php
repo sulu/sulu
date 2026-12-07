@@ -22,7 +22,7 @@ class TeaserController extends AbstractRestController
 {
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private TeaserManagerInterface $teaserManager
+        private readonly TeaserManagerInterface $teaserManager
     ) {
         parent::__construct($viewHandler);
     }

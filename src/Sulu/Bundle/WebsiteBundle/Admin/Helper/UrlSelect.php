@@ -20,7 +20,7 @@ class UrlSelect
      */
     protected $environment;
 
-    public function __construct(private WebspaceManagerInterface $webspaceManager, string $environment)
+    public function __construct(private readonly WebspaceManagerInterface $webspaceManager, string $environment)
     {
         $this->environment = $environment;
     }

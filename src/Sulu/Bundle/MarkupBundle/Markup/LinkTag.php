@@ -25,10 +25,10 @@ class LinkTag implements TagInterface
     public const DEFAULT_PROVIDER = 'page';
 
     public function __construct(
-        private LinkProviderPoolInterface $linkProviderPool,
-        private bool $isPreview = false,
-        private ?UrlHelper $urlHelper = null,
-        private ?string $providerAttribute = null
+        private readonly LinkProviderPoolInterface $linkProviderPool,
+        private readonly bool $isPreview = false,
+        private readonly ?UrlHelper $urlHelper = null,
+        private readonly ?string $providerAttribute = null
     ) {
         if (null === $this->urlHelper) {
             @trigger_deprecation(

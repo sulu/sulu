@@ -23,7 +23,7 @@ class FormatController extends AbstractRestController
 {
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private FormatManagerInterface $formatManager
+        private readonly FormatManagerInterface $formatManager
     ) {
         parent::__construct($viewHandler);
     }

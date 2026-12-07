@@ -17,9 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
 class CacheLifetimeEnhancer implements CacheLifetimeEnhancerInterface
 {
     public function __construct(
-        private CacheLifetimeRequestStore $cacheLifetimeRequestStore,
-        private int $maxAge,
-        private int $sharedMaxAge,
+        private readonly CacheLifetimeRequestStore $cacheLifetimeRequestStore,
+        private readonly int $maxAge,
+        private readonly int $sharedMaxAge,
     ) {
     }
 

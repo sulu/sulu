@@ -23,11 +23,11 @@ class XmlFormMetadataLoader implements FormMetadataLoaderInterface, CacheWarmerI
      * @param array<string> $formDirectories
      */
     public function __construct(
-        private FormXmlLoader $formXmlLoader,
-        private FieldMetadataValidatorInterface $fieldMetadataValidator,
-        private array $formDirectories,
-        private string $cacheDir,
-        private bool $debug
+        private readonly FormXmlLoader $formXmlLoader,
+        private readonly FieldMetadataValidatorInterface $fieldMetadataValidator,
+        private readonly array $formDirectories,
+        private readonly string $cacheDir,
+        private readonly bool $debug
     ) {
     }
 

@@ -21,9 +21,9 @@ class TagRemovedEvent extends DomainEvent
      * @param mixed[] $context
      */
     public function __construct(
-        private int $tagId,
-        private string $tagName,
-        private array $context = []
+        private readonly int $tagId,
+        private readonly string $tagName,
+        private readonly array $context = []
     ) {
         parent::__construct();
     }

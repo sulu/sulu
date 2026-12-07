@@ -19,8 +19,8 @@ use Sulu\Bundle\MarkupBundle\Tag\TagRegistryInterface;
 class HtmlMarkupParser implements MarkupParserInterface
 {
     public function __construct(
-        private TagRegistryInterface $tagRegistry,
-        private TagExtractorInterface $tagExtractor,
+        private readonly TagRegistryInterface $tagRegistry,
+        private readonly TagExtractorInterface $tagExtractor,
     ) {
     }
 

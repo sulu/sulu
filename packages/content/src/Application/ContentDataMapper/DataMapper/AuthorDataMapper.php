@@ -20,7 +20,7 @@ use Webmozart\Assert\Assert;
 
 class AuthorDataMapper implements DataMapperInterface
 {
-    public function __construct(private ContactFactoryInterface $contactFactory)
+    public function __construct(private readonly ContactFactoryInterface $contactFactory)
     {
     }
 

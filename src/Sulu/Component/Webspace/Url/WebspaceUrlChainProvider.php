@@ -22,7 +22,7 @@ class WebspaceUrlChainProvider implements WebspaceUrlProviderInterface
      * @param iterable<WebspaceUrlProviderInterface> $chain
      */
     public function __construct(
-        private iterable $chain = []
+        private readonly iterable $chain = []
     ) {
     }
 

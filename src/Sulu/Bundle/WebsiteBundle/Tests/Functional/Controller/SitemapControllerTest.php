@@ -212,7 +212,7 @@ class SitemapControllerTest extends WebsiteTestCase
             /**
              * @param string[] $locales
              */
-            public function __construct(private string $sitemapName, private int $pages, private int $perPage, private array $locales)
+            public function __construct(private readonly string $sitemapName, private readonly int $pages, private readonly int $perPage, private readonly array $locales)
             {
             }
 

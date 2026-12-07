@@ -17,7 +17,7 @@ use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
 
 class WebspaceSelect
 {
-    public function __construct(private WebspaceManagerInterface $webspaceManager)
+    public function __construct(private readonly WebspaceManagerInterface $webspaceManager)
     {
     }
 

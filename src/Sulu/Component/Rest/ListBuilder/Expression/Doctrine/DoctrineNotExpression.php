@@ -18,7 +18,7 @@ use Doctrine\ORM\QueryBuilder;
  */
 class DoctrineNotExpression extends AbstractDoctrineExpression
 {
-    public function __construct(private AbstractDoctrineExpression $expression)
+    public function __construct(private readonly AbstractDoctrineExpression $expression)
     {
     }
 

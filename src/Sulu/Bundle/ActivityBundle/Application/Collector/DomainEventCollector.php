@@ -22,7 +22,7 @@ class DomainEventCollector implements DomainEventCollectorInterface
     private $eventsToBeDispatched = [];
 
     public function __construct(
-        private DomainEventDispatcherInterface $domainEventDispatcher
+        private readonly DomainEventDispatcherInterface $domainEventDispatcher
     ) {
     }
 

@@ -19,7 +19,7 @@ class TagRegistry implements TagRegistryInterface
     /**
      * @param array<string, array<string, array<string, TagInterface>>> $tags
      */
-    public function __construct(private array $tags)
+    public function __construct(private readonly array $tags)
     {
     }
 

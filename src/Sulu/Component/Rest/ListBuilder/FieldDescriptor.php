@@ -37,18 +37,18 @@ class FieldDescriptor implements FieldDescriptorInterface
 
     public function __construct(
         #[Expose]
-        private string $name,
+        private readonly string $name,
         ?string $translation = null,
         #[Expose]
-        private string $visibility = FieldDescriptorInterface::VISIBILITY_YES,
+        private readonly string $visibility = FieldDescriptorInterface::VISIBILITY_YES,
         #[Expose]
-        private string $searchability = FieldDescriptorInterface::SEARCHABILITY_NEVER,
+        private readonly string $searchability = FieldDescriptorInterface::SEARCHABILITY_NEVER,
         #[Expose]
-        private string $type = '',
+        private readonly string $type = '',
         #[Expose]
-        private bool $sortable = true,
+        private readonly bool $sortable = true,
         #[Expose]
-        private string $width = FieldDescriptorInterface::WIDTH_AUTO
+        private readonly string $width = FieldDescriptorInterface::WIDTH_AUTO
     ) {
         $this->translation = null == $translation ? $this->name : $translation;
     }

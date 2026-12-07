@@ -22,7 +22,7 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\SchemaMetadata;
 class GlobalBlocksTypedFormMetadataVisitor implements TypedFormMetadataVisitorInterface, FormMetadataVisitorInterface
 {
     public function __construct(
-        private MetadataProviderRegistry $metadataProviderRegistry,
+        private readonly MetadataProviderRegistry $metadataProviderRegistry,
     ) {
     }
 

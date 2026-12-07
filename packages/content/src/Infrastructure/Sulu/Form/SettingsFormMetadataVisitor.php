@@ -22,7 +22,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\XmlFormMetadataLoader;
  */
 class SettingsFormMetadataVisitor implements FormMetadataVisitorInterface
 {
-    public function __construct(private XmlFormMetadataLoader $xmlFormMetadataLoader)
+    public function __construct(private readonly XmlFormMetadataLoader $xmlFormMetadataLoader)
     {
     }
 

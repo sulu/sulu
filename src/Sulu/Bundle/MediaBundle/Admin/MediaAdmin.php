@@ -43,13 +43,13 @@ class MediaAdmin extends Admin
     public const EDIT_FORM_HISTORY_VIEW = 'sulu_media.form.history';
 
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker,
-        private LocalizationManagerInterface $localizationManager,
-        private UrlGeneratorInterface $urlGenerator,
-        private WebspaceManagerInterface $webspaceManager,
-        private ActivityViewBuilderFactoryInterface $activityViewBuilderFactory,
-        private ReferenceViewBuilderFactoryInterface $referenceViewBuilderFactory
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly LocalizationManagerInterface $localizationManager,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly ActivityViewBuilderFactoryInterface $activityViewBuilderFactory,
+        private readonly ReferenceViewBuilderFactoryInterface $referenceViewBuilderFactory
     ) {
     }
 

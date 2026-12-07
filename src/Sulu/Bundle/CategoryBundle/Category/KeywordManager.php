@@ -30,10 +30,10 @@ use Sulu\Bundle\CategoryBundle\Exception\KeywordNotUniqueException;
 class KeywordManager implements KeywordManagerInterface
 {
     public function __construct(
-        private KeywordRepositoryInterface $keywordRepository,
-        private CategoryTranslationRepositoryInterface $categoryTranslationRepository,
-        private EntityManagerInterface $entityManager,
-        private DomainEventCollectorInterface $domainEventCollector
+        private readonly KeywordRepositoryInterface $keywordRepository,
+        private readonly CategoryTranslationRepositoryInterface $categoryTranslationRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector
     ) {
     }
 

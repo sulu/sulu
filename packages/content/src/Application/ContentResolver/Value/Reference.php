@@ -14,9 +14,9 @@ namespace Sulu\Content\Application\ContentResolver\Value;
 class Reference
 {
     public function __construct(
-        private string|int $resourceId,
-        private string $resourceKey,
-        private string $path = '',
+        private readonly string|int $resourceId,
+        private readonly string $resourceKey,
+        private readonly string $path = '',
     ) {
     }
 

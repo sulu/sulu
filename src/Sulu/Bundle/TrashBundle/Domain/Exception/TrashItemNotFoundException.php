@@ -18,7 +18,7 @@ class TrashItemNotFoundException extends \Exception
     /**
      * @param mixed[] $criteria
      */
-    public function __construct(private array $criteria)
+    public function __construct(private readonly array $criteria)
     {
         parent::__construct(
             \sprintf('TrashItem with criteria (%s) not found.', \json_encode($this->criteria))

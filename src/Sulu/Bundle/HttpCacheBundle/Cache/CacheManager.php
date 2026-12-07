@@ -22,7 +22,7 @@ use Symfony\Component\Uid\Uuid;
 class CacheManager implements CacheManagerInterface
 {
     public function __construct(
-        private FOSCacheManager $fosCacheManager
+        private readonly FOSCacheManager $fosCacheManager
     ) {
     }
 

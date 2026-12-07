@@ -15,7 +15,7 @@ final class PreviewContext
 {
     public function __construct(
         private int|string|null $id = null,
-        private ?string $locale = null
+        private readonly ?string $locale = null
     ) {
     }
 

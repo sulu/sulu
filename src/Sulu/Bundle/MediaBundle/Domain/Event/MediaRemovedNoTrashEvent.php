@@ -19,10 +19,10 @@ use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
 class MediaRemovedNoTrashEvent extends DomainEvent
 {
     public function __construct(
-        private int $mediaId,
-        private int $collectionId,
-        private ?string $mediaTitle,
-        private ?string $mediaTitleLocale
+        private readonly int $mediaId,
+        private readonly int $collectionId,
+        private readonly ?string $mediaTitle,
+        private readonly ?string $mediaTitleLocale
     ) {
         parent::__construct();
     }

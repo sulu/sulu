@@ -21,8 +21,8 @@ class ContactTitleCreatedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private ContactTitle $contactTitle,
-        private array $payload
+        private readonly ContactTitle $contactTitle,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

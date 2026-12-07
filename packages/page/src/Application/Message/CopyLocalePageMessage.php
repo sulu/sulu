@@ -18,11 +18,11 @@ class CopyLocalePageMessage
      *     uuid?: string
      * }
      */
-    private array $identifier;
+    private readonly array $identifier;
 
-    private string $sourceLocale;
+    private readonly string $sourceLocale;
 
-    private string $targetLocale;
+    private readonly string $targetLocale;
 
     /**
      * @param array{

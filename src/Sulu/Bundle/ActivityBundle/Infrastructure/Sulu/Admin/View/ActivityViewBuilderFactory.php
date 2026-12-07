@@ -21,8 +21,8 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 class ActivityViewBuilderFactory implements ActivityViewBuilderFactoryInterface
 {
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker
     ) {
     }
 

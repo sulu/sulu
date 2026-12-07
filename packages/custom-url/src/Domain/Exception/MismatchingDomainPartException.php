@@ -20,8 +20,8 @@ class MismatchingDomainPartException extends \Exception
      * @param array<string> $domainParts
      */
     public function __construct(
-        private string $baseDomain,
-        private array $domainParts,
+        private readonly string $baseDomain,
+        private readonly array $domainParts,
     ) {
         parent::__construct(
             \sprintf('Domain-part mismatch "%s" with placeholders: %s', $baseDomain, \implode(', ', $domainParts)),

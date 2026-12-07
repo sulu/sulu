@@ -26,9 +26,9 @@ use Sulu\Snippet\Domain\Repository\SnippetRepositoryInterface;
 final class CopyLocaleSnippetMessageHandler
 {
     public function __construct(
-        private SnippetRepositoryInterface $snippetRepository,
-        private ContentCopierInterface $contentCopier,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly SnippetRepositoryInterface $snippetRepository,
+        private readonly ContentCopierInterface $contentCopier,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

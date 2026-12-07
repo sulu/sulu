@@ -22,8 +22,8 @@ class DoctrineCaseFieldDescriptor extends AbstractDoctrineFieldDescriptor
 {
     public function __construct(
         string $name,
-        private DoctrineDescriptor $case1,
-        private DoctrineDescriptor $case2,
+        private readonly DoctrineDescriptor $case1,
+        private readonly DoctrineDescriptor $case2,
         ?string $translation = null,
         string $visibility = FieldDescriptorInterface::VISIBILITY_YES,
         string $searchability = FieldDescriptorInterface::SEARCHABILITY_NEVER,

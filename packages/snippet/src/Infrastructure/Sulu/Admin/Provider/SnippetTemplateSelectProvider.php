@@ -23,7 +23,7 @@ use Sulu\Snippet\Domain\Model\SnippetDimensionContent;
 class SnippetTemplateSelectProvider
 {
     public function __construct(
-        private MetadataProviderInterface $formMetadataProvider
+        private readonly MetadataProviderInterface $formMetadataProvider
     ) {
     }
 

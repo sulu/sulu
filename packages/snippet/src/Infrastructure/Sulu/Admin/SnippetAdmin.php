@@ -43,11 +43,11 @@ class SnippetAdmin extends Admin
     public const EDIT_TABS_VIEW = 'sulu_snippet.snippet.edit_tabs';
 
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private ContentViewBuilderFactoryInterface $contentViewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker,
-        private LocalizationManagerInterface $localizationManager,
-        private ActivityViewBuilderFactoryInterface $activityViewBuilderFactory,
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly ContentViewBuilderFactoryInterface $contentViewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly LocalizationManagerInterface $localizationManager,
+        private readonly ActivityViewBuilderFactoryInterface $activityViewBuilderFactory,
     ) {
     }
 

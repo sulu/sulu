@@ -27,7 +27,7 @@ class CategoryResourceLoader implements ResourceLoaderInterface
     public const RESOURCE_LOADER_KEY = 'category';
 
     public function __construct(
-        private CategoryManagerInterface $categoryManager,
+        private readonly CategoryManagerInterface $categoryManager,
     ) {
     }
 

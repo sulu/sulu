@@ -19,7 +19,7 @@ use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 class ExpressionFormMetadataVisitor implements FormMetadataVisitorInterface, TypedFormMetadataVisitorInterface
 {
     public function __construct(
-        private ExpressionLanguage $expressionLanguage
+        private readonly ExpressionLanguage $expressionLanguage
     ) {
     }
 

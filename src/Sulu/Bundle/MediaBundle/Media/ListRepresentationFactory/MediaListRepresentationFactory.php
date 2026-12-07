@@ -20,8 +20,8 @@ use Sulu\Component\Rest\ListBuilder\RepresentationInterface;
 class MediaListRepresentationFactory
 {
     public function __construct(
-        private MediaManagerInterface $mediaManager,
-        private FormatManagerInterface $formatManager,
+        private readonly MediaManagerInterface $mediaManager,
+        private readonly FormatManagerInterface $formatManager,
     ) {
     }
 

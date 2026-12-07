@@ -22,11 +22,11 @@ namespace Sulu\Snippet\Application\Message;
  */
 class ModifySnippetAreaMessage
 {
-    private string $webspaceKey;
-    private string $areaKey;
-    private string $locale;
+    private readonly string $webspaceKey;
+    private readonly string $areaKey;
+    private readonly string $locale;
     /** @var array{ uuid: string } */
-    private array $snippetIdentifier;
+    private readonly array $snippetIdentifier;
 
     /**
      * @param ModifySnippetAreaMessageData $data

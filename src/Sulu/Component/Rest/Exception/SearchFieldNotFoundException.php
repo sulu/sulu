@@ -13,7 +13,7 @@ namespace Sulu\Component\Rest\Exception;
 
 class SearchFieldNotFoundException extends RestException
 {
-    public function __construct(private string $field)
+    public function __construct(private readonly string $field)
     {
         parent::__construct(\sprintf('The "%s" field does not exist, but was requested as a search field', $field));
     }

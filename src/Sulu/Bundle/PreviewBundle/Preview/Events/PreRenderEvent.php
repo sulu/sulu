@@ -19,7 +19,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class PreRenderEvent extends Event
 {
-    public function __construct(private RequestAttributes $requestAttributes)
+    public function __construct(private readonly RequestAttributes $requestAttributes)
     {
     }
 

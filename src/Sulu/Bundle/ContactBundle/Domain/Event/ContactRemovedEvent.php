@@ -18,8 +18,8 @@ use Sulu\Bundle\ContactBundle\Entity\ContactInterface;
 class ContactRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private int $contactId,
-        private string $contactName
+        private readonly int $contactId,
+        private readonly string $contactName
     ) {
         parent::__construct();
     }
