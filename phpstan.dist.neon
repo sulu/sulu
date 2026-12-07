@@ -17,19 +17,6 @@ parameters:
     parallel:
         processTimeout: 300.0
     reportUnmatchedIgnoredErrors: false
-    ignoreErrors:
-        # the lint job installs the flysystem 1.x packages, where the classes of the flysystem 3.x storage do not exist
-        -
-            identifiers:
-                - class.notFound
-                - argument.type
-                - assign.propertyType
-                - return.type
-            paths:
-                - src/Sulu/Bundle/MediaBundle/DependencyInjection/FlysystemV3CompilerPass.php
-                - src/Sulu/Bundle/MediaBundle/Media/Storage/FlysystemV3Storage.php
-                - src/Sulu/Bundle/MediaBundle/Tests/Unit/DependencyInjection/FlysystemV3CompilerPassTest.php
-                - src/Sulu/Bundle/MediaBundle/Tests/Unit/Media/Storage/FlysystemV3StorageTest.php
     excludePaths:
         - %currentWorkingDirectory%/node_modules/*
         - %currentWorkingDirectory%/var/*
@@ -47,6 +34,18 @@ parameters:
         - %currentWorkingDirectory%/src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/LegacyResettingControllerTest.php
         - %currentWorkingDirectory%/src/Sulu/Bundle/MarkupBundle/Listener/SwiftMailerListener.php
         - %currentWorkingDirectory%/src/Sulu/Bundle/MarkupBundle/Tests/Unit/Listener/SwiftMailerListenerTest.php
+        # the flysystem 1.x storages can not be analysed with the flysystem 3.x dev packages
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Media/Storage/AzureBlobStorage.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Media/Storage/FlysystemStorage.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Media/Storage/GoogleCloudStorage.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Media/Storage/S3Storage.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Resources/config/services_storage_azure_blob.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Resources/config/services_storage_google_cloud.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Resources/config/services_storage_s3.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Tests/Functional/Mock/S3AdapterMock.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Tests/Unit/Media/Storage/AzureBlobStorageTest.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Tests/Unit/Media/Storage/GoogleCloudStorageTest.php
+        - %currentWorkingDirectory%/src/Sulu/Bundle/MediaBundle/Tests/Unit/Media/Storage/S3StorageTest.php
     disallowedMethodCalls:
         -
             method: 'Doctrine\Common\Collections\Collection::clear()'

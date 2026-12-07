@@ -476,6 +476,7 @@ class SuluMediaExtension extends Extension implements PrependExtensionInterface
      */
     private function configureFlysystemV3Storage(array $storage, ContainerBuilder $container): void
     {
+        /* @phpstan-ignore function.alreadyNarrowedType (publicUrl() is missing before league/flysystem 3.6) */
         if (!\interface_exists(FilesystemOperator::class) || !\method_exists(Filesystem::class, 'publicUrl')) {
             throw new InvalidConfigurationException(
                 'The configuration "sulu_media.storage.flysystem_service" requires "league/flysystem" in version ^3.6.'
