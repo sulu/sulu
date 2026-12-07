@@ -82,9 +82,7 @@ class Kernel extends SuluTestKernel implements CompilerPassInterface
      */
     protected function getKernelParameters(): array
     {
-        $parameters = parent::getKernelParameters();
-
-        return $parameters;
+        return parent::getKernelParameters();
     }
 
     public function handle(Request $request, int $type = HttpKernelInterface::MAIN_REQUEST, bool $catch = true): Response

@@ -65,7 +65,7 @@ class ContentViewDataNormalizer implements ContentViewDataNormalizerInterface
         /** @var array<string, array<string, mixed>> $extensionData */
         $extensionData = $content;
 
-        $result = \array_merge(
+        return \array_merge(
             [
                 'resource' => $resource,
                 'content' => $templateData,
@@ -74,8 +74,6 @@ class ContentViewDataNormalizer implements ContentViewDataNormalizerInterface
             ],
             $settingsData,
         );
-
-        return $result;
     }
 
     /**
