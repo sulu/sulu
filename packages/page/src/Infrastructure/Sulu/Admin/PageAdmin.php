@@ -173,10 +173,6 @@ class PageAdmin extends Admin
             ),
         ];
 
-        $formToolbarActionsWithoutType = [
-            $saveWithPublishingDropdown,
-        ];
-
         $routerAttributesToFormRequest = ['parentId', 'webspace'];
         $routerAttributesToFormMetadata = ['webspace'];
 

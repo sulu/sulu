@@ -97,7 +97,7 @@ class WebspaceSettingsConfigurationResolverTest extends TestCase
         $webspaceCollection = new WebspaceCollection(['default' => $webspace, 'additional' => $webspace2]);
         $this->webspaceManager->getWebspaceCollection()->willReturn($webspaceCollection);
         $this->expectException(\Exception::class);
-        $result = $resolver->getDefaultMainWebspaceForLocale('en');
+        $resolver->getDefaultMainWebspaceForLocale('en');
     }
 
     public function testResolveMainWebspaceWithNullLocale(): void
