@@ -124,6 +124,10 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         this.creating = creating;
     }
 
+    @action addError(message: string) {
+        this.form.errors.push(message);
+    }
+
     createItem(dialogData: Object) {
         const {idParameter, localeParameter = 'locale', parameters = {}, resourceKey} = this.options;
         const {id, locale} = this.resourceFormStore;
@@ -153,7 +157,7 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
         const fallback = translate('sulu_admin.form_save_server_error');
 
         if (!error || typeof (error: any).json !== 'function') {
-            this.form.errors.push(fallback);
+            this.addError(fallback);
 
             return;
         }
@@ -169,9 +173,9 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
                     return this.form.showPreValidationResults(data.preValidationResults);
                 }
 
-                return this.form.errors.push(data.detail || data.title || fallback);
+                return this.addError(data.detail || data.title || fallback);
             },
-            () => this.form.errors.push(fallback)
+            () => this.addError(fallback)
         );
     }
 

@@ -1,5 +1,6 @@
 // @flow
 import mockReact from 'react';
+import {autorun, configure, observable} from 'mobx';
 import {ResourceFormStore} from '../../../../containers/Form';
 import ResourceRequester from '../../../../services/ResourceRequester';
 import Router from '../../../../services/Router';
@@ -352,4 +353,25 @@ test('Show the error for another 422 answer', () => {
         expect(saveAndCreateToolbarAction.form.showPreValidationResults).not.toHaveBeenCalled();
         expect(saveAndCreateToolbarAction.form.errors).toEqual(['Invalid']);
     });
+});
+
+test.each([
+    ['a refusal with a message', {status: 422, json: () => Promise.resolve({detail: 'Invalid'})}, 'Invalid'],
+    ['a body that is no JSON', {status: 500, json: () => Promise.reject()}, 'sulu_admin.form_save_server_error'],
+    ['no response', new Error('Network'), 'sulu_admin.form_save_server_error'],
+])('Show the error for %s while actions are enforced like in the admin', (name, error, message) => {
+    configure({enforceActions: 'observed'});
+    const saveAndCreateToolbarAction: any = createAction({...OPTIONS, save: false});
+    saveAndCreateToolbarAction.form.errors = observable([]);
+    const dispose = autorun(() => saveAndCreateToolbarAction.form.errors.length);
+    ResourceRequester.post.mockReturnValueOnce(Promise.reject(error));
+
+    return saveAndCreateToolbarAction.handleSubmit()
+        .then(() => {
+            expect(saveAndCreateToolbarAction.form.errors.slice()).toEqual([message]);
+        })
+        .finally(() => {
+            dispose();
+            configure({enforceActions: 'never'});
+        });
 });
