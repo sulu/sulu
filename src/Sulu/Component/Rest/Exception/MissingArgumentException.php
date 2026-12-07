@@ -23,7 +23,7 @@ class MissingArgumentException extends RestException
     public function __construct(private $entity, private $argument)
     {
         $message = 'The "' . $this->entity . '"-entity requires a "' . $this->argument . '"-argument';
-        parent::__construct($message, 0);
+        parent::__construct($message);
     }
 
     /**
