@@ -24,13 +24,6 @@ class NavigationItem implements \Iterator
     protected $id;
 
     /**
-     * The name being displayed in the navigation.
-     *
-     * @var string
-     */
-    protected $name;
-
-    /**
      * @var string|null
      */
     protected $label;
@@ -90,9 +83,12 @@ class NavigationItem implements \Iterator
     /**
      * @param string $name The name of the item
      */
-    public function __construct($name)
-    {
-        $this->name = $name;
+    public function __construct(
+        /**
+         * The name being displayed in the navigation.
+         */
+        protected $name,
+    ) {
     }
 
     /**

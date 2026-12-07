@@ -23,14 +23,9 @@ class ViewRegistry implements ResetInterface
      */
     private $views;
 
-    /**
-     * @var AdminPool
-     */
-    private $adminPool;
-
-    public function __construct(AdminPool $adminPool)
-    {
-        $this->adminPool = $adminPool;
+    public function __construct(
+        private AdminPool $adminPool,
+    ) {
     }
 
     public function reset(): void

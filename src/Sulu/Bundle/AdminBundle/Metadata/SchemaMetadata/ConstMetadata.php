@@ -14,16 +14,11 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 class ConstMetadata implements SchemaMetadataInterface
 {
     /**
-     * @var string|number|null
-     */
-    private $value;
-
-    /**
      * @param string|number|null $value
      */
-    public function __construct($value = null)
-    {
-        $this->value = $value;
+    public function __construct(
+        private $value = null,
+    ) {
     }
 
     public function toJsonSchema(): array

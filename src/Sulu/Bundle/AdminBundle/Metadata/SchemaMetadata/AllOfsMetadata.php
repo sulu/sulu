@@ -14,16 +14,11 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 class AllOfsMetadata implements SchemaMetadataInterface
 {
     /**
-     * @var SchemaMetadataInterface[]
-     */
-    private $allOfs;
-
-    /**
      * @param SchemaMetadataInterface[] $allOfs
      */
-    public function __construct(array $allOfs)
-    {
-        $this->allOfs = $allOfs;
+    public function __construct(
+        private array $allOfs,
+    ) {
     }
 
     public function toJsonSchema(): array

@@ -13,14 +13,9 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 
 class NotMetadata implements SchemaMetadataInterface
 {
-    /**
-     * @var SchemaMetadataInterface
-     */
-    private $schema;
-
-    public function __construct(SchemaMetadataInterface $schema)
-    {
-        $this->schema = $schema;
+    public function __construct(
+        private SchemaMetadataInterface $schema,
+    ) {
     }
 
     /**

@@ -17,14 +17,9 @@ use Sulu\Bundle\AdminBundle\Exception\PropertyMetadataMapperNotFoundException;
 
 class PropertyMetadataMapperRegistry
 {
-    /**
-     * @var ContainerInterface
-     */
-    private $locator;
-
-    public function __construct(ContainerInterface $locator)
-    {
-        $this->locator = $locator;
+    public function __construct(
+        private ContainerInterface $locator,
+    ) {
     }
 
     public function has(string $type): bool
