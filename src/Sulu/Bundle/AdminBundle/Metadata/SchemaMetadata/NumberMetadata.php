@@ -13,29 +13,11 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 
 class NumberMetadata implements SchemaMetadataInterface
 {
-    /**
-     * @var float|null
-     */
-    private $minimum;
-
-    /**
-     * @var float|null
-     */
-    private $maximum;
-
-    /**
-     * @var float|null
-     */
-    private $multipleOf;
-
     public function __construct(
-        ?float $minimum = null,
-        ?float $maximum = null,
-        ?float $multipleOf = null
+        private ?float $minimum = null,
+        private ?float $maximum = null,
+        private ?float $multipleOf = null,
     ) {
-        $this->minimum = $minimum;
-        $this->maximum = $maximum;
-        $this->multipleOf = $multipleOf;
     }
 
     public function toJsonSchema(): array

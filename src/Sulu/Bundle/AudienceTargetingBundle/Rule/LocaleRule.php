@@ -22,20 +22,10 @@ class LocaleRule implements RuleInterface
 {
     public const LOCALE = 'locale';
 
-    /**
-     * @var RequestStack
-     */
-    private $requestStack;
-
-    /**
-     * @var TranslatorInterface
-     */
-    private $translator;
-
-    public function __construct(RequestStack $requestStack, TranslatorInterface $translator)
-    {
-        $this->requestStack = $requestStack;
-        $this->translator = $translator;
+    public function __construct(
+        private RequestStack $requestStack,
+        private TranslatorInterface $translator,
+    ) {
     }
 
     public function evaluate(array $options)

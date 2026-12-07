@@ -24,14 +24,9 @@ use Webmozart\Assert\Assert;
  */
 final class SnippetContentMapper implements SnippetMapperInterface
 {
-    /**
-     * @var ContentPersisterInterface
-     */
-    private $contentPersister;
-
-    public function __construct(ContentPersisterInterface $contentPersister)
-    {
-        $this->contentPersister = $contentPersister;
+    public function __construct(
+        private ContentPersisterInterface $contentPersister,
+    ) {
     }
 
     public function mapSnippetData(SnippetInterface $snippet, array $data): void

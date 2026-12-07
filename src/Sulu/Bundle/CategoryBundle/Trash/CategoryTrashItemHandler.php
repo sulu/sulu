@@ -40,57 +40,15 @@ final class CategoryTrashItemHandler implements
     RestoreTrashItemHandlerInterface,
     RestoreConfigurationProviderInterface
 {
-    /**
-     * @var TrashItemRepositoryInterface
-     */
-    private $trashItemRepository;
-
-    /**
-     * @var CategoryRepositoryInterface
-     */
-    private $categoryRepository;
-
-    /**
-     * @var CategoryTranslationRepositoryInterface
-     */
-    private $categoryTranslationRepository;
-
-    /**
-     * @var KeywordRepositoryInterface
-     */
-    private $keywordRepository;
-
-    /**
-     * @var EntityManagerInterface
-     */
-    private $entityManager;
-
-    /**
-     * @var DoctrineRestoreHelperInterface
-     */
-    private $doctrineRestoreHelper;
-
-    /**
-     * @var DomainEventCollectorInterface
-     */
-    private $domainEventCollector;
-
     public function __construct(
-        TrashItemRepositoryInterface $trashItemRepository,
-        CategoryRepositoryInterface $categoryRepository,
-        CategoryTranslationRepositoryInterface $categoryTranslationRepository,
-        KeywordRepositoryInterface $keywordRepository,
-        EntityManagerInterface $entityManager,
-        DoctrineRestoreHelperInterface $doctrineRestoreHelper,
-        DomainEventCollectorInterface $domainEventCollector
+        private TrashItemRepositoryInterface $trashItemRepository,
+        private CategoryRepositoryInterface $categoryRepository,
+        private CategoryTranslationRepositoryInterface $categoryTranslationRepository,
+        private KeywordRepositoryInterface $keywordRepository,
+        private EntityManagerInterface $entityManager,
+        private DoctrineRestoreHelperInterface $doctrineRestoreHelper,
+        private DomainEventCollectorInterface $domainEventCollector,
     ) {
-        $this->trashItemRepository = $trashItemRepository;
-        $this->categoryRepository = $categoryRepository;
-        $this->categoryTranslationRepository = $categoryTranslationRepository;
-        $this->keywordRepository = $keywordRepository;
-        $this->entityManager = $entityManager;
-        $this->doctrineRestoreHelper = $doctrineRestoreHelper;
-        $this->domainEventCollector = $domainEventCollector;
     }
 
     /**

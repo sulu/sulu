@@ -13,26 +13,11 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 
 class IfThenElseMetadata implements SchemaMetadataInterface
 {
-    /**
-     * @var SchemaMetadata
-     */
-    private $if;
-
-    /**
-     * @var SchemaMetadataInterface|null
-     */
-    private $then;
-
-    /**
-     * @var SchemaMetadataInterface|null
-     */
-    private $else;
-
-    public function __construct(SchemaMetadata $if, ?SchemaMetadataInterface $then = null, ?SchemaMetadataInterface $else = null)
-    {
-        $this->if = $if;
-        $this->then = $then;
-        $this->else = $else;
+    public function __construct(
+        private SchemaMetadata $if,
+        private ?SchemaMetadataInterface $then = null,
+        private ?SchemaMetadataInterface $else = null,
+    ) {
     }
 
     public function toJsonSchema(): array

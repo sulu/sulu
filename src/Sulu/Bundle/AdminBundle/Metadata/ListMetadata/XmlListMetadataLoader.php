@@ -16,22 +16,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class XmlListMetadataLoader implements ListMetadataLoaderInterface
 {
-    /**
-     * @var FieldDescriptorFactoryInterface
-     */
-    private $fieldDescriptorFactory;
-
-    /**
-     * @var TranslatorInterface
-     */
-    private $translator;
-
     public function __construct(
-        FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        TranslatorInterface $translator
+        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private TranslatorInterface $translator,
     ) {
-        $this->fieldDescriptorFactory = $fieldDescriptorFactory;
-        $this->translator = $translator;
     }
 
     public function getMetadata(string $key, string $locale, array $metadataOptions = [])

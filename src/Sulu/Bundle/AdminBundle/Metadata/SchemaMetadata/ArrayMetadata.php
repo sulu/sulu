@@ -13,36 +13,12 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 
 class ArrayMetadata implements SchemaMetadataInterface
 {
-    /**
-     * @var SchemaMetadataInterface
-     */
-    private $schemaMetadata;
-
-    /**
-     * @var int|null
-     */
-    private $minItems;
-
-    /**
-     * @var int|null
-     */
-    private $maxItems;
-
-    /**
-     * @var bool|null
-     */
-    private $uniqueItems;
-
     public function __construct(
-        SchemaMetadataInterface $schemaMetadata,
-        ?int $minItems = null,
-        ?int $maxItems = null,
-        ?bool $uniqueItems = null
+        private SchemaMetadataInterface $schemaMetadata,
+        private ?int $minItems = null,
+        private ?int $maxItems = null,
+        private ?bool $uniqueItems = null,
     ) {
-        $this->schemaMetadata = $schemaMetadata;
-        $this->minItems = $minItems;
-        $this->maxItems = $maxItems;
-        $this->uniqueItems = $uniqueItems;
     }
 
     public function toJsonSchema(): array

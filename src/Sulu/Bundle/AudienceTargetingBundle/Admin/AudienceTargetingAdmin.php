@@ -35,29 +35,11 @@ class AudienceTargetingAdmin extends Admin
 
     public const EDIT_FORM_VIEW = 'sulu_audience_targeting.edit_form';
 
-    /**
-     * @var ViewBuilderFactoryInterface
-     */
-    private $viewBuilderFactory;
-
-    /**
-     * @var SecurityCheckerInterface
-     */
-    private $securityChecker;
-
-    /**
-     * @var RuleCollectionInterface
-     */
-    private $ruleCollection;
-
     public function __construct(
-        ViewBuilderFactoryInterface $viewBuilderFactory,
-        RuleCollectionInterface $ruleCollection,
-        SecurityCheckerInterface $securityChecker
+        private ViewBuilderFactoryInterface $viewBuilderFactory,
+        private RuleCollectionInterface $ruleCollection,
+        private SecurityCheckerInterface $securityChecker,
     ) {
-        $this->viewBuilderFactory = $viewBuilderFactory;
-        $this->ruleCollection = $ruleCollection;
-        $this->securityChecker = $securityChecker;
     }
 
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
