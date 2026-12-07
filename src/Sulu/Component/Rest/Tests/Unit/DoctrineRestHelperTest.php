@@ -44,6 +44,6 @@ class DoctrineRestHelperTest extends TestCase
 
         $this->restHelper->processSubEntities($entities, [], function(): void {});
 
-        $this->assertSame($entities->toArray(), [true, null, false]);
+        $this->assertSame([true, null, false], $entities->toArray());
     }
 }

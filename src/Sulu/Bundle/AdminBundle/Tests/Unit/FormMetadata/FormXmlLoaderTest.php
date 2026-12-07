@@ -513,7 +513,7 @@ class FormXmlLoaderTest extends TestCase
         $type111Items = $block11Types['type111']->getItems();
         $type112Items = $block11Types['type112']->getItems();
 
-        $this->assertEquals($block11->getDefaultType(), 'type111');
+        $this->assertEquals('type111', $block11->getDefaultType());
         $this->assertCount(1, $type111Items);
         $this->assertEquals('headline1', $type111Items['headline1']->getName());
         $this->assertCount(1, $type112Items);
