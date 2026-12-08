@@ -42,8 +42,6 @@ class AccountAddress extends ApiWrapper
     }
 
     /**
-     * Set main.
-     *
      * @param bool $main
      *
      * @return AccountAddress
@@ -56,8 +54,6 @@ class AccountAddress extends ApiWrapper
     }
 
     /**
-     * Get main.
-     *
      * @return bool
      */
     #[VirtualProperty]
@@ -69,8 +65,6 @@ class AccountAddress extends ApiWrapper
     }
 
     /**
-     * Set address.
-     *
      * @return AccountAddress
      */
     public function setAddress(AddressEntity $address)
@@ -81,8 +75,6 @@ class AccountAddress extends ApiWrapper
     }
 
     /**
-     * Get address.
-     *
      * @return AddressEntity
      */
     #[VirtualProperty]

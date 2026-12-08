@@ -36,8 +36,6 @@ class AccountContact extends ApiWrapper
     }
 
     /**
-     * Set main.
-     *
      * @param bool $main
      *
      * @return AccountContact
@@ -50,8 +48,6 @@ class AccountContact extends ApiWrapper
     }
 
     /**
-     * Get main.
-     *
      * @return bool
      */
     #[VirtualProperty]
@@ -63,8 +59,6 @@ class AccountContact extends ApiWrapper
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     #[VirtualProperty]
@@ -76,8 +70,6 @@ class AccountContact extends ApiWrapper
     }
 
     /**
-     * Set contact.
-     *
      * @return AccountContact
      */
     public function setContact(ContactEntity $contact)
@@ -88,8 +80,6 @@ class AccountContact extends ApiWrapper
     }
 
     /**
-     * Get contact.
-     *
      * @return ContactEntity
      */
     #[VirtualProperty]
@@ -106,8 +96,6 @@ class AccountContact extends ApiWrapper
     }
 
     /**
-     * Set account.
-     *
      * @return AccountContact
      */
     public function setAccount(AccountInterface $account)
@@ -118,8 +106,6 @@ class AccountContact extends ApiWrapper
     }
 
     /**
-     * Get account.
-     *
      * @return Account
      */
     #[VirtualProperty]
@@ -136,8 +122,6 @@ class AccountContact extends ApiWrapper
     }
 
     /**
-     * Set position.
-     *
      * @param string $position
      *
      * @return AccountContact
@@ -150,8 +134,6 @@ class AccountContact extends ApiWrapper
     }
 
     /**
-     * Get position.
-     *
      * @return string
      */
     #[VirtualProperty]

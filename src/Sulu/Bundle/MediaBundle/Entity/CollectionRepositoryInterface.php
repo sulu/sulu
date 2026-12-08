@@ -98,8 +98,6 @@ interface CollectionRepositoryInterface
     public function findCollectionBreadcrumbById($id);
 
     /**
-     * Finds collection by key.
-     *
      * @param string $key
      *
      * @return CollectionInterface|null
