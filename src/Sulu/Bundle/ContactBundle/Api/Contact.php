@@ -59,8 +59,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     #[VirtualProperty]
@@ -72,8 +70,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set first name.
-     *
      * @param string $firstName
      *
      * @return Contact
@@ -86,8 +82,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get first name.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -99,8 +93,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set middle name.
-     *
      * @param string $middleName
      *
      * @return Contact
@@ -113,8 +105,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get middle name.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -126,8 +116,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set last name.
-     *
      * @param string $lastName
      *
      * @return Contact
@@ -140,8 +128,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get last name.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -164,8 +150,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set title.
-     *
      * @param object $title
      *
      * @return Contact
@@ -178,8 +162,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get title.
-     *
      * @return int
      */
     #[VirtualProperty]
@@ -216,8 +198,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set position.
-     *
      * @param string $position
      *
      * @return Contact
@@ -230,8 +210,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Sets current position.
-     *
      * @param Position $position
      */
     public function setCurrentPosition($position)
@@ -240,8 +218,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get position.
-     *
      * @return int
      */
     #[VirtualProperty]
@@ -278,8 +254,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set birthday.
-     *
      * @param \DateTime $birthday
      *
      * @return Contact
@@ -292,8 +266,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get birthday.
-     *
      * @return \DateTime
      */
     #[VirtualProperty]
@@ -305,8 +277,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get created.
-     *
      * @return \DateTime
      */
     #[VirtualProperty]
@@ -318,8 +288,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get changed.
-     *
      * @return \DateTime
      */
     #[VirtualProperty]
@@ -331,8 +299,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add locale.
-     *
      * @return Contact
      */
     public function addLocale(ContactLocaleEntity $locale)
@@ -343,8 +309,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Remove locale.
-     *
      * @return Contact
      */
     public function removeLocale(ContactLocaleEntity $locale)
@@ -355,8 +319,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get locales.
-     *
      * @return array
      */
     #[VirtualProperty]
@@ -375,8 +337,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set changer.
-     *
      * @return Contact
      */
     public function setChanger(?UserInterface $changer = null)
@@ -387,8 +347,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set creator.
-     *
      * @return Contact
      */
     public function setCreator(?UserInterface $creator = null)
@@ -412,8 +370,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add note.
-     *
      * @return Contact
      */
     public function addNote(NoteEntity $note)
@@ -424,8 +380,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Remove note.
-     *
      * @return $this
      */
     public function removeNote(NoteEntity $note)
@@ -436,8 +390,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get notes.
-     *
      * @return array
      */
     #[VirtualProperty]
@@ -470,8 +422,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add email.
-     *
      * @return Contact
      */
     public function addEmail(EmailEntity $email)
@@ -481,17 +431,12 @@ class Contact extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Remove email.
-     */
     public function removeEmail(EmailEntity $email)
     {
         $this->entity->removeEmail($email);
     }
 
     /**
-     * Get emails.
-     *
      * @return array
      */
     public function getEmails()
@@ -507,8 +452,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add phone.
-     *
      * @return Contact
      */
     public function addPhone(PhoneEntity $phone)
@@ -518,17 +461,12 @@ class Contact extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Remove phone.
-     */
     public function removePhone(PhoneEntity $phone)
     {
         $this->entity->removePhone($phone);
     }
 
     /**
-     * Get phones.
-     *
      * @return array
      */
     public function getPhones()
@@ -544,8 +482,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add fax.
-     *
      * @return Contact
      */
     public function addFax(FaxEntity $fax)
@@ -555,17 +491,12 @@ class Contact extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Remove fax.
-     */
     public function removeFax(FaxEntity $fax)
     {
         $this->entity->removeFax($fax);
     }
 
     /**
-     * Get faxes.
-     *
      * @return array
      */
     public function getFaxes()
@@ -581,8 +512,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add social media profile.
-     *
      * @return Contact
      */
     public function addSocialMediaProfile(SocialMediaProfileEntity $socialMediaProfile)
@@ -592,17 +521,12 @@ class Contact extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Remove social media profile.
-     */
     public function removeSocialMediaProfile(SocialMediaProfileEntity $socialMediaProfile)
     {
         $this->entity->removeSocialMediaProfile($socialMediaProfile);
     }
 
     /**
-     * Get social media profiles.
-     *
      * @return SocialMediaProfileEntity[]
      */
     public function getSocialMediaProfiles()
@@ -618,8 +542,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add url.
-     *
      * @return Contact
      */
     public function addUrl(UrlEntity $url)
@@ -629,17 +551,12 @@ class Contact extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Remove url.
-     */
     public function removeUrl(UrlEntity $url)
     {
         $this->entity->removeUrl($url);
     }
 
     /**
-     * Get urls.
-     *
      * @return array
      */
     public function getUrls()
@@ -655,8 +572,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set form of address.
-     *
      * @param int $formOfAddress
      *
      * @return Contact
@@ -669,8 +584,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get form of address.
-     *
      * @return int
      */
     #[VirtualProperty]
@@ -682,8 +595,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set salutation.
-     *
      * @param string $salutation
      *
      * @return Contact
@@ -696,8 +607,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get salutation.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -738,8 +647,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add tag.
-     *
      * @return Contact
      */
     public function addTag(TagInterface $tag)
@@ -749,17 +656,12 @@ class Contact extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Remove tag.
-     */
     public function removeTag(TagInterface $tag)
     {
         $this->entity->removeTag($tag);
     }
 
     /**
-     * Get tags.
-     *
      * @return array
      */
     public function getTags()
@@ -779,8 +681,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get bank accounts.
-     *
      * @return array
      */
     #[VirtualProperty]
@@ -800,8 +700,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set newsletter.
-     *
      * @param bool $newsletter
      *
      * @return Contact
@@ -814,8 +712,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get newsletter.
-     *
      * @return bool
      */
     #[VirtualProperty]
@@ -827,8 +723,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set gender.
-     *
      * @param string $gender
      *
      * @return Contact
@@ -841,8 +735,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get gender.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -901,8 +793,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set main email.
-     *
      * @param string $mainEmail
      *
      * @return Contact
@@ -915,8 +805,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get main email.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -928,8 +816,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set main phone.
-     *
      * @param string $mainPhone
      *
      * @return Contact
@@ -942,8 +828,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get main phone.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -955,8 +839,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set main fax.
-     *
      * @param string $mainFax
      *
      * @return Contact
@@ -969,8 +851,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get main fax.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -982,8 +862,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Set main url.
-     *
      * @param string $mainUrl
      *
      * @return Contact
@@ -996,8 +874,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Get main url.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -1033,8 +909,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add media.
-     *
      * @return Contact
      */
     public function addMedia(MediaInterface $media)
@@ -1044,17 +918,12 @@ class Contact extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Remove media.
-     */
     public function removeMedia(MediaInterface $media)
     {
         $this->entity->removeMedia($media);
     }
 
     /**
-     * Get medias.
-     *
      * @return Media[]
      */
     #[VirtualProperty]
@@ -1073,8 +942,6 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * Add category.
-     *
      * @return Contact
      */
     public function addCategory(CategoryEntity $category)
@@ -1084,17 +951,12 @@ class Contact extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Remove category.
-     */
     public function removeCategory(CategoryEntity $category)
     {
         $this->entity->removeCategory($category);
     }
 
     /**
-     * Get categories.
-     *
      * @return Category[]
      */
     #[VirtualProperty]

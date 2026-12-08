@@ -42,8 +42,6 @@ class ContactAddress extends ApiWrapper
     }
 
     /**
-     * Set main.
-     *
      * @param bool $main
      *
      * @return ContactAddress
@@ -56,8 +54,6 @@ class ContactAddress extends ApiWrapper
     }
 
     /**
-     * Get main.
-     *
      * @return bool
      */
     #[VirtualProperty]
@@ -68,8 +64,6 @@ class ContactAddress extends ApiWrapper
     }
 
     /**
-     * Set address.
-     *
      * @return ContactAddress
      */
     public function setAddress(AddressEntity $address)
@@ -80,8 +74,6 @@ class ContactAddress extends ApiWrapper
     }
 
     /**
-     * Get address.
-     *
      * @return AddressEntity
      */
     #[VirtualProperty]

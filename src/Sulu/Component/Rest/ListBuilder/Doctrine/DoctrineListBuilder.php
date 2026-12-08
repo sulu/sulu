@@ -680,8 +680,6 @@ class DoctrineListBuilder extends AbstractListBuilder
     }
 
     /**
-     * Creates Querybuilder.
-     *
      * @param DoctrineJoinDescriptor[]|null $joins Define which joins should be made
      *
      * @return QueryBuilder

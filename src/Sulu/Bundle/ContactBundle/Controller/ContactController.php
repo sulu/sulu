@@ -229,8 +229,6 @@ class ContactController extends AbstractRestController implements SecuredControl
     }
 
     /**
-     * Prepare list response.
-     *
      * @param string $locale
      *
      * @return array

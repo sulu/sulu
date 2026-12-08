@@ -18,15 +18,11 @@ namespace Sulu\Bundle\WebsiteBundle\Sitemap;
 interface WebspaceSitemapInterface
 {
     /**
-     * Get the webspaceKey.
-     *
      * @return string
      */
     public function getWebspaceKey();
 
     /**
-     * Set the webspaceKey.
-     *
      * @param string $webspaceKey
      *
      * @return $this

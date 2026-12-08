@@ -44,8 +44,6 @@ class CasePropertyMetadata extends AbstractPropertyMetadata
     }
 
     /**
-     * Add a case.
-     *
      * @return void
      */
     public function addCase(FieldMetadata $case)

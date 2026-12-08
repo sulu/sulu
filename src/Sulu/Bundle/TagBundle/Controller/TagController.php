@@ -293,8 +293,6 @@ class TagController extends AbstractRestController implements SecuredControllerI
     }
 
     /**
-     * Get data.
-     *
      * @return array
      */
     protected function getData(Request $request)

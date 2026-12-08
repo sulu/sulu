@@ -43,8 +43,6 @@ class BankAccount extends ApiWrapper
     }
 
     /**
-     * Set bic.
-     *
      * @param string $bic
      *
      * @return BankAccount
@@ -57,8 +55,6 @@ class BankAccount extends ApiWrapper
     }
 
     /**
-     * Get bic.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -70,8 +66,6 @@ class BankAccount extends ApiWrapper
     }
 
     /**
-     * Set iban.
-     *
      * @param string $iban
      *
      * @return BankAccount
@@ -84,8 +78,6 @@ class BankAccount extends ApiWrapper
     }
 
     /**
-     * Get iban.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -97,8 +89,6 @@ class BankAccount extends ApiWrapper
     }
 
     /**
-     * Set public.
-     *
      * @param bool $public
      *
      * @return BankAccount
@@ -111,8 +101,6 @@ class BankAccount extends ApiWrapper
     }
 
     /**
-     * Get public.
-     *
      * @return bool
      */
     #[VirtualProperty]
@@ -124,8 +112,6 @@ class BankAccount extends ApiWrapper
     }
 
     /**
-     * Set bankName.
-     *
      * @param string $bankName
      *
      * @return BankAccount
@@ -138,8 +124,6 @@ class BankAccount extends ApiWrapper
     }
 
     /**
-     * Get bankName.
-     *
      * @return string
      */
     #[VirtualProperty]
