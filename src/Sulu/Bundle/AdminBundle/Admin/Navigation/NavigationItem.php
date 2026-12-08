@@ -81,12 +81,9 @@ class NavigationItem implements \Iterator
     protected $visible = true;
 
     /**
-     * @param string $name The name of the item
+     * @param string $name The name being displayed in the navigation
      */
     public function __construct(
-        /**
-         * The name being displayed in the navigation.
-         */
         protected $name,
     ) {
     }
