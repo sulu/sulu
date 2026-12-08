@@ -288,8 +288,6 @@ class FormatManager implements FormatManagerInterface
     }
 
     /**
-     * Replace extension.
-     *
      * @param string $filename
      * @param string $newExtension
      *

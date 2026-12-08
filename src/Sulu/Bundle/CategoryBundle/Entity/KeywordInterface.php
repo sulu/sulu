@@ -19,29 +19,14 @@ use Sulu\Component\Persistence\Model\AuditableInterface;
  */
 interface KeywordInterface extends AuditableInterface
 {
-    /**
-     * Set locale.
-     */
     public function setLocale(string $locale): static;
 
-    /**
-     * Get locale.
-     */
     public function getLocale(): string;
 
-    /**
-     * Set keyword.
-     */
     public function setKeyword(string $keyword): static;
 
-    /**
-     * Get keyword.
-     */
     public function getKeyword(): string;
 
-    /**
-     * Get id.
-     */
     public function getId(): int;
 
     /**

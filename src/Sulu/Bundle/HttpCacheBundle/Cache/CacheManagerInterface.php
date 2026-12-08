@@ -33,9 +33,6 @@ interface CacheManagerInterface
      */
     public function clear(): void;
 
-    /**
-     * Invalidates reference.
-     */
     public function invalidateReference(string $alias, string $id): void;
 
     /**
