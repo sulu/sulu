@@ -224,21 +224,19 @@ class ResettingController
     protected function getMessage($user, string $token)
     {
         $resetUrl = $this->router->generate(static::$resetRouteId, [], UrlGeneratorInterface::ABSOLUTE_URL);
-        $template = $this->mailTemplate;
-        $translationDomain = $this->translationDomain;
 
-        if (!$this->twig->getLoader()->exists($template)) {
-            throw new EmailTemplateException($template);
+        if (!$this->twig->getLoader()->exists($this->mailTemplate)) {
+            throw new EmailTemplateException($this->mailTemplate);
         }
 
         return \trim(
             $this->twig->render(
-                $template,
+                $this->mailTemplate,
                 [
                     'user' => $user,
                     'reset_url' => $resetUrl . '#/?forgotPasswordToken=' . $token,
                     'message' => 'sulu_security.reset_mail_message',
-                    'translation_domain' => $translationDomain,
+                    'translation_domain' => $this->translationDomain,
                 ]
             )
         );

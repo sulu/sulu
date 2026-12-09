@@ -91,17 +91,17 @@ class Media extends ApiWrapper
     /**
      * @var FileVersion
      */
-    protected $fileVersion = null;
+    protected $fileVersion;
 
     /**
      * @var FileVersionMeta
      */
-    protected $localizedMeta = null;
+    protected $localizedMeta;
 
     /**
      * @var File
      */
-    protected $file = null;
+    protected $file;
 
     public function __construct(MediaInterface $media, $locale, $version = null)
     {

@@ -46,7 +46,7 @@ abstract class AbstractPropertyMetadata
     /**
      * @var array<mixed>|null
      */
-    private $transformerTypeParameters = null;
+    private $transformerTypeParameters;
 
     /**
      * @var string
@@ -56,7 +56,7 @@ abstract class AbstractPropertyMetadata
     /**
      * @var array<mixed>|null
      */
-    private $filterTypeParameters = null;
+    private $filterTypeParameters;
 
     /**
      * @var string

@@ -46,7 +46,7 @@ class Contact extends ApiWrapper
     /**
      * @var Media|null
      */
-    private $avatar = null;
+    private $avatar;
 
     /**
      * @param string $locale The locale of this product
