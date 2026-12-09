@@ -41,18 +41,22 @@ use Sulu\Content\Domain\Model\WorkflowInterface;
 class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
 {
     /**
-     * Names of the entries of the core in the save dropdown. A provider entry names one in its option `after`, `publish` by default.
+     * Names of the entries of the core in the save dropdown. A provider entry names one in its option `after`, the last one by default.
+     * Entries sharing a position carry exclusive conditions, so one of each pair shows: `request_for_publish` or `review`, and
+     * `publish` or `bypass_review_publish`.
      */
     public const ENTRY_SAVE_DRAFT = 'save_draft';
     public const ENTRY_REQUEST_FOR_PUBLISH = 'request_for_publish';
-    public const ENTRY_SAVE_PUBLISH = 'save_publish';
+    public const ENTRY_REVIEW = 'review';
     public const ENTRY_PUBLISH = 'publish';
+    public const ENTRY_BYPASS_REVIEW_PUBLISH = 'bypass_review_publish';
 
     private const ENTRIES = [
         self::ENTRY_SAVE_DRAFT,
         self::ENTRY_REQUEST_FOR_PUBLISH,
-        self::ENTRY_SAVE_PUBLISH,
+        self::ENTRY_REVIEW,
         self::ENTRY_PUBLISH,
+        self::ENTRY_BYPASS_REVIEW_PUBLISH,
     ];
 
     private const NO_LOCKING_REQUEST_CONDITION = "(!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')";
@@ -88,14 +92,15 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
     }
 
     /**
-     * The `save` dropdown shows while no request locks the content, the `approval` button once one is active.
+     * The `save` dropdown shows in every state. While a request locks the content, the entries which would write are
+     * disabled by the toolbar, and `review` and `bypass_review_publish` take the place of `request_for_publish` and `publish`.
      * A created request does not lock it.
      *
      * @template T of DimensionContentInterface
      *
      * @param class-string<ContentRichEntityInterface<T>> $contentRichEntityClass
      *
-     * @return array{save: DropdownToolbarAction, approval: ToolbarAction}
+     * @return array{save: DropdownToolbarAction}
      */
     public function getWorkflowTransitionRequestToolbarActions(
         string $contentRichEntityClass,
@@ -107,35 +112,46 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
         $noActiveRequest = self::NO_LOCKING_REQUEST_CONDITION;
         $hasActiveRequest = '!!activeWorkflowTransitionRequest';
 
+        // The create form has nothing saved to ask, so it matches its picked template.
+        $templates = $this->resolveTemplateKeysWithWorkflow($contentRichEntityClass);
+        $workflowEnabled = 'workflowTransitionRequestEnabled';
+        if ([] !== $templates) {
+            $workflowEnabled = '(' . $workflowEnabled . ' || template in ' . \json_encode($templates, \JSON_THROW_ON_ERROR) . ')';
+        }
+
         $entries = [
             self::ENTRY_SAVE_DRAFT => new ToolbarAction(
                 'sulu_admin.save',
                 [
                     'label' => 'sulu_admin.save_draft',
                     'options' => ['action' => 'draft'],
-                    'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
+                    'visible_condition' => $saveVisibleCondition,
                 ]
             ),
             self::ENTRY_REQUEST_FOR_PUBLISH => new ToolbarAction(
                 'sulu_content.request_for_publish',
                 [
                     'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
-                    // The create form has nothing saved to ask, so it matches its picked template.
-                    'templates' => $this->resolveTemplateKeysWithWorkflow($contentRichEntityClass),
+                    'templates' => $templates,
                 ]
             ),
-            self::ENTRY_SAVE_PUBLISH => new ToolbarAction(
-                'sulu_admin.save',
+            self::ENTRY_REVIEW => new ToolbarAction(
+                'sulu_content.review_workflow_transition_request',
                 [
-                    'label' => 'sulu_admin.save_publish',
-                    'options' => ['action' => 'publish'],
-                    'visible_condition' => '(' . $saveVisibleCondition . ') && (' . $publishVisibleCondition . ') && ' . $noActiveRequest,
+                    'visible_condition' => '(' . $reviewVisibleCondition . ') && ' . $hasActiveRequest,
                 ]
             ),
             self::ENTRY_PUBLISH => new ToolbarAction(
                 'sulu_admin.publish',
                 [
-                    'visible_condition' => '(' . $publishVisibleCondition . ') && ' . $noActiveRequest,
+                    'visible_condition' => '(' . $publishVisibleCondition . ') && !' . $workflowEnabled,
+                ]
+            ),
+            self::ENTRY_BYPASS_REVIEW_PUBLISH => new ToolbarAction(
+                'sulu_admin.publish',
+                [
+                    'label' => 'sulu_content.workflow_transition_request.bypass_review_publish',
+                    'visible_condition' => '(' . $publishVisibleCondition . ') && ' . $workflowEnabled,
                 ]
             ),
         ];
@@ -153,12 +169,6 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
                 'sulu_admin.save',
                 'su-save',
                 $dropdownActions,
-            ),
-            'approval' => new ToolbarAction(
-                'sulu_content.review_workflow_transition_request',
-                [
-                    'visible_condition' => '(' . $reviewVisibleCondition . ') && ' . $hasActiveRequest,
-                ]
             ),
         ];
     }
@@ -185,14 +195,13 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
     }
 
     /**
-     * Every entry is hidden while a request locks the content. An entry that names a permission also gets the caller's condition
-     * for it, because only the caller, like the page admin, knows the permissions of the webspace.
+     * An entry that names a permission gets the caller's condition for it, because only the caller, like the page admin, knows the permissions of the webspace.
      *
      * @template T of DimensionContentInterface
      *
      * @param class-string<ContentRichEntityInterface<T>> $contentRichEntityClass
      *
-     * @return array<string, list<ToolbarAction>> the entries by the name of the core entry they follow, `publish` without an `after`
+     * @return array<string, list<ToolbarAction>> the entries by the name of the core entry they follow, the last one without an `after`
      *
      * @throws \InvalidArgumentException when an entry names a permission other than `edit` or `live`, or an unknown entry in `after`
      */
@@ -211,7 +220,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             foreach ($provider->getToolbarActions($contentRichEntityClass) as $toolbarAction) {
                 $options = $toolbarAction->getOptions();
                 $permission = $options['permission'] ?? null;
-                $after = $options['after'] ?? self::ENTRY_PUBLISH;
+                $after = $options['after'] ?? self::ENTRY_BYPASS_REVIEW_PUBLISH;
                 unset($options['after']);
 
                 if (!\is_string($after) || !\in_array($after, self::ENTRIES, true)) {
@@ -242,9 +251,10 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
                 if (\is_string($own) && '' !== $own) {
                     $parts[] = '(' . $own . ')';
                 }
-                $parts[] = self::NO_LOCKING_REQUEST_CONDITION;
 
-                $options['visible_condition'] = \implode(' && ', $parts);
+                if ([] !== $parts) {
+                    $options['visible_condition'] = \implode(' && ', $parts);
+                }
 
                 $toolbarActions[$after][] = $toolbarAction->withOptions($options);
             }
@@ -335,10 +345,6 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
         if (isset($toolbarActions['save'])) {
             $seoAndExcerptToolbarActions = ['save' => $toolbarActions['save']];
             $settingsToolbarActions = ['save' => $toolbarActions['save']];
-        }
-        if (isset($toolbarActions['approval'])) {
-            $seoAndExcerptToolbarActions['approval'] = $toolbarActions['approval'];
-            $settingsToolbarActions['approval'] = $toolbarActions['approval'];
         }
         if (isset($toolbarActions['edit'])) {
             $seoAndExcerptToolbarActions['edit'] = $toolbarActions['edit'];

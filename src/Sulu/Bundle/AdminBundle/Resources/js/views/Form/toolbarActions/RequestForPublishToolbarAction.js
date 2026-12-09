@@ -156,7 +156,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
         const extraDisabled = disabledCondition ? jexl.evalSync(disabledCondition, this.conditionData) : false;
 
         return {
-            label: translate('sulu_content.workflow_transition_request.request_for_publish'),
+            label: translate('sulu_content.workflow_transition_request.request_for_publish_action'),
             // A published page without changes has nothing to send to review.
             disabled: (place === 'published' && !dirty) || extraDisabled,
             loading: this.resourceFormStore.saving,

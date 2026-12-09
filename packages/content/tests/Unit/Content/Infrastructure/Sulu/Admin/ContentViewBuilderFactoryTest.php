@@ -72,13 +72,14 @@ class ContentViewBuilderFactoryTest extends TestCase
         array $settingsForms = [],
         bool $hasSecurityContext = true,
         iterable $saveToolbarActionProviders = [],
+        array $workflowTemplateKeys = [],
     ): ContentViewBuilderFactoryInterface {
         if (null === $previewObjectProviderRegistry) {
             $previewObjectProviderRegistry = $this->createPreviewObjectProviderRegistry([]);
         }
 
         $requestWorkflowResolver = $this->prophesize(RequestWorkflowResolverInterface::class);
-        $requestWorkflowResolver->resolveTemplateKeysWithWorkflow(Argument::cetera())->willReturn([]);
+        $requestWorkflowResolver->resolveTemplateKeysWithWorkflow(Argument::cetera())->willReturn($workflowTemplateKeys);
 
         $securityContextResolver = $this->prophesize(WorkflowTransitionRequestSecurityContextResolverInterface::class);
         $securityContextResolver->has(Argument::any())->willReturn($hasSecurityContext);
@@ -306,11 +307,11 @@ class ContentViewBuilderFactoryTest extends TestCase
                     PermissionTypes::DELETE => true,
                 ],
                 [
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
                     [],
                     [],
                     [],
@@ -324,10 +325,10 @@ class ContentViewBuilderFactoryTest extends TestCase
                     PermissionTypes::DELETE => true,
                 ],
                 [
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
                     [],
                     [],
                     [],
@@ -341,10 +342,10 @@ class ContentViewBuilderFactoryTest extends TestCase
                     PermissionTypes::DELETE => false,
                 ],
                 [
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type'],
+                    ['sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown'],
                     [],
                     [],
                     [],
@@ -358,7 +359,7 @@ class ContentViewBuilderFactoryTest extends TestCase
                     PermissionTypes::DELETE => true,
                 ],
                 [
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
                 ],
             ],
             [
@@ -369,11 +370,11 @@ class ContentViewBuilderFactoryTest extends TestCase
                     PermissionTypes::DELETE => true,
                 ],
                 [
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.delete'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.delete'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.delete'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.delete'],
+                    ['sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown'],
                     [],
                     [],
                     [],
@@ -387,11 +388,11 @@ class ContentViewBuilderFactoryTest extends TestCase
                     PermissionTypes::DELETE => false,
                 ],
                 [
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
                     [],
                     [],
                     [],
@@ -468,10 +469,57 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
 
         $this->assertSame(
-            [['sulu_admin.save', 'sulu_content.request_for_publish']],
+            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_content.review_workflow_transition_request']],
             $this->getSaveDropdownEntries($views),
             'Every view carrying the save dropdown drops its publish entries.',
         );
+    }
+
+    public function testTheSaveDropdownShowsOneEntryPerPositionInEveryState(): void
+    {
+        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
+        $contentMetadataInspector->getDimensionContentClass(Example::class)
+            ->willReturn(ExampleDimensionContent::class);
+
+        $contentViewBuilder = $this->createContentViewBuilder(
+            $contentMetadataInspector->reveal(),
+            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
+        );
+
+        $actions = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class, 'saveCondition', 'liveCondition', 'reviewCondition');
+        $this->assertSame(['save'], \array_keys($actions), 'The review entry lives in the dropdown, no button of its own is left.');
+
+        /** @var list<ToolbarAction> $entries */
+        $entries = $actions['save']->getOptions()['toolbarActions'];
+
+        $this->assertCount(5, $entries);
+        $this->assertSame('saveCondition', $entries[0]->getOptions()['visible_condition'], 'Save as draft shows while locked too, disabled by the toolbar.');
+        $this->assertSame('sulu_admin.save_draft', $entries[0]->getOptions()['label']);
+        $this->assertSame('(reviewCondition) && !!activeWorkflowTransitionRequest', $entries[2]->getOptions()['visible_condition']);
+        $this->assertSame('sulu_admin.publish', $entries[3]->getType());
+        $this->assertSame('(liveCondition) && !workflowTransitionRequestEnabled', $entries[3]->getOptions()['visible_condition']);
+        $this->assertSame('sulu_admin.publish', $entries[4]->getType());
+        $this->assertSame('sulu_content.workflow_transition_request.bypass_review_publish', $entries[4]->getOptions()['label']);
+        $this->assertSame('(liveCondition) && workflowTransitionRequestEnabled', $entries[4]->getOptions()['visible_condition']);
+    }
+
+    public function testTheSaveDropdownMatchesThePickedTemplateOfTheCreateFormForTheWorkflow(): void
+    {
+        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
+        $contentMetadataInspector->getDimensionContentClass(Example::class)
+            ->willReturn(ExampleDimensionContent::class);
+
+        $contentViewBuilder = $this->createContentViewBuilder(
+            $contentMetadataInspector->reveal(),
+            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
+            workflowTemplateKeys: ['default', 'news'],
+        );
+
+        /** @var list<ToolbarAction> $entries */
+        $entries = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save']->getOptions()['toolbarActions'];
+
+        $this->assertSame('((!_permissions || _permissions.live)) && !(workflowTransitionRequestEnabled || template in ["default","news"])', $entries[3]->getOptions()['visible_condition']);
+        $this->assertSame('((!_permissions || _permissions.live)) && (workflowTransitionRequestEnabled || template in ["default","news"])', $entries[4]->getOptions()['visible_condition']);
     }
 
     public function testTheSaveDropdownGetsTheEntriesOfProvidersBehindTheOnesOfTheCore(): void
@@ -497,7 +545,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         $entries = $save->getOptions()['toolbarActions'];
 
         $this->assertSame(
-            ['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.save', 'sulu_admin.publish', 'app.publish_at'],
+            ['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_content.review_workflow_transition_request', 'sulu_admin.publish', 'sulu_admin.publish', 'app.publish_at'],
             \array_map(static fn (ToolbarAction $toolbarAction) => $toolbarAction->getType(), $entries),
         );
     }
@@ -512,7 +560,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         $provider->getToolbarActions(Example::class)->willReturn([
             new ToolbarAction('app.end'),
             new ToolbarAction('app.after_publish', ['after' => ContentViewBuilderFactory::ENTRY_PUBLISH]),
-            new ToolbarAction('app.after_save_publish', ['after' => ContentViewBuilderFactory::ENTRY_SAVE_PUBLISH]),
+            new ToolbarAction('app.after_review', ['after' => ContentViewBuilderFactory::ENTRY_REVIEW]),
         ]);
 
         $contentViewBuilder = $this->createContentViewBuilder(
@@ -530,11 +578,12 @@ class ContentViewBuilderFactoryTest extends TestCase
             [
                 'sulu_admin.save',
                 'sulu_content.request_for_publish',
-                'sulu_admin.save',
-                'app.after_save_publish',
+                'sulu_content.review_workflow_transition_request',
+                'app.after_review',
+                'sulu_admin.publish',
+                'app.after_publish',
                 'sulu_admin.publish',
                 'app.end',
-                'app.after_publish',
             ],
             \array_map(static fn (ToolbarAction $toolbarAction) => $toolbarAction->getType(), $entries),
         );
@@ -592,17 +641,17 @@ class ContentViewBuilderFactoryTest extends TestCase
 
         /** @var list<ToolbarAction> $allEntries */
         $allEntries = $save->getOptions()['toolbarActions'];
-        $entries = \array_slice($allEntries, 4);
+        $entries = \array_slice($allEntries, 5);
 
-        $this->assertSame("(liveCondition) && (!active) && (!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entries[0]->getOptions()['visible_condition']);
+        $this->assertSame('(liveCondition) && (!active)', $entries[0]->getOptions()['visible_condition']);
         $this->assertSame(PermissionTypes::LIVE, $entries[0]->getOptions()['permission']);
-        $this->assertSame("(saveCondition) && (!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entries[1]->getOptions()['visible_condition']);
+        $this->assertSame('(saveCondition)', $entries[1]->getOptions()['visible_condition']);
         $this->assertSame(
-            ['visible_condition' => "(!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')"],
+            [],
             $entries[2]->getOptions(),
-            'An entry without a permission is still hidden while a request locks the content.',
+            'An entry without a permission or a condition shows in every state, the toolbar disables it while a request locks the content.',
         );
-        $this->assertSame("(own) && (!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entries[3]->getOptions()['visible_condition']);
+        $this->assertSame('(own)', $entries[3]->getOptions()['visible_condition']);
     }
 
     public function testAnEntryOfAProviderKeepsItsClass(): void
@@ -626,12 +675,12 @@ class ContentViewBuilderFactoryTest extends TestCase
 
         /** @var list<ToolbarAction> $allEntries */
         $allEntries = $save->getOptions()['toolbarActions'];
-        $entry = $allEntries[4];
+        $entry = $allEntries[5];
 
         $this->assertInstanceOf(SaveWithFormDialogToolbarAction::class, $entry);
         $this->assertSame('app_form', $entry->getOptions()['formKey']);
         $this->assertSame('app.title', $entry->getOptions()['title']);
-        $this->assertSame("(!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entry->getOptions()['visible_condition']);
+        $this->assertArrayNotHasKey('visible_condition', $entry->getOptions());
     }
 
     public function testAnEntryOfAProviderWithAnUnsupportedPermissionThrows(): void
@@ -689,7 +738,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
 
         $this->assertSame(
-            [['sulu_admin.save', 'sulu_content.request_for_publish']],
+            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_content.review_workflow_transition_request']],
             $this->getSaveDropdownEntries($views),
         );
     }
@@ -726,7 +775,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
 
         $this->assertSame(
-            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.save', 'sulu_admin.publish', 'app.publish_at']],
+            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_content.review_workflow_transition_request', 'sulu_admin.publish', 'sulu_admin.publish', 'app.publish_at']],
             $this->getSaveDropdownEntries($views),
         );
     }
@@ -755,7 +804,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
 
         $this->assertSame(
-            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.save', 'sulu_admin.publish']],
+            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_content.review_workflow_transition_request', 'sulu_admin.publish', 'sulu_admin.publish']],
             $this->getSaveDropdownEntries($views),
         );
     }
@@ -993,11 +1042,11 @@ class ContentViewBuilderFactoryTest extends TestCase
                     }
                 },
                 [
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
-                    ['sulu_admin.dropdown', 'sulu_content.review_workflow_transition_request', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.type', 'sulu_admin.delete', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
+                    ['sulu_admin.dropdown', 'sulu_admin.dropdown'],
                     [],
                     [],
                     [],
