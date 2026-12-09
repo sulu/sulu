@@ -33,14 +33,14 @@ interface ContentViewBuilderFactoryInterface
     ): array;
 
     /**
-     * The `save` dropdown, which also holds the review of an open request. Pass conditions where plain `_permissions`
+     * The `save` dropdown and the `approval` button. Pass conditions where plain `_permissions`
      * does not apply, as for webspace-scoped pages.
      *
      * @template T of DimensionContentInterface
      *
      * @param class-string<ContentRichEntityInterface<T>> $contentRichEntityClass
      *
-     * @return array{save: DropdownToolbarAction}
+     * @return array{save: DropdownToolbarAction, approval: ToolbarAction}
      */
     public function getWorkflowTransitionRequestToolbarActions(
         string $contentRichEntityClass,

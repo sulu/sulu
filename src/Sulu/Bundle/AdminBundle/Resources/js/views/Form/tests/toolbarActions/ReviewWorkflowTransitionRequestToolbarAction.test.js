@@ -252,7 +252,7 @@ test('Return item config with disabled button if passed disabled_condition is me
     toolbarAction.resourceFormStore.resourceStore.data._permissions = {review: false};
 
     expect(toolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({
-        label: 'sulu_content.workflow_transition_request.review_request_action',
+        label: 'sulu_content.workflow_transition_request.review_action',
         disabled: true,
         type: 'button',
     }));

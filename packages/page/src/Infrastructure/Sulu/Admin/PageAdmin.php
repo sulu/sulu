@@ -102,6 +102,7 @@ class PageAdmin extends Admin
 
         $formToolbarActionsWithType = [
             'save' => $workflowToolbarActions['save'],
+            'approval' => $workflowToolbarActions['approval'],
             'type' => new ToolbarAction(
                 'sulu_admin.type',
                 [

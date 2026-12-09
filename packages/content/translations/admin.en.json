@@ -78,7 +78,6 @@
     "sulu_content.workflow_transition_request.review_action": "Review",
     "sulu_content.workflow_transition_request.bypass_review_publish": "Bypass review and publish",
     "sulu_content.workflow_transition_request.request_for_publish_action": "Request publishing…",
-    "sulu_content.workflow_transition_request.review_request_action": "Review publishing request…",
     "sulu_content.workflow_transition_request.requested_a_review": "requested a review",
     "sulu_content.workflow_transition_request.retry": "Retry",
     "sulu_content.workflow_transition_request.n_of_m_approved": "{approved} of {required} approved",

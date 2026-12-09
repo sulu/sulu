@@ -21,7 +21,7 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
  * Adds entries to the dropdown of the save button of a content form, for example one more way to publish.
  * Autoconfigured with the tag `sulu_content.save_toolbar_action_provider`.
  *
- * The entries are appended behind the core's, and the toolbar disables them while a request locks the content. The option `after` takes a
+ * The entries are appended behind the core's and hidden while a request is open. The option `after` takes a
  * `ContentViewBuilderFactory::ENTRY_*` constant to follow. `permission` takes `edit` or `live`. Other values throw.
  *
  * @experimental
