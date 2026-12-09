@@ -21,8 +21,7 @@ export default class PublishToolbarAction extends AbstractFormToolbarAction {
         if (visibleConditionFulfilled) {
             return {
                 label: translate(label),
-                // A dirty form is saved on the way, so only an unchanged and published one has nothing to do.
-                disabled: !dirty && (data.publishedState === undefined || !!data.publishedState),
+                disabled: dirty || data.publishedState === undefined || !!data.publishedState,
                 onClick: () => {
                     this.form.submit({action: 'publish'});
                 },
