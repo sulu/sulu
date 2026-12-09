@@ -74,23 +74,23 @@ test('Return item config with enabled button when resource is not published and 
     }));
 });
 
-test('Return item config with disabled button when resource is not published but form is not dirty', () => {
+test('Return item config with enabled button when resource is not published and form is dirty', () => {
     const publishToolbarAction = createPublishToolbarAction();
     publishToolbarAction.resourceFormStore.resourceStore.dirty = true;
     publishToolbarAction.resourceFormStore.resourceStore.data.publishedState = false;
 
     expect(publishToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({
-        disabled: true,
+        disabled: false,
     }));
 });
 
-test('Return item config with disabled button when resource is not loaded yet', () => {
+test('Return item config with enabled button when the published state is not set', () => {
     const publishToolbarAction = createPublishToolbarAction();
     publishToolbarAction.resourceFormStore.resourceStore.dirty = false;
     publishToolbarAction.resourceFormStore.resourceStore.data = {};
 
     expect(publishToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({
-        disabled: true,
+        disabled: false,
     }));
 });
 
