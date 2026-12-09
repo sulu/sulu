@@ -64,6 +64,7 @@ class ContentViewBuilderFactoryTest extends TestCase
     /**
      * @param array<string, array{instanceOf: class-string}> $settingsForms
      * @param iterable<SaveToolbarActionProviderInterface> $saveToolbarActionProviders
+     * @param list<string> $workflowTemplateKeys
      */
     protected function createContentViewBuilder(
         ContentMetadataInspectorInterface $contentMetadataInspector,
@@ -499,11 +500,15 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
         $this->assertSame('sulu_admin.save_draft', $entries['save_draft']->getOptions()['label']);
         $this->assertSame('sulu_admin.publish', $entries['publish']->getType());
-        $this->assertStringContainsString('!(workflowTransitionRequestEnabled || template in ["default","news"])', $entries['publish']->getOptions()['visible_condition']);
+        $publishCondition = $entries['publish']->getOptions()['visible_condition'];
+        $bypassCondition = $entries['bypass_review_publish']->getOptions()['visible_condition'];
+        $this->assertIsString($publishCondition);
+        $this->assertIsString($bypassCondition);
         $this->assertSame('sulu_admin.publish', $entries['bypass_review_publish']->getType());
         $this->assertSame('sulu_content.workflow_transition_request.bypass_review_publish', $entries['bypass_review_publish']->getOptions()['label']);
-        $this->assertStringContainsString('(workflowTransitionRequestEnabled || template in ["default","news"])', $entries['bypass_review_publish']->getOptions()['visible_condition']);
-        $this->assertStringNotContainsString('!(workflowTransitionRequestEnabled', $entries['bypass_review_publish']->getOptions()['visible_condition']);
+        $this->assertStringContainsString('!(workflowTransitionRequestEnabled || template in ["default","news"])', $publishCondition);
+        $this->assertStringContainsString('(workflowTransitionRequestEnabled || template in ["default","news"])', $bypassCondition);
+        $this->assertStringNotContainsString('!(workflowTransitionRequestEnabled', $bypassCondition);
         $this->assertSame('(reviewCondition) && !!activeWorkflowTransitionRequest', $actions['approval']->getOptions()['visible_condition']);
     }
 
@@ -527,11 +532,13 @@ class ContentViewBuilderFactoryTest extends TestCase
         $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
 
         /** @var list<ToolbarAction> $entries */
-        $entries = \array_values($save->getOptions()['toolbarActions']);
+        $toolbarActions = $save->getOptions()['toolbarActions'];
+        $this->assertIsArray($toolbarActions);
+        $entries = \array_values($toolbarActions);
 
         $this->assertSame(
             ['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.publish', 'sulu_admin.publish', 'app.publish_at'],
-            \array_values(\array_map(static fn (ToolbarAction $toolbarAction) => $toolbarAction->getType(), $entries)),
+            \array_map(static fn (ToolbarAction $toolbarAction) => $toolbarAction->getType(), $entries),
         );
     }
 
@@ -562,7 +569,9 @@ class ContentViewBuilderFactoryTest extends TestCase
         )['save'];
 
         /** @var list<ToolbarAction> $allEntries */
-        $allEntries = \array_values($save->getOptions()['toolbarActions']);
+        $toolbarActions = $save->getOptions()['toolbarActions'];
+        $this->assertIsArray($toolbarActions);
+        $allEntries = \array_values($toolbarActions);
         $entries = \array_slice($allEntries, 4);
 
         $this->assertSame("(liveCondition) && (!active) && (!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entries[0]->getOptions()['visible_condition']);
@@ -596,7 +605,9 @@ class ContentViewBuilderFactoryTest extends TestCase
         $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
 
         /** @var list<ToolbarAction> $allEntries */
-        $allEntries = \array_values($save->getOptions()['toolbarActions']);
+        $toolbarActions = $save->getOptions()['toolbarActions'];
+        $this->assertIsArray($toolbarActions);
+        $allEntries = \array_values($toolbarActions);
         $entry = $allEntries[4];
 
         $this->assertInstanceOf(SaveWithFormDialogToolbarAction::class, $entry);
