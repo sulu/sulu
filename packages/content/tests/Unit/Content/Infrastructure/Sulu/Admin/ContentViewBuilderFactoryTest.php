@@ -492,7 +492,11 @@ class ContentViewBuilderFactoryTest extends TestCase
         /** @var list<ToolbarAction> $entries */
         $entries = $actions['save']->getOptions()['toolbarActions'];
 
-        $this->assertCount(4, $entries);
+        $this->assertSame(
+            ['save_draft', 'request_for_publish', 'publish', 'bypass_review_publish'],
+            \array_keys($entries),
+            'A project reads the entries by key.',
+        );
         $this->assertSame('sulu_admin.save_draft', $entries[0]->getOptions()['label']);
         $this->assertSame('sulu_admin.publish', $entries[2]->getType());
         $this->assertStringContainsString('!(workflowTransitionRequestEnabled || template in ["default","news"])', $entries[2]->getOptions()['visible_condition']);

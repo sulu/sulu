@@ -100,7 +100,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
         }
 
         $dropdownActions = [
-            new ToolbarAction(
+            'save_draft' => new ToolbarAction(
                 'sulu_admin.save',
                 [
                     'label' => 'sulu_admin.save_draft',
@@ -108,20 +108,20 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
                     'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
                 ]
             ),
-            new ToolbarAction(
+            'request_for_publish' => new ToolbarAction(
                 'sulu_content.request_for_publish',
                 [
                     'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
                     'templates' => $templates,
                 ]
             ),
-            new ToolbarAction(
+            'publish' => new ToolbarAction(
                 'sulu_admin.publish',
                 [
                     'visible_condition' => '(' . $publishVisibleCondition . ') && !' . $workflowEnabled . ' && ' . $noActiveRequest,
                 ]
             ),
-            new ToolbarAction(
+            'bypass_review_publish' => new ToolbarAction(
                 'sulu_admin.publish',
                 [
                     'label' => 'sulu_content.workflow_transition_request.bypass_review_publish',
@@ -645,12 +645,12 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
                 continue;
             }
 
-            /** @var array{label: string, icon: string, toolbarActions: ToolbarAction[]} $options */
+            /** @var array{label: string, icon: string, toolbarActions: array<int|string, ToolbarAction>} $options */
             $options = $toolbarAction->getOptions();
-            $permittedToolbarActions = \array_values(\array_filter(
+            $permittedToolbarActions = \array_filter(
                 $options['toolbarActions'],
                 fn (ToolbarAction $childToolbarAction): bool => $this->isToolbarActionPermitted($childToolbarAction, $securityContext),
-            ));
+            );
 
             if (\count($permittedToolbarActions) === \count($options['toolbarActions'])) {
                 continue;
@@ -718,13 +718,13 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
         $label = $options['label'] ?? null;
         $icon = $options['icon'] ?? null;
 
-        /** @var ToolbarAction[] $entries */
+        /** @var array<int|string, ToolbarAction> $entries */
         $entries = $options['toolbarActions'] ?? [];
 
         return new DropdownToolbarAction(
             \is_string($label) ? $label : 'sulu_admin.save',
             \is_string($icon) ? $icon : 'su-save',
-            \array_values(\array_filter($entries, static function(ToolbarAction $entry) {
+            \array_filter($entries, static function(ToolbarAction $entry) {
                 if ('sulu_admin.publish' === $entry->getType()) {
                     return false;
                 }
@@ -732,7 +732,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
                 $entryOptions = $entry->getOptions()['options'] ?? null;
 
                 return !\is_array($entryOptions) || 'publish' !== ($entryOptions['action'] ?? null);
-            })),
+            }),
         );
     }
 }
