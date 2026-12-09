@@ -14,14 +14,14 @@ export default class PublishToolbarAction extends AbstractFormToolbarAction {
             throw new Error('The "label" option must be a string!');
         }
 
-        const {data} = this.resourceFormStore;
+        const {dirty, data} = this.resourceFormStore;
 
         const visibleConditionFulfilled = !visibleCondition || jexl.evalSync(visibleCondition, this.conditionData);
 
         if (visibleConditionFulfilled) {
             return {
                 label: translate(label),
-                disabled: !!data.publishedState,
+                disabled: !dirty && !!data.publishedState,
                 onClick: () => {
                     this.form.submit({action: 'publish'});
                 },
