@@ -622,7 +622,7 @@ class DoctrineListBuilder extends AbstractListBuilder
         $addJoins = [];
 
         // iterate through all field descriptors to find necessary joins
-        foreach ($this->getAllFields() as $key => $field) {
+        foreach ($this->getAllFields() as $field) {
             // if field is in any conditional clause -> add join
             if (($field instanceof DoctrineFieldDescriptor || $field instanceof DoctrineJoinDescriptor)
                 && false !== \array_search($field->getEntityName(), $necessaryEntityNames)

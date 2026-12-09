@@ -69,10 +69,6 @@ class PublicPreviewControllerTest extends TestCase
 
     public function testPreview(): void
     {
-        $options = [
-            'webspace' => 'example',
-        ];
-
         $previewLink = $this->prophesize(PreviewLinkInterface::class);
         $previewLink->increaseVisitCount()->shouldBeCalled();
 

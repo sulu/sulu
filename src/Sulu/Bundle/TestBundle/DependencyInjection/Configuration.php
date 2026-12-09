@@ -24,10 +24,10 @@ class Configuration implements ConfigurationInterface
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder('sulu_test');
-        $rootNode = $treeBuilder->getRootNode();
-        $rootNode->children()
-            ->booleanNode('enable_test_user_provider')->defaultFalse()->end()
-        ->end();
+        $treeBuilder->getRootNode()
+            ->children()
+                ->booleanNode('enable_test_user_provider')->defaultFalse()->end()
+            ->end();
 
         // Here you should define the parameters that are allowed to
         // configure your bundle. See the documentation linked above for

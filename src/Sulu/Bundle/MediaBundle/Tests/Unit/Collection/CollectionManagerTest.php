@@ -137,7 +137,7 @@ class CollectionManagerTest extends TestCase
             null
         )->willReturn()->shouldBeCalled();
 
-        $tree = $this->collectionManager->getTree('de', 10, 10, 'test', 0, ['test']);
+        $this->collectionManager->getTree('de', 10, 10, 'test', 0, ['test']);
     }
 
     public function testGetTreeWithoutSystemCollections(): void

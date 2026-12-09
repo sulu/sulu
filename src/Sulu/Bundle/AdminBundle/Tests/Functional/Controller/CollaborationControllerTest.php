@@ -30,7 +30,7 @@ class CollaborationControllerTest extends SuluTestCase
     public function setUp(): void
     {
         $this->client = $this->createAuthenticatedClient();
-        $collaborations = $this->getContainer()->get('cache.global_clearer')->clear('');
+        $this->getContainer()->get('cache.global_clearer')->clear('');
     }
 
     public function testPostWithSingleUser(): void

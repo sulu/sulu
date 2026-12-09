@@ -59,7 +59,7 @@ class MetadataSubscriber
 
     private function process(ClassMetadataInfo $metadata)
     {
-        foreach ($this->objects as $application => $classes) {
+        foreach ($this->objects as $classes) {
             foreach ($classes as $class) {
                 if (isset($class['model']) && $class['model'] === $metadata->getName()) {
                     $metadata->isMappedSuperclass = false;

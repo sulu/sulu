@@ -351,7 +351,7 @@ class UpdateBuildCommand extends Command
             $suluVendorAssetFolder,
         ];
 
-        foreach ($packageJson['dependencies'] as $dependency => $path) {
+        foreach ($packageJson['dependencies'] as $path) {
             if (0 !== \strpos($path, 'file:')) {
                 continue;
             }

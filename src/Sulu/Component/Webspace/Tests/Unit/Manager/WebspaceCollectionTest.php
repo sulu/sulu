@@ -30,7 +30,6 @@ class WebspaceCollectionTest extends TestCase
 
     public function setUp(): void
     {
-        $portals = [];
         $portalInformations = ['prod' => [], 'dev' => []];
 
         // first portal
