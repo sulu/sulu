@@ -40,22 +40,6 @@ use Sulu\Content\Domain\Model\WorkflowInterface;
  */
 class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
 {
-    /**
-     * Names of the entries of the core in the save dropdown. A provider entry names one in its option `after`, the last one by default.
-     * `publish` and `bypass_review_publish` share a position and carry exclusive conditions, so one of them shows.
-     */
-    public const ENTRY_SAVE_DRAFT = 'save_draft';
-    public const ENTRY_REQUEST_FOR_PUBLISH = 'request_for_publish';
-    public const ENTRY_PUBLISH = 'publish';
-    public const ENTRY_BYPASS_REVIEW_PUBLISH = 'bypass_review_publish';
-
-    private const ENTRIES = [
-        self::ENTRY_SAVE_DRAFT,
-        self::ENTRY_REQUEST_FOR_PUBLISH,
-        self::ENTRY_PUBLISH,
-        self::ENTRY_BYPASS_REVIEW_PUBLISH,
-    ];
-
     private const NO_LOCKING_REQUEST_CONDITION = "(!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')";
 
     /**
@@ -115,8 +99,8 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             $workflowEnabled = '(' . $workflowEnabled . ' || template in ' . \json_encode($templates, \JSON_THROW_ON_ERROR) . ')';
         }
 
-        $entries = [
-            self::ENTRY_SAVE_DRAFT => new ToolbarAction(
+        $dropdownActions = [
+            new ToolbarAction(
                 'sulu_admin.save',
                 [
                     'label' => 'sulu_admin.save_draft',
@@ -124,20 +108,20 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
                     'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
                 ]
             ),
-            self::ENTRY_REQUEST_FOR_PUBLISH => new ToolbarAction(
+            new ToolbarAction(
                 'sulu_content.request_for_publish',
                 [
                     'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
                     'templates' => $templates,
                 ]
             ),
-            self::ENTRY_PUBLISH => new ToolbarAction(
+            new ToolbarAction(
                 'sulu_admin.publish',
                 [
                     'visible_condition' => '(' . $publishVisibleCondition . ') && !' . $workflowEnabled . ' && ' . $noActiveRequest,
                 ]
             ),
-            self::ENTRY_BYPASS_REVIEW_PUBLISH => new ToolbarAction(
+            new ToolbarAction(
                 'sulu_admin.publish',
                 [
                     'label' => 'sulu_content.workflow_transition_request.bypass_review_publish',
@@ -146,13 +130,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             ),
         ];
 
-        $provided = $this->getProvidedSaveToolbarActions($contentRichEntityClass, $saveVisibleCondition, $publishVisibleCondition);
-
-        $dropdownActions = [];
-        foreach ($entries as $name => $entry) {
-            $dropdownActions[] = $entry;
-            \array_push($dropdownActions, ...($provided[$name] ?? []));
-        }
+        \array_push($dropdownActions, ...$this->getProvidedSaveToolbarActions($contentRichEntityClass, $saveVisibleCondition, $publishVisibleCondition));
 
         return [
             'save' => new DropdownToolbarAction(
@@ -197,9 +175,9 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
      *
      * @param class-string<ContentRichEntityInterface<T>> $contentRichEntityClass
      *
-     * @return array<string, list<ToolbarAction>> the entries by the name of the core entry they follow, the last one without an `after`
+     * @return list<ToolbarAction>
      *
-     * @throws \InvalidArgumentException when an entry names a permission other than `edit` or `live`, or an unknown entry in `after`
+     * @throws \InvalidArgumentException when an entry names a permission other than `edit` or `live`
      */
     private function getProvidedSaveToolbarActions(
         string $contentRichEntityClass,
@@ -216,19 +194,6 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             foreach ($provider->getToolbarActions($contentRichEntityClass) as $toolbarAction) {
                 $options = $toolbarAction->getOptions();
                 $permission = $options['permission'] ?? null;
-                $after = $options['after'] ?? self::ENTRY_BYPASS_REVIEW_PUBLISH;
-                unset($options['after']);
-
-                if (!\is_string($after) || !\in_array($after, self::ENTRIES, true)) {
-                    throw new \InvalidArgumentException(\sprintf(
-                        'The entry "%s" of the save toolbar action provider "%s" follows the entry "%s", but only "%s" exist.',
-                        $toolbarAction->getType(),
-                        $provider::class,
-                        \is_string($after) ? $after : \get_debug_type($after),
-                        \implode('", "', self::ENTRIES),
-                    ));
-                }
-
                 if (null !== $permission && (!\is_string($permission) || !isset($conditions[$permission]))) {
                     throw new \InvalidArgumentException(\sprintf(
                         'The entry "%s" of the save toolbar action provider "%s" names the permission "%s", but only "%s" are supported.',
@@ -252,7 +217,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
 
                 $options['visible_condition'] = \implode(' && ', $parts);
 
-                $toolbarActions[$after][] = $toolbarAction->withOptions($options);
+                $toolbarActions[] = $toolbarAction->withOptions($options);
             }
         }
 

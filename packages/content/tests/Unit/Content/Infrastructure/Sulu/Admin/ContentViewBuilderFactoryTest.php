@@ -531,68 +531,6 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
     }
 
-    public function testAnEntryOfAProviderFollowsTheEntryOfTheCoreItNames(): void
-    {
-        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
-        $contentMetadataInspector->getDimensionContentClass(Example::class)
-            ->willReturn(ExampleDimensionContent::class);
-
-        $provider = $this->prophesize(SaveToolbarActionProviderInterface::class);
-        $provider->getToolbarActions(Example::class)->willReturn([
-            new ToolbarAction('app.end'),
-            new ToolbarAction('app.after_publish', ['after' => ContentViewBuilderFactory::ENTRY_PUBLISH]),
-            new ToolbarAction('app.after_request_for_publish', ['after' => ContentViewBuilderFactory::ENTRY_REQUEST_FOR_PUBLISH]),
-        ]);
-
-        $contentViewBuilder = $this->createContentViewBuilder(
-            $contentMetadataInspector->reveal(),
-            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
-            saveToolbarActionProviders: [$provider->reveal()],
-        );
-
-        $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
-
-        /** @var list<ToolbarAction> $entries */
-        $entries = $save->getOptions()['toolbarActions'];
-
-        $this->assertSame(
-            [
-                'sulu_admin.save',
-                'sulu_content.request_for_publish',
-                'app.after_request_for_publish',
-                'sulu_admin.publish',
-                'app.after_publish',
-                'sulu_admin.publish',
-                'app.end',
-            ],
-            \array_map(static fn (ToolbarAction $toolbarAction) => $toolbarAction->getType(), $entries),
-        );
-        $this->assertArrayNotHasKey('after', $entries[2]->getOptions(), 'The position is not sent to the admin.');
-    }
-
-    public function testAnEntryOfAProviderThatFollowsAnUnknownEntryThrows(): void
-    {
-        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
-        $contentMetadataInspector->getDimensionContentClass(Example::class)
-            ->willReturn(ExampleDimensionContent::class);
-
-        $provider = $this->prophesize(SaveToolbarActionProviderInterface::class);
-        $provider->getToolbarActions(Example::class)->willReturn([
-            new ToolbarAction('app.lost', ['after' => 'nowhere']),
-        ]);
-
-        $contentViewBuilder = $this->createContentViewBuilder(
-            $contentMetadataInspector->reveal(),
-            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
-            saveToolbarActionProviders: [$provider->reveal()],
-        );
-
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('follows the entry "nowhere"');
-
-        $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class);
-    }
-
     public function testAnEntryOfAProviderGetsTheConditionOfTheCallerForItsPermission(): void
     {
         $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
