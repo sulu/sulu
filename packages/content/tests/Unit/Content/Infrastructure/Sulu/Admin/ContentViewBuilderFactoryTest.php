@@ -244,6 +244,23 @@ class ContentViewBuilderFactoryTest extends TestCase
     }
 
     /**
+     * @return list<ToolbarAction>
+     */
+    private function getEntriesOfTheSaveDropdown(DropdownToolbarAction $save): array
+    {
+        $toolbarActions = $save->getOptions()['toolbarActions'];
+        $this->assertIsArray($toolbarActions);
+
+        $entries = [];
+        foreach ($toolbarActions as $toolbarAction) {
+            $this->assertInstanceOf(ToolbarAction::class, $toolbarAction);
+            $entries[] = $toolbarAction;
+        }
+
+        return $entries;
+    }
+
+    /**
      * @param ViewBuilderInterface[] $views
      */
     private function findView(array $views, string $name): ViewBuilderInterface
@@ -531,10 +548,7 @@ class ContentViewBuilderFactoryTest extends TestCase
 
         $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
 
-        /** @var list<ToolbarAction> $entries */
-        $toolbarActions = $save->getOptions()['toolbarActions'];
-        $this->assertIsArray($toolbarActions);
-        $entries = \array_values($toolbarActions);
+        $entries = $this->getEntriesOfTheSaveDropdown($save);
 
         $this->assertSame(
             ['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.publish', 'sulu_admin.publish', 'app.publish_at'],
@@ -568,10 +582,7 @@ class ContentViewBuilderFactoryTest extends TestCase
             'liveCondition',
         )['save'];
 
-        /** @var list<ToolbarAction> $allEntries */
-        $toolbarActions = $save->getOptions()['toolbarActions'];
-        $this->assertIsArray($toolbarActions);
-        $allEntries = \array_values($toolbarActions);
+        $allEntries = $this->getEntriesOfTheSaveDropdown($save);
         $entries = \array_slice($allEntries, 4);
 
         $this->assertSame("(liveCondition) && (!active) && (!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entries[0]->getOptions()['visible_condition']);
@@ -604,10 +615,7 @@ class ContentViewBuilderFactoryTest extends TestCase
 
         $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
 
-        /** @var list<ToolbarAction> $allEntries */
-        $toolbarActions = $save->getOptions()['toolbarActions'];
-        $this->assertIsArray($toolbarActions);
-        $allEntries = \array_values($toolbarActions);
+        $allEntries = $this->getEntriesOfTheSaveDropdown($save);
         $entry = $allEntries[4];
 
         $this->assertInstanceOf(SaveWithFormDialogToolbarAction::class, $entry);
