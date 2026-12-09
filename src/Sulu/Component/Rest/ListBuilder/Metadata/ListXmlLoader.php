@@ -66,7 +66,6 @@ class ListXmlLoader
      */
     private function loadPropertyMetadata(\DOMXPath $xpath, \DOMNode $propertyNode)
     {
-        $propertyMetadata = null;
         $propertyMetadata = match ($propertyNode->nodeName) {
             'concatenation-property' => $this->loadConcatenationPropertyMetadata($xpath, $propertyNode),
             'identity-property' => $this->loadIdentityPropertyMetadata($xpath, $propertyNode),

@@ -271,7 +271,7 @@ class WebspaceCollectionBuilderTest extends WebspaceTestCase
             []
         );
 
-        $webspaceCollection = $webspaceCollectionBuilder->build();
+        $webspaceCollectionBuilder->build();
     }
 
     public function testThrowForMissingExcludedTemplate(): void
@@ -285,7 +285,7 @@ class WebspaceCollectionBuilderTest extends WebspaceTestCase
             ['default', 'overview']
         );
 
-        $webspaceCollection = $webspaceCollectionBuilder->build();
+        $webspaceCollectionBuilder->build();
     }
 
     public function testBuildIndexesPortalsByKey(): void

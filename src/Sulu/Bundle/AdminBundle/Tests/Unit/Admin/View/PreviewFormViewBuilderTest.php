@@ -33,7 +33,7 @@ class PreviewFormViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('/"setResourceKey"/');
 
-        $view = (new PreviewFormViewBuilder('sulu_category.edit_form.details', '/details'))
+        (new PreviewFormViewBuilder('sulu_category.edit_form.details', '/details'))
             ->getView();
     }
 
@@ -282,7 +282,7 @@ class PreviewFormViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('":locale"');
 
-        $view = (new PreviewFormViewBuilder('sulu_role.list', '/roles'))
+        (new PreviewFormViewBuilder('sulu_role.list', '/roles'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->setFormKey('roles')
             ->addLocales(['de', 'en'])
@@ -295,7 +295,7 @@ class PreviewFormViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('":locale"');
 
-        $view = (new PreviewFormViewBuilder('sulu_role.list', '/roles/:locale'))
+        (new PreviewFormViewBuilder('sulu_role.list', '/roles/:locale'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->setFormKey('roles')
             ->getView();
@@ -306,7 +306,7 @@ class PreviewFormViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('"editView"');
 
-        $view = (new PreviewFormViewBuilder('sulu_role.list', '/roles'))
+        (new PreviewFormViewBuilder('sulu_role.list', '/roles'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->setFormKey('roles')
             ->setEditView('sulu_role.list')
