@@ -592,7 +592,7 @@ class WebspaceManagerTest extends WebspaceTestCase
             $this->structureMetadataFactory->reveal()
         );
 
-        $webspaces = $this->webspaceManager->getWebspaceCollection();
+        $this->webspaceManager->getWebspaceCollection();
     }
 
     public function testLoadExcludedDefaultTemplate(): void
@@ -614,7 +614,7 @@ class WebspaceManagerTest extends WebspaceTestCase
             $this->structureMetadataFactory->reveal()
         );
 
-        $webspaces = $this->webspaceManager->getWebspaceCollection();
+        $this->webspaceManager->getWebspaceCollection();
     }
 
     public function testRedirectUrl(): void

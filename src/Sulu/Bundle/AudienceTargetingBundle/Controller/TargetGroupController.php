@@ -261,9 +261,9 @@ class TargetGroupController extends AbstractRestController implements ClassResou
 
         // Unset IDs of Conditions, otherwise they won't be able to save as id is null.
         if (\array_key_exists('rules', $data)) {
-            foreach ($data['rules'] as $ruleKey => &$rule) {
+            foreach ($data['rules'] as &$rule) {
                 if (\array_key_exists('conditions', $rule)) {
-                    foreach ($rule['conditions'] as $key => &$condition) {
+                    foreach ($rule['conditions'] as &$condition) {
                         if (\array_key_exists('id', $condition) && \is_null($condition['id'])) {
                             unset($condition['id']);
                         }
