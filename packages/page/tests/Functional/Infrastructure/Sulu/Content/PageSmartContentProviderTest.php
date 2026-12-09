@@ -1550,7 +1550,7 @@ class PageSmartContentProviderTest extends SuluTestCase
     private function resultIdsToTitles(array $resultIds, string $locale): array
     {
         $resultTitles = [];
-        foreach (self::$pages as $key => $page) {
+        foreach (self::$pages as $page) {
             $index = \array_search($page->getUuid(), $resultIds);
             if (false !== $index) {
                 $resultTitles[$index] = $this->getPageTitle($page, $locale);
