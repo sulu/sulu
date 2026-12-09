@@ -18,10 +18,10 @@ export default class PublishToolbarAction extends AbstractFormToolbarAction {
 
         const visibleConditionFulfilled = !visibleCondition || jexl.evalSync(visibleCondition, this.conditionData);
 
-        if (visibleConditionFulfilled) {
+        if (visibleConditionFulfilled && !dirty) {
             return {
                 label: translate(label),
-                disabled: dirty || data.publishedState === undefined || !!data.publishedState,
+                disabled: data.publishedState === undefined || !!data.publishedState,
                 onClick: () => {
                     this.form.submit({action: 'publish'});
                 },
