@@ -589,6 +589,130 @@ test('Should throw an error if "resource_store_properties_to_request" schema opt
     }, '"resource_store_properties_to_request"');
 });
 
+// eslint-disable-next-line max-len
+test('Should pass values of "resource_store_properties_to_item_condition" properties as itemDisabledConditionData to SingleSelection', () => {
+    const fieldTypeOptions = {
+        default_type: 'list_overlay',
+        resource_key: 'categories',
+        types: {
+            list_overlay: {
+                adapter: 'tree_table_slim',
+                display_properties: ['name'],
+                empty_text: 'sulu_category.nothing',
+                icon: 'su-tag',
+                overlay_title: 'sulu_category.overlay_title',
+            },
+        },
+    };
+    const schemaOptions = {
+        item_disabled_condition: {name: 'item_disabled_condition', value: 'id == mainCategory'},
+        resource_store_properties_to_item_condition: {
+            name: 'resource_store_properties_to_item_condition',
+            value: [
+                {name: 'mainCategory', value: 'mainCategory'},
+                {name: 'parentId', value: 'parent/id'},
+                {name: 'status'},
+            ],
+        },
+    };
+    const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('test'), 'test', {}));
+    const formInspectorValues = {'/mainCategory': 7, '/parent/id': 3, '/status': 'draft'};
+    formInspector.getValueByPath.mockImplementation((path) => formInspectorValues[path]);
+
+    render(
+        <SingleSelection
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            schemaOptions={schemaOptions}
+            value={3}
+        />
+    );
+
+    expect(mockSingleSelectionProps.itemDisabledCondition).toEqual('id == mainCategory');
+    expect(mockSingleSelectionProps.itemDisabledConditionData).toEqual({
+        mainCategory: 7,
+        parentId: 3,
+        status: 'draft',
+    });
+    expect(mockSingleSelectionProps.listOptions).toEqual({});
+    expect(mockSingleSelectionProps.detailOptions).toEqual({});
+});
+
+// eslint-disable-next-line max-len
+test('Should update itemDisabledConditionData of SingleSelection when value of "resource_store_properties_to_item_condition" property is changed', async() => {
+    const fieldTypeOptions = {
+        default_type: 'list_overlay',
+        resource_key: 'categories',
+        types: {
+            list_overlay: {
+                adapter: 'tree_table_slim',
+                display_properties: ['name'],
+                empty_text: 'sulu_category.nothing',
+                icon: 'su-tag',
+                overlay_title: 'sulu_category.overlay_title',
+            },
+        },
+    };
+    const schemaOptions = {
+        item_disabled_condition: {name: 'item_disabled_condition', value: 'id == mainCategory'},
+        resource_store_properties_to_item_condition: {
+            name: 'resource_store_properties_to_item_condition',
+            value: [{name: 'mainCategory', value: 'mainCategory'}],
+        },
+    };
+    const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('test'), 'test', {}));
+    const formInspectorValues = {'/mainCategory': 7};
+    formInspector.getValueByPath.mockImplementation((path) => formInspectorValues[path]);
+
+    render(
+        <SingleSelection
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            schemaOptions={schemaOptions}
+            value={3}
+        />
+    );
+
+    expect(formInspector.addFinishFieldHandler).toHaveBeenCalledTimes(1);
+    expect(mockSingleSelectionProps.itemDisabledConditionData).toEqual({mainCategory: 7});
+
+    formInspectorValues['/mainCategory'] = 8;
+    const finishFieldHandler = formInspector.addFinishFieldHandler.mock.calls[0][0];
+
+    finishFieldHandler('/otherPropertyName');
+    expect(mockSingleSelectionProps.itemDisabledConditionData).toEqual({mainCategory: 7});
+
+    finishFieldHandler('/mainCategory');
+    await waitFor(() => expect(mockSingleSelectionProps.itemDisabledConditionData).toEqual({mainCategory: 8}));
+    expect(mockSingleSelectionProps.listOptions).toEqual({});
+});
+
+test('Should throw an error if "resource_store_properties_to_item_condition" schema option is not an array', () => {
+    const formInspector = new FormInspector(
+        new ResourceFormStore(new ResourceStore('test'), 'test')
+    );
+    const fieldTypeOptions = {
+        default_type: 'list_overlay',
+        resource_key: 'accounts',
+        types: {
+            list_overlay: {},
+        },
+    };
+
+    expectSingleSelectionToThrow({
+        fieldTypeOptions,
+        formInspector,
+        schemaOptions: {
+            resource_store_properties_to_item_condition: {
+                name: 'resource_store_properties_to_item_condition',
+                value: 'not-an-array',
+            },
+        },
+    }, '"resource_store_properties_to_item_condition"');
+});
+
 test('Throw an error if item_disabled_condition schema option is not a string', () => {
     const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('test'), 'test'));
     const fieldTypeOptions = {

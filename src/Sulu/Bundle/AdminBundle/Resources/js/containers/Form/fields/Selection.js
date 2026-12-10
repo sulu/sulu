@@ -33,6 +33,7 @@ class Selection extends React.Component<Props> {
     changeLocaleDisposer: ?() => *;
 
     @observable requestOptions: {[string]: mixed};
+    @observable.ref itemDisabledConditionData: {[string]: mixed};
 
     constructor(props: Props) {
         super(props);
@@ -56,6 +57,9 @@ class Selection extends React.Component<Props> {
                 resource_store_properties_to_request: {
                     value: unvalidatedResourceStorePropertiesToRequest = [],
                 } = {},
+                resource_store_properties_to_item_condition: {
+                    value: unvalidatedResourceStorePropertiesToItemCondition = [],
+                } = {},
             },
         } = this.props;
 
@@ -75,9 +79,21 @@ class Selection extends React.Component<Props> {
         // $FlowFixMe: flow does not recognize that isArrayLike(value) means that value is an array
         const resourceStorePropertiesToRequest: Array | IObservableArray = unvalidatedResourceStorePropertiesToRequest;
 
+        if (!isArrayLike(unvalidatedResourceStorePropertiesToItemCondition)) {
+            throw new Error('The "resource_store_properties_to_item_condition" schemaOption must be an array!');
+        }
+        // $FlowFixMe: flow does not recognize that isArrayLike(value) means that value is an array
+        const resourceStorePropertiesToItemCondition: Array | IObservableArray =
+            unvalidatedResourceStorePropertiesToItemCondition;
+
         this.requestOptions = this.buildRequestOptions(
             requestParameters,
             resourceStorePropertiesToRequest,
+            formInspector
+        );
+
+        this.itemDisabledConditionData = this.buildItemDisabledConditionData(
+            resourceStorePropertiesToItemCondition,
             formInspector
         );
 
@@ -96,6 +112,22 @@ class Selection extends React.Component<Props> {
 
                 if (!equals(this.requestOptions, newRequestOptions)) {
                     this.requestOptions = newRequestOptions;
+                }
+            }
+
+            // the condition is evaluated per row, so a change of this data must not reload the list or the items
+            const observedItemConditionDataPaths = resourceStorePropertiesToItemCondition.map((property) => {
+                return typeof property.value === 'string' ? '/' + property.value : '/' + property.name;
+            });
+
+            if (observedItemConditionDataPaths.includes(dataPath)) {
+                const newItemDisabledConditionData = this.buildItemDisabledConditionData(
+                    resourceStorePropertiesToItemCondition,
+                    formInspector
+                );
+
+                if (!equals(this.itemDisabledConditionData, newItemDisabledConditionData)) {
+                    this.itemDisabledConditionData = newItemDisabledConditionData;
                 }
             }
         });
@@ -296,6 +328,23 @@ class Selection extends React.Component<Props> {
         return requestOptions;
     }
 
+    // The values are merged into the list item on the top level when "item_disabled_condition" is evaluated.
+    // The item wins on a name clash, so a form value can not change what a property of the list row means.
+    buildItemDisabledConditionData(
+        resourceStorePropertiesToItemCondition: Array<SchemaOption>,
+        formInspector: FormInspector
+    ) {
+        const itemDisabledConditionData = {};
+
+        resourceStorePropertiesToItemCondition.forEach((propertyToItemCondition) => {
+            const {name: variableName, value: propertyName} = propertyToItemCondition;
+            const propertyPath = typeof propertyName === 'string' ? propertyName : variableName;
+            itemDisabledConditionData[variableName] = toJS(formInspector.getValueByPath('/' + propertyPath));
+        });
+
+        return itemDisabledConditionData;
+    }
+
     @computed get viewName() {
         const {
             fieldTypeOptions: {
@@ -455,6 +504,7 @@ class Selection extends React.Component<Props> {
                 displayProperties={displayProperties}
                 icon={icon}
                 itemDisabledCondition={itemDisabledCondition}
+                itemDisabledConditionData={this.itemDisabledConditionData}
                 label={translate(label, {count: this.value ? this.value.length : 0})}
                 listKey={listKey || resourceKey}
                 locale={this.locale}
@@ -552,6 +602,7 @@ class Selection extends React.Component<Props> {
                     adapters={[adapter]}
                     disabled={!!disabled}
                     itemDisabledCondition={itemDisabledCondition}
+                    itemDisabledConditionData={this.itemDisabledConditionData}
                     paginated={false}
                     searchable={false}
                     showColumnOptions={false}
