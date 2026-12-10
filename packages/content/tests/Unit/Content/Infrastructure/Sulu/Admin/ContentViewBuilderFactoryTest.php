@@ -26,6 +26,8 @@ use Sulu\Bundle\AdminBundle\Admin\View\SaveWithFormDialogToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TypedFormMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderInterface;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistry;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistryInterface;
@@ -74,6 +76,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         bool $hasSecurityContext = true,
         iterable $saveToolbarActionProviders = [],
         array $workflowTemplateKeys = [],
+        ?MetadataProviderRegistry $metadataProviderRegistry = null,
     ): ContentViewBuilderFactoryInterface {
         if (null === $previewObjectProviderRegistry) {
             $previewObjectProviderRegistry = $this->createPreviewObjectProviderRegistry([]);
@@ -96,6 +99,7 @@ class ContentViewBuilderFactoryTest extends TestCase
             [],
             [],
             $saveToolbarActionProviders,
+            $metadataProviderRegistry,
         );
     }
 
@@ -491,6 +495,38 @@ class ContentViewBuilderFactoryTest extends TestCase
             $this->getSaveDropdownEntries($views),
             'Every view carrying the save dropdown drops its publish entries.',
         );
+    }
+
+    public function testTheRequestForPublishEntryCarriesTheDefaultTemplate(): void
+    {
+        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
+        $contentMetadataInspector->getDimensionContentClass(Example::class)
+            ->willReturn(ExampleDimensionContent::class);
+
+        $typedFormMetadata = new TypedFormMetadata();
+        $typedFormMetadata->setDefaultType('default');
+        $formMetadataProvider = $this->prophesize(MetadataProviderInterface::class);
+        $formMetadataProvider->getMetadata(ExampleDimensionContent::getTemplateType(), 'en', [])->willReturn($typedFormMetadata);
+        $container = new Container();
+        $container->set('form', $formMetadataProvider->reveal());
+
+        $contentViewBuilder = $this->createContentViewBuilder(
+            $contentMetadataInspector->reveal(),
+            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
+            metadataProviderRegistry: new MetadataProviderRegistry($container),
+        );
+
+        $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
+        /** @var list<ToolbarAction> $entries */
+        $entries = $save->getOptions()['toolbarActions'];
+        $defaultTemplates = [];
+        foreach ($entries as $entry) {
+            if ('sulu_content.request_for_publish' === $entry->getType()) {
+                $defaultTemplates[] = $entry->getOptions()['default_template'];
+            }
+        }
+
+        $this->assertSame(['default'], $defaultTemplates);
     }
 
     public function testTheSaveDropdownShowsOnePublishEntryDependingOnTheWorkflow(): void

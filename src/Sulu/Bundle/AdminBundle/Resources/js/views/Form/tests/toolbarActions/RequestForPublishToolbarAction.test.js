@@ -53,6 +53,8 @@ jest.mock('../../../../containers/Form/stores/ResourceFormStore', () => (
         }
 
         change = jest.fn();
+        hasTypes = true;
+        typesLoading = false;
 
         get saving() {
             return this.resourceStore.saving;
@@ -233,6 +235,60 @@ test('Return no item config if passed visible_condition is not met', () => {
 
 test('Offer nothing on the create form when no workflow covers the picked template', () => {
     const toolbarAction = createRequestForPublishToolbarAction({templates: ['covered']}, null);
+    toolbarAction.resourceFormStore.resourceStore.data.template = 'not-covered';
+
+    expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();
+});
+
+test('Request the review on a create form without a template picker when the default template is covered', () => {
+    const toolbarAction = createRequestForPublishToolbarAction(
+        {default_template: 'covered', templates: ['covered']},
+        null
+    );
+    // $FlowFixMe
+    toolbarAction.resourceFormStore.hasTypes = false;
+
+    const toolbarItemConfig = toolbarAction.getToolbarItemConfig();
+
+    if (!toolbarItemConfig) {
+        throw new Error('The toolbarItemConfig should be a value!');
+    }
+
+    toolbarItemConfig.onClick();
+
+    expect(toolbarAction.form.submit).toHaveBeenCalledWith({action: 'request_for_review'});
+});
+
+test('Offer nothing on a create form without a template picker when the default template is not covered', () => {
+    const toolbarAction = createRequestForPublishToolbarAction(
+        {default_template: 'not-covered', templates: ['covered']},
+        null
+    );
+    // $FlowFixMe
+    toolbarAction.resourceFormStore.hasTypes = false;
+    toolbarAction.resourceFormStore.resourceStore.data.template = 'covered';
+
+    expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();
+});
+
+test('Offer nothing on the create form while its template types load', () => {
+    const toolbarAction = createRequestForPublishToolbarAction(
+        {default_template: 'covered', templates: ['covered']},
+        null
+    );
+    // $FlowFixMe
+    toolbarAction.resourceFormStore.hasTypes = false;
+    // $FlowFixMe
+    toolbarAction.resourceFormStore.typesLoading = true;
+
+    expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();
+});
+
+test('Go by the picked template on a create form with a template picker, not by the default one', () => {
+    const toolbarAction = createRequestForPublishToolbarAction(
+        {default_template: 'covered', templates: ['covered']},
+        null
+    );
     toolbarAction.resourceFormStore.resourceStore.data.template = 'not-covered';
 
     expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();

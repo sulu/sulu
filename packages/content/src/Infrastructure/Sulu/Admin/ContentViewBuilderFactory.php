@@ -20,6 +20,9 @@ use Sulu\Bundle\AdminBundle\Admin\View\PreviewFormViewBuilderInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface;
+use Sulu\Bundle\AdminBundle\Exception\MetadataNotFoundException;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TypedFormMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistryInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
@@ -69,6 +72,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
         private array $excerptForms = [],
         private array $seoForms = [],
         private iterable $saveToolbarActionProviders = [],
+        private ?MetadataProviderRegistry $metadataProviderRegistry = null,
     ) {
     }
 
@@ -113,6 +117,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
                 [
                     'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
                     'templates' => $templates,
+                    'default_template' => $this->resolveDefaultTemplateKey($contentRichEntityClass),
                 ]
             ),
             'publish' => new ToolbarAction(
@@ -166,6 +171,31 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             $dimensionContentClass::getResourceKey(),
             $dimensionContentClass::getTemplateType(),
         );
+    }
+
+    /**
+     * @template T of DimensionContentInterface
+     *
+     * @param class-string<ContentRichEntityInterface<T>> $contentRichEntityClass
+     */
+    private function resolveDefaultTemplateKey(string $contentRichEntityClass): ?string
+    {
+        $dimensionContentClass = $this->contentMetadataInspector->getDimensionContentClass($contentRichEntityClass);
+
+        if (null === $this->metadataProviderRegistry || !\is_subclass_of($dimensionContentClass, TemplateInterface::class)) {
+            return null;
+        }
+
+        try {
+            $typed = $this->metadataProviderRegistry
+                ->getMetadataProvider('form')
+                // The default type is not translated, so any locale answers.
+                ->getMetadata($dimensionContentClass::getTemplateType(), 'en', []);
+        } catch (MetadataNotFoundException) {
+            return null;
+        }
+
+        return $typed instanceof TypedFormMetadata ? $typed->getDefaultType() : null;
     }
 
     /**

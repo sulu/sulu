@@ -115,6 +115,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
 
     getToolbarItemConfig() {
         const {
+            default_template: defaultTemplate,
             disabled_condition: disabledCondition,
             templates,
             visible_condition: visibleCondition,
@@ -129,8 +130,15 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
         const {data, dirty, id} = this.resourceFormStore;
 
         if (!id) {
-            // Nothing is saved yet, so the picked template answers, against the list the action carries.
-            if (!Array.isArray(templates) || !templates.includes(data.template)) {
+            // Until its types are loaded, a form with a template picker looks like one without.
+            if (this.resourceFormStore.typesLoading) {
+                return;
+            }
+
+            // Nothing is saved yet, so the picked template answers, or the default one on a form without a picker.
+            const template = this.resourceFormStore.hasTypes ? data.template : defaultTemplate;
+
+            if (!Array.isArray(templates) || !templates.includes(template)) {
                 return;
             }
 

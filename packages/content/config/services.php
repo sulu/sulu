@@ -69,6 +69,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_content.content_excerpt_forms%',
             '%sulu_content.content_seo_forms%',
             tagged_iterator('sulu_content.save_toolbar_action_provider'),
+            new Reference('sulu_admin.metadata_provider_registry'),
         ])
         ->tag('sulu.context', ['context' => 'admin']);
 

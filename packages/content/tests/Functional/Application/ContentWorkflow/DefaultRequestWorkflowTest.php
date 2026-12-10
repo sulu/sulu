@@ -98,6 +98,21 @@ class DefaultRequestWorkflowTest extends SuluTestCase
         );
     }
 
+    public function testTheRequestForPublishActionCarriesTheDefaultTemplateForACreateFormWithoutAPicker(): void
+    {
+        /** @var ContentViewBuilderFactoryInterface $contentViewBuilderFactory */
+        $contentViewBuilderFactory = static::getContainer()->get('sulu_content.content_view_builder_factory');
+
+        $defaultTemplate = null;
+        foreach ($this->getSaveDropdownEntries($contentViewBuilderFactory) as $action) {
+            if ('sulu_content.request_for_publish' === $action->getType()) {
+                $defaultTemplate = $action->getOptions()['default_template'] ?? null;
+            }
+        }
+
+        $this->assertSame('default', $defaultTemplate);
+    }
+
     public function testToolbarConditionsSeparateTheReviewPathFromDirectPublishing(): void
     {
         /** @var ContentViewBuilderFactoryInterface $contentViewBuilderFactory */
