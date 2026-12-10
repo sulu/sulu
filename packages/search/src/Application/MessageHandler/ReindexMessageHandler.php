@@ -15,7 +15,7 @@ namespace Sulu\Search\Application\MessageHandler;
 
 use CmsIg\Seal\EngineInterface;
 use CmsIg\Seal\Reindex\ReindexConfig;
-use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 
 /**
  * @internal To call this service always use the message bus with the ReindexConfig as a message.
@@ -24,7 +24,7 @@ use CmsIg\Seal\Reindex\ReindexProviderInterface;
 final readonly class ReindexMessageHandler
 {
     /**
-     * @param iterable<ReindexProviderInterface> $reindexProviders
+     * @param iterable<StaticReindexProviderInterface> $reindexProviders
      */
     public function __construct(
         private EngineInterface $engine,

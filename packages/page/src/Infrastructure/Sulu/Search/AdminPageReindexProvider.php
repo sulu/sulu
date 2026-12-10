@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Sulu\Page\Infrastructure\Sulu\Search;
 
 use CmsIg\Seal\Reindex\ReindexConfig;
-use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
@@ -36,7 +36,7 @@ use Sulu\Page\Infrastructure\Sulu\Search\Visitor\AdminPageReindexProviderEnhance
  * @internal this class is internal no backwards compatibility promise is given for this class
  *            use Symfony Dependency Injection to override or create your own ReindexProvider instead
  */
-final class AdminPageReindexProvider implements ReindexProviderInterface
+final class AdminPageReindexProvider implements StaticReindexProviderInterface
 {
     /**
      * @var EntityRepository<PageDimensionContentInterface>
@@ -148,7 +148,7 @@ final class AdminPageReindexProvider implements ReindexProviderInterface
         return $qb->getQuery()->toIterable();
     }
 
-    public static function getIndex(): string
+    public function getIndexName(): string
     {
         return 'admin';
     }
