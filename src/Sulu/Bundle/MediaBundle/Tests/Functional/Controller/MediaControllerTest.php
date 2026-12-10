@@ -1635,11 +1635,59 @@ class MediaControllerTest extends SuluTestCase
         $this->assertSame(['page-uuid-1', 'page-uuid-2'], $referencingIds);
     }
 
+    public function testDeleteByIdWithReferencesReturnsViewAttributesInRequestLocale(): void
+    {
+        /** @var Media $media */
+        $media = $this->createMedia('photo');
+        $mediaId = (int) $media->getId();
+        $this->createMediaReference($mediaId, 'Team', 'page-uuid-1', 'en', ['locale' => 'en', 'webspace' => 'sulu_io']);
+        $this->createMediaReference($mediaId, 'Team (Deutsch)', 'page-uuid-1', 'de', ['locale' => 'de', 'webspace' => 'sulu_io']);
+
+        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId . '?locale=de');
+
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+
+        /** @var array{referencingResources: array<int, array{title: string, resourceViewAttributes: array<string, string>}>} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertCount(1, $response['referencingResources']);
+        $this->assertSame('Team (Deutsch)', $response['referencingResources'][0]['title']);
+        $this->assertEquals(
+            ['locale' => 'de', 'webspace' => 'sulu_io'],
+            $response['referencingResources'][0]['resourceViewAttributes'],
+        );
+    }
+
+    public function testDeleteByIdWithManyReferencesReturnsAllSortedByTitle(): void
+    {
+        /** @var Media $media */
+        $media = $this->createMedia('photo');
+        $mediaId = (int) $media->getId();
+        for ($i = 7; $i >= 1; --$i) {
+            $this->createMediaReference($mediaId, 'Team ' . $i, 'page-uuid-' . $i);
+        }
+
+        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId);
+
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+
+        /** @var array{referencingResources: array<int, array{title: string}>, referencingResourcesCount: int} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame(7, $response['referencingResourcesCount']);
+        $this->assertSame(
+            ['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5', 'Team 6', 'Team 7'],
+            \array_column($response['referencingResources'], 'title'),
+        );
+    }
+
+    /**
+     * @param array<string, string> $routerAttributes
+     */
     private function createMediaReference(
         int $mediaId,
         string $title,
         string $referenceResourceId = 'page-uuid-1',
         string $locale = 'en',
+        array $routerAttributes = [],
     ): void {
         /** @var ReferenceRepositoryInterface $referenceRepository */
         $referenceRepository = $this->getContainer()->get('sulu_reference.reference_repository');
@@ -1652,7 +1700,8 @@ class MediaControllerTest extends SuluTestCase
             $locale,
             $title,
             'default',
-            'image'
+            'image',
+            $routerAttributes
         );
         $referenceRepository->add($reference);
         $referenceRepository->flush();

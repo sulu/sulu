@@ -3,6 +3,7 @@ import React from 'react';
 import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DeleteReferencedResourceDialog from '../DeleteReferencedResourceDialog';
+import {resourceViewRegistry, routeRegistry} from '../../../services/Router';
 import {translate} from '../../../utils/Translator';
 import type {ReferencingResourcesData} from '../../../types';
 
@@ -11,6 +12,8 @@ jest.mock('../../../utils/Translator');
 beforeEach(() => {
     (translate: any).mockClear();
     (translate: any).mockImplementation((key) => key);
+    resourceViewRegistry.clear();
+    routeRegistry.clear();
 });
 
 function createReferencingResourcesData(): ReferencingResourcesData {
@@ -159,6 +162,114 @@ test('The component should name the referenced resource and show the type of the
     expect(translate).toHaveBeenCalledWith('sulu_admin.delete_linked_warning_text_with_title', {title: 'Photo'});
     expect(screen.getAllByRole('listitem').map((item) => item.textContent))
         .toEqual(['Team (Page)', 'Footer (Snippet)', 'News']);
+});
+
+test('The component should link the referencing resources that have a detail view', () => {
+    routeRegistry.addCollection([
+        {name: 'sulu_page.page_edit_form', path: '/webspaces/:webspace/pages/:locale/:id', type: 'sulu_page.page_tabs'},
+    ]);
+    resourceViewRegistry.addResourceViews({pages: {views: {detail: 'sulu_page.page_edit_form'}}});
+
+    (translate: any).mockImplementation((key) => {
+        return {
+            'sulu_reference.resource.pages': 'Page',
+            'sulu_reference.resource.snippets': 'Snippet',
+        }[key] || key;
+    });
+
+    const referencingResourcesData: ReferencingResourcesData = {
+        referencingResources: [
+            {id: 2, resourceKey: 'pages', resourceViewAttributes: {locale: 'en', webspace: 'sulu'}, title: 'Team'},
+            {id: 3, resourceKey: 'pages', resourceViewAttributes: {locale: 'en'}, title: 'Footer'},
+            {id: 4, resourceKey: 'articles', title: 'News'},
+        ],
+        referencingResourcesCount: 3,
+        resource: {id: 1, resourceKey: 'media', title: 'Photo'},
+    };
+
+    render(
+        <DeleteReferencedResourceDialog
+            allowDeletion={true}
+            confirmLoading={false}
+            onCancel={jest.fn()}
+            onConfirm={jest.fn()}
+            referencingResourcesData={referencingResourcesData}
+        />
+    );
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent))
+        .toEqual(['Team (Page)', 'Footer (Page)', 'News']);
+
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveTextContent('Team');
+    expect(links[0]).toHaveAttribute('href', '#/webspaces/sulu/pages/en/2');
+    expect(links[0]).toHaveAttribute('target', '_blank');
+    expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer');
+});
+
+test('The component should list only the first referencing resources and count the others', () => {
+    (translate: any).mockImplementation((key, parameters) => {
+        return key === 'sulu_admin.delete_linked_more_text' ? `and ${parameters.count} more` : key;
+    });
+
+    const referencingResourcesData: ReferencingResourcesData = {
+        referencingResources: [1, 2, 3, 4, 5, 6, 7].map((id) => ({id, resourceKey: 'pages', title: 'Team ' + id})),
+        referencingResourcesCount: 7,
+        resource: {id: 1, resourceKey: 'media', title: 'Photo'},
+    };
+
+    render(
+        <DeleteReferencedResourceDialog
+            allowDeletion={true}
+            confirmLoading={false}
+            onCancel={jest.fn()}
+            onConfirm={jest.fn()}
+            referencingResourcesData={referencingResourcesData}
+        />
+    );
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent))
+        .toEqual(['Team 1', 'Team 2', 'Team 3', 'Team 4', 'Team 5', 'and 2 more']);
+});
+
+test('The component should link a single referencing resource named inline', () => {
+    routeRegistry.addCollection([
+        {name: 'sulu_page.page_edit_form', path: '/webspaces/:webspace/pages/:locale/:id', type: 'sulu_page.page_tabs'},
+    ]);
+    resourceViewRegistry.addResourceViews({pages: {views: {detail: 'sulu_page.page_edit_form'}}});
+
+    const referencingResourcesData: Array<ReferencingResourcesData> = [
+        {
+            referencingResources: [
+                {id: 2, resourceKey: 'pages', resourceViewAttributes: {locale: 'en', webspace: 'sulu'}, title: 'Team'},
+            ],
+            referencingResourcesCount: 1,
+            resource: {id: 1, resourceKey: 'media', title: 'Photo'},
+        },
+        {
+            referencingResources: [
+                {id: 3, resourceKey: 'pages', title: 'About us'},
+            ],
+            referencingResourcesCount: 1,
+            resource: {id: 5, resourceKey: 'media', title: 'Logo'},
+        },
+    ];
+
+    render(
+        <DeleteReferencedResourceDialog
+            allowDeletion={true}
+            confirmLoading={false}
+            onCancel={jest.fn()}
+            onConfirm={jest.fn()}
+            referencingResourcesData={referencingResourcesData}
+        />
+    );
+
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveTextContent('Team');
+    expect(links[0]).toHaveAttribute('href', '#/webspaces/sulu/pages/en/2');
 });
 
 test('The component should truncate long titles of the referenced resources', () => {
