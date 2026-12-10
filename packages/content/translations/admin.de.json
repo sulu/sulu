@@ -75,7 +75,7 @@
     "sulu_content.workflow_transition_request.request_for_publish": "Speichern und Veröffentlichung anfragen",
     "sulu_content.workflow_transition_request.request_details": "Details der Anfrage",
     "sulu_content.workflow_transition_request.message_to_reviewer": "Nachricht an den Reviewer",
-    "sulu_content.workflow_transition_request.review_action": "Prüfen",
+    "sulu_content.workflow_transition_request.review_action": "Review",
     "sulu_content.workflow_transition_request.bypass_review_publish": "Review umgehen und veröffentlichen",
     "sulu_content.workflow_transition_request.request_for_publish_action": "Veröffentlichung anfragen…",
     "sulu_content.workflow_transition_request.requested_a_review": "hat ein Review angefragt",
