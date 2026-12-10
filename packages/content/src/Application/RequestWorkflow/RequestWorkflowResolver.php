@@ -78,14 +78,12 @@ final class RequestWorkflowResolver implements RequestWorkflowResolverInterface
         return $templateKeys;
     }
 
-    public function resolveDefaultTemplateWithWorkflow(string $resourceKey, string $templateType): ?string
+    public function hasDefaultTemplateWorkflow(string $resourceKey, string $templateType): bool
     {
         $defaultTemplateKey = $this->getTypedFormMetadata($templateType)?->getDefaultType();
-        if (null === $defaultTemplateKey || null === $this->resolveForTemplate($resourceKey, $templateType, $defaultTemplateKey)) {
-            return null;
-        }
 
-        return $defaultTemplateKey;
+        return null !== $defaultTemplateKey
+            && null !== $this->resolveForTemplate($resourceKey, $templateType, $defaultTemplateKey);
     }
 
     private function resolveForTemplate(string $resourceKey, string $templateType, string $templateKey): ?RequestWorkflow

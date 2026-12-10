@@ -115,9 +115,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
 
     getToolbarItemConfig() {
         const {
-            default_template: defaultTemplate,
             disabled_condition: disabledCondition,
-            templates,
             visible_condition: visibleCondition,
         } = this.options;
 
@@ -135,20 +133,8 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 return;
             }
 
-            // Nothing is saved yet, so the picked template answers, or the default one on a form without a picker.
-            const template = this.resourceFormStore.hasTypes ? data.template : defaultTemplate;
-
-            if (!Array.isArray(templates) || !templates.includes(template)) {
-                return;
-            }
-
             // What the create form will save is unpublished.
             return this.buildItemConfig('unpublished', dirty, disabledCondition);
-        }
-
-        // Saved content carries the answer, normalized off the template it was saved with.
-        if (!data.workflowTransitionRequestEnabled) {
-            return;
         }
 
         return this.buildItemConfig(data.workflowPlace, dirty, disabledCondition);

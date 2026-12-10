@@ -129,17 +129,17 @@ class RequestWorkflowResolverTest extends TestCase
         );
     }
 
-    public function testResolveDefaultTemplateWithWorkflowReturnsTheCoveredDefaultTemplate(): void
+    public function testHasDefaultTemplateWorkflowWhenTheWorkflowCoversTheDefaultTemplate(): void
     {
         $resolver = $this->makeResolver(
             [RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]],
             $this->makeMetadataProviderWithTypedForms(Example::TEMPLATE_TYPE, ['default' => null], 'default'),
         );
 
-        $this->assertSame('default', $resolver->resolveDefaultTemplateWithWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
+        $this->assertTrue($resolver->hasDefaultTemplateWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
     }
 
-    public function testResolveDefaultTemplateWithWorkflowIsNullWhenTheDefaultTemplateOptsOut(): void
+    public function testHasNoDefaultTemplateWorkflowWhenTheDefaultTemplateOptsOut(): void
     {
         $resolver = $this->makeResolver(
             [RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]],
@@ -149,17 +149,17 @@ class RequestWorkflowResolverTest extends TestCase
             ], 'default'),
         );
 
-        $this->assertNull($resolver->resolveDefaultTemplateWithWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
+        $this->assertFalse($resolver->hasDefaultTemplateWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
     }
 
-    public function testResolveDefaultTemplateWithWorkflowIsNullWithoutFormMetadata(): void
+    public function testHasNoDefaultTemplateWorkflowWithoutFormMetadata(): void
     {
         $provider = $this->prophesize(MetadataProviderInterface::class);
         $provider->getMetadata(Example::TEMPLATE_TYPE, 'en', [])->willThrow(new MetadataNotFoundException('form', Example::TEMPLATE_TYPE));
 
         $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]], $provider->reveal());
 
-        $this->assertNull($resolver->resolveDefaultTemplateWithWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
+        $this->assertFalse($resolver->hasDefaultTemplateWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
     }
 
     public function testResolveForContentWithNonTemplateInterfaceReturnsDefaultWorkflow(): void

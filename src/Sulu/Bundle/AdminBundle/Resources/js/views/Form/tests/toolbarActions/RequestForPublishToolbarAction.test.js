@@ -53,7 +53,6 @@ jest.mock('../../../../containers/Form/stores/ResourceFormStore', () => (
         }
 
         change = jest.fn();
-        hasTypes = true;
         typesLoading = false;
 
         get saving() {
@@ -166,8 +165,7 @@ test.each([
 });
 
 test('Request the review of what the create form will save, which is unpublished and has no place yet', () => {
-    const toolbarAction = createRequestForPublishToolbarAction({templates: ['covered']}, null);
-    toolbarAction.resourceFormStore.resourceStore.data.template = 'covered';
+    const toolbarAction = createRequestForPublishToolbarAction({}, null);
 
     const toolbarItemConfig = toolbarAction.getToolbarItemConfig();
 
@@ -233,20 +231,19 @@ test('Return no item config if passed visible_condition is not met', () => {
     expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();
 });
 
+// The visible condition the content view builder sets up for a workflow covering the `covered` template.
+const coveredCondition = '(workflowTransitionRequestEnabled || template in ["covered"])';
+const coveredDefaultCondition = '(workflowTransitionRequestEnabled || !template || template in ["covered"])';
+
 test('Offer nothing on the create form when no workflow covers the picked template', () => {
-    const toolbarAction = createRequestForPublishToolbarAction({templates: ['covered']}, null);
+    const toolbarAction = createRequestForPublishToolbarAction({visible_condition: coveredCondition}, null);
     toolbarAction.resourceFormStore.resourceStore.data.template = 'not-covered';
 
     expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();
 });
 
 test('Request the review on a create form without a template picker when the default template is covered', () => {
-    const toolbarAction = createRequestForPublishToolbarAction(
-        {default_template: 'covered', templates: ['covered']},
-        null
-    );
-    // $FlowFixMe
-    toolbarAction.resourceFormStore.hasTypes = false;
+    const toolbarAction = createRequestForPublishToolbarAction({visible_condition: coveredDefaultCondition}, null);
 
     const toolbarItemConfig = toolbarAction.getToolbarItemConfig();
 
@@ -260,24 +257,13 @@ test('Request the review on a create form without a template picker when the def
 });
 
 test('Offer nothing on a create form without a template picker when the default template is not covered', () => {
-    const toolbarAction = createRequestForPublishToolbarAction(
-        {default_template: 'not-covered', templates: ['covered']},
-        null
-    );
-    // $FlowFixMe
-    toolbarAction.resourceFormStore.hasTypes = false;
-    toolbarAction.resourceFormStore.resourceStore.data.template = 'covered';
+    const toolbarAction = createRequestForPublishToolbarAction({visible_condition: coveredCondition}, null);
 
     expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();
 });
 
 test('Offer nothing on the create form while its template types load', () => {
-    const toolbarAction = createRequestForPublishToolbarAction(
-        {default_template: 'covered', templates: ['covered']},
-        null
-    );
-    // $FlowFixMe
-    toolbarAction.resourceFormStore.hasTypes = false;
+    const toolbarAction = createRequestForPublishToolbarAction({visible_condition: coveredDefaultCondition}, null);
     // $FlowFixMe
     toolbarAction.resourceFormStore.typesLoading = true;
 
@@ -285,17 +271,15 @@ test('Offer nothing on the create form while its template types load', () => {
 });
 
 test('Go by the picked template on a create form with a template picker, not by the default one', () => {
-    const toolbarAction = createRequestForPublishToolbarAction(
-        {default_template: 'covered', templates: ['covered']},
-        null
-    );
+    const toolbarAction = createRequestForPublishToolbarAction({visible_condition: coveredDefaultCondition}, null);
     toolbarAction.resourceFormStore.resourceStore.data.template = 'not-covered';
 
     expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();
 });
 
 test('Offer nothing for saved content that no workflow covers', () => {
-    const toolbarAction = createRequestForPublishToolbarAction();
+    const toolbarAction = createRequestForPublishToolbarAction({visible_condition: coveredCondition});
+    toolbarAction.resourceFormStore.resourceStore.data.template = 'not-covered';
     toolbarAction.resourceFormStore.resourceStore.data.workflowPlace = 'draft';
 
     expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();

@@ -73,44 +73,34 @@ class DefaultRequestWorkflowTest extends SuluTestCase
         $this->requestForReview($example);
     }
 
-    public function testTheRequestForPublishActionListsTheTemplatesTheCreateFormMayOfferItFor(): void
+    public function testTheRequestForPublishConditionCoversTheTemplatesTheCreateFormMayOfferItFor(): void
     {
         /** @var ContentViewBuilderFactoryInterface $contentViewBuilderFactory */
         $contentViewBuilderFactory = static::getContainer()->get('sulu_content.content_view_builder_factory');
 
-        $templates = null;
+        $condition = null;
         foreach ($this->getSaveDropdownEntries($contentViewBuilderFactory) as $action) {
             if ('sulu_content.request_for_publish' === $action->getType()) {
-                $templates = $action->getOptions()['templates'] ?? null;
+                $condition = $action->getOptions()['visible_condition'] ?? null;
             }
         }
-        $this->assertIsArray($templates);
+        $this->assertIsString($condition);
 
-        $this->assertContains(
-            'example-2',
-            $templates,
+        $this->assertStringContainsString(
+            '"example-2"',
+            $condition,
             'An untagged template is covered by the default workflow, which lists this resource.',
         );
-        $this->assertNotContains(
-            'example-no-workflow',
-            $templates,
+        $this->assertStringNotContainsString(
+            '"example-no-workflow"',
+            $condition,
             'A template tagged `none` opts out, on the create form too.',
         );
-    }
-
-    public function testTheRequestForPublishActionCarriesTheDefaultTemplateForACreateFormWithoutAPicker(): void
-    {
-        /** @var ContentViewBuilderFactoryInterface $contentViewBuilderFactory */
-        $contentViewBuilderFactory = static::getContainer()->get('sulu_content.content_view_builder_factory');
-
-        $defaultTemplate = null;
-        foreach ($this->getSaveDropdownEntries($contentViewBuilderFactory) as $action) {
-            if ('sulu_content.request_for_publish' === $action->getType()) {
-                $defaultTemplate = $action->getOptions()['default_template'] ?? null;
-            }
-        }
-
-        $this->assertSame('default', $defaultTemplate);
+        $this->assertStringContainsString(
+            '!template',
+            $condition,
+            'A create form without a template picker saves the default template, which the default workflow covers.',
+        );
     }
 
     public function testToolbarConditionsSeparateTheReviewPathFromDirectPublishing(): void
@@ -128,10 +118,10 @@ class DefaultRequestWorkflowTest extends SuluTestCase
             $conditions[$label] = $options['visible_condition'];
         }
 
-        $this->assertStringNotContainsString(
-            'workflowTransitionRequestEnabled',
+        $this->assertStringContainsString(
+            '(workflowTransitionRequestEnabled',
             $conditions['sulu_content.request_for_publish'],
-            'Whether a workflow covers the content is the toolbar action\'s own answer, not a condition.',
+            'Request for publish shows when a workflow covers the content.',
         );
         $this->assertStringContainsString(
             '!(workflowTransitionRequestEnabled',

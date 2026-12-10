@@ -74,7 +74,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         bool $hasSecurityContext = true,
         iterable $saveToolbarActionProviders = [],
         array $workflowTemplateKeys = [],
-        ?string $defaultTemplateWithWorkflow = null,
+        bool $hasDefaultTemplateWorkflow = false,
     ): ContentViewBuilderFactoryInterface {
         if (null === $previewObjectProviderRegistry) {
             $previewObjectProviderRegistry = $this->createPreviewObjectProviderRegistry([]);
@@ -82,7 +82,7 @@ class ContentViewBuilderFactoryTest extends TestCase
 
         $requestWorkflowResolver = $this->prophesize(RequestWorkflowResolverInterface::class);
         $requestWorkflowResolver->resolveTemplateKeysWithWorkflow(Argument::cetera())->willReturn($workflowTemplateKeys);
-        $requestWorkflowResolver->resolveDefaultTemplateWithWorkflow(Argument::cetera())->willReturn($defaultTemplateWithWorkflow);
+        $requestWorkflowResolver->hasDefaultTemplateWorkflow(Argument::cetera())->willReturn($hasDefaultTemplateWorkflow);
 
         $securityContextResolver = $this->prophesize(WorkflowTransitionRequestSecurityContextResolverInterface::class);
         $securityContextResolver->has(Argument::any())->willReturn($hasSecurityContext);
@@ -495,32 +495,6 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
     }
 
-    public function testTheRequestForPublishEntryCarriesTheDefaultTemplate(): void
-    {
-        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
-        $contentMetadataInspector->getDimensionContentClass(Example::class)
-            ->willReturn(ExampleDimensionContent::class);
-
-        $contentViewBuilder = $this->createContentViewBuilder(
-            $contentMetadataInspector->reveal(),
-            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
-            workflowTemplateKeys: ['default'],
-            defaultTemplateWithWorkflow: 'default',
-        );
-
-        $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
-        /** @var list<ToolbarAction> $entries */
-        $entries = $save->getOptions()['toolbarActions'];
-        $defaultTemplates = [];
-        foreach ($entries as $entry) {
-            if ('sulu_content.request_for_publish' === $entry->getType()) {
-                $defaultTemplates[] = $entry->getOptions()['default_template'];
-            }
-        }
-
-        $this->assertSame(['default'], $defaultTemplates);
-    }
-
     public function testAFormWithoutTemplateCountsAsCoveredWhenTheDefaultTemplateIs(): void
     {
         $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
@@ -531,18 +505,21 @@ class ContentViewBuilderFactoryTest extends TestCase
             $contentMetadataInspector->reveal(),
             $this->prophesize(SecurityCheckerInterface::class)->reveal(),
             workflowTemplateKeys: ['default'],
-            defaultTemplateWithWorkflow: 'default',
+            hasDefaultTemplateWorkflow: true,
         );
 
         /** @var array<string, ToolbarAction> $entries */
         $entries = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save']->getOptions()['toolbarActions'];
 
+        $requestCondition = $entries['request_for_publish']->getOptions()['visible_condition'];
         $publishCondition = $entries['publish']->getOptions()['visible_condition'];
         $bypassCondition = $entries['bypass_review_publish']->getOptions()['visible_condition'];
+        $this->assertIsString($requestCondition);
         $this->assertIsString($publishCondition);
         $this->assertIsString($bypassCondition);
-        $this->assertStringContainsString('!(workflowTransitionRequestEnabled || template in ["default"] || !template)', $publishCondition);
-        $this->assertStringContainsString('&& (workflowTransitionRequestEnabled || template in ["default"] || !template)', $bypassCondition);
+        $this->assertStringContainsString('&& (workflowTransitionRequestEnabled || !template || template in ["default"])', $requestCondition);
+        $this->assertStringContainsString('!(workflowTransitionRequestEnabled || !template || template in ["default"])', $publishCondition);
+        $this->assertStringContainsString('&& (workflowTransitionRequestEnabled || !template || template in ["default"])', $bypassCondition);
     }
 
     public function testTheSaveDropdownShowsOnePublishEntryDependingOnTheWorkflow(): void
@@ -578,6 +555,10 @@ class ContentViewBuilderFactoryTest extends TestCase
         $this->assertStringContainsString('!(workflowTransitionRequestEnabled || template in ["default","news"])', $publishCondition);
         $this->assertStringContainsString('(workflowTransitionRequestEnabled || template in ["default","news"])', $bypassCondition);
         $this->assertStringNotContainsString('!(workflowTransitionRequestEnabled', $bypassCondition);
+        $this->assertStringNotContainsString('!template', $bypassCondition, 'Without a covered default template a missing template is not covered.');
+        $requestCondition = $entries['request_for_publish']->getOptions()['visible_condition'];
+        $this->assertIsString($requestCondition);
+        $this->assertStringStartsWith('(saveCondition) && (workflowTransitionRequestEnabled || template in ["default","news"]) && ', $requestCondition);
         $this->assertSame('(reviewCondition) && !!activeWorkflowTransitionRequest', $actions['approval']->getOptions()['visible_condition']);
     }
 

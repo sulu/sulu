@@ -39,8 +39,8 @@ interface RequestWorkflowResolverInterface
     public function resolveTemplateKeysWithWorkflow(string $resourceKey, string $templateType): array;
 
     /**
-     * The default template of `$templateType` when a review workflow covers it, else `null`. A create
-     * form without a template picker saves this template.
+     * Whether a review workflow covers the default template of `$templateType`, which a create form
+     * without a template picker saves.
      */
-    public function resolveDefaultTemplateWithWorkflow(string $resourceKey, string $templateType): ?string;
+    public function hasDefaultTemplateWorkflow(string $resourceKey, string $templateType): bool;
 }
