@@ -94,9 +94,13 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
 
         // The create form has nothing saved to ask, so it matches its picked template.
         $templates = $this->resolveTemplateKeysWithWorkflow($contentRichEntityClass);
+        $hasDefaultTemplate = $this->hasDefaultTemplateWorkflow($contentRichEntityClass);
         $workflowEnabled = 'workflowTransitionRequestEnabled';
+
         if ([] !== $templates) {
-            $workflowEnabled = '(' . $workflowEnabled . ' || template in ' . \json_encode($templates, \JSON_THROW_ON_ERROR) . ')';
+            // A create form without a template picker has no `template` and saves the default one.
+            $noTemplate = $hasDefaultTemplate ? ' || !template' : '';
+            $workflowEnabled = '(' . $workflowEnabled . $noTemplate . ' || template in ' . \json_encode($templates, \JSON_THROW_ON_ERROR) . ')';
         }
 
         $dropdownActions = [
@@ -111,8 +115,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             'request_for_publish' => new ToolbarAction(
                 'sulu_content.request_for_publish',
                 [
-                    'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
-                    'templates' => $templates,
+                    'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $workflowEnabled . ' && ' . $noActiveRequest,
                 ]
             ),
             'publish' => new ToolbarAction(
@@ -163,6 +166,25 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
         }
 
         return $this->requestWorkflowResolver->resolveTemplateKeysWithWorkflow(
+            $dimensionContentClass::getResourceKey(),
+            $dimensionContentClass::getTemplateType(),
+        );
+    }
+
+    /**
+     * @template T of DimensionContentInterface
+     *
+     * @param class-string<ContentRichEntityInterface<T>> $contentRichEntityClass
+     */
+    private function hasDefaultTemplateWorkflow(string $contentRichEntityClass): bool
+    {
+        $dimensionContentClass = $this->contentMetadataInspector->getDimensionContentClass($contentRichEntityClass);
+
+        if (!\is_subclass_of($dimensionContentClass, TemplateInterface::class)) {
+            return false;
+        }
+
+        return $this->requestWorkflowResolver->hasDefaultTemplateWorkflow(
             $dimensionContentClass::getResourceKey(),
             $dimensionContentClass::getTemplateType(),
         );

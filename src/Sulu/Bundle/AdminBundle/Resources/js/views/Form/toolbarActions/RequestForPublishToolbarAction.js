@@ -116,7 +116,6 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     getToolbarItemConfig() {
         const {
             disabled_condition: disabledCondition,
-            templates,
             visible_condition: visibleCondition,
         } = this.options;
 
@@ -129,18 +128,13 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
         const {data, dirty, id} = this.resourceFormStore;
 
         if (!id) {
-            // Nothing is saved yet, so the picked template answers, against the list the action carries.
-            if (!Array.isArray(templates) || !templates.includes(data.template)) {
+            // Until its types are loaded, a form with a template picker looks like one without.
+            if (this.resourceFormStore.typesLoading) {
                 return;
             }
 
             // What the create form will save is unpublished.
             return this.buildItemConfig('unpublished', dirty, disabledCondition);
-        }
-
-        // Saved content carries the answer, normalized off the template it was saved with.
-        if (!data.workflowTransitionRequestEnabled) {
-            return;
         }
 
         return this.buildItemConfig(data.workflowPlace, dirty, disabledCondition);
