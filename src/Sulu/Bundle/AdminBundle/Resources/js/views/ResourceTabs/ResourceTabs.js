@@ -96,16 +96,17 @@ class ResourceTabs extends React.Component<Props> {
 
         const {
             resourceKey,
-            routerAttributesToFormRequest = {},
+            routerAttributesToFormRequest: tabRouterAttributesToFormRequest = {},
         } = tabRoute.options;
 
-        if (resourceKey && resourceKey !== this.resourceKey) {
-            // A form with a resourceKey of its own loads its resource itself
-            return {};
-        }
+        // A tab with a resourceKey of its own loads its resource itself, so only the attributes of the tabs are used
+        const routerAttributesToFormRequest = {
+            ...toJS(this.route.options.routerAttributesToFormRequest),
+            ...(resourceKey && resourceKey !== this.resourceKey ? {} : toJS(tabRouterAttributesToFormRequest)),
+        };
 
         const resourceRequestOptions = {};
-        Object.keys(toJS(routerAttributesToFormRequest)).forEach((key) => {
+        Object.keys(routerAttributesToFormRequest).forEach((key) => {
             const formOptionKey = routerAttributesToFormRequest[key];
             const attributeName = isNaN(key) ? key : formOptionKey;
 
