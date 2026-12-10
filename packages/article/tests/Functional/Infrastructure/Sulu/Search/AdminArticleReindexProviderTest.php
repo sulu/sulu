@@ -55,7 +55,7 @@ class AdminArticleReindexProviderTest extends SuluTestCase
 
     public function testGetIndex(): void
     {
-        $this->assertSame('admin', AdminArticleReindexProvider::getIndex());
+        $this->assertSame('admin', $this->provider->getIndexName());
     }
 
     public function testTotal(): void

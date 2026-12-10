@@ -39,7 +39,7 @@ class AdminCategoryReindexProviderTest extends SuluTestCase
 
     public function testGetIndex(): void
     {
-        $this->assertSame('admin', AdminCategoryReindexProvider::getIndex());
+        $this->assertSame('admin', $this->provider->getIndexName());
     }
 
     public function testTotal(): void

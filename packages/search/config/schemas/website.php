@@ -13,7 +13,7 @@ use CmsIg\Seal\Schema\Field;
 use CmsIg\Seal\Schema\Index;
 
 return new Index('website', [
-    'id' => new Field\IdentifierField('id'),
+    'id' => new Field\IdentifierField('id', sortable: false),
     'resourceKey' => new Field\TextField('resourceKey', searchable: false, filterable: true),
     'resourceId' => new Field\TextField('resourceId', searchable: false),
     'locale' => new Field\TextField('locale', searchable: false, filterable: true),
