@@ -49,6 +49,7 @@ export type SchemaOption = {
 export type SchemaOptions = {[key: string]: SchemaOption | typeof undefined};
 
 export type SchemaEntry = {
+    collapsable?: 'open' | 'close',
     colSpan?: ColSpan,
     defaultType?: string,
     description?: string,

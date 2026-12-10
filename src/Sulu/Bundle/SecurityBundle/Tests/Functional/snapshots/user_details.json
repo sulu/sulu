@@ -108,6 +108,7 @@
                     "label": "User roles"
                 }
             },
+            "collapsable": null,
             "label": "Permissions"
         }
     },

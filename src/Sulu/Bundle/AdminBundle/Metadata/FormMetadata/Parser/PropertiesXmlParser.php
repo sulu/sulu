@@ -215,6 +215,7 @@ class PropertiesXmlParser
      *      cssClass: string|null,
      *      disabledCondition: string|null,
      *      visibleCondition: string|null,
+     *      collapsable: 'open'|'close'|null,
      *      type: string,
      *      params: array<array{
      *          name: string|null,
@@ -239,7 +240,7 @@ class PropertiesXmlParser
         $result = $this->loadValues(
             $xpath,
             $node,
-            ['name', 'colspan', 'cssClass', 'disabledCondition', 'visibleCondition']
+            ['name', 'colspan', 'cssClass', 'disabledCondition', 'visibleCondition', 'collapsable']
         );
 
         $result['type'] = 'section';
@@ -447,6 +448,10 @@ class PropertiesXmlParser
 
         if (isset($data['visibleCondition'])) {
             $section->setVisibleCondition($this->normalizeConditionData($data['visibleCondition']));
+        }
+
+        if (isset($data['collapsable'])) {
+            $section->setCollapsable($data['collapsable']);
         }
 
         foreach ($data['properties'] as $name => $property) {

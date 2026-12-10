@@ -2,6 +2,7 @@
 import React from 'react';
 import {act, render, screen} from '@testing-library/react';
 import {observable} from 'mobx';
+import userEvent from '@testing-library/user-event';
 import ResourceStore from '../../../stores/ResourceStore';
 import Field from '../Field';
 import Section from '../Section';
@@ -74,6 +75,38 @@ test('Render section with children', () => {
     expect(screen.getByText('Section')).toBeInTheDocument();
     expect(screen.getByText('label1')).toBeInTheDocument();
     expect(screen.getByTestId('field-type')).toBeInTheDocument();
+});
+
+test('Render section with description', () => {
+    renderSection({schema: {description: 'Section description'}});
+
+    expect(screen.getByText('Section description')).toBeInTheDocument();
+});
+
+test('Render a section without toggle if it is not collapsable', () => {
+    renderSection();
+
+    expect(screen.queryByRole('button', {name: 'Section'})).not.toBeInTheDocument();
+});
+
+test('Render an open collapsable section expanded and collapse it on click', async() => {
+    renderSection({schema: {collapsable: 'open'}});
+
+    expect(screen.getByText('label1')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', {name: 'Section'}));
+
+    expect(screen.queryByText('label1')).not.toBeInTheDocument();
+});
+
+test('Render a closed collapsable section collapsed and expand it on click', async() => {
+    renderSection({schema: {collapsable: 'close'}});
+
+    expect(screen.queryByText('label1')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', {name: 'Section'}));
+
+    expect(screen.getByText('label1')).toBeInTheDocument();
 });
 
 test('Do not render anything if visibleCondition evaluates to false', () => {

@@ -23,7 +23,8 @@
                     "onInvalid": null,
                     "tags": []
                 }
-            }
+            },
+            "collapsable": null
         },
         "media_details": {
             "disabledCondition": null,
@@ -314,6 +315,7 @@
                             "label": "Icon variant"
                         }
                     },
+                    "collapsable": null,
                     "label": "AI Disclosure"
                 },
                 "license": {
@@ -357,6 +359,7 @@
                             "label": "Credits"
                         }
                     },
+                    "collapsable": null,
                     "label": "License"
                 },
                 "taxonomies": {
@@ -417,9 +420,11 @@
                             "label": "Tags"
                         }
                     },
+                    "collapsable": null,
                     "label": "Taxonomies"
                 }
-            }
+            },
+            "collapsable": null
         }
     },
     "schema": {
