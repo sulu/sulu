@@ -82,6 +82,36 @@ class PageControllerCopyPermissionTest extends SuluTestCase
         $this->assertHttpStatusCode(200, $this->client->getResponse());
     }
 
+    public function testCopyLocaleIntoLocaleWithoutPermissionIsForbidden(): void
+    {
+        $this->createUser('editor', ['sulu.webspaces.sulu_io' => 80]); // view and edit
+        $page = $this->createPage();
+
+        $this->copyLocale('editor', $page);
+
+        $this->assertHttpStatusCode(403, $this->client->getResponse());
+    }
+
+    public function testCopyLocaleWithPermissionForAllLocalesIsAllowed(): void
+    {
+        $this->createUser('editor', ['sulu.webspaces.sulu_io' => 80], ['en', 'de']); // view and edit
+        $page = $this->createPage();
+
+        $this->copyLocale('editor', $page);
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+    }
+
+    private function copyLocale(string $username, PageDocument $page): void
+    {
+        $this->client->jsonRequest(
+            'POST',
+            '/api/pages/' . $page->getUuid() . '?language=en&webspace=sulu_io&action=copy-locale&src=en&dest=de',
+            [],
+            ['PHP_AUTH_USER' => $username, 'PHP_AUTH_PW' => $username]
+        );
+    }
+
     private function copy(string $username, PageDocument $page, string $destinationUuid): void
     {
         $this->client->jsonRequest(
@@ -113,8 +143,9 @@ class PageControllerCopyPermissionTest extends SuluTestCase
 
     /**
      * @param array<string, int> $permissions
+     * @param string[] $locales
      */
-    private function createUser(string $username, array $permissions): void
+    private function createUser(string $username, array $permissions, array $locales = ['en']): void
     {
         $entityManager = $this->getEntityManager();
 
@@ -156,7 +187,7 @@ class PageControllerCopyPermissionTest extends SuluTestCase
         $userRole = new UserRole();
         $userRole->setUser($user);
         $userRole->setRole($role);
-        $userRole->setLocale(\json_encode(['en']) ?: '');
+        $userRole->setLocale(\json_encode($locales) ?: '');
         $user->addUserRole($userRole);
 
         $entityManager->persist($user);

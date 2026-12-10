@@ -64,6 +64,36 @@ class SnippetControllerCopyPermissionTest extends SuluTestCase
         $this->assertHttpStatusCode(200, $this->client->getResponse());
     }
 
+    public function testCopyLocaleIntoLocaleWithoutPermissionIsForbidden(): void
+    {
+        $this->createUser('editor', 80, ['de']); // view and edit
+        $snippet = $this->createSnippet();
+
+        $this->copyLocale('editor', $snippet);
+
+        $this->assertHttpStatusCode(403, $this->client->getResponse());
+    }
+
+    public function testCopyLocaleWithPermissionForAllLocalesIsAllowed(): void
+    {
+        $this->createUser('editor', 80); // view and edit
+        $snippet = $this->createSnippet();
+
+        $this->copyLocale('editor', $snippet);
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+    }
+
+    private function copyLocale(string $username, SnippetDocument $snippet): void
+    {
+        $this->client->jsonRequest(
+            'POST',
+            '/api/snippets/' . $snippet->getUuid() . '?locale=de&action=copy-locale&src=de&dest=en',
+            [],
+            ['PHP_AUTH_USER' => $username, 'PHP_AUTH_PW' => $username]
+        );
+    }
+
     private function copy(string $username, SnippetDocument $snippet): void
     {
         $this->client->jsonRequest(
@@ -87,7 +117,10 @@ class SnippetControllerCopyPermissionTest extends SuluTestCase
         return $snippet;
     }
 
-    private function createUser(string $username, int $permissions): void
+    /**
+     * @param string[] $locales
+     */
+    private function createUser(string $username, int $permissions, array $locales = ['de', 'en']): void
     {
         $entityManager = $this->getEntityManager();
 
@@ -127,7 +160,7 @@ class SnippetControllerCopyPermissionTest extends SuluTestCase
         $userRole = new UserRole();
         $userRole->setUser($user);
         $userRole->setRole($role);
-        $userRole->setLocale(\json_encode(['de', 'en']) ?: '');
+        $userRole->setLocale(\json_encode($locales) ?: '');
         $user->addUserRole($userRole);
 
         $entityManager->persist($user);
