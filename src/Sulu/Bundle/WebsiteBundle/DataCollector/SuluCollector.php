@@ -32,7 +32,7 @@ use Symfony\Component\HttpKernel\DataCollector\DataCollector;
 class SuluCollector extends DataCollector
 {
     public function __construct(
-        private string $kernelEnvironment = 'dev'
+        private string $kernelEnvironment = 'dev',
     ) {
     }
 
@@ -62,6 +62,7 @@ class SuluCollector extends DataCollector
         $this->data['redirect'] = $requestAttributes->getAttribute('redirect');
         $this->data['portal_url'] = $requestAttributes->getAttribute('portalUrl');
         $this->data['segment'] = $requestAttributes->getAttribute('segment');
+        $this->data['webspace'] = $webspace;
 
         if ($webspace instanceof ArrayableInterface) {
             $this->data['webspace'] = $webspace->toArray();
@@ -101,7 +102,6 @@ class SuluCollector extends DataCollector
                 $structure['id'] = $resource->getId();
                 $structure['class'] = $resource::class;
                 $structure['dimensionClass'] = $object::class;
-                $structure['nodeState'] = $object->getStage();
                 $structure['locale'] = $object->getLocale();
                 $structure['availableLocales'] = $object->getAvailableLocales();
                 $structure['ghostLocale'] = $object->getGhostLocale();
@@ -118,6 +118,8 @@ class SuluCollector extends DataCollector
 
             if ($object instanceof WorkflowInterface) {
                 $structure['published'] = $object->getWorkflowPublished();
+                $structure['workflowName'] = $object->getWorkflowName();
+                $structure['workflowPlace'] = $object->getWorkflowPlace();
             }
 
             if ($object instanceof PageDimensionContentInterface) {

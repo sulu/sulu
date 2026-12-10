@@ -19,8 +19,9 @@ use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
 use Sulu\Component\Webspace\Portal;
 use Sulu\Component\Webspace\Segment;
 use Sulu\Component\Webspace\Webspace;
-use Sulu\Content\Domain\Model\ContentRichEntityInterface;
-use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Page\Domain\Model\Page;
+use Sulu\Page\Domain\Model\PageDimensionContent;
 use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -43,6 +44,7 @@ class SuluCollectorTest extends TestCase
 
     public function setUp(): void
     {
+        $this->attributes = $this->prophesize(ParameterBag::class);
         $this->response = $this->prophesize(Response::class);
 
         $this->suluCollector = new SuluCollector();
@@ -84,21 +86,30 @@ class SuluCollectorTest extends TestCase
         $this->assertEquals(null, $this->suluCollector->data('structure'));
     }
 
-    public function testCollectorWithDocument(): void
+    public function testCollectorWithPage(): void
     {
         $webspace = $this->prophesize(Webspace::class);
+        $webspace->getKey()->willReturn('test-webspace');
+
         $portal = $this->prophesize(Portal::class);
         $segment = $this->prophesize(Segment::class);
 
-        $page = $this->prophesize(DimensionContentInterface::class);
-        $resource = $this->prophesize(ContentRichEntityInterface::class);
-        $resource->getId()->willReturn('123');
+        $page = $this->prophesize(Page::class);
+        $page->getId()->willReturn('456');
+        $page->getCreated()->willReturn(new \DateTimeImmutable());
+        $page->getChanged()->willReturn(new \DateTimeImmutable());
+        $page->getCreator()->willReturn(null);
+        $page->getChanger()->willReturn(null);
 
-        $page->getResource()->willReturn($resource->reveal());
-        $page->getStage()->willReturn('published');
-        $page->getLocale()->willReturn('de');
-        $page->getAvailableLocales()->willReturn(['de', 'en']);
-        $page->getGhostLocale()->willReturn(null);
+        $pageDimensionContent = new PageDimensionContent($page->reveal());
+
+        (new \ReflectionProperty($pageDimensionContent, 'id'))->setValue($pageDimensionContent, 1);
+        $pageDimensionContent->setTemplateKey('page.html.twig');
+        $pageDimensionContent->setLocale('de');
+        $pageDimensionContent->addAvailableLocale('de');
+        $pageDimensionContent->addAvailableLocale('en');
+        $pageDimensionContent->addNavigationContext('main');
+        $pageDimensionContent->setWorkflowPlace(WorkflowInterface::WORKFLOW_PLACE_PUBLISHED);
 
         $request = Request::create('/');
         $request->attributes->set('_sulu', new RequestAttributes([
@@ -112,7 +123,7 @@ class SuluCollectorTest extends TestCase
             'resourceLocator' => '/asd',
             'resourceLocatorPrefix' => '/asd/',
         ]));
-        $request->attributes->set('object', $page->reveal());
+        $request->attributes->set('object', $pageDimensionContent);
 
         $webspace->toArray()->shouldBeCalled();
         $portal->toArray()->shouldBeCalled();
@@ -120,14 +131,26 @@ class SuluCollectorTest extends TestCase
         $segment->toArray()->shouldBeCalled();
 
         $this->suluCollector->collect($request, $this->response->reveal());
+
+        /** @var array<string, mixed> $data */
+        $data = $this->suluCollector->data('structure');
+        unset($data['created'], $data['changed']);
+
         $this->assertEquals([
-            'id' => '123',
-            'class' => ($resource->reveal())::class,
-            'dimensionClass' => ($page->reveal())::class,
-            'nodeState' => 'published',
+            'id' => '456',
+            'class' => ($page->reveal())::class,
+            'dimensionClass' => PageDimensionContent::class,
+            'workflowPlace' => 'published',
+            'workflowName' => 'content_workflow',
             'locale' => 'de',
             'availableLocales' => ['de', 'en'],
             'ghostLocale' => null,
-        ], $this->suluCollector->data('structure'));
+            'template' => 'page.html.twig',
+            'published' => null,
+            'navContexts' => [
+                'main',
+            ],
+            'shadowLocales' => null,
+        ], $data);
     }
 }
