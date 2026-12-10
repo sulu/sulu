@@ -26,8 +26,6 @@ use Sulu\Bundle\AdminBundle\Admin\View\SaveWithFormDialogToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface;
-use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TypedFormMetadata;
-use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderInterface;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistry;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistryInterface;
@@ -76,7 +74,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         bool $hasSecurityContext = true,
         iterable $saveToolbarActionProviders = [],
         array $workflowTemplateKeys = [],
-        ?MetadataProviderRegistry $metadataProviderRegistry = null,
+        ?string $defaultTemplateWithWorkflow = null,
     ): ContentViewBuilderFactoryInterface {
         if (null === $previewObjectProviderRegistry) {
             $previewObjectProviderRegistry = $this->createPreviewObjectProviderRegistry([]);
@@ -84,6 +82,7 @@ class ContentViewBuilderFactoryTest extends TestCase
 
         $requestWorkflowResolver = $this->prophesize(RequestWorkflowResolverInterface::class);
         $requestWorkflowResolver->resolveTemplateKeysWithWorkflow(Argument::cetera())->willReturn($workflowTemplateKeys);
+        $requestWorkflowResolver->resolveDefaultTemplateWithWorkflow(Argument::cetera())->willReturn($defaultTemplateWithWorkflow);
 
         $securityContextResolver = $this->prophesize(WorkflowTransitionRequestSecurityContextResolverInterface::class);
         $securityContextResolver->has(Argument::any())->willReturn($hasSecurityContext);
@@ -99,7 +98,6 @@ class ContentViewBuilderFactoryTest extends TestCase
             [],
             [],
             $saveToolbarActionProviders,
-            $metadataProviderRegistry,
         );
     }
 
@@ -503,17 +501,11 @@ class ContentViewBuilderFactoryTest extends TestCase
         $contentMetadataInspector->getDimensionContentClass(Example::class)
             ->willReturn(ExampleDimensionContent::class);
 
-        $typedFormMetadata = new TypedFormMetadata();
-        $typedFormMetadata->setDefaultType('default');
-        $formMetadataProvider = $this->prophesize(MetadataProviderInterface::class);
-        $formMetadataProvider->getMetadata(ExampleDimensionContent::getTemplateType(), 'en', [])->willReturn($typedFormMetadata);
-        $container = new Container();
-        $container->set('form', $formMetadataProvider->reveal());
-
         $contentViewBuilder = $this->createContentViewBuilder(
             $contentMetadataInspector->reveal(),
             $this->prophesize(SecurityCheckerInterface::class)->reveal(),
-            metadataProviderRegistry: new MetadataProviderRegistry($container),
+            workflowTemplateKeys: ['default'],
+            defaultTemplateWithWorkflow: 'default',
         );
 
         $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
@@ -527,6 +519,30 @@ class ContentViewBuilderFactoryTest extends TestCase
         }
 
         $this->assertSame(['default'], $defaultTemplates);
+    }
+
+    public function testAFormWithoutTemplateCountsAsCoveredWhenTheDefaultTemplateIs(): void
+    {
+        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
+        $contentMetadataInspector->getDimensionContentClass(Example::class)
+            ->willReturn(ExampleDimensionContent::class);
+
+        $contentViewBuilder = $this->createContentViewBuilder(
+            $contentMetadataInspector->reveal(),
+            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
+            workflowTemplateKeys: ['default'],
+            defaultTemplateWithWorkflow: 'default',
+        );
+
+        /** @var array<string, ToolbarAction> $entries */
+        $entries = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save']->getOptions()['toolbarActions'];
+
+        $publishCondition = $entries['publish']->getOptions()['visible_condition'];
+        $bypassCondition = $entries['bypass_review_publish']->getOptions()['visible_condition'];
+        $this->assertIsString($publishCondition);
+        $this->assertIsString($bypassCondition);
+        $this->assertStringContainsString('!(workflowTransitionRequestEnabled || template in ["default"] || !template)', $publishCondition);
+        $this->assertStringContainsString('&& (workflowTransitionRequestEnabled || template in ["default"] || !template)', $bypassCondition);
     }
 
     public function testTheSaveDropdownShowsOnePublishEntryDependingOnTheWorkflow(): void

@@ -72,10 +72,13 @@ class RequestWorkflowResolverTest extends TestCase
     /**
      * @param array<string, string|null> $workflowNamesByTemplateKey a `null` name leaves the template untagged
      */
-    private function makeMetadataProviderWithTypedForms(string $templateType, array $workflowNamesByTemplateKey): MetadataProviderInterface
+    private function makeMetadataProviderWithTypedForms(string $templateType, array $workflowNamesByTemplateKey, ?string $defaultTemplateKey = null): MetadataProviderInterface
     {
         $provider = $this->prophesize(MetadataProviderInterface::class);
         $typed = new TypedFormMetadata();
+        if (null !== $defaultTemplateKey) {
+            $typed->setDefaultType($defaultTemplateKey);
+        }
 
         foreach ($workflowNamesByTemplateKey as $templateKey => $workflowName) {
             $form = new FormMetadata();
@@ -124,6 +127,39 @@ class RequestWorkflowResolverTest extends TestCase
             [],
             $resolver->resolveTemplateKeysWithWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE),
         );
+    }
+
+    public function testResolveDefaultTemplateWithWorkflowReturnsTheCoveredDefaultTemplate(): void
+    {
+        $resolver = $this->makeResolver(
+            [RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]],
+            $this->makeMetadataProviderWithTypedForms(Example::TEMPLATE_TYPE, ['default' => null], 'default'),
+        );
+
+        $this->assertSame('default', $resolver->resolveDefaultTemplateWithWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
+    }
+
+    public function testResolveDefaultTemplateWithWorkflowIsNullWhenTheDefaultTemplateOptsOut(): void
+    {
+        $resolver = $this->makeResolver(
+            [RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]],
+            $this->makeMetadataProviderWithTypedForms(Example::TEMPLATE_TYPE, [
+                'default' => RequestWorkflow::NONE_NAME,
+                'other' => null,
+            ], 'default'),
+        );
+
+        $this->assertNull($resolver->resolveDefaultTemplateWithWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
+    }
+
+    public function testResolveDefaultTemplateWithWorkflowIsNullWithoutFormMetadata(): void
+    {
+        $provider = $this->prophesize(MetadataProviderInterface::class);
+        $provider->getMetadata(Example::TEMPLATE_TYPE, 'en', [])->willThrow(new MetadataNotFoundException('form', Example::TEMPLATE_TYPE));
+
+        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]], $provider->reveal());
+
+        $this->assertNull($resolver->resolveDefaultTemplateWithWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
     }
 
     public function testResolveForContentWithNonTemplateInterfaceReturnsDefaultWorkflow(): void

@@ -20,9 +20,6 @@ use Sulu\Bundle\AdminBundle\Admin\View\PreviewFormViewBuilderInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface;
-use Sulu\Bundle\AdminBundle\Exception\MetadataNotFoundException;
-use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TypedFormMetadata;
-use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistryInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
@@ -72,7 +69,6 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
         private array $excerptForms = [],
         private array $seoForms = [],
         private iterable $saveToolbarActionProviders = [],
-        private ?MetadataProviderRegistry $metadataProviderRegistry = null,
     ) {
     }
 
@@ -98,9 +94,12 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
 
         // The create form has nothing saved to ask, so it matches its picked template.
         $templates = $this->resolveTemplateKeysWithWorkflow($contentRichEntityClass);
+        $defaultTemplate = $this->resolveDefaultTemplateWithWorkflow($contentRichEntityClass);
         $workflowEnabled = 'workflowTransitionRequestEnabled';
         if ([] !== $templates) {
-            $workflowEnabled = '(' . $workflowEnabled . ' || template in ' . \json_encode($templates, \JSON_THROW_ON_ERROR) . ')';
+            // A create form without a template picker has no `template` and saves the default one.
+            $noTemplate = null !== $defaultTemplate ? ' || !template' : '';
+            $workflowEnabled = '(' . $workflowEnabled . ' || template in ' . \json_encode($templates, \JSON_THROW_ON_ERROR) . $noTemplate . ')';
         }
 
         $dropdownActions = [
@@ -117,7 +116,7 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
                 [
                     'visible_condition' => '(' . $saveVisibleCondition . ') && ' . $noActiveRequest,
                     'templates' => $templates,
-                    'default_template' => $this->resolveDefaultTemplateKey($contentRichEntityClass),
+                    'default_template' => $defaultTemplate,
                 ]
             ),
             'publish' => new ToolbarAction(
@@ -178,24 +177,18 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
      *
      * @param class-string<ContentRichEntityInterface<T>> $contentRichEntityClass
      */
-    private function resolveDefaultTemplateKey(string $contentRichEntityClass): ?string
+    private function resolveDefaultTemplateWithWorkflow(string $contentRichEntityClass): ?string
     {
         $dimensionContentClass = $this->contentMetadataInspector->getDimensionContentClass($contentRichEntityClass);
 
-        if (null === $this->metadataProviderRegistry || !\is_subclass_of($dimensionContentClass, TemplateInterface::class)) {
+        if (!\is_subclass_of($dimensionContentClass, TemplateInterface::class)) {
             return null;
         }
 
-        try {
-            $typed = $this->metadataProviderRegistry
-                ->getMetadataProvider('form')
-                // The default type is not translated, so any locale answers.
-                ->getMetadata($dimensionContentClass::getTemplateType(), 'en', []);
-        } catch (MetadataNotFoundException) {
-            return null;
-        }
-
-        return $typed instanceof TypedFormMetadata ? $typed->getDefaultType() : null;
+        return $this->requestWorkflowResolver->resolveDefaultTemplateWithWorkflow(
+            $dimensionContentClass::getResourceKey(),
+            $dimensionContentClass::getTemplateType(),
+        );
     }
 
     /**
