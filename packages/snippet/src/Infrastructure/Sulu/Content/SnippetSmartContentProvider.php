@@ -199,6 +199,10 @@ readonly class SnippetSmartContentProvider implements SmartContentProviderInterf
         $queryBuilder->addSelect('filterDimensionContent.title');
         $this->smartContentQueryEnhancer->addOrderBySelects($queryBuilder);
 
+        if ([] !== $sortBys) {
+            // the unique id last keeps rows with equal sort values in the same order on every page
+            $queryBuilder->addOrderBy('snippet.uuid', $sortBys[\array_key_last($sortBys)]);
+        }
         $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'] ?? 0, $filters['limit']);
 
         /** @var array{id: string, title: string, changed?: string, authored?: string}[] $queryResult */
