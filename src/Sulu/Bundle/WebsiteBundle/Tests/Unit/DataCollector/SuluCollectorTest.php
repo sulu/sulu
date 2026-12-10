@@ -19,6 +19,7 @@ use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
 use Sulu\Component\Webspace\Portal;
 use Sulu\Component\Webspace\Segment;
 use Sulu\Component\Webspace\Webspace;
+use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Page\Domain\Model\Page;
 use Sulu\Page\Domain\Model\PageDimensionContent;
 use Symfony\Component\HttpFoundation\ParameterBag;
@@ -104,8 +105,11 @@ class SuluCollectorTest extends TestCase
 
         (new \ReflectionProperty($pageDimensionContent, 'id'))->setValue($pageDimensionContent, 1);
         $pageDimensionContent->setTemplateKey('page.html.twig');
+        $pageDimensionContent->setLocale('de');
         $pageDimensionContent->addAvailableLocale('de');
         $pageDimensionContent->addAvailableLocale('en');
+        $pageDimensionContent->addNavigationContext('main');
+        $pageDimensionContent->setWorkflowPlace(WorkflowInterface::WORKFLOW_PLACE_PUBLISHED);
 
         $request = Request::create('/');
         $request->attributes->set('_sulu', new RequestAttributes([
@@ -137,12 +141,15 @@ class SuluCollectorTest extends TestCase
             'class' => ($page->reveal())::class,
             'dimensionClass' => PageDimensionContent::class,
             'workflowPlace' => 'published',
+            'workflowName' => 'content_workflow',
             'locale' => 'de',
-            'availableLocales' => null,
+            'availableLocales' => ['de', 'en'],
             'ghostLocale' => null,
             'template' => 'page.html.twig',
             'published' => null,
-            'navContexts' => [],
+            'navContexts' => [
+                'main',
+            ],
             'shadowLocales' => null,
         ], $data);
     }
