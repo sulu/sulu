@@ -278,65 +278,55 @@ test('Should render the Login with only password', () => {
     expect(asFragment()).toMatchSnapshot();
 });
 
-test('Should stay on the login form after the username step with single sign on', () => {
+test('Should stay on the login form after the username step with single sign on', async() => {
+    const user = userEvent.setup();
     const router = new Router();
     const loginSuccessSpy = jest.fn();
     mockUserStoreHasSingleSignOn.mockReturnValue(true);
-    mockUserStoreLoginMethod.mockReturnValue('json_login');
     mockUserStoreGetTwoFactorMethods.mockReturnValue([]);
 
-    const login = mount(
-        <Login initialized={true} onLoginSuccess={loginSuccessSpy} router={router} />
-    );
+    render(<Login initialized={true} onLoginSuccess={loginSuccessSpy} router={router} />);
 
-    login.find('LoginForm').prop('onSubmit')({username: 'testUser', password: ''});
+    mockUserStoreLoginMethod.mockReturnValue('json_login');
+    await user.type(screen.getByLabelText('sulu_admin.username_or_email'), 'testUser');
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.login'}));
 
-    return Promise.resolve().then(() => {
-        login.update();
-        expect(login.find('TwoFactorForm')).toHaveLength(0);
-        expect(login.find('LoginForm')).toHaveLength(1);
-        expect(loginSuccessSpy).not.toHaveBeenCalled();
-    });
+    await waitFor(() => expect(mockUserStoreLogin).toHaveBeenCalled());
+    expect(screen.queryByLabelText('sulu_admin.two_factor_verification_code')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('sulu_admin.username_or_email')).toBeInTheDocument();
+    expect(loginSuccessSpy).not.toHaveBeenCalled();
 });
 
-test('Should show the two factor form after the password step with single sign on', () => {
+test('Should show the two factor form after the password step with single sign on', async() => {
+    const user = userEvent.setup();
     const router = new Router();
     const loginSuccessSpy = jest.fn();
     mockUserStoreHasSingleSignOn.mockReturnValue(true);
-    mockUserStoreLoginMethod.mockReturnValue('json_login');
     mockUserStoreGetTwoFactorMethods.mockReturnValue(['email']);
 
-    const login = mount(
-        <Login initialized={true} onLoginSuccess={loginSuccessSpy} router={router} />
-    );
+    render(<Login initialized={true} onLoginSuccess={loginSuccessSpy} router={router} />);
 
-    login.find('LoginForm').prop('onSubmit')({username: 'testUser', password: 'testPassword'});
+    mockUserStoreLoginMethod.mockReturnValue('json_login');
+    await user.type(screen.getByLabelText('sulu_admin.username_or_email'), 'testUser');
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.login'}));
 
-    return Promise.resolve().then(() => {
-        login.update();
-        expect(login.find('TwoFactorForm')).toHaveLength(1);
-        expect(loginSuccessSpy).not.toHaveBeenCalled();
-    });
+    expect(await screen.findByLabelText('sulu_admin.two_factor_verification_code')).toBeInTheDocument();
+    expect(loginSuccessSpy).not.toHaveBeenCalled();
 });
 
-test('Should reset the login method when going back to the login form', () => {
+test('Should reset the login method when going back to the login form', async() => {
+    const user = userEvent.setup();
     const router = new Router();
     mockUserStoreHasSingleSignOn.mockReturnValue(true);
-    mockUserStoreLoginMethod.mockReturnValue('json_login');
     mockUserStoreGetTwoFactorMethods.mockReturnValue(['email']);
 
-    const login = mount(
-        <Login initialized={true} onLoginSuccess={jest.fn()} router={router} />
-    );
+    render(<Login initialized={true} onLoginSuccess={jest.fn()} router={router} />);
 
-    login.find('LoginForm').prop('onSubmit')({username: 'testUser', password: 'testPassword'});
+    mockUserStoreLoginMethod.mockReturnValue('json_login');
+    await user.type(screen.getByLabelText('sulu_admin.username_or_email'), 'testUser');
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.login'}));
+    await user.click(await screen.findByRole('button', {name: 'sulu_admin.back_to_login'}));
 
-    return Promise.resolve().then(() => {
-        login.update();
-        login.find('TwoFactorForm').prop('onChangeForm')();
-        login.update();
-
-        expect(mockUserStoreSetLoginMethod).toHaveBeenCalledWith('');
-        expect(login.find('LoginForm')).toHaveLength(1);
-    });
+    expect(mockUserStoreSetLoginMethod).toHaveBeenCalledWith('');
+    expect(screen.getByRole('button', {name: 'sulu_admin.login'})).toBeInTheDocument();
 });
