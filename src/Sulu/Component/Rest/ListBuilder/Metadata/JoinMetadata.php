@@ -32,12 +32,12 @@ class JoinMetadata
     /**
      * @var string|null
      */
-    private $entityField = null;
+    private $entityField;
 
     /**
      * @var string|null
      */
-    private $condition = null;
+    private $condition;
 
     /**
      * @var 'ON'|'WITH'

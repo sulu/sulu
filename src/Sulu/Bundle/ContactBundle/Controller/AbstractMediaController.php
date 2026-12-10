@@ -55,7 +55,7 @@ abstract class AbstractMediaController extends AbstractRestController
     /** @var string */
     protected static $mediaEntityKey = 'media';
 
-    protected $fieldDescriptors = null;
+    protected $fieldDescriptors;
 
     /**
      * @param class-string $mediaClass

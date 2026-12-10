@@ -31,7 +31,7 @@ class TestUserProvider implements UserProviderInterface, ResetInterface
     /**
      * @var UserInterface|null
      */
-    private $user = null;
+    private $user;
 
     /**
      * @var EntityManagerInterface
