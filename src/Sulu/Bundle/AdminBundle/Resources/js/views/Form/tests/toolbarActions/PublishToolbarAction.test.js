@@ -74,23 +74,23 @@ test('Return item config with enabled button when resource is not published and 
     }));
 });
 
-test('Return item config with disabled button when resource is not published but form is not dirty', () => {
+test('Return item config with enabled button when resource is published but form is dirty', () => {
     const publishToolbarAction = createPublishToolbarAction();
     publishToolbarAction.resourceFormStore.resourceStore.dirty = true;
-    publishToolbarAction.resourceFormStore.resourceStore.data.publishedState = false;
+    publishToolbarAction.resourceFormStore.resourceStore.data.publishedState = true;
 
     expect(publishToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({
-        disabled: true,
+        disabled: false,
     }));
 });
 
-test('Return item config with disabled button when resource is not loaded yet', () => {
+test('Return item config with enabled button when the published state is not set', () => {
     const publishToolbarAction = createPublishToolbarAction();
     publishToolbarAction.resourceFormStore.resourceStore.dirty = false;
     publishToolbarAction.resourceFormStore.resourceStore.data = {};
 
     expect(publishToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({
-        disabled: true,
+        disabled: false,
     }));
 });
 
@@ -121,4 +121,12 @@ test('Submit form with correct options when button is clicked', () => {
     toolbarItemConfig.onClick();
 
     expect(publishToolbarAction.form.submit).toHaveBeenCalledWith({action: 'publish'});
+});
+
+test('Return item config with the passed label', () => {
+    const publishToolbarAction = createPublishToolbarAction({label: 'sulu_content.bypass'});
+
+    expect(publishToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({
+        label: 'sulu_content.bypass',
+    }));
 });

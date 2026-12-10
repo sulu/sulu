@@ -64,6 +64,7 @@ class ContentViewBuilderFactoryTest extends TestCase
     /**
      * @param array<string, array{instanceOf: class-string}> $settingsForms
      * @param iterable<SaveToolbarActionProviderInterface> $saveToolbarActionProviders
+     * @param list<string> $workflowTemplateKeys
      */
     protected function createContentViewBuilder(
         ContentMetadataInspectorInterface $contentMetadataInspector,
@@ -72,13 +73,14 @@ class ContentViewBuilderFactoryTest extends TestCase
         array $settingsForms = [],
         bool $hasSecurityContext = true,
         iterable $saveToolbarActionProviders = [],
+        array $workflowTemplateKeys = [],
     ): ContentViewBuilderFactoryInterface {
         if (null === $previewObjectProviderRegistry) {
             $previewObjectProviderRegistry = $this->createPreviewObjectProviderRegistry([]);
         }
 
         $requestWorkflowResolver = $this->prophesize(RequestWorkflowResolverInterface::class);
-        $requestWorkflowResolver->resolveTemplateKeysWithWorkflow(Argument::cetera())->willReturn([]);
+        $requestWorkflowResolver->resolveTemplateKeysWithWorkflow(Argument::cetera())->willReturn($workflowTemplateKeys);
 
         $securityContextResolver = $this->prophesize(WorkflowTransitionRequestSecurityContextResolverInterface::class);
         $securityContextResolver->has(Argument::any())->willReturn($hasSecurityContext);
@@ -239,6 +241,23 @@ class ContentViewBuilderFactoryTest extends TestCase
 
         $this->assertNotContains('edit_parent_key.insights.workflow_transition_requests', $names);
         $this->assertContains('edit_parent_key.insights.versions', $names);
+    }
+
+    /**
+     * @return list<ToolbarAction>
+     */
+    private function getEntriesOfTheSaveDropdown(DropdownToolbarAction $save): array
+    {
+        $toolbarActions = $save->getOptions()['toolbarActions'];
+        $this->assertIsArray($toolbarActions);
+
+        $entries = [];
+        foreach ($toolbarActions as $toolbarAction) {
+            $this->assertInstanceOf(ToolbarAction::class, $toolbarAction);
+            $entries[] = $toolbarAction;
+        }
+
+        return $entries;
     }
 
     /**
@@ -474,6 +493,42 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
     }
 
+    public function testTheSaveDropdownShowsOnePublishEntryDependingOnTheWorkflow(): void
+    {
+        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
+        $contentMetadataInspector->getDimensionContentClass(Example::class)
+            ->willReturn(ExampleDimensionContent::class);
+
+        $contentViewBuilder = $this->createContentViewBuilder(
+            $contentMetadataInspector->reveal(),
+            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
+            workflowTemplateKeys: ['default', 'news'],
+        );
+
+        $actions = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class, 'saveCondition', 'liveCondition', 'reviewCondition');
+
+        /** @var array<string, ToolbarAction> $entries */
+        $entries = $actions['save']->getOptions()['toolbarActions'];
+
+        $this->assertSame(
+            ['save_draft', 'request_for_publish', 'publish', 'bypass_review_publish'],
+            \array_keys($entries),
+            'A project reads the entries by key.',
+        );
+        $this->assertSame('sulu_admin.save_draft', $entries['save_draft']->getOptions()['label']);
+        $this->assertSame('sulu_admin.publish', $entries['publish']->getType());
+        $publishCondition = $entries['publish']->getOptions()['visible_condition'];
+        $bypassCondition = $entries['bypass_review_publish']->getOptions()['visible_condition'];
+        $this->assertIsString($publishCondition);
+        $this->assertIsString($bypassCondition);
+        $this->assertSame('sulu_admin.publish', $entries['bypass_review_publish']->getType());
+        $this->assertSame('sulu_content.workflow_transition_request.bypass_review_publish', $entries['bypass_review_publish']->getOptions()['label']);
+        $this->assertStringContainsString('!(workflowTransitionRequestEnabled || template in ["default","news"])', $publishCondition);
+        $this->assertStringContainsString('(workflowTransitionRequestEnabled || template in ["default","news"])', $bypassCondition);
+        $this->assertStringNotContainsString('!(workflowTransitionRequestEnabled', $bypassCondition);
+        $this->assertSame('(reviewCondition) && !!activeWorkflowTransitionRequest', $actions['approval']->getOptions()['visible_condition']);
+    }
+
     public function testTheSaveDropdownGetsTheEntriesOfProvidersBehindTheOnesOfTheCore(): void
     {
         $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
@@ -493,75 +548,12 @@ class ContentViewBuilderFactoryTest extends TestCase
 
         $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
 
-        /** @var list<ToolbarAction> $entries */
-        $entries = $save->getOptions()['toolbarActions'];
+        $entries = $this->getEntriesOfTheSaveDropdown($save);
 
         $this->assertSame(
-            ['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.save', 'sulu_admin.publish', 'app.publish_at'],
+            ['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.publish', 'sulu_admin.publish', 'app.publish_at'],
             \array_map(static fn (ToolbarAction $toolbarAction) => $toolbarAction->getType(), $entries),
         );
-    }
-
-    public function testAnEntryOfAProviderFollowsTheEntryOfTheCoreItNames(): void
-    {
-        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
-        $contentMetadataInspector->getDimensionContentClass(Example::class)
-            ->willReturn(ExampleDimensionContent::class);
-
-        $provider = $this->prophesize(SaveToolbarActionProviderInterface::class);
-        $provider->getToolbarActions(Example::class)->willReturn([
-            new ToolbarAction('app.end'),
-            new ToolbarAction('app.after_publish', ['after' => ContentViewBuilderFactory::ENTRY_PUBLISH]),
-            new ToolbarAction('app.after_save_publish', ['after' => ContentViewBuilderFactory::ENTRY_SAVE_PUBLISH]),
-        ]);
-
-        $contentViewBuilder = $this->createContentViewBuilder(
-            $contentMetadataInspector->reveal(),
-            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
-            saveToolbarActionProviders: [$provider->reveal()],
-        );
-
-        $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
-
-        /** @var list<ToolbarAction> $entries */
-        $entries = $save->getOptions()['toolbarActions'];
-
-        $this->assertSame(
-            [
-                'sulu_admin.save',
-                'sulu_content.request_for_publish',
-                'sulu_admin.save',
-                'app.after_save_publish',
-                'sulu_admin.publish',
-                'app.end',
-                'app.after_publish',
-            ],
-            \array_map(static fn (ToolbarAction $toolbarAction) => $toolbarAction->getType(), $entries),
-        );
-        $this->assertArrayNotHasKey('after', $entries[3]->getOptions(), 'The position is not sent to the admin.');
-    }
-
-    public function testAnEntryOfAProviderThatFollowsAnUnknownEntryThrows(): void
-    {
-        $contentMetadataInspector = $this->prophesize(ContentMetadataInspectorInterface::class);
-        $contentMetadataInspector->getDimensionContentClass(Example::class)
-            ->willReturn(ExampleDimensionContent::class);
-
-        $provider = $this->prophesize(SaveToolbarActionProviderInterface::class);
-        $provider->getToolbarActions(Example::class)->willReturn([
-            new ToolbarAction('app.lost', ['after' => 'nowhere']),
-        ]);
-
-        $contentViewBuilder = $this->createContentViewBuilder(
-            $contentMetadataInspector->reveal(),
-            $this->prophesize(SecurityCheckerInterface::class)->reveal(),
-            saveToolbarActionProviders: [$provider->reveal()],
-        );
-
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('follows the entry "nowhere"');
-
-        $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class);
     }
 
     public function testAnEntryOfAProviderGetsTheConditionOfTheCallerForItsPermission(): void
@@ -590,8 +582,7 @@ class ContentViewBuilderFactoryTest extends TestCase
             'liveCondition',
         )['save'];
 
-        /** @var list<ToolbarAction> $allEntries */
-        $allEntries = $save->getOptions()['toolbarActions'];
+        $allEntries = $this->getEntriesOfTheSaveDropdown($save);
         $entries = \array_slice($allEntries, 4);
 
         $this->assertSame("(liveCondition) && (!active) && (!activeWorkflowTransitionRequest || activeWorkflowTransitionRequest.place == 'created')", $entries[0]->getOptions()['visible_condition']);
@@ -624,8 +615,7 @@ class ContentViewBuilderFactoryTest extends TestCase
 
         $save = $contentViewBuilder->getWorkflowTransitionRequestToolbarActions(Example::class)['save'];
 
-        /** @var list<ToolbarAction> $allEntries */
-        $allEntries = $save->getOptions()['toolbarActions'];
+        $allEntries = $this->getEntriesOfTheSaveDropdown($save);
         $entry = $allEntries[4];
 
         $this->assertInstanceOf(SaveWithFormDialogToolbarAction::class, $entry);
@@ -726,7 +716,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
 
         $this->assertSame(
-            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.save', 'sulu_admin.publish', 'app.publish_at']],
+            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.publish', 'sulu_admin.publish', 'app.publish_at']],
             $this->getSaveDropdownEntries($views),
         );
     }
@@ -755,7 +745,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         );
 
         $this->assertSame(
-            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.save', 'sulu_admin.publish']],
+            [['sulu_admin.save', 'sulu_content.request_for_publish', 'sulu_admin.publish', 'sulu_admin.publish']],
             $this->getSaveDropdownEntries($views),
         );
     }
@@ -856,7 +846,7 @@ class ContentViewBuilderFactoryTest extends TestCase
 
                 /** @var ToolbarAction[] $children */
                 $children = $toolbarAction->getOptions()['toolbarActions'];
-                $dropdowns[] = \array_map(fn (ToolbarAction $child) => $child->getType(), $children);
+                $dropdowns[] = \array_values(\array_map(fn (ToolbarAction $child) => $child->getType(), $children));
             }
         }
 
@@ -886,10 +876,10 @@ class ContentViewBuilderFactoryTest extends TestCase
                 /** @var ToolbarAction[] $dropdownEntries */
                 $dropdownEntries = $toolbarAction->getOptions()['toolbarActions'] ?? [];
 
-                $entries[] = \array_map(
+                $entries[] = \array_values(\array_map(
                     static fn (ToolbarAction $entry) => $entry->getType(),
                     $dropdownEntries,
-                );
+                ));
             }
         }
 

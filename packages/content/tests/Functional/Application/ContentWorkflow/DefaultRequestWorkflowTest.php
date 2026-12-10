@@ -118,10 +118,19 @@ class DefaultRequestWorkflowTest extends SuluTestCase
             $conditions['sulu_content.request_for_publish'],
             'Whether a workflow covers the content is the toolbar action\'s own answer, not a condition.',
         );
-        $this->assertStringNotContainsString(
-            'workflowTransitionRequestEnabled',
+        $this->assertStringContainsString(
+            '!(workflowTransitionRequestEnabled',
             $conditions['sulu_admin.publish'],
-            'Publishing directly is one route now: with no open request the guard has nothing to hold.',
+            'Publish gives way to the bypass entry when a workflow covers the content.',
+        );
+        $this->assertStringContainsString(
+            '(workflowTransitionRequestEnabled',
+            $conditions['sulu_content.workflow_transition_request.bypass_review_publish'],
+            'The bypass entry is the one publish entry when a workflow covers the content.',
+        );
+        $this->assertStringNotContainsString(
+            '!(workflowTransitionRequestEnabled',
+            $conditions['sulu_content.workflow_transition_request.bypass_review_publish'],
         );
         $this->assertStringContainsString(
             '!activeWorkflowTransitionRequest',

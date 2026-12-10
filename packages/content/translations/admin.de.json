@@ -76,6 +76,8 @@
     "sulu_content.workflow_transition_request.request_details": "Details der Anfrage",
     "sulu_content.workflow_transition_request.message_to_reviewer": "Nachricht an den Reviewer",
     "sulu_content.workflow_transition_request.review_action": "Prüfen",
+    "sulu_content.workflow_transition_request.bypass_review_publish": "Prüfung umgehen und veröffentlichen",
+    "sulu_content.workflow_transition_request.request_for_publish_action": "Veröffentlichung anfragen…",
     "sulu_content.workflow_transition_request.requested_a_review": "hat eine Prüfung angefragt",
     "sulu_content.workflow_transition_request.retry": "Erneut versuchen",
     "sulu_content.workflow_transition_request.n_of_m_approved": "{approved} von {required} genehmigt",

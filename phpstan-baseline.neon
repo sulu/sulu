@@ -2533,6 +2533,12 @@ parameters:
 			path: src/Sulu/Bundle/AdminBundle/Serializer/Subscriber/DropdownToolbarActionSubscriber.php
 
 		-
+			message: '#^Cannot access offset ''toolbarActions'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Sulu/Bundle/AdminBundle/Serializer/Subscriber/DropdownToolbarActionSubscriber.php
+
+		-
 			message: '#^Cannot call method getOptions\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -2547,6 +2553,12 @@ parameters:
 		-
 			message: '#^Method Sulu\\Bundle\\AdminBundle\\Serializer\\Subscriber\\DropdownToolbarActionSubscriber\:\:onPostSerialize\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: src/Sulu/Bundle/AdminBundle/Serializer/Subscriber/DropdownToolbarActionSubscriber.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_values expects array\<mixed\>, mixed given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/AdminBundle/Serializer/Subscriber/DropdownToolbarActionSubscriber.php
 
