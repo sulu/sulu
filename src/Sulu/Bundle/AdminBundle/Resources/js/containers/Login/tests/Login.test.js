@@ -25,6 +25,8 @@ const mockUserStoreSetResetSuccess = jest.fn();
 const mockUserStoreLoading = jest.fn().mockReturnValue(false);
 const mockUserStoreForgotPasswordSuccess = jest.fn().mockReturnValue(false);
 const mockUserStoreLoginMethod = jest.fn().mockReturnValue(false);
+const mockUserStoreSetLoginMethod = jest.fn();
+const mockUserStoreGetTwoFactorMethods = jest.fn().mockReturnValue([]);
 const mockUserStoreHasSingleSignOn = jest.fn();
 const mockUserStoreRedirectUrl = jest.fn().mockReturnValue('');
 
@@ -68,6 +70,14 @@ jest.mock('../../../stores/userStore', () => {
 
         get loginMethod() {
             return mockUserStoreLoginMethod();
+        }
+
+        setLoginMethod(value) {
+            return mockUserStoreSetLoginMethod(value);
+        }
+
+        get twoFactorMethods() {
+            return mockUserStoreGetTwoFactorMethods();
         }
 
         hasSingleSignOn() {
@@ -266,4 +276,57 @@ test('Should render the Login with only password', () => {
     const {asFragment} = render(<Login initialized={true} onLoginSuccess={jest.fn()} router={router} />);
 
     expect(asFragment()).toMatchSnapshot();
+});
+
+test('Should stay on the login form after the username step with single sign on', async() => {
+    const user = userEvent.setup();
+    const router = new Router();
+    const loginSuccessSpy = jest.fn();
+    mockUserStoreHasSingleSignOn.mockReturnValue(true);
+    mockUserStoreGetTwoFactorMethods.mockReturnValue([]);
+
+    render(<Login initialized={true} onLoginSuccess={loginSuccessSpy} router={router} />);
+
+    mockUserStoreLoginMethod.mockReturnValue('json_login');
+    await user.type(screen.getByLabelText('sulu_admin.username_or_email'), 'testUser');
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.login'}));
+
+    await waitFor(() => expect(mockUserStoreLogin).toHaveBeenCalled());
+    expect(screen.queryByLabelText('sulu_admin.two_factor_verification_code')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('sulu_admin.username_or_email')).toBeInTheDocument();
+    expect(loginSuccessSpy).not.toHaveBeenCalled();
+});
+
+test('Should show the two factor form after the password step with single sign on', async() => {
+    const user = userEvent.setup();
+    const router = new Router();
+    const loginSuccessSpy = jest.fn();
+    mockUserStoreHasSingleSignOn.mockReturnValue(true);
+    mockUserStoreGetTwoFactorMethods.mockReturnValue(['email']);
+
+    render(<Login initialized={true} onLoginSuccess={loginSuccessSpy} router={router} />);
+
+    mockUserStoreLoginMethod.mockReturnValue('json_login');
+    await user.type(screen.getByLabelText('sulu_admin.username_or_email'), 'testUser');
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.login'}));
+
+    expect(await screen.findByLabelText('sulu_admin.two_factor_verification_code')).toBeInTheDocument();
+    expect(loginSuccessSpy).not.toHaveBeenCalled();
+});
+
+test('Should reset the login method when going back to the login form', async() => {
+    const user = userEvent.setup();
+    const router = new Router();
+    mockUserStoreHasSingleSignOn.mockReturnValue(true);
+    mockUserStoreGetTwoFactorMethods.mockReturnValue(['email']);
+
+    render(<Login initialized={true} onLoginSuccess={jest.fn()} router={router} />);
+
+    mockUserStoreLoginMethod.mockReturnValue('json_login');
+    await user.type(screen.getByLabelText('sulu_admin.username_or_email'), 'testUser');
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.login'}));
+    await user.click(await screen.findByRole('button', {name: 'sulu_admin.back_to_login'}));
+
+    expect(mockUserStoreSetLoginMethod).toHaveBeenCalledWith('');
+    expect(screen.getByRole('button', {name: 'sulu_admin.login'})).toBeInTheDocument();
 });
