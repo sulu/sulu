@@ -117,10 +117,7 @@ class Login extends React.Component<Props> {
     };
 
     handleResetPasswordFormSubmit = (data: ResetPasswordFormData) => {
-        const {
-            onLoginSuccess,
-            router,
-        } = this.props;
+        const {router} = this.props;
 
         const {forgotPasswordToken} = router.attributes;
 
@@ -132,9 +129,10 @@ class Login extends React.Component<Props> {
             ...data,
             token: forgotPasswordToken,
         })
-            .then(() => {
-                router.reset();
-                onLoginSuccess();
+            .then((passwordReset) => {
+                if (passwordReset === true) {
+                    this.handleChangeToLoginForm();
+                }
             });
     };
 

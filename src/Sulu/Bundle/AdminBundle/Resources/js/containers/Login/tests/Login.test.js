@@ -196,13 +196,14 @@ test('Should call the submit handler of the forgot password view', async() => {
 
 test('Should call the submit handler of the reset password view', async() => {
     const user = userEvent.setup();
-    const promise = Promise.resolve();
+    const promise = Promise.resolve(true);
     mockUserStoreResetPassword.mockReturnValue(promise);
 
     const router = new Router();
     router.attributes.forgotPasswordToken = 'some-uuid';
+    const onLoginSuccess = jest.fn();
 
-    render(<Login initialized={true} onLoginSuccess={jest.fn()} router={router} />);
+    render(<Login initialized={true} onLoginSuccess={onLoginSuccess} router={router} />);
 
     await user.type(screen.getByLabelText('sulu_admin.password'), 'testpassword');
     await user.type(screen.getByLabelText('sulu_admin.repeat_password'), 'testpassword');
@@ -214,6 +215,28 @@ test('Should call the submit handler of the reset password view', async() => {
     });
 
     await waitFor(() => expect(router.reset).toHaveBeenCalled());
+    expect(onLoginSuccess).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', {name: 'sulu_admin.login'})).toBeInTheDocument();
+});
+
+test('Should keep the reset password view when the password could not be reset', async() => {
+    const user = userEvent.setup();
+    mockUserStoreResetPassword.mockReturnValue(Promise.resolve());
+
+    const router = new Router();
+    router.attributes.forgotPasswordToken = 'some-uuid';
+    const onLoginSuccess = jest.fn();
+
+    render(<Login initialized={true} onLoginSuccess={onLoginSuccess} router={router} />);
+
+    await user.type(screen.getByLabelText('sulu_admin.password'), 'testpassword');
+    await user.type(screen.getByLabelText('sulu_admin.repeat_password'), 'testpassword');
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.reset_password'}));
+
+    await waitFor(() => expect(mockUserStoreResetPassword).toHaveBeenCalled());
+    expect(router.reset).not.toHaveBeenCalled();
+    expect(onLoginSuccess).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', {name: 'sulu_admin.reset_password'})).toBeInTheDocument();
 });
 
 test('Should not call the submit handler of the reset password view with an invalid password', async() => {
