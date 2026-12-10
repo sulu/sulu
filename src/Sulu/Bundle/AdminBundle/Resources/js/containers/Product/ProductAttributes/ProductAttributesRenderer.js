@@ -197,7 +197,7 @@ class ProductAttributesRenderer extends React.Component<Props> {
     }
 
     renderRow(row: Row, sectionKey: string) {
-        const {data, disabled, errors, formInspector, onChange, onFinish, router} = this.props;
+        const {data, errors, formInspector, onChange, onFinish, router} = this.props;
         const {name, schema, toggle} = row;
         const rowDataPath = '/' + name;
 
@@ -207,7 +207,6 @@ class ProductAttributesRenderer extends React.Component<Props> {
                     <span>
                         {schema.label}
                         <FieldMarkers
-                            disabled={disabled}
                             multilingual={this.isMultilingual(schema)}
                             required={this.isRequired(schema)}
                         />

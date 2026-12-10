@@ -23,14 +23,18 @@ exports[`Render RuleOverlay without value 1`] = `
             <label
               class="label"
             >
-              sulu_admin.title 
+              sulu_admin.title
               <span
-                class="tooltipContainer"
+                class="required"
               >
                 <span
-                  aria-label="sulu_admin.required_field"
+                  class="tooltipContainer"
                 >
-                  *
+                  <span
+                    aria-label="sulu_admin.required_field"
+                  >
+                    *
+                  </span>
                 </span>
               </span>
             </label>
@@ -56,14 +60,18 @@ exports[`Render RuleOverlay without value 1`] = `
             <label
               class="label"
             >
-              sulu_audience_targeting.assigned_at 
+              sulu_audience_targeting.assigned_at
               <span
-                class="tooltipContainer"
+                class="required"
               >
                 <span
-                  aria-label="sulu_admin.required_field"
+                  class="tooltipContainer"
                 >
-                  *
+                  <span
+                    aria-label="sulu_admin.required_field"
+                  >
+                    *
+                  </span>
                 </span>
               </span>
             </label>

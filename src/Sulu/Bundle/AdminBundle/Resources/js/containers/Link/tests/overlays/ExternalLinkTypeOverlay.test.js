@@ -79,8 +79,8 @@ test('Render overlay with an undefined URL', () => {
     renderExternalLinkTypeOverlay();
 
     expect(screen.getByText('sulu_admin.link')).toBeInTheDocument();
-    expect(screen.getByText('sulu_admin.link_url')).toHaveTextContent('sulu_admin.link_url *');
-    expect(screen.getByText('sulu_admin.link_target')).toHaveTextContent('sulu_admin.link_target *');
+    expect(screen.getByText('sulu_admin.link_url')).toHaveTextContent('sulu_admin.link_url*');
+    expect(screen.getByText('sulu_admin.link_target')).toHaveTextContent('sulu_admin.link_target*');
     expect(screen.getByText('sulu_admin.link_title')).toBeInTheDocument();
     expect(screen.getByText('sulu_admin.no_follow')).toBeInTheDocument();
     expect(getUrlInput()).toHaveValue('');
@@ -107,7 +107,7 @@ test('Render overlay with a URL', () => {
 
     expect(screen.getByText('http://')).toBeInTheDocument();
     expect(getUrlInput()).toHaveValue('www.sulu.io');
-    expect(screen.getByText('sulu_admin.link_target')).toHaveTextContent('sulu_admin.link_target *');
+    expect(screen.getByText('sulu_admin.link_target')).toHaveTextContent('sulu_admin.link_target*');
 });
 
 test('Pass correct props to Dialog', async() => {
@@ -168,7 +168,7 @@ test('Fields should change immediately after protocol was changed', async() => {
         target: '_blank',
     });
 
-    expect(screen.getByText('sulu_admin.link_target')).toHaveTextContent('sulu_admin.link_target *');
+    expect(screen.getByText('sulu_admin.link_target')).toHaveTextContent('sulu_admin.link_target*');
     expect(screen.queryByText('sulu_admin.mail_subject')).not.toBeInTheDocument();
     expect(screen.queryByText('sulu_admin.mail_body')).not.toBeInTheDocument();
 

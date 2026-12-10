@@ -9,7 +9,7 @@ $valueTableLabelWidth: 30%;
  */
 $rowHeight: 44px;
 $inputHeight: 30px;
-$labelLineHeight: 18px;
+$labelLineHeight: 19px;
 $cellBorderWidth: 1px;
 $cellPaddingVertical: calc(($rowHeight - $inputHeight - 2 * $cellBorderWidth) / 2);
 
@@ -20,6 +20,8 @@ $cellPaddingVertical: calc(($rowHeight - $inputHeight - 2 * $cellBorderWidth) / 
     overflow: visible;
     white-space: normal;
     color: $mineShaft;
+    font-size: 14px;
+    line-height: $labelLineHeight;
 }
 
 .fieldCell.fieldCell {

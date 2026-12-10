@@ -17,7 +17,6 @@ type Props<T: string | number> = {|
     children: Node,
     colSpan: ColSpan,
     description?: string,
-    disabled: boolean,
     error?: string,
     id?: string,
     label?: string,
@@ -34,7 +33,6 @@ type Props<T: string | number> = {|
 class Field<T: string | number> extends React.Component<Props<T>> {
     static defaultProps = {
         colSpan: 12,
-        disabled: false,
         multilingual: true,
         required: false,
         spaceAfter: 0,
@@ -91,7 +89,6 @@ class Field<T: string | number> extends React.Component<Props<T>> {
             children,
             colSpan,
             description,
-            disabled,
             error,
             id,
             label,
@@ -143,7 +140,7 @@ class Field<T: string | number> extends React.Component<Props<T>> {
                                     </ArrowMenu.SingleItemSection>
                                 </ArrowMenu>
                             }
-                            <FieldMarkers disabled={disabled} multilingual={multilingual} required={required} />
+                            <FieldMarkers multilingual={multilingual} required={required} />
                         </label>
                     }
                     {children}
