@@ -134,6 +134,9 @@ jest.mock('sulu-admin-bundle/containers', () => {
             };
             this.reset = jest.fn();
             this.reload = jest.fn();
+            this.select = jest.fn();
+            // eslint-disable-next-line testing-library/prefer-explicit-assert
+            this.findById = jest.fn((id) => this.data.find((item) => item.id === id));
             this.setLimit = jest.fn();
             this.data = (resourceKey === COLLECTIONS_RESOURCE_KEY)
                 ? collectionData
@@ -605,6 +608,30 @@ test('Reload medias and fire onUploadError callback if an error happens while up
     await waitFor(() => expect(onUploadErrorSpy).toHaveBeenCalledWith(errors));
 
     expect(mediaListStore.reload).toHaveBeenCalled();
+});
+
+test('Reload medias and select the uploaded media', async() => {
+    const user = userEvent.setup();
+    const {mediaListStore} = renderMediaCollection({collectionId: 1});
+    const uploadedMedia = {id: 2, title: 'Title 1', mimeType: 'image/jpeg'};
+
+    mockUploadPromise = Promise.resolve(uploadedMedia);
+    await user.upload(getFileInput(), new File(['content'], 'test.jpg', {type: 'image/jpeg'}));
+
+    await waitFor(() => expect(mediaListStore.select).toHaveBeenCalledWith(uploadedMedia));
+    expect(mediaListStore.reload).toHaveBeenCalled();
+});
+
+test('Do not select uploaded media which are not part of the reloaded list', async() => {
+    const user = userEvent.setup();
+    const {mediaListStore} = renderMediaCollection({collectionId: 1});
+    const uploadedMedia = {id: 5, title: 'Document', mimeType: 'application/pdf'};
+
+    mockUploadPromise = Promise.resolve(uploadedMedia);
+    await user.upload(getFileInput(), new File(['content'], 'test.pdf', {type: 'application/pdf'}));
+
+    await waitFor(() => expect(mediaListStore.reload).toHaveBeenCalled());
+    expect(mediaListStore.select).not.toHaveBeenCalled();
 });
 
 test('Render the MediaCollection for all media', () => {
