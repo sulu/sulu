@@ -100,6 +100,64 @@ test('Pass options for date time picker to component', () => {
     expect(mockDatePickerProps.options).toEqual({timeFormat: true});
 });
 
+test('Pass the minimum date "now" to component', () => {
+    const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('test'), 'snippets'));
+    const fieldTypeOptions = {
+        dateFormat: true,
+        timeFormat: true,
+    };
+
+    render(
+        <DatePicker
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            schemaOptions={{min: {name: 'min', value: 'now'}}}
+        />
+    );
+
+    const before = Date.now();
+    const minDate = mockDatePickerProps.minDate();
+    expect(minDate.getTime()).toBeGreaterThanOrEqual(before);
+    expect(minDate.getTime()).toBeLessThanOrEqual(Date.now());
+});
+
+test('Pass no minimum date to component by default', () => {
+    const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('test'), 'snippets'));
+    const fieldTypeOptions = {
+        dateFormat: true,
+        timeFormat: false,
+    };
+
+    render(
+        <DatePicker
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+        />
+    );
+
+    expect(mockDatePickerProps.minDate).toBeUndefined();
+});
+
+test('Throw an error if the min param has another value than now', () => {
+    const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('test'), 'snippets'));
+    const fieldTypeOptions = {
+        dateFormat: true,
+        timeFormat: false,
+    };
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(() => render(
+        <DatePicker
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            schemaOptions={{min: {name: 'min', value: '2030-01-01'}}}
+        />
+    )).toThrow('only supports the value "now"');
+});
+
 test('Pass invalid value correctly to component', () => {
     const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('test'), 'snippets'));
     const fieldTypeOptions = {
