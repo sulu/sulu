@@ -103,6 +103,7 @@ interface PageRepositoryInterface extends DescendantProviderInterface
      * @param array{
      *     id?: 'asc'|'desc',
      *     title?: 'asc'|'desc',
+     *     lft?: 'asc'|'desc',
      * } $sortBy
      * @param array{
      *     page_admin?: bool,
@@ -138,6 +139,7 @@ interface PageRepositoryInterface extends DescendantProviderInterface
      * @param array{
      *     id?: 'asc'|'desc',
      *     title?: 'asc'|'desc',
+     *     lft?: 'asc'|'desc',
      * } $sortBy
      * @param array{
      *     page_admin?: bool,
@@ -171,6 +173,7 @@ interface PageRepositoryInterface extends DescendantProviderInterface
      * @param array{
      *     id?: 'asc'|'desc',
      *     title?: 'asc'|'desc',
+     *     lft?: 'asc'|'desc',
      * } $sortBy
      *
      * @return iterable<string>

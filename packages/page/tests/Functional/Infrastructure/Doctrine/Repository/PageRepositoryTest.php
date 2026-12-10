@@ -424,6 +424,19 @@ class PageRepositoryTest extends SuluTestCase
         $this->assertContains($child3->getUuid(), $descendantIds);
     }
 
+    public function testFindBySortedByLft(): void
+    {
+        $page1 = $this->createSimplePage('sulu-io', 'en', 'Page 1');
+        $page2 = $this->createSimplePage('sulu-io', 'en', 'Page 2');
+
+        $uuids = [];
+        foreach ($this->pageRepository->findBy(['webspaceKey' => 'sulu-io'], ['lft' => 'desc']) as $page) {
+            $uuids[] = $page->getUuid();
+        }
+
+        $this->assertSame([$page2->getUuid(), $page1->getUuid(), $this->homepageNonSecure->getUuid()], $uuids);
+    }
+
     /**
      * Helper to create a simple page with live content.
      */
