@@ -28,9 +28,7 @@ class AccountFactory implements AccountFactoryInterface
 
     public function createEntity()
     {
-        $entityName = $this->entityName;
-
-        return new $entityName();
+        return new $this->entityName();
     }
 
     public function createApiEntity(AccountInterface $account, $locale)

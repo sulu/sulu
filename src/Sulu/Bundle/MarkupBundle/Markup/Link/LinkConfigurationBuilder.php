@@ -51,7 +51,7 @@ class LinkConfigurationBuilder
     /**
      * @var list<string>|null
      */
-    private $targets = null;
+    private $targets;
 
     /**
      * @return LinkConfigurationBuilder

@@ -68,19 +68,18 @@ class LocalFormatCache implements FormatCacheInterface
 
     public function clear()
     {
-        $realCacheDir = $this->path;
-        $oldCacheDir = $realCacheDir . '_old';
+        $oldCacheDir = $this->path . '_old';
 
-        if (!\is_writable($realCacheDir)) {
-            throw new \RuntimeException(\sprintf('Unable to write in the "%s" directory', $realCacheDir));
+        if (!\is_writable($this->path)) {
+            throw new \RuntimeException(\sprintf('Unable to write in the "%s" directory', $this->path));
         }
 
         if ($this->filesystem->exists($oldCacheDir)) {
             $this->filesystem->remove($oldCacheDir);
         }
 
-        $this->filesystem->rename($realCacheDir, $oldCacheDir);
-        $this->filesystem->mkdir($realCacheDir);
+        $this->filesystem->rename($this->path, $oldCacheDir);
+        $this->filesystem->mkdir($this->path);
         $this->filesystem->remove($oldCacheDir);
     }
 

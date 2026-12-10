@@ -41,7 +41,7 @@ class Collection extends ApiWrapper
     /**
      * @var Collection[]
      */
-    protected $children = null;
+    protected $children;
 
     /**
      * @var Collection
