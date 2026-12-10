@@ -104,7 +104,8 @@ class SuluCollectorTest extends TestCase
 
         (new \ReflectionProperty($pageDimensionContent, 'id'))->setValue($pageDimensionContent, 1);
         $pageDimensionContent->setTemplateKey('page.html.twig');
-        $pageDimensionContent->setLocale('de');
+        $pageDimensionContent->addAvailableLocale('de');
+        $pageDimensionContent->addAvailableLocale('en');
 
         $request = Request::create('/');
         $request->attributes->set('_sulu', new RequestAttributes([
@@ -135,7 +136,7 @@ class SuluCollectorTest extends TestCase
             'id' => '456',
             'class' => ($page->reveal())::class,
             'dimensionClass' => PageDimensionContent::class,
-            'nodeState' => 'draft',
+            'workflowPlace' => 'published',
             'locale' => 'de',
             'availableLocales' => null,
             'ghostLocale' => null,
