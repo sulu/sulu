@@ -495,6 +495,45 @@ class RoutableDataMapperTest extends TestCase
         $this->assertSame([], $localizedDimensionContent->getTemplateData());
     }
 
+    public function testMapPageTreeRoutePropertyLiveKeepsTheSlugOfTheExistingRoute(): void
+    {
+        $uuid = Uuid::v4()->toRfc4122();
+
+        // a slug outside of the parent page is normalized to an empty suffix
+        $data = [
+            'url' => [
+                'page' => [
+                    'uuid' => $uuid,
+                    'path' => '/parent',
+                ],
+                'suffix' => '',
+            ],
+        ];
+
+        $example = new Example();
+        static::setPrivateProperty($example, 'id', 1);
+        $unlocalizedDimensionContent = new ExampleDimensionContent($example);
+        $unlocalizedDimensionContent->setStage('live');
+        $localizedDimensionContent = new ExampleDimensionContent($example);
+        $localizedDimensionContent->setTemplateKey('default');
+        $localizedDimensionContent->setStage('live');
+        $localizedDimensionContent->setLocale('en');
+
+        $parentRoute = new Route('pages', $uuid, 'en', '/parent', 'sulu-io');
+        $route = new Route(Example::RESOURCE_KEY, '1', 'en', '/elsewhere/child', null, $parentRoute);
+        $localizedDimensionContent->setRoute($route);
+
+        $this->routeRepository->findOneBy(Argument::any())->shouldNotBeCalled();
+        $this->routeRepository->add(Argument::any())->shouldNotBeCalled();
+
+        $mapper = $this->createRouteDataMapperInstance($this->createTypedFormMetadataWithPageTreeRoute());
+        $mapper->map($unlocalizedDimensionContent, $localizedDimensionContent, $data);
+
+        $this->assertSame($route, $localizedDimensionContent->getRoute());
+        $this->assertSame('/elsewhere/child', $route->getSlug());
+        $this->assertSame($parentRoute, $route->getParentRoute());
+    }
+
     public function testMapLiveStageThrowsWhenNoRouteExists(): void
     {
         $this->expectException(\RuntimeException::class);
