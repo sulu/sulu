@@ -37,9 +37,7 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
 use Symfony\Component\Validator\Constraints\Email as EmailConstraint;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -156,8 +154,8 @@ class ResettingController
             $user = $this->findUserByValidToken($this->generateTokenHash($token));
             $this->changePassword($user, $payload->getString('password'));
             $this->deleteToken($user);
-            $this->loginUser($user, $request);
-            $response = new JsonResponse(['user' => $user->getUsername()]);
+            // no session is created here: the user has to log in, so that every second factor is asked for
+            $response = new JsonResponse(['loginRequired' => true]);
         } catch (InvalidTokenException $ex) {
             $response = new JsonResponse($ex->toArray(), 400);
         } catch (MissingPasswordException $ex) {
@@ -220,21 +218,19 @@ class ResettingController
     protected function getMessage($user, string $token)
     {
         $resetUrl = $this->router->generate(static::$resetRouteId, [], UrlGeneratorInterface::ABSOLUTE_URL);
-        $template = $this->mailTemplate;
-        $translationDomain = $this->translationDomain;
 
-        if (!$this->twig->getLoader()->exists($template)) {
-            throw new EmailTemplateException($template);
+        if (!$this->twig->getLoader()->exists($this->mailTemplate)) {
+            throw new EmailTemplateException($this->mailTemplate);
         }
 
         return \trim(
             $this->twig->render(
-                $template,
+                $this->mailTemplate,
                 [
                     'user' => $user,
                     'reset_url' => $resetUrl . '#/?forgotPasswordToken=' . $token,
                     'message' => 'sulu_security.reset_mail_message',
-                    'translation_domain' => $translationDomain,
+                    'translation_domain' => $this->translationDomain,
                 ]
             )
         );
@@ -301,19 +297,6 @@ class ResettingController
         } catch (NoResultException $exc) {
             throw new InvalidTokenException($token, $exc);
         }
-    }
-
-    /**
-     * Gives a user a token, so she's logged in.
-     */
-    private function loginUser(UserInterface $user, $request): void
-    {
-        $token = new UsernamePasswordToken($user, 'admin', $user->getRoles());
-        $this->tokenStorage->setToken($token); //now the user is logged in
-
-        //now dispatch the login event
-        $event = new InteractiveLoginEvent($request, $token);
-        $this->dispatcher->dispatch($event, 'security.interactive_login');
     }
 
     /**

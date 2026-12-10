@@ -35,6 +35,7 @@ class PageRepositoryLoadedDimensionContentsTest extends SuluTestCase
 
     private EntityManagerInterface $entityManager;
     private PageRepositoryInterface $pageRepository;
+    private string $homepageId;
 
     protected function setUp(): void
     {
@@ -42,9 +43,9 @@ class PageRepositoryLoadedDimensionContentsTest extends SuluTestCase
         $this->entityManager = self::getEntityManager();
         $this->pageRepository = self::getContainer()->get('sulu_page.page_repository');
 
-        self::createPage([
+        $this->homepageId = self::createPage([
             'en' => ['live' => ['template' => 'default', 'title' => 'Homepage', 'url' => '/']],
-        ]);
+        ])->getUuid();
     }
 
     public function testModifyOtherLocaleAfterReadingOneLocale(): void
@@ -188,7 +189,7 @@ class PageRepositoryLoadedDimensionContentsTest extends SuluTestCase
 
     public function testFindByAsTreeLoadsDimensionContentsInOneQuery(): void
     {
-        $parent = $this->createTwoLocalePage('/parent');
+        $parent = $this->createTwoLocalePage('/parent', $this->homepageId);
         self::createPage([
             'en' => ['live' => ['template' => 'default', 'title' => 'Child', 'url' => '/parent/child', 'parentId' => $parent->getUuid()]],
         ]);
@@ -198,7 +199,7 @@ class PageRepositoryLoadedDimensionContentsTest extends SuluTestCase
         $queries = $this->countQueries(function() use (&$roots): void {
             $roots = \iterator_to_array($this->pageRepository->findByAsTree(
                 ['webspaceKey' => 'sulu-io', 'locale' => 'en', 'stage' => DimensionContentInterface::STAGE_LIVE],
-                [],
+                ['lft' => 'asc'],
                 [PageRepositoryInterface::GROUP_SELECT_PAGE_WEBSITE => true],
             ), false);
 
@@ -206,7 +207,7 @@ class PageRepositoryLoadedDimensionContentsTest extends SuluTestCase
         });
 
         $this->assertSame(3, $queries);
-        $this->assertCount(2, $roots);
+        $this->assertCount(1, $roots);
 
         $titles = [];
         $this->walkTree($roots, function(PageInterface $page) use (&$titles): void {
@@ -215,10 +216,10 @@ class PageRepositoryLoadedDimensionContentsTest extends SuluTestCase
         $this->assertEqualsCanonicalizing(['Homepage', 'Page', 'Child'], $titles);
     }
 
-    private function createTwoLocalePage(string $url = '/page'): PageInterface
+    private function createTwoLocalePage(string $url = '/page', ?string $parentId = null): PageInterface
     {
         return self::createPage([
-            'en' => ['live' => ['template' => 'default', 'title' => 'Page', 'url' => $url]],
+            'en' => ['live' => ['template' => 'default', 'title' => 'Page', 'url' => $url, 'parentId' => $parentId]],
             'de' => ['live' => ['template' => 'default', 'title' => 'Seite', 'url' => $url]],
         ]);
     }

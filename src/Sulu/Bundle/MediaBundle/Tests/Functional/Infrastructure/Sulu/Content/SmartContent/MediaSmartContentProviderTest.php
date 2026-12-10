@@ -723,6 +723,24 @@ class MediaSmartContentProviderTest extends SuluTestCase
         $this->assertSame($expectedOrder, $actualKeys);
     }
 
+    public function testFindFlatByPaginatesEqualSortValuesWithoutGapsOrDuplicates(): void
+    {
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en'];
+        // the fixtures are saved within a second or two, so several share their "changed" value
+        $sortBys = ['media.changed' => 'asc'];
+
+        $allIds = \array_column($this->smartContentProvider->findFlatBy($filters, $sortBys), 'id');
+
+        $ids = [];
+        for ($offset = 0; $offset < \count($allIds); $offset += 4) {
+            $result = $this->smartContentProvider->findFlatBy([...$filters, 'limit' => 4, 'offset' => $offset], $sortBys);
+            $ids = [...$ids, ...\array_column($result, 'id')];
+        }
+
+        $this->assertCount(15, $allIds);
+        $this->assertSame($allIds, $ids);
+    }
+
     /**
      * @return array<string, array{0: string, 1: string[], 2: int}>
      */

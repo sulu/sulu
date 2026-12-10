@@ -58,7 +58,7 @@ abstract class AbstractListBuilder implements ListBuilderInterface
      *
      * @var int|null
      */
-    protected $limit = null;
+    protected $limit;
 
     /**
      * Array of ids to which the result of the query is restricted.
@@ -66,7 +66,7 @@ abstract class AbstractListBuilder implements ListBuilderInterface
      *
      * @var array|null
      */
-    protected $ids = null;
+    protected $ids;
 
     /**
      * Array of ids which are excluded from the result of the query.
@@ -74,7 +74,7 @@ abstract class AbstractListBuilder implements ListBuilderInterface
      *
      * @var array|null
      */
-    protected $excludedIds = null;
+    protected $excludedIds;
 
     /**
      * group by fields.

@@ -157,10 +157,6 @@ class PageAdmin extends Admin
             ),
         ];
 
-        $formToolbarActionsWithoutType = [
-            $workflowToolbarActions['save'],
-        ];
-
         $routerAttributesToFormRequest = ['parentId', 'webspace'];
         $routerAttributesToFormMetadata = ['webspace'];
 

@@ -695,7 +695,6 @@ class ArticleControllerTest extends SuluTestCase
         $this->assertHttpStatusCode(201, $response1);
         $content1 = \json_decode((string) $response1->getContent(), true);
         $this->assertIsArray($content1);
-        $articleId = $content1['id'];
 
         $this->client->request('POST', '/admin/api/articles?locale=en&action=publish', [], [], [], \json_encode([
             'template' => 'blog',
@@ -912,7 +911,6 @@ class ArticleControllerTest extends SuluTestCase
         $this->assertHttpStatusCode(201, $response1);
         $content1 = \json_decode((string) $response1->getContent(), true);
         $this->assertIsArray($content1);
-        $articleId = $content1['id'];
 
         $this->client->request('POST', '/admin/api/articles?locale=en&action=publish', [], [], [], \json_encode([
             'template' => 'blog',

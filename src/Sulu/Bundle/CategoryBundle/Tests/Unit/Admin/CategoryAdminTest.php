@@ -177,7 +177,6 @@ class CategoryAdminTest extends TestCase
 
     public function testUserHasViewRole(): void
     {
-        $locales = ['en'];
         $listToolbarActions = [new ToolbarAction('sulu_admin.export')];
         $formToolbarActions = [];
         $keywordsToolbarActions = [];
@@ -200,7 +199,6 @@ class CategoryAdminTest extends TestCase
 
     public function testUserHasViewAndEditRole(): void
     {
-        $locales = ['en'];
         $listToolbarActions = [new ToolbarAction('sulu_admin.move'), new ToolbarAction('sulu_admin.export')];
         $formToolbarActions = [new ToolbarAction('sulu_admin.save')];
         $keywordsToolbarActions = [];
@@ -223,7 +221,6 @@ class CategoryAdminTest extends TestCase
 
     public function testUserHasViewAndAddRole(): void
     {
-        $locales = ['en'];
         $listToolbarActions = [new ToolbarAction('sulu_admin.add'), new ToolbarAction('sulu_admin.export')];
         $formToolbarActions = [new ToolbarAction('sulu_admin.save')];
         $keywordsToolbarActions = [new ToolbarAction('sulu_admin.add')];
@@ -246,7 +243,6 @@ class CategoryAdminTest extends TestCase
 
     public function testUserHasViewAndDeleteRole(): void
     {
-        $locales = ['en'];
         $listToolbarActions = [new ToolbarAction('sulu_admin.delete'), new ToolbarAction('sulu_admin.export')];
         $formToolbarActions = [new ToolbarAction('sulu_admin.delete')];
         $keywordsToolbarActions = [new ToolbarAction('sulu_admin.delete')];
@@ -269,7 +265,6 @@ class CategoryAdminTest extends TestCase
 
     public function testUserHasViewEditAddRole(): void
     {
-        $locales = ['en'];
         $listToolbarActions = [new ToolbarAction('sulu_admin.add'), new ToolbarAction('sulu_admin.move'), new ToolbarAction('sulu_admin.export')];
         $formToolbarActions = [new ToolbarAction('sulu_admin.save')];
         $keywordsToolbarActions = [new ToolbarAction('sulu_admin.add')];
@@ -292,7 +287,6 @@ class CategoryAdminTest extends TestCase
 
     public function testUserHasViewEditAddDeleteRole(): void
     {
-        $locales = ['en'];
         $listToolbarActions = [new ToolbarAction('sulu_admin.add'), new ToolbarAction('sulu_admin.move'), new ToolbarAction('sulu_admin.delete'), new ToolbarAction('sulu_admin.export')];
         $formToolbarActions = [new ToolbarAction('sulu_admin.save'), new ToolbarAction('sulu_admin.delete')];
         $keywordsToolbarActions = [new ToolbarAction('sulu_admin.add'), new ToolbarAction('sulu_admin.delete')];

@@ -36,7 +36,7 @@
         "cmsig/seal": "^0.12.16",
         "cmsig/seal-symfony-bundle": "^0.12",
         "contao/imagine-svg": "^1.0",
-        "doctrine/collections": "^1.6 || ^2.0",
+        "doctrine/collections": "^1.6 || ^2.0 || ^3.0",
         "doctrine/data-fixtures": "^1.5 || ^2.0",
         "doctrine/dbal": "^3.9 || ^4.0",
         "doctrine/doctrine-bundle": "^2.6 || ^3.0",

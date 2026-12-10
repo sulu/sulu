@@ -18,9 +18,11 @@ use Sulu\Bundle\ContactBundle\Entity\Contact;
 use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
+use Sulu\Bundle\SecurityBundle\Entity\UserTwoFactor;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Profiler\Profile;
 use Symfony\Component\Mailer\DataCollector\MessageDataCollector;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Router;
@@ -360,6 +362,48 @@ class ResettingControllerTest extends SuluTestCase
         $this->assertEquals($password, $user->getPassword());
         $this->assertNull($user->getPasswordResetToken());
         $this->assertNull($user->getPasswordResetTokenExpiresAt());
+    }
+
+    public function testResetActionDoesNotLogin(): void
+    {
+        $user = $this->em->find(User::class, $this->users[2]->getId());
+        $this->assertInstanceOf(User::class, $user);
+        $twoFactor = new UserTwoFactor($user);
+        $twoFactor->setMethod('totp');
+        $twoFactor->setOptions(['totpSecret' => 'SECRET']);
+        $user->setTwoFactor($twoFactor);
+        $this->em->persist($twoFactor);
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->client->jsonRequest('GET', '/security/reset/email', [
+            'user' => $this->users[2]->getUsername(),
+        ]);
+
+        $profile = $this->client->getProfile();
+        $this->assertInstanceOf(Profile::class, $profile);
+        $mailCollector = $profile->getCollector('mailer');
+        $this->assertInstanceOf(MessageDataCollector::class, $mailCollector);
+        $message = $mailCollector->getEvents()->getMessages()[0];
+        $this->assertInstanceOf(Email::class, $message);
+        $token = $this->extractForgotPasswordToken($message);
+
+        static::ensureKernelShutdown();
+        $client = static::createClient();
+        $client->jsonRequest('GET', '/security/reset', [
+            'token' => $token,
+            'password' => 'anewpasswordishouldremeber',
+        ]);
+
+        $this->assertHttpStatusCode(200, $client->getResponse());
+        $this->assertSame(['loginRequired' => true], \json_decode((string) $client->getResponse()->getContent(), true));
+
+        // the reset must not create an authenticated session, the user has to log in
+        $securityKeys = \array_filter(
+            \array_keys($client->getRequest()->getSession()->all()),
+            static fn ($key) => \str_starts_with((string) $key, '_security_')
+        );
+        $this->assertSame([], \array_values($securityKeys));
     }
 
     public function testResetActionWithoutToken(): void

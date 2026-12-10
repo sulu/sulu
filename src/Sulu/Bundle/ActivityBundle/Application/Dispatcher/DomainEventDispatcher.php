@@ -19,7 +19,6 @@ class DomainEventDispatcher implements DomainEventDispatcherInterface
     public function __construct(
         private EventDispatcherInterface $eventDispatcher
     ) {
-        $this->eventDispatcher = $eventDispatcher;
     }
 
     public function dispatch(DomainEvent $event): DomainEvent

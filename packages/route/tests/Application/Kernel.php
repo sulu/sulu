@@ -52,7 +52,7 @@ class Kernel extends SuluTestKernel implements CompilerPassInterface
         $bundles = [...parent::registerBundles()];
 
         $hasDynamicRouting = false;
-        foreach ($bundles as $key => $bundle) {
+        foreach ($bundles as $bundle) {
             // remove old route bundle to avoid conflicts
             if (CmfRoutingBundle::class === $bundle::class) {
                 $hasDynamicRouting = true;
@@ -75,14 +75,6 @@ class Kernel extends SuluTestKernel implements CompilerPassInterface
         if (\file_exists(__DIR__ . '/config/config_' . $this->config . '.yml')) {
             $loader->load(__DIR__ . '/config/config_' . $this->config . '.yml');
         }
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function getKernelParameters(): array
-    {
-        return parent::getKernelParameters();
     }
 
     public function handle(Request $request, int $type = HttpKernelInterface::MAIN_REQUEST, bool $catch = true): Response

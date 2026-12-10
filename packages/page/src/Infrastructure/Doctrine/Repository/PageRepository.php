@@ -286,6 +286,7 @@ final class PageRepository implements PageRepositoryInterface
      *     uuid?: 'asc'|'desc',
      *     title?: 'asc'|'desc',
      *     created?: 'asc'|'desc',
+     *     lft?: 'asc'|'desc',
      * } $sortBy
      * @param array{
      *     page_admin?: bool,
@@ -412,6 +413,8 @@ final class PageRepository implements PageRepositoryInterface
                     $queryBuilder->addOrderBy('page.uuid', $order);
                 } elseif ('created' === $field) {
                     $queryBuilder->addOrderBy('page.created', $order);
+                } elseif ('lft' === $field) {
+                    $queryBuilder->addOrderBy('page.lft', $order);
                 }
             }
         }

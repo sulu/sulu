@@ -924,6 +924,24 @@ class PageSmartContentProviderTest extends SuluTestCase
         );
     }
 
+    public function testFindFlatByPaginatesEqualSortValuesWithoutGapsOrDuplicates(): void
+    {
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en', 'templateKeys' => ['default', 'blog']];
+        // the fixtures are created within a second or two, so several share their "created" value
+        $sortBys = ['created' => 'asc'];
+
+        $allIds = \array_column($this->smartContentProvider->findFlatBy($filters, $sortBys), 'id');
+
+        $ids = [];
+        for ($offset = 0; $offset < \count($allIds); $offset += 3) {
+            $result = $this->smartContentProvider->findFlatBy([...$filters, 'limit' => 3, 'offset' => $offset], $sortBys);
+            $ids = [...$ids, ...\array_column($result, 'id')];
+        }
+
+        $this->assertCount(9, $allIds);
+        $this->assertSame($allIds, $ids);
+    }
+
     public function testSortByAuthoredAsc(): void
     {
         $result = $this->smartContentProvider->findFlatBy([...$this->getDefaultFilters(), ...['locale' => 'en']], [
@@ -1550,7 +1568,7 @@ class PageSmartContentProviderTest extends SuluTestCase
     private function resultIdsToTitles(array $resultIds, string $locale): array
     {
         $resultTitles = [];
-        foreach (self::$pages as $key => $page) {
+        foreach (self::$pages as $page) {
             $index = \array_search($page->getUuid(), $resultIds);
             if (false !== $index) {
                 $resultTitles[$index] = $this->getPageTitle($page, $locale);

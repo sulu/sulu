@@ -191,6 +191,6 @@ class UserManagerTest extends TestCase
 
         $this->expectException(EmailNotUniqueException::class);
 
-        $result = $userManager->save($data, locale: 'en', id: null);
+        $userManager->save($data, locale: 'en', id: null);
     }
 }
