@@ -537,7 +537,7 @@ class AccountTrashItemHandlerTest extends TestCase
         $contact3 = new Contact();
         static::setPrivateProperty($contact3, 'id', 12);
         $accountContact3 = new AccountContact();
-        $accountContact3->setPosition(null);
+        $accountContact3->setPosition();
         $accountContact3->setAccount($account);
         $accountContact3->setContact($contact3);
         $account->addAccountContact($accountContact3);

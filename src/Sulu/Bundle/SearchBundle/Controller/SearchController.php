@@ -45,8 +45,8 @@ class SearchController
     public function searchAction(Request $request)
     {
         $queryString = $request->query->get('q');
-        $index = $request->query->get('index', null);
-        $locale = $request->query->get('locale', null);
+        $index = $request->query->get('index');
+        $locale = $request->query->get('locale');
 
         $page = $this->listRestHelper->getPage();
         $limit = $this->listRestHelper->getLimit();

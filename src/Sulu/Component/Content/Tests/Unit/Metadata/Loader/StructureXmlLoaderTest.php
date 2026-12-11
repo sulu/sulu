@@ -420,12 +420,10 @@ class StructureXmlLoaderTest extends TestCase
         $this->cacheLifetimeResolver->supports(CacheLifetimeResolverInterface::TYPE_SECONDS, Argument::any())
             ->willReturn(true);
 
-        $result = $this->loader->load(
+        return $this->loader->load(
             $this->getResourceDirectory() . '/DataFixtures/Page/' . $name,
             $type
         );
-
-        return $result;
     }
 
     private function getResourceDirectory()

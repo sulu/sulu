@@ -422,14 +422,12 @@ class WebspaceImport extends Import implements WebspaceImportInterface
             return;
         }
 
-        $value = match ($key) {
+        return match ($key) {
             'redirectTarget' => $this->documentManager->find($value),
             'permissions' => \json_decode($value, true),
             'navigationContexts' => \json_decode($value),
             default => $value,
         };
-
-        return $value;
     }
 
     /**

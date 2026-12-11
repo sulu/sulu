@@ -1459,7 +1459,7 @@ class ContentMapperTest extends SuluTestCase
             ],
         ];
 
-        $deData = $this->save($data, 'overview', 'sulu_io', 'de', 1, true, null);
+        $deData = $this->save($data, 'overview', 'sulu_io', 'de', 1, true);
         $enData = $this->save($data, 'default', 'sulu_io', 'en', 1, true, $deData->getUuid());
 
         $this->mapper->copyLanguage($deData->getUuid(), 1, 'sulu_io', 'de', 'en');
@@ -2078,9 +2078,7 @@ class ContentMapperTest extends SuluTestCase
             ],
         ];
 
-        $data = $this->save($data, 'overview', 'sulu_io', 'de', 1, true, null, null, $workflowStage);
-
-        return $data;
+        return $this->save($data, 'overview', 'sulu_io', 'de', 1, true, null, null, $workflowStage);
     }
 
     /**

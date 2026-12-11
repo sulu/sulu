@@ -72,9 +72,7 @@ class XmlFormMetadataLoader implements FormMetadataLoaderInterface, CacheWarmerI
             $this->warmUp($this->cacheDir);
         }
 
-        $form = \unserialize(\file_get_contents($configCache->getPath()));
-
-        return $form;
+        return \unserialize(\file_get_contents($configCache->getPath()));
     }
 
     public function warmUp($cacheDir, ?string $buildDir = null): array
