@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Sulu\Bundle\AdminBundle\Metadata\FormMetadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
-use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\SchemaMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\SchemaMetadataInterface;
 
 /**
  * @internal this class is not part of the public API and may be changed or removed without further notice
@@ -26,7 +26,18 @@ class GlobalBlocksTypedFormMetadataVisitor implements TypedFormMetadataVisitorIn
     ) {
     }
 
-    private ?TypedFormMetadata $globalBlocksMetadata = null;
+    /**
+     * @var array<string, TypedFormMetadata>
+     */
+    private array $globalBlocksMetadata = [];
+
+    /**
+     * Definitions each global block contributes (itself and the global blocks reachable through it), by locale and
+     * name. A null value marks a block that is currently being expanded, which stops circular references.
+     *
+     * @var array<string, array<string, array<string, SchemaMetadataInterface>|null>>
+     */
+    private array $globalBlockDefinitions = [];
 
     public function visitTypedFormMetadata(
         TypedFormMetadata $formMetadata,
@@ -39,18 +50,30 @@ class GlobalBlocksTypedFormMetadataVisitor implements TypedFormMetadataVisitorIn
         }
 
         foreach ($formMetadata->getForms() as $form) {
-            $this->enhanceGlobalBlockTypes($form->getItems(), $locale, $form->getSchema());
+            $this->enhanceForm($form, $locale);
+        }
+    }
+
+    private function enhanceForm(FormMetadata $form, string $locale): void
+    {
+        $definitions = [];
+        $this->enhanceGlobalBlockTypes($form->getItems(), $locale, $definitions);
+
+        $schema = $form->getSchema();
+        foreach ($definitions as $name => $definition) {
+            $schema->addDefinition($name, $definition);
         }
     }
 
     /**
      * @param ItemMetadata[] $items
+     * @param array<string, SchemaMetadataInterface> $definitions
      */
-    private function enhanceGlobalBlockTypes(array $items, string $locale, SchemaMetadata $rootSchema): void
+    private function enhanceGlobalBlockTypes(array $items, string $locale, array &$definitions): void
     {
         foreach ($items as $item) {
             if ($item instanceof SectionMetadata) {
-                $this->enhanceGlobalBlockTypes($item->getItems(), $locale, $rootSchema);
+                $this->enhanceGlobalBlockTypes($item->getItems(), $locale, $definitions);
 
                 continue;
             }
@@ -62,7 +85,7 @@ class GlobalBlocksTypedFormMetadataVisitor implements TypedFormMetadataVisitorIn
             foreach ($item->getTypes() as $type) {
                 $globalBlockTag = $type->getTagsByName('sulu.global_block')[0] ?? null;
                 if (!$globalBlockTag) {
-                    $this->enhanceGlobalBlockTypes($type->getItems(), $locale, $rootSchema);
+                    $this->enhanceGlobalBlockTypes($type->getItems(), $locale, $definitions);
 
                     continue;
                 }
@@ -76,24 +99,41 @@ class GlobalBlocksTypedFormMetadataVisitor implements TypedFormMetadataVisitorIn
 
                 $type->setTitles($blockMetadata->getTitles());
 
-                $rootSchema->addDefinition($blockMetadata->getKey(), $blockMetadata->getSchema());
-
-                $this->enhanceGlobalBlockTypes($blockMetadata->getItems(), $locale, $rootSchema);
+                foreach ($this->getGlobalBlockDefinitions($globalBlockType, $blockMetadata, $locale) as $name => $definition) {
+                    $definitions[$name] = $definition;
+                }
             }
         }
     }
 
+    /**
+     * @return array<string, SchemaMetadataInterface>
+     */
+    private function getGlobalBlockDefinitions(string $name, FormMetadata $blockMetadata, string $locale): array
+    {
+        if (\array_key_exists($name, $this->globalBlockDefinitions[$locale] ?? [])) {
+            return $this->globalBlockDefinitions[$locale][$name] ?? [];
+        }
+
+        $this->globalBlockDefinitions[$locale][$name] = null;
+
+        $definitions = [$blockMetadata->getKey() => $blockMetadata->getSchema()];
+        $this->enhanceGlobalBlockTypes($blockMetadata->getItems(), $locale, $definitions);
+
+        return $this->globalBlockDefinitions[$locale][$name] = $definitions;
+    }
+
     private function getGlobalBlockMetadata(string $name, string $locale): ?FormMetadata
     {
-        if (null === $this->globalBlocksMetadata) {
+        if (!isset($this->globalBlocksMetadata[$locale])) {
             /** @var TypedFormMetadata $globalBlocksMetadata */
             $globalBlocksMetadata = $this->metadataProviderRegistry->getMetadataProvider('form')
                 ->getMetadata('block', $locale, ['ignore_global_blocks' => true]);
 
-            $this->globalBlocksMetadata = $globalBlocksMetadata;
+            $this->globalBlocksMetadata[$locale] = $globalBlocksMetadata;
         }
 
-        return $this->globalBlocksMetadata->getForms()[$name] ?? null;
+        return $this->globalBlocksMetadata[$locale]->getForms()[$name] ?? null;
     }
 
     public function visitFormMetadata(FormMetadata $formMetadata, string $locale, array $metadataOptions = []): void
@@ -102,6 +142,6 @@ class GlobalBlocksTypedFormMetadataVisitor implements TypedFormMetadataVisitorIn
             return;
         }
 
-        $this->enhanceGlobalBlockTypes($formMetadata->getItems(), $locale, $formMetadata->getSchema());
+        $this->enhanceForm($formMetadata, $locale);
     }
 }
