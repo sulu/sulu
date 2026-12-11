@@ -1518,6 +1518,42 @@ test('Should load the resource with the form request attributes of the route and
     unmount();
 });
 
+test('Should load the resource with the numeric form request attributes of the route and of the tab', () => {
+    mockResourceStore(function() {
+        this.initialized = true;
+        extendObservable(this, {data: {}});
+    });
+
+    const detailsRoute = {
+        name: 'details',
+        options: {
+            routerAttributesToFormRequest: ['webspace'],
+        },
+    };
+    const route = {
+        children: [detailsRoute],
+        options: {
+            resourceKey: 'product_variants',
+            routerAttributesToFormRequest: ['parentId'],
+        },
+    };
+
+    const router = new Router();
+    router.route = detailsRoute;
+    router.attributes = {id: 5, parentId: 'product-1', webspace: 'example'};
+
+    const {unmount} = render(<ResourceTabs route={route} router={router}>{() => null}</ResourceTabs>);
+
+    expect(ResourceStore).toHaveBeenLastCalledWith(
+        'product_variants',
+        5,
+        {},
+        {parentId: 'product-1', webspace: 'example'}
+    );
+
+    unmount();
+});
+
 test('Should reload the resource with the form request attributes of the tab the route changes to', () => {
     mockResourceStore(function() {
         this.initialized = true;
