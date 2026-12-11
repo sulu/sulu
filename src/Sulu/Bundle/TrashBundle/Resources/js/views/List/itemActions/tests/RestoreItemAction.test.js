@@ -226,6 +226,30 @@ test('Send request and navigate to view if dialog is confirmed and view is confi
     expect(itemAction.router.navigate).toHaveBeenLastCalledWith('test-view', {id: '1234-1234-1234'});
 });
 
+test('Send request and navigate to resolved view if resultToViewName is configured', async() => {
+    const user = userEvent.setup();
+    RestoreItemAction.restoreConfigurationMapping.test = {
+        view: 'test-view_{group}',
+        resultToView: {id: 'id'},
+        resultToViewName: {group: 'group'},
+    };
+
+    const postPromise = Promise.resolve({id: '1234-1234-1234', group: 'press'});
+    ResourceRequester.post.mockReturnValue(postPromise);
+
+    const itemAction = createItemAction();
+    const {rerender} = render(itemAction.getNode());
+
+    openItemActionDialog(itemAction, rerender, {id: 'id-1234', resourceKey: 'test'});
+    await user.click(screen.getByRole('button', {name: 'sulu_admin.ok'}));
+
+    await act(async() => {
+        await postPromise;
+    });
+
+    expect(itemAction.router.navigate).toHaveBeenLastCalledWith('test-view_press', {id: '1234-1234-1234'});
+});
+
 test('Display RestoreFormOverlay if onClick callback is fired', () => {
     RestoreItemAction.restoreConfigurationMapping.test = {form: 'foo'};
     const itemAction = createItemAction();

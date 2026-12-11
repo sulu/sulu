@@ -191,6 +191,7 @@ final class PageTrashItemHandler implements
             }
 
             if (\array_key_exists('locale', $dimensionContentData) && $dimensionContentData['locale']) {
+                Assert::string($dimensionContentData['locale']);
                 $allLocales[] = $dimensionContentData['locale'];
             }
 
@@ -199,11 +200,12 @@ final class PageTrashItemHandler implements
             }
         }
 
-        /** @var array{locales?: string[]} $context */
-        $context = $allLocales ? ['locales' => $allLocales] : [];
+        Assert::notEmpty($allLocales, 'Expected to find at least one restored locale for the page.');
+        /** @var array{locales: string[]} $context */
+        $context = ['locales' => $allLocales];
+        $result = new PageRestoreResult($page->getUuid(), $page->getWebspaceKey(), $allLocales[0]);
 
         if ('translation' === $trashItem->getRestoreType()) {
-            /** @var string $locale */
             foreach ($allLocales as $locale) {
                 $this->domainEventCollector->collect(new PageTranslationRestoredEvent(
                     $page,
@@ -212,7 +214,7 @@ final class PageTrashItemHandler implements
                 ));
             }
 
-            return $page;
+            return $result;
         }
 
         $this->domainEventCollector->collect(new PageRestoredEvent(
@@ -222,7 +224,7 @@ final class PageTrashItemHandler implements
             $restoreData,
         ));
 
-        return $page;
+        return $result;
     }
 
     public function getConfiguration(): RestoreConfiguration
@@ -230,7 +232,7 @@ final class PageTrashItemHandler implements
         return new RestoreConfiguration(
             'restore_page',
             PageAdmin::EDIT_FORM_VIEW,
-            ['id' => 'id', 'webspace' => 'webspace'],
+            ['id' => 'id', 'webspace' => 'webspace', 'locale' => 'locale'],
         );
     }
 }
