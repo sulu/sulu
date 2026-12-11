@@ -22,20 +22,10 @@ class BrowserRule implements RuleInterface
 
     private static $browsers = ['Chrome', 'Firefox', 'Internet Explorer', 'Opera', 'Safari'];
 
-    /**
-     * @var DeviceDetector
-     */
-    private $deviceDetector;
-
-    /**
-     * @var TranslatorInterface
-     */
-    private $translator;
-
-    public function __construct(DeviceDetector $deviceDetector, TranslatorInterface $translator)
-    {
-        $this->deviceDetector = $deviceDetector;
-        $this->translator = $translator;
+    public function __construct(
+        private DeviceDetector $deviceDetector,
+        private TranslatorInterface $translator,
+    ) {
     }
 
     public function evaluate(array $options)

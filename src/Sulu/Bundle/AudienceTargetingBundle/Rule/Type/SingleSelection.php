@@ -14,56 +14,17 @@ namespace Sulu\Bundle\AudienceTargetingBundle\Rule\Type;
 class SingleSelection implements RuleTypeInterface
 {
     /**
-     * @var string
+     * @param string[] $displayProperties
      */
-    private $name;
-
-    /**
-     * @var string
-     */
-    private $resourceKey;
-
-    /**
-     * @var string
-     */
-    private $adapter;
-
-    /**
-     * @var string
-     */
-    private $icon;
-
-    /**
-     * @var string[]
-     */
-    private $displayProperties;
-
-    /**
-     * @var string
-     */
-    private $emptyText;
-
-    /**
-     * @var string
-     */
-    private $overlayTitle;
-
     public function __construct(
-        string $name,
-        string $resourceKey,
-        string $adapter,
-        string $icon,
-        array $displayProperties,
-        string $emptyText,
-        string $overlayTitle
+        private string $name,
+        private string $resourceKey,
+        private string $adapter,
+        private string $icon,
+        private array $displayProperties,
+        private string $emptyText,
+        private string $overlayTitle,
     ) {
-        $this->name = $name;
-        $this->resourceKey = $resourceKey;
-        $this->adapter = $adapter;
-        $this->icon = $icon;
-        $this->displayProperties = $displayProperties;
-        $this->emptyText = $emptyText;
-        $this->overlayTitle = $overlayTitle;
     }
 
     public function getName(): string

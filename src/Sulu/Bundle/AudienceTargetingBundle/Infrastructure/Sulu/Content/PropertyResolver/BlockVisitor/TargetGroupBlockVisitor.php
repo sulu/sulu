@@ -16,14 +16,9 @@ use Sulu\Content\Application\PropertyResolver\BlockVisitor\BlockVisitorInterface
 
 class TargetGroupBlockVisitor implements BlockVisitorInterface
 {
-    /**
-     * @var TargetGroupStoreInterface
-     */
-    private $targetGroupStore;
-
-    public function __construct(TargetGroupStoreInterface $targetGroupStore)
-    {
-        $this->targetGroupStore = $targetGroupStore;
+    public function __construct(
+        private TargetGroupStoreInterface $targetGroupStore,
+    ) {
     }
 
     public function visit(array $block): ?array

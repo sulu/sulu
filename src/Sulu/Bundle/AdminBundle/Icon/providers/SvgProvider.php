@@ -20,11 +20,9 @@ use Symfony\Component\Finder\Finder;
  */
 class SvgProvider implements IconProviderInterface
 {
-    private CacheItemPoolInterface $cache;
-
-    public function __construct(CacheItemPoolInterface $cache)
-    {
-        $this->cache = $cache;
+    public function __construct(
+        private CacheItemPoolInterface $cache,
+    ) {
     }
 
     /**

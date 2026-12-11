@@ -13,14 +13,9 @@ namespace Sulu\Bundle\AudienceTargetingBundle\Rule\Type;
 
 class Input implements RuleTypeInterface
 {
-    /**
-     * @var string
-     */
-    private $name;
-
-    public function __construct(string $name)
-    {
-        $this->name = $name;
+    public function __construct(
+        private string $name,
+    ) {
     }
 
     public function getName(): string

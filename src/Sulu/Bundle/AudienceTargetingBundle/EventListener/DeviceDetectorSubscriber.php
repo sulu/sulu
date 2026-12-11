@@ -18,14 +18,9 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 class DeviceDetectorSubscriber implements EventSubscriberInterface
 {
-    /**
-     * @var DeviceDetector
-     */
-    private $deviceDetector;
-
-    public function __construct(DeviceDetector $deviceDetector)
-    {
-        $this->deviceDetector = $deviceDetector;
+    public function __construct(
+        private DeviceDetector $deviceDetector,
+    ) {
     }
 
     public static function getSubscribedEvents(): array

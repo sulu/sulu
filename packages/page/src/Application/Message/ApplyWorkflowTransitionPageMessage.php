@@ -14,26 +14,15 @@ namespace Sulu\Page\Application\Message;
 class ApplyWorkflowTransitionPageMessage
 {
     /**
-     * @var array{
-     *     uuid?: string,
-     * }
-     */
-    private array $identifier;
-
-    private string $locale;
-
-    private string $transitionName;
-
-    /**
      * @param array{
      *     uuid?: string
      * } $identifier
      */
-    public function __construct(array $identifier, string $locale, string $transitionName)
-    {
-        $this->identifier = $identifier;
-        $this->locale = $locale;
-        $this->transitionName = $transitionName;
+    public function __construct(
+        private array $identifier,
+        private string $locale,
+        private string $transitionName,
+    ) {
     }
 
     /**

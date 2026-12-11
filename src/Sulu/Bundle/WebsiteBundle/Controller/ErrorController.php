@@ -22,18 +22,12 @@ use Twig\Environment;
 
 class ErrorController
 {
-    /**
-     * @var SymfonyErrorController
-     */
-    private $symfonyErrorController;
-
     public function __construct(
-        SymfonyErrorController $symfonyErrorController,
+        private SymfonyErrorController $symfonyErrorController,
         private TemplateAttributeResolverInterface $templateAttributeResolver,
         private Environment $twig,
-        private bool $debug = false
+        private bool $debug = false,
     ) {
-        $this->symfonyErrorController = $symfonyErrorController;
     }
 
     public function __invoke(Request $request, \Throwable $exception): Response

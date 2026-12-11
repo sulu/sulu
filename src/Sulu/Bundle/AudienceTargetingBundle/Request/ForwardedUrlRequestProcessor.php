@@ -22,16 +22,11 @@ use Symfony\Component\HttpFoundation\Request;
 class ForwardedUrlRequestProcessor implements RequestProcessorInterface
 {
     /**
-     * @var string
-     */
-    private $urlHeader;
-
-    /**
      * @param string $urlHeader
      */
-    public function __construct($urlHeader)
-    {
-        $this->urlHeader = $urlHeader;
+    public function __construct(
+        private $urlHeader,
+    ) {
     }
 
     public function process(Request $request, RequestAttributes $requestAttributes)

@@ -13,26 +13,11 @@ namespace Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata;
 
 class PropertyMetadata
 {
-    /**
-     * @var string
-     */
-    private $name;
-
-    /**
-     * @var bool
-     */
-    private $mandatory;
-
-    /**
-     * @var SchemaMetadataInterface|null
-     */
-    private $schemaMetadata;
-
-    public function __construct(string $name, bool $mandatory, ?SchemaMetadataInterface $schemaMetadata = null)
-    {
-        $this->name = $name;
-        $this->mandatory = $mandatory;
-        $this->schemaMetadata = $schemaMetadata;
+    public function __construct(
+        private string $name,
+        private bool $mandatory,
+        private ?SchemaMetadataInterface $schemaMetadata = null,
+    ) {
     }
 
     public function getName(): string

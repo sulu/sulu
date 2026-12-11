@@ -24,38 +24,14 @@ use Symfony\Component\HttpFoundation\Response;
 class TargetGroupEvaluationController
 {
     /**
-     * @var TargetGroupEvaluatorInterface
-     */
-    private $targetGroupEvaluator;
-
-    /**
-     * @var TargetGroupRepositoryInterface
-     */
-    private $targetGroupRepository;
-
-    /**
-     * @var TargetGroupStoreInterface
-     */
-    private $targetGroupStore;
-
-    /**
-     * @var string
-     */
-    private $targetGroupHeader;
-
-    /**
      * @param string $targetGroupHeader
      */
     public function __construct(
-        TargetGroupEvaluatorInterface $targetGroupEvaluator,
-        TargetGroupRepositoryInterface $targetGroupRepository,
-        TargetGroupStoreInterface $targetGroupStore,
-        $targetGroupHeader
+        private TargetGroupEvaluatorInterface $targetGroupEvaluator,
+        private TargetGroupRepositoryInterface $targetGroupRepository,
+        private TargetGroupStoreInterface $targetGroupStore,
+        private $targetGroupHeader,
     ) {
-        $this->targetGroupEvaluator = $targetGroupEvaluator;
-        $this->targetGroupRepository = $targetGroupRepository;
-        $this->targetGroupStore = $targetGroupStore;
-        $this->targetGroupHeader = $targetGroupHeader;
     }
 
     /**

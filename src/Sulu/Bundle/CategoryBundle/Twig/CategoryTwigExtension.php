@@ -25,36 +25,12 @@ use Twig\TwigFunction;
  */
 class CategoryTwigExtension extends AbstractExtension
 {
-    /**
-     * @var CategoryManagerInterface
-     */
-    private $categoryManager;
-
-    /**
-     * @var CategoryRequestHandlerInterface
-     */
-    private $categoryRequestHandler;
-
-    /**
-     * @var ArraySerializerInterface
-     */
-    private $serializer;
-
-    /**
-     * @var MemoizeInterface
-     */
-    private $memoizeCache;
-
     public function __construct(
-        CategoryManagerInterface $categoryManager,
-        CategoryRequestHandlerInterface $categoryRequestHandler,
-        ArraySerializerInterface $serializer,
-        MemoizeInterface $memoizeCache
+        private CategoryManagerInterface $categoryManager,
+        private CategoryRequestHandlerInterface $categoryRequestHandler,
+        private ArraySerializerInterface $serializer,
+        private MemoizeInterface $memoizeCache,
     ) {
-        $this->categoryManager = $categoryManager;
-        $this->categoryRequestHandler = $categoryRequestHandler;
-        $this->serializer = $serializer;
-        $this->memoizeCache = $memoizeCache;
     }
 
     public function getFunctions()
