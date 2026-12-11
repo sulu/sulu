@@ -29,13 +29,13 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class SitemapController
 {
     public function __construct(
-        private XmlSitemapRendererInterface $xmlSitemapRenderer,
-        private SitemapProviderPoolInterface $sitemapProviderPool,
-        private XmlSitemapDumperInterface $xmlSitemapDumper,
-        private Filesystem $filesystem,
-        private UrlGeneratorInterface $router,
-        private int $cacheLifeTime,
-        private bool $debug = false,
+        private readonly XmlSitemapRendererInterface $xmlSitemapRenderer,
+        private readonly SitemapProviderPoolInterface $sitemapProviderPool,
+        private readonly XmlSitemapDumperInterface $xmlSitemapDumper,
+        private readonly Filesystem $filesystem,
+        private readonly UrlGeneratorInterface $router,
+        private readonly int $cacheLifeTime,
+        private readonly bool $debug = false,
     ) {
     }
 

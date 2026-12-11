@@ -20,9 +20,9 @@ use Symfony\Component\Mime\Email;
 class MailerListener implements EventSubscriberInterface
 {
     public function __construct(
-        private MarkupParserInterface $markupParser,
-        private RequestStack $requestStack,
-        private string $defaultLocale,
+        private readonly MarkupParserInterface $markupParser,
+        private readonly RequestStack $requestStack,
+        private readonly string $defaultLocale,
     ) {
     }
 

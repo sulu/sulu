@@ -27,9 +27,9 @@ use Sulu\Content\Domain\Model\DimensionContentCollection;
 final class RemoveArticleMessageHandler
 {
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TrashManagerInterface $trashManager = null,
+        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TrashManagerInterface $trashManager = null,
     ) {
     }
 

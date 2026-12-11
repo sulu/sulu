@@ -18,8 +18,8 @@ use Sulu\Bundle\ContactBundle\Entity\AccountInterface;
 class AccountRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private int $accountId,
-        private string $accountName
+        private readonly int $accountId,
+        private readonly string $accountName
     ) {
         parent::__construct();
     }

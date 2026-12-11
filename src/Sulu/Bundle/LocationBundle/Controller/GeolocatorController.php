@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 class GeolocatorController
 {
     public function __construct(
-        private GeolocatorInterface $geolocator
+        private readonly GeolocatorInterface $geolocator
     ) {
     }
 

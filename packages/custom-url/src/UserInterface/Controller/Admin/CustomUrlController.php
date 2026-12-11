@@ -46,12 +46,12 @@ class CustomUrlController implements SecuredControllerInterface
 
     public function __construct(
         MessageBusInterface $messageBus,
-        private RequestStack $requestStack,
-        private CustomUrlRepositoryInterface $customUrlRepository,
-        private NormalizerInterface $normalizer,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelper $restHelper,
+        private readonly RequestStack $requestStack,
+        private readonly CustomUrlRepositoryInterface $customUrlRepository,
+        private readonly NormalizerInterface $normalizer,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelper $restHelper,
     ) {
         $this->messageBus = $messageBus;
     }

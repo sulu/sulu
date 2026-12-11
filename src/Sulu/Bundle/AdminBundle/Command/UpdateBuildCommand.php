@@ -38,8 +38,8 @@ class UpdateBuildCommand extends Command
     public const VERSION_REGEX = '/^\d+\.\d+\.\d+(-(alpha|beta|RC)\d+)?$/';
 
     public function __construct(
-        private HttpClientInterface $httpClient,
-        private string $projectDir,
+        private readonly HttpClientInterface $httpClient,
+        private readonly string $projectDir,
         private string $suluVersion,
     ) {
         parent::__construct();

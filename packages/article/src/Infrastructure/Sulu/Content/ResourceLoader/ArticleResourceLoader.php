@@ -30,7 +30,7 @@ class ArticleResourceLoader implements ResourceLoaderContentViewEnhancementInter
     public const RESOURCE_LOADER_KEY = 'article';
 
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
+        private readonly ArticleRepositoryInterface $articleRepository,
     ) {
     }
 

@@ -18,8 +18,8 @@ use Sulu\Bundle\ContactBundle\Entity\Position;
 class ContactPositionRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private int $positionId,
-        private string $positionName
+        private readonly int $positionId,
+        private readonly string $positionName
     ) {
         parent::__construct();
     }

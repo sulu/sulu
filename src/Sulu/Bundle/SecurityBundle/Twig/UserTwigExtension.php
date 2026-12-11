@@ -22,7 +22,7 @@ use Twig\TwigFunction;
  */
 class UserTwigExtension extends AbstractExtension
 {
-    public function __construct(private ArrayAdapter $cache, private UserRepository $userRepository)
+    public function __construct(private readonly ArrayAdapter $cache, private readonly UserRepository $userRepository)
     {
     }
 

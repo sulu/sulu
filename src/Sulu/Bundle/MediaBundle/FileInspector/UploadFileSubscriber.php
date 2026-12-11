@@ -36,7 +36,7 @@ final class UploadFileSubscriber implements EventSubscriberInterface
     /**
      * @var FileInspectorInterface[]
      */
-    private array $fileInspectors;
+    private readonly array $fileInspectors;
 
     /**
      * @param iterable<FileInspectorInterface> $fileInspectors

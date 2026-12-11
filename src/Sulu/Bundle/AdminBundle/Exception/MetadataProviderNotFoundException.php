@@ -13,7 +13,7 @@ namespace Sulu\Bundle\AdminBundle\Exception;
 
 class MetadataProviderNotFoundException extends \Exception
 {
-    public function __construct(private string $type)
+    public function __construct(private readonly string $type)
     {
         parent::__construct(\sprintf('There is no MetadataProvider registered for the type "%s".', $this->type));
     }

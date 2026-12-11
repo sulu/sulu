@@ -67,7 +67,7 @@ class ResolvableResourceLoaderTest extends TestCase
         ]);
 
         $this->smartResolverProvider = new class($smartExampleResolver) implements SmartResolverProviderInterface {
-            public function __construct(private SmartResolverInterface $smartResolver)
+            public function __construct(private readonly SmartResolverInterface $smartResolver)
             {
             }
 
@@ -283,7 +283,7 @@ class ResolvableResourceLoaderTest extends TestCase
         };
 
         $smartResolverProvider = new class($contextAwareSmartResolver) implements SmartResolverProviderInterface {
-            public function __construct(private SmartResolverInterface $smartResolver)
+            public function __construct(private readonly SmartResolverInterface $smartResolver)
             {
             }
 

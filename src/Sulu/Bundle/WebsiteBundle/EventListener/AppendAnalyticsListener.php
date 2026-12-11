@@ -45,11 +45,11 @@ class AppendAnalyticsListener
      * @param string $environment
      */
     public function __construct(
-        private Environment $engine,
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private AnalyticsRepositoryInterface $analyticsRepository,
+        private readonly Environment $engine,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly AnalyticsRepositoryInterface $analyticsRepository,
         private $environment,
-        private bool $preview = false,
+        private readonly bool $preview = false,
     ) {
     }
 

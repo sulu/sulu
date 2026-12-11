@@ -22,10 +22,10 @@ use Twig\TwigFunction;
 class TagTwigExtension extends AbstractExtension
 {
     public function __construct(
-        private TagRepositoryInterface $tagRepository,
-        private TagRequestHandlerInterface $tagRequestHandler,
-        private ArraySerializerInterface $serializer,
-        private MemoizeInterface $memoizeCache,
+        private readonly TagRepositoryInterface $tagRepository,
+        private readonly TagRequestHandlerInterface $tagRequestHandler,
+        private readonly ArraySerializerInterface $serializer,
+        private readonly MemoizeInterface $memoizeCache,
     ) {
     }
 

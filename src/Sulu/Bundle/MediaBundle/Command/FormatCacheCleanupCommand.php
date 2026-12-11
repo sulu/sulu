@@ -31,9 +31,9 @@ class FormatCacheCleanupCommand extends Command
      * @param EntityRepository<MediaInterface> $mediaRepository
      */
     public function __construct(
-        private EntityRepository $mediaRepository,
-        private Filesystem $filesystem,
-        private string $localFormatCachePath
+        private readonly EntityRepository $mediaRepository,
+        private readonly Filesystem $filesystem,
+        private readonly string $localFormatCachePath
     ) {
         parent::__construct();
     }

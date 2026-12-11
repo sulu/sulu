@@ -34,7 +34,7 @@ class SmartContentItemController extends AbstractRestController
      * @param ServiceLocator<SmartContentProviderInterface> $smartContentProviderLocator
      */
     public function __construct(
-        private ServiceLocator $smartContentProviderLocator,
+        private readonly ServiceLocator $smartContentProviderLocator,
         ViewHandlerInterface $viewHandler,
         ?TokenStorageInterface $tokenStorage = null,
     ) {

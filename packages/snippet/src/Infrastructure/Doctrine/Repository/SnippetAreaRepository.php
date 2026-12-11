@@ -27,15 +27,15 @@ class SnippetAreaRepository implements SnippetAreaRepositoryInterface
     /**
      * @var EntityRepository<SnippetAreaInterface>
      */
-    private EntityRepository $entityRepository;
+    private readonly EntityRepository $entityRepository;
 
     /**
      * @var class-string<SnippetAreaInterface>
      */
-    private string $snippetAreaClassName;
+    private readonly string $snippetAreaClassName;
 
     public function __construct(
-        private EntityManagerInterface $entityManager,
+        private readonly EntityManagerInterface $entityManager,
     ) {
         $this->entityRepository = $this->entityManager->getRepository(SnippetAreaInterface::class);
         $this->snippetAreaClassName = $this->entityRepository->getClassName();

@@ -16,7 +16,7 @@ namespace Sulu\Bundle\AdminBundle\Exception;
  */
 class ParentViewNotFoundException extends \Exception
 {
-    public function __construct(private string $parentRoute, private string $route)
+    public function __construct(private readonly string $parentRoute, private readonly string $route)
     {
         parent::__construct(
             \sprintf(

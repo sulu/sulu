@@ -23,9 +23,9 @@ use Webmozart\Assert\Assert;
 class TaxonomyDataMapper implements DataMapperInterface
 {
     public function __construct(
-        private TagRepositoryInterface $tagRepository,
-        private CategoryFactoryInterface $categoryFactory,
-        private ?TargetGroupFactoryInterface $targetGroupFactory,
+        private readonly TagRepositoryInterface $tagRepository,
+        private readonly CategoryFactoryInterface $categoryFactory,
+        private readonly ?TargetGroupFactoryInterface $targetGroupFactory,
     ) {
     }
 

@@ -21,7 +21,7 @@ class TokenEmailsLimitReachedException extends SecurityException
     /**
      * @param int $limit
      */
-    public function __construct(private $limit, private UserInterface $user)
+    public function __construct(private $limit, private readonly UserInterface $user)
     {
         parent::__construct('The resetting-email limit has been reached!', 1007);
     }

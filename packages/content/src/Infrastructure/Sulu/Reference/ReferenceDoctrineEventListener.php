@@ -44,7 +44,7 @@ class ReferenceDoctrineEventListener implements ResetInterface
 
     public function __construct(
         private MessageBusInterface $messageBus, // @phpstan-ignore-line property.onlyWritten (the HandleTrait is using it)
-        private ReferenceRepositoryInterface $referenceRepository
+        private readonly ReferenceRepositoryInterface $referenceRepository
     ) {
     }
 

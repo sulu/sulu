@@ -24,10 +24,10 @@ class SnippetAreaModifiedEvent extends DomainEvent
      * @param array<string, mixed> $context
      */
     public function __construct(
-        private SnippetAreaInterface $snippetArea,
-        private string $locale,
-        private array $payload,
-        private array $context = [],
+        private readonly SnippetAreaInterface $snippetArea,
+        private readonly string $locale,
+        private readonly array $payload,
+        private readonly array $context = [],
     ) {
         parent::__construct();
     }

@@ -24,8 +24,8 @@ use Sulu\Page\Domain\Repository\PageRepositoryInterface;
 final class OrderPageMessageHandler
 {
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

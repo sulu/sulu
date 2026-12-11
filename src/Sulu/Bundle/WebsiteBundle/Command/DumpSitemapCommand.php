@@ -25,12 +25,12 @@ use Symfony\Component\Routing\RequestContext;
 class DumpSitemapCommand extends Command
 {
     public function __construct(
-        private WebspaceManagerInterface $webspaceManager,
-        private XmlSitemapDumperInterface $sitemapDumper,
-        private Filesystem $filesystem,
-        private string $baseDirectory,
-        private string $environment,
-        private RequestContext $requestContext,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly XmlSitemapDumperInterface $sitemapDumper,
+        private readonly Filesystem $filesystem,
+        private readonly string $baseDirectory,
+        private readonly string $environment,
+        private readonly RequestContext $requestContext,
     ) {
         parent::__construct();
     }

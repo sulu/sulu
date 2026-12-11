@@ -22,8 +22,8 @@ class CollectionRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private CollectionInterface $collection,
-        private array $payload
+        private readonly CollectionInterface $collection,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

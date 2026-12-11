@@ -18,7 +18,7 @@ namespace Sulu\Content\Application\ContentResolver\Value;
  */
 class SmartResolvable implements ResolvableInterface
 {
-    private \Closure $callback;
+    private readonly \Closure $callback;
 
     /**
      * @var array<string, mixed>
@@ -30,11 +30,11 @@ class SmartResolvable implements ResolvableInterface
      * @param array<string, mixed>|null $metadata Optional metadata for additional context
      */
     public function __construct(
-        private array $data,
-        private string $resourceLoaderKey,
-        private int $priority,
+        private readonly array $data,
+        private readonly string $resourceLoaderKey,
+        private readonly int $priority,
         ?\Closure $resourceCallback = null,
-        private ?array $metadata = null,
+        private readonly ?array $metadata = null,
     ) {
         $this->callback = $resourceCallback ?? (static fn (mixed $resource) => $resource);
     }

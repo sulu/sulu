@@ -20,9 +20,9 @@ class ReferencingResourcesFoundException extends \Exception implements Referenci
      * @param array<array{id: int|string, resourceKey: string, title: string|null}> $referencingResources
      */
     public function __construct(
-        private array $resource,
-        private array $referencingResources,
-        private int $referencingResourcesCount
+        private readonly array $resource,
+        private readonly array $referencingResources,
+        private readonly int $referencingResourcesCount
     ) {
         parent::__construct(
             \sprintf(

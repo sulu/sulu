@@ -24,8 +24,8 @@ use Twig\TwigFunction;
 class ContactTwigExtension extends AbstractExtension
 {
     public function __construct(
-        private ArrayAdapter $cache,
-        private ContactRepository $contactRepository,
+        private readonly ArrayAdapter $cache,
+        private readonly ContactRepository $contactRepository,
     ) {
     }
 

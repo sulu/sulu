@@ -98,18 +98,18 @@ class AccountController extends AbstractRestController implements SecuredControl
     public function __construct(
         ViewHandlerInterface $viewHandler,
         TokenStorageInterface $tokenStorage,
-        private RestHelperInterface $restHelper,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private MediaManagerInterface $mediaManager,
-        private AccountRepositoryInterface $accountRepository,
-        private EntityManagerInterface $entityManager,
-        private AccountManager $accountManager,
-        private AccountFactoryInterface $accountFactory,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private string $accountClass,
-        private string $contactClass,
-        private ?TrashManagerInterface $trashManager
+        private readonly RestHelperInterface $restHelper,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly MediaManagerInterface $mediaManager,
+        private readonly AccountRepositoryInterface $accountRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly AccountManager $accountManager,
+        private readonly AccountFactoryInterface $accountFactory,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly string $accountClass,
+        private readonly string $contactClass,
+        private readonly ?TrashManagerInterface $trashManager
     ) {
         parent::__construct($viewHandler, $tokenStorage);
     }

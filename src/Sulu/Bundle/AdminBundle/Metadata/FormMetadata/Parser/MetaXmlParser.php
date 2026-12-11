@@ -30,7 +30,7 @@ class MetaXmlParser
      * @param array<string, string> $locales
      */
     public function __construct(
-        private TranslatorInterface $translator,
+        private readonly TranslatorInterface $translator,
         array $locales,
     ) {
         $this->locales = \array_keys($locales);

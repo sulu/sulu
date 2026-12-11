@@ -28,8 +28,8 @@ class SmartContentPropertyResolver implements PropertyResolverInterface
      * @param iterable<SmartContentFiltersVisitorInterface> $smartContentFiltersVisitors
      */
     public function __construct(
-        private RequestStack $requestStack,
-        private iterable $smartContentFiltersVisitors,
+        private readonly RequestStack $requestStack,
+        private readonly iterable $smartContentFiltersVisitors,
     ) {
     }
 

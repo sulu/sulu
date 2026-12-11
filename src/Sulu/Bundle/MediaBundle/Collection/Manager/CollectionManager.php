@@ -72,14 +72,14 @@ class CollectionManager implements CollectionManagerInterface
      * @param array<string, int> $permissions;
      */
     public function __construct(
-        private CollectionRepositoryInterface $collectionRepository,
-        private MediaRepositoryInterface $mediaRepository,
-        private FormatManagerInterface $formatManager,
-        private UserRepositoryInterface $userRepository,
-        private EntityManagerInterface $em,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TokenStorageInterface $tokenStorage,
-        private ?TrashManagerInterface $trashManager,
+        private readonly CollectionRepositoryInterface $collectionRepository,
+        private readonly MediaRepositoryInterface $mediaRepository,
+        private readonly FormatManagerInterface $formatManager,
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly EntityManagerInterface $em,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TokenStorageInterface $tokenStorage,
+        private readonly ?TrashManagerInterface $trashManager,
         private $collectionPreviewFormat,
         private $permissions
     ) {

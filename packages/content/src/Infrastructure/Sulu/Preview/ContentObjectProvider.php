@@ -43,13 +43,13 @@ class ContentObjectProvider implements CachablePreviewDefaultsProviderInterface
      * @param class-string<T> $contentRichEntityClass
      */
     public function __construct(
-        private MetadataProviderRegistry $metadataProviderRegistry,
-        private EntityManagerInterface $entityManager,
-        private ContentAggregatorInterface $contentAggregator,
-        private ContentDataMapperInterface $contentDataMapper,
-        private string $contentRichEntityClass,
-        private ?string $securityContext = null,
-        private ?ContentNormalizerInterface $contentNormalizer = null,
+        private readonly MetadataProviderRegistry $metadataProviderRegistry,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly ContentDataMapperInterface $contentDataMapper,
+        private readonly string $contentRichEntityClass,
+        private readonly ?string $securityContext = null,
+        private readonly ?ContentNormalizerInterface $contentNormalizer = null,
     ) {
         if (null === $this->contentNormalizer) {
             @trigger_deprecation('sulu/sulu', '3.0', 'Instantiating ContentObjectProvider without the $contentNormalizer argument is deprecated.');

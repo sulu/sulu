@@ -20,7 +20,7 @@ use Sulu\Content\Tests\Application\ExampleTestBundle\ResourceLoader\ExampleResou
 class ExampleSelectionPropertyResolver implements PropertyResolverInterface
 {
     public function __construct(
-        private ?DeduplicationStoreInterface $deduplicationStore = null,
+        private readonly ?DeduplicationStoreInterface $deduplicationStore = null,
     ) {
     }
 

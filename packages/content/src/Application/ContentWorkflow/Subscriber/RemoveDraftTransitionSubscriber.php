@@ -28,7 +28,7 @@ use Symfony\Component\Workflow\Event\TransitionEvent;
  */
 class RemoveDraftTransitionSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private ContentCopierInterface $contentCopier)
+    public function __construct(private readonly ContentCopierInterface $contentCopier)
     {
     }
 

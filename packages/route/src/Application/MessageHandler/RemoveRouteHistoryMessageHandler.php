@@ -22,7 +22,7 @@ use Sulu\Route\Domain\Repository\RouteRepositoryInterface;
 final class RemoveRouteHistoryMessageHandler
 {
     public function __construct(
-        private RouteRepositoryInterface $routeRepository,
+        private readonly RouteRepositoryInterface $routeRepository,
     ) {
     }
 

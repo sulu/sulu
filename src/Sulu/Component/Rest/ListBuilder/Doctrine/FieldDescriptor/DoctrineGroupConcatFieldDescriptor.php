@@ -24,15 +24,15 @@ class DoctrineGroupConcatFieldDescriptor extends AbstractDoctrineFieldDescriptor
         /**
          * The field descriptor which will be group concatenated.
          */
-        private DoctrineFieldDescriptorInterface $fieldDescriptor,
+        private readonly DoctrineFieldDescriptorInterface $fieldDescriptor,
         string $name,
         ?string $translation = null,
-        private string $glue = ',',
+        private readonly string $glue = ',',
         string $visibility = FieldDescriptorInterface::VISIBILITY_YES,
         string $searchability = FieldDescriptorInterface::SEARCHABILITY_NEVER,
         string $type = '',
         bool $sortable = true,
-        private bool $distinct = false,
+        private readonly bool $distinct = false,
         string $width = FieldDescriptorInterface::WIDTH_AUTO
     ) {
         parent::__construct(

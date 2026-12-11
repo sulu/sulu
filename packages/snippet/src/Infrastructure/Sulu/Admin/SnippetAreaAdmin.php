@@ -35,9 +35,9 @@ class SnippetAreaAdmin extends Admin
     }
 
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker,
-        private WebspaceManagerInterface $webspaceManager,
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly WebspaceManagerInterface $webspaceManager,
     ) {
     }
 

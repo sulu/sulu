@@ -22,8 +22,8 @@ use Symfony\Component\HttpFoundation\Request;
 class WebsiteRequestProcessor implements RequestProcessorInterface
 {
     public function __construct(
-        private WebspaceManagerInterface $webspaceManager,
-        private ?string $environment
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly ?string $environment
     ) {
     }
 

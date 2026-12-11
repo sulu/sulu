@@ -49,7 +49,7 @@ class CsvHandler
         '\\t' => "\t",
     ];
 
-    public function __construct(private ArraySerializerInterface $serializer)
+    public function __construct(private readonly ArraySerializerInterface $serializer)
     {
     }
 

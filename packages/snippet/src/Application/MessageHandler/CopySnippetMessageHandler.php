@@ -30,10 +30,10 @@ use Sulu\Snippet\Domain\Repository\SnippetRepositoryInterface;
 final class CopySnippetMessageHandler
 {
     public function __construct(
-        private SnippetRepositoryInterface $snippetRepository,
-        private ContentCopierInterface $contentCopier,
-        private LocalizationManagerInterface $localizationManager,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly SnippetRepositoryInterface $snippetRepository,
+        private readonly ContentCopierInterface $contentCopier,
+        private readonly LocalizationManagerInterface $localizationManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

@@ -24,7 +24,7 @@ class TwoFactorRouteLoader extends Loader
     /**
      * @param string[] $twoFactorSetupMethods
      */
-    public function __construct(private array $twoFactorSetupMethods)
+    public function __construct(private readonly array $twoFactorSetupMethods)
     {
     }
 

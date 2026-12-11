@@ -45,9 +45,9 @@ class ContactAdmin extends Admin
     public const ACCOUNT_EDIT_FORM_VIEW = 'sulu_contact.account_edit_form';
 
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker,
-        private ManagerRegistry $managerRegistry
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly ManagerRegistry $managerRegistry
     ) {
     }
 

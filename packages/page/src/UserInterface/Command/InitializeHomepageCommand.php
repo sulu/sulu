@@ -44,8 +44,8 @@ class InitializeHomepageCommand extends Command
     use HandleTrait;
 
     public function __construct(
-        private WebspaceManagerInterface $webspaceManager,
-        private PageRepositoryInterface $pageRepository,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly PageRepositoryInterface $pageRepository,
         MessageBusInterface $messageBus
     ) {
         parent::__construct();

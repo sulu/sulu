@@ -42,12 +42,12 @@ class PageRouteDefaultsProvider implements RouteDefaultsProviderInterface
     use LinkUrlTrait;
 
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private ContentAggregatorInterface $contentAggregator,
-        private MetadataProviderRegistry $metadataProviderRegistry,
-        private CacheLifetimeResolverInterface $cacheLifetimeResolver,
-        private LinkProviderPoolInterface $linkProviderPool,
-        private bool $audienceTargetingEnabled = false,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly MetadataProviderRegistry $metadataProviderRegistry,
+        private readonly CacheLifetimeResolverInterface $cacheLifetimeResolver,
+        private readonly LinkProviderPoolInterface $linkProviderPool,
+        private readonly bool $audienceTargetingEnabled = false,
     ) {
     }
 

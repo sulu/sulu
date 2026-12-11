@@ -41,15 +41,15 @@ class ActivityController extends AbstractRestController implements SecuredContro
      * @param array<string, int> $permissions Inject `sulu_security.permissions` parameter
      */
     public function __construct(
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelperInterface $restHelper,
-        private SecurityCheckerInterface $securityChecker,
-        private TranslatorInterface $translator,
-        private string $activityClass,
-        private string $contactClass,
-        private string $userClass,
-        private array $permissions,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelperInterface $restHelper,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly TranslatorInterface $translator,
+        private readonly string $activityClass,
+        private readonly string $contactClass,
+        private readonly string $userClass,
+        private readonly array $permissions,
         ViewHandlerInterface $viewHandler,
         ?TokenStorageInterface $tokenStorage = null
     ) {

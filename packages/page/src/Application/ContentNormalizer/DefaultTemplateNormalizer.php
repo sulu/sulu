@@ -24,7 +24,7 @@ use Sulu\Page\Domain\Model\PageInterface;
 final class DefaultTemplateNormalizer implements NormalizerInterface
 {
     public function __construct(
-        private WebspaceManagerInterface $webspaceManager,
+        private readonly WebspaceManagerInterface $webspaceManager,
     ) {
     }
 

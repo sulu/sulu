@@ -18,7 +18,7 @@ use Sulu\Bundle\ContactBundle\Entity\AccountInterface;
 
 class AccountContactAddedEvent extends DomainEvent
 {
-    public function __construct(private AccountContact $accountContact)
+    public function __construct(private readonly AccountContact $accountContact)
     {
         parent::__construct();
     }

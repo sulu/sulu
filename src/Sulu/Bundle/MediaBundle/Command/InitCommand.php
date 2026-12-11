@@ -21,8 +21,8 @@ use Symfony\Component\Filesystem\Filesystem;
 class InitCommand extends Command
 {
     public function __construct(
-        private Filesystem $filesystem,
-        private string $formatCacheDir,
+        private readonly Filesystem $filesystem,
+        private readonly string $formatCacheDir,
     ) {
         parent::__construct();
     }

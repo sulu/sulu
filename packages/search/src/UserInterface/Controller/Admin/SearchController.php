@@ -36,7 +36,7 @@ class SearchController
         private readonly ListRestHelperInterface $listRestHelper,
         private readonly array $resources,
         private readonly MediaManagerInterface $mediaManager,
-        private TokenStorageInterface $tokenStorage,
+        private readonly TokenStorageInterface $tokenStorage,
         private readonly MaskConverterInterface $maskConverter,
     ) {
     }

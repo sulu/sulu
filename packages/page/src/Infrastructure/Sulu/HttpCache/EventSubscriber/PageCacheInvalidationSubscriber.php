@@ -36,10 +36,10 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class PageCacheInvalidationSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private ?CacheManagerInterface $cacheManager,
-        private RouteRepositoryInterface $routeRepository,
-        private ContentAggregatorInterface $contentAggregator,
-        private RouteGeneratorInterface $routeGenerator
+        private readonly ?CacheManagerInterface $cacheManager,
+        private readonly RouteRepositoryInterface $routeRepository,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly RouteGeneratorInterface $routeGenerator
     ) {
     }
 

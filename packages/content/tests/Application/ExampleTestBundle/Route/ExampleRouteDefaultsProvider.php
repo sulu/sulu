@@ -35,11 +35,11 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 class ExampleRouteDefaultsProvider implements RouteDefaultsProviderInterface
 {
     public function __construct(
-        private ExampleRepository $exampleRepository,
-        private ContentAggregatorInterface $contentAggregator,
-        private MetadataProviderRegistry $metadataProviderRegistry,
-        private CacheLifetimeResolverInterface $cacheLifetimeResolver,
-        private bool $audienceTargetingEnabled = false,
+        private readonly ExampleRepository $exampleRepository,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly MetadataProviderRegistry $metadataProviderRegistry,
+        private readonly CacheLifetimeResolverInterface $cacheLifetimeResolver,
+        private readonly bool $audienceTargetingEnabled = false,
     ) {
     }
 

@@ -55,17 +55,17 @@ class TrashItemController extends AbstractRestController
      * @param array<string, int> $permissions Inject `sulu_security.permissions` parameter
      */
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelperInterface $restHelper,
-        private TranslatorInterface $translator,
-        private TrashManagerInterface $trashManager,
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private SecurityCheckerInterface $securityChecker,
-        private ServiceLocator $restoreConfigurationProviderLocator,
-        private string $trashItemClass,
-        private array $permissions,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelperInterface $restHelper,
+        private readonly TranslatorInterface $translator,
+        private readonly TrashManagerInterface $trashManager,
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly ServiceLocator $restoreConfigurationProviderLocator,
+        private readonly string $trashItemClass,
+        private readonly array $permissions,
         ViewHandlerInterface $viewHandler,
         ?TokenStorageInterface $tokenStorage = null
     ) {

@@ -26,11 +26,11 @@ class XmlTemplateFormMetadataLoader implements FormMetadataLoaderInterface, Cach
      * }> $templateDirectories
      */
     public function __construct(
-        private TemplateXmlLoader $templateXmlLoader,
-        private FieldMetadataValidatorInterface $fieldMetadataValidator,
-        private array $templateDirectories,
-        private string $cacheDir,
-        private bool $debug
+        private readonly TemplateXmlLoader $templateXmlLoader,
+        private readonly FieldMetadataValidatorInterface $fieldMetadataValidator,
+        private readonly array $templateDirectories,
+        private readonly string $cacheDir,
+        private readonly bool $debug
     ) {
     }
 

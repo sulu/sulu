@@ -63,15 +63,15 @@ abstract class AbstractMediaController extends AbstractRestController
     public function __construct(
         ViewHandlerInterface $viewHandler,
         TokenStorageInterface $tokenStorage,
-        private RestHelperInterface $restHelper,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private EntityManagerInterface $entityManager,
-        private MediaRepositoryInterface $mediaRepository,
-        private MediaManagerInterface $mediaManager,
-        private string $mediaClass,
-        private MediaListBuilderFactory $mediaListBuilderFactory,
-        private MediaListRepresentationFactory $mediaListRepresentationFactory,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory
+        private readonly RestHelperInterface $restHelper,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly MediaRepositoryInterface $mediaRepository,
+        private readonly MediaManagerInterface $mediaManager,
+        private readonly string $mediaClass,
+        private readonly MediaListBuilderFactory $mediaListBuilderFactory,
+        private readonly MediaListRepresentationFactory $mediaListRepresentationFactory,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory
     ) {
         parent::__construct($viewHandler, $tokenStorage);
     }

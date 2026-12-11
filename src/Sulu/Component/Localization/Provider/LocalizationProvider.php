@@ -18,7 +18,7 @@ class LocalizationProvider implements LocalizationProviderInterface
     /**
      * @param string[] $locales
      */
-    public function __construct(private array $locales)
+    public function __construct(private readonly array $locales)
     {
     }
 

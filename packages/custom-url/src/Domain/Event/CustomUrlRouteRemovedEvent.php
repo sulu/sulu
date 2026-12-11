@@ -19,8 +19,8 @@ use Sulu\CustomUrl\Infrastructure\Sulu\Admin\CustomUrlAdmin;
 class CustomUrlRouteRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private CustomUrlInterface $customUrl,
-        private string $routeUuid
+        private readonly CustomUrlInterface $customUrl,
+        private readonly string $routeUuid
     ) {
         parent::__construct();
     }

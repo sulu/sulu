@@ -28,11 +28,11 @@ class PreviewAdmin extends Admin
     private const TARGET_GROUPS_SECURITY_CONTEXT = 'sulu.settings.target-groups';
 
     public function __construct(
-        private UrlGeneratorInterface $urlGenerator,
-        private int $previewDelay,
-        private string $previewMode,
-        private array $bundles,
-        private ?SecurityCheckerInterface $securityChecker = null,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly int $previewDelay,
+        private readonly string $previewMode,
+        private readonly array $bundles,
+        private readonly ?SecurityCheckerInterface $securityChecker = null,
     ) {
         if (null === $this->securityChecker) {
             @trigger_deprecation('sulu/sulu', '2.6.27', 'Initializing "' . __CLASS__ . '" without securityChecker is deprecated, the target group select is offered without checking permissions without it.');

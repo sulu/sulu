@@ -27,9 +27,9 @@ use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 class RestoreArticleVersionMessageHandler
 {
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
-        private ContentCopierInterface $contentCopier,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly ContentCopierInterface $contentCopier,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

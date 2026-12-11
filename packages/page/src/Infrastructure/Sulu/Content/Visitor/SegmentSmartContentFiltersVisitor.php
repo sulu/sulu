@@ -17,7 +17,7 @@ use Sulu\Content\Application\Visitor\SmartContentFiltersVisitorInterface;
 
 class SegmentSmartContentFiltersVisitor implements SmartContentFiltersVisitorInterface
 {
-    public function __construct(private RequestAnalyzerInterface $requestAnalyzer)
+    public function __construct(private readonly RequestAnalyzerInterface $requestAnalyzer)
     {
     }
 

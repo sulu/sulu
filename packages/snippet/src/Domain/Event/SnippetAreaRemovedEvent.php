@@ -23,9 +23,9 @@ class SnippetAreaRemovedEvent extends DomainEvent
      * @param array<string, mixed> $context
      */
     public function __construct(
-        private string $snippetAreaId,
-        private ?string $snippetAreaTitle,
-        private array $context = [],
+        private readonly string $snippetAreaId,
+        private readonly ?string $snippetAreaTitle,
+        private readonly array $context = [],
     ) {
         parent::__construct();
     }

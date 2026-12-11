@@ -23,7 +23,7 @@ class TemplateDataMapper implements DataMapperInterface
 {
     public const SKIP_TAG = 'sulu_content.skip_template_data_mapper';
 
-    public function __construct(private MetadataProviderRegistry $metadataProviderRegistry)
+    public function __construct(private readonly MetadataProviderRegistry $metadataProviderRegistry)
     {
     }
 

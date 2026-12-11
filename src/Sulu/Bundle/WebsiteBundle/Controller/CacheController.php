@@ -25,9 +25,9 @@ use Symfony\Component\HttpFoundation\Request;
 class CacheController
 {
     public function __construct(
-        private CacheClearerInterface $cacheClearer,
-        private WebspaceManagerInterface $webspaceManager,
-        private SecurityCheckerInterface $securityChecker,
+        private readonly CacheClearerInterface $cacheClearer,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly SecurityCheckerInterface $securityChecker,
     ) {
     }
 

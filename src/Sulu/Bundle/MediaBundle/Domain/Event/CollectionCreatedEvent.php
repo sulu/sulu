@@ -23,9 +23,9 @@ class CollectionCreatedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private CollectionInterface $collection,
-        private string $locale,
-        private array $payload
+        private readonly CollectionInterface $collection,
+        private readonly string $locale,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

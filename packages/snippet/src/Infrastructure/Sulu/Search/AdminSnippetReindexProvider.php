@@ -40,7 +40,7 @@ final class AdminSnippetReindexProvider implements ReindexProviderInterface
     /**
      * @var EntityRepository<SnippetDimensionContentInterface>
      */
-    private EntityRepository $dimensionContentRepository;
+    private readonly EntityRepository $dimensionContentRepository;
 
     /**
      * @param iterable<AdminSnippetReindexProviderEnhancerInterface> $enhancers

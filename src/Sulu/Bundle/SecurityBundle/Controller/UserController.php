@@ -42,12 +42,12 @@ class UserController extends AbstractRestController implements SecuredController
      */
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private RestHelperInterface $restHelper,
-        private DoctrineListBuilderFactoryInterface $doctrineListBuilderFactory,
-        private UserManager $userManager,
-        private EntityManagerInterface $entityManager,
-        private string $userClass,
-        private ?FieldDescriptorFactoryInterface $fieldDescriptorFactory = null,
+        private readonly RestHelperInterface $restHelper,
+        private readonly DoctrineListBuilderFactoryInterface $doctrineListBuilderFactory,
+        private readonly UserManager $userManager,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly string $userClass,
+        private readonly ?FieldDescriptorFactoryInterface $fieldDescriptorFactory = null,
     ) {
         parent::__construct($viewHandler);
 

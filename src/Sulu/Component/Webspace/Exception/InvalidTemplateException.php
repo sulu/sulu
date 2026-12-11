@@ -15,7 +15,7 @@ use Sulu\Component\Webspace\Webspace;
 
 class InvalidTemplateException extends \Exception
 {
-    public function __construct(private Webspace $webspace, private string $template)
+    public function __construct(private readonly Webspace $webspace, private readonly string $template)
     {
         parent::__construct(
             \sprintf(

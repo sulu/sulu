@@ -15,7 +15,7 @@ namespace Sulu\Bundle\TrashBundle\Domain\Exception;
 
 class StoreTrashItemHandlerNotFoundException extends \Exception
 {
-    public function __construct(private string $resourceKey)
+    public function __construct(private readonly string $resourceKey)
     {
         parent::__construct(
             \sprintf('StoreTrashItemHandler for "%s" not found.', $this->resourceKey)

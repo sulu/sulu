@@ -28,8 +28,8 @@ use Twig\TwigFunction;
 class NavigationTwigExtension extends AbstractExtension
 {
     public function __construct(
-        private NavigationRepositoryInterface $navigationRepository,
-        private RequestAnalyzerInterface $requestAnalyzer,
+        private readonly NavigationRepositoryInterface $navigationRepository,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
     ) {
     }
 

@@ -20,10 +20,10 @@ class PreviewLinkGeneratedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private PreviewLinkInterface $previewLink,
-        private string $link,
-        private array $payload,
-        private ?string $securityContext
+        private readonly PreviewLinkInterface $previewLink,
+        private readonly string $link,
+        private readonly array $payload,
+        private readonly ?string $securityContext
     ) {
         parent::__construct();
     }

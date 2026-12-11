@@ -22,8 +22,8 @@ class CustomUrlRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private CustomUrlInterface $customUrl,
-        private array $payload
+        private readonly CustomUrlInterface $customUrl,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

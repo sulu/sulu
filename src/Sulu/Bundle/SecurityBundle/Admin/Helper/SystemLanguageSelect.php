@@ -13,7 +13,7 @@ namespace Sulu\Bundle\SecurityBundle\Admin\Helper;
 
 class SystemLanguageSelect
 {
-    public function __construct(private array $translatedLocales)
+    public function __construct(private readonly array $translatedLocales)
     {
     }
 

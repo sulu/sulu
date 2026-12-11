@@ -15,9 +15,9 @@ class RemovePageMessage
 {
     public function __construct(
         /** @var array{ uuid?: string } $identifier */
-        private array $identifier,
-        private string $locale,
-        private bool $forceRemoveChildren = false
+        private readonly array $identifier,
+        private readonly string $locale,
+        private readonly bool $forceRemoveChildren = false
     ) {
     }
 

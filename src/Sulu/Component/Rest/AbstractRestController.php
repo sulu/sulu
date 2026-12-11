@@ -28,7 +28,7 @@ abstract class AbstractRestController
 
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private ?TokenStorageInterface $tokenStorage = null
+        private readonly ?TokenStorageInterface $tokenStorage = null
     ) {
         $this->setViewHandler($viewHandler);
     }

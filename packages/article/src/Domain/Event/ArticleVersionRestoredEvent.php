@@ -22,9 +22,9 @@ use Sulu\Content\Domain\Model\DimensionContentCollection;
 class ArticleVersionRestoredEvent extends DomainEvent
 {
     public function __construct(
-        private ArticleInterface $article,
-        private string $locale,
-        private int $version
+        private readonly ArticleInterface $article,
+        private readonly string $locale,
+        private readonly int $version
     ) {
         parent::__construct();
     }

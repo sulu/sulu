@@ -21,8 +21,8 @@ class AnalyticsRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private AnalyticsInterface $analytics,
-        private array $payload
+        private readonly AnalyticsInterface $analytics,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

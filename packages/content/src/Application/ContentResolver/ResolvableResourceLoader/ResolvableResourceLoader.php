@@ -25,8 +25,8 @@ use Sulu\Content\Application\SmartResolver\SmartResolverProviderInterface;
 class ResolvableResourceLoader implements ResolvableResourceLoaderInterface
 {
     public function __construct(
-        private ResourceLoaderProvider $resourceLoaderProvider,
-        private SmartResolverProviderInterface $smartResolverProvider
+        private readonly ResourceLoaderProvider $resourceLoaderProvider,
+        private readonly SmartResolverProviderInterface $smartResolverProvider
     ) {
     }
 

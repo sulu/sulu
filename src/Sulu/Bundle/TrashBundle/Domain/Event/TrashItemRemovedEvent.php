@@ -20,11 +20,11 @@ use Sulu\Bundle\TrashBundle\Infrastructure\Sulu\Admin\TrashAdmin;
 class TrashItemRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private int $trashItemId,
-        private string $trashItemResourceKey,
-        private string $trashItemResourceId,
-        private ?string $trashItemTitle,
-        private ?string $trashItemTitleLocale
+        private readonly int $trashItemId,
+        private readonly string $trashItemResourceKey,
+        private readonly string $trashItemResourceId,
+        private readonly ?string $trashItemTitle,
+        private readonly ?string $trashItemTitleLocale
     ) {
         parent::__construct();
     }

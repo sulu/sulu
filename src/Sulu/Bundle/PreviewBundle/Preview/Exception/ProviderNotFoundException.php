@@ -16,7 +16,7 @@ namespace Sulu\Bundle\PreviewBundle\Preview\Exception;
  */
 class ProviderNotFoundException extends PreviewException
 {
-    public function __construct(private string $providerKey)
+    public function __construct(private readonly string $providerKey)
     {
         parent::__construct(\sprintf('No provider found for key "%s"', $providerKey), 9900);
     }

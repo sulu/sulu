@@ -27,11 +27,11 @@ use Symfony\Component\HttpFoundation\Request;
 class PermissionController
 {
     public function __construct(
-        private AccessControlManagerInterface $accessControlManager,
-        private SecurityCheckerInterface $securityChecker,
-        private RoleRepositoryInterface $roleRepository,
-        private ViewHandlerInterface $viewHandler,
-        private array $resources,
+        private readonly AccessControlManagerInterface $accessControlManager,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly RoleRepositoryInterface $roleRepository,
+        private readonly ViewHandlerInterface $viewHandler,
+        private readonly array $resources,
     ) {
     }
 

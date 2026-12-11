@@ -26,9 +26,9 @@ use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 final class RemoveArticleTranslationMessageHandler
 {
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TrashManagerInterface $trashManager = null,
+        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TrashManagerInterface $trashManager = null,
     ) {
     }
 

@@ -25,9 +25,9 @@ class PageTranslationRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private PageInterface $page,
-        private string $locale,
-        private array $payload
+        private readonly PageInterface $page,
+        private readonly string $locale,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

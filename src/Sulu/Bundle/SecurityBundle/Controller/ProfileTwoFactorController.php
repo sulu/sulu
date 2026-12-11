@@ -48,14 +48,14 @@ class ProfileTwoFactorController
     ];
 
     public function __construct(
-        private TokenStorageInterface $tokenStorage,
-        private ObjectManager $objectManager,
-        private ViewHandlerInterface $viewHandler,
-        private BackupCodeGenerator $backupCodeGenerator,
-        private ?TotpAuthenticatorInterface $totpAuthenticator,
-        private ?GoogleAuthenticatorInterface $googleAuthenticator,
-        private ?CodeGeneratorInterface $emailCodeGenerator,
-        private bool $backupCodesEnabled,
+        private readonly TokenStorageInterface $tokenStorage,
+        private readonly ObjectManager $objectManager,
+        private readonly ViewHandlerInterface $viewHandler,
+        private readonly BackupCodeGenerator $backupCodeGenerator,
+        private readonly ?TotpAuthenticatorInterface $totpAuthenticator,
+        private readonly ?GoogleAuthenticatorInterface $googleAuthenticator,
+        private readonly ?CodeGeneratorInterface $emailCodeGenerator,
+        private readonly bool $backupCodesEnabled,
         private ?string $twoFactorForcePattern,
     ) {
     }

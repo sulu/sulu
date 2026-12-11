@@ -20,10 +20,10 @@ class RestoreArticleVersionMessage
      * @param array<string, mixed> $options
      */
     public function __construct(
-        private array $articleIdentifier,
-        private int $version,
-        private string $locale,
-        private array $options = []
+        private readonly array $articleIdentifier,
+        private readonly int $version,
+        private readonly string $locale,
+        private readonly array $options = []
     ) {
     }
 

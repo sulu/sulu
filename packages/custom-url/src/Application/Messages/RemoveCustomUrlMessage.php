@@ -16,8 +16,8 @@ namespace Sulu\CustomUrl\Application\Messages;
 class RemoveCustomUrlMessage
 {
     public function __construct(
-        private string $uuid,
-        private string $webspaceKey
+        private readonly string $uuid,
+        private readonly string $webspaceKey
     ) {
     }
 

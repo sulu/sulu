@@ -22,8 +22,8 @@ class ContactRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private ContactInterface $contact,
-        private array $payload
+        private readonly ContactInterface $contact,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

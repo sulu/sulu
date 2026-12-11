@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 class SegmentRequestProcessor implements RequestProcessorInterface
 {
-    public function __construct(private string $segmentCookieName)
+    public function __construct(private readonly string $segmentCookieName)
     {
     }
 

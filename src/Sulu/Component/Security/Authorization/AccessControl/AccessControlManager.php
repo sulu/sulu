@@ -42,14 +42,14 @@ class AccessControlManager implements AccessControlManagerInterface
      * @param AccessControlProviderInterface[] $accessControlProviders
      */
     public function __construct(
-        private MaskConverterInterface $maskConverter,
-        private EventDispatcherInterface $eventDispatcher,
-        private SystemStoreInterface $systemStore,
-        private iterable $descendantProviders,
-        private RoleRepositoryInterface $roleRepository,
-        private AccessControlRepositoryInterface $accessControlRepository,
-        private ?Security $security,
-        private array $permissions,
+        private readonly MaskConverterInterface $maskConverter,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly SystemStoreInterface $systemStore,
+        private readonly iterable $descendantProviders,
+        private readonly RoleRepositoryInterface $roleRepository,
+        private readonly AccessControlRepositoryInterface $accessControlRepository,
+        private readonly ?Security $security,
+        private readonly array $permissions,
         iterable $accessControlProviders = [],
     ) {
         $this->accessControlProviders = [...$accessControlProviders];

@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  */
 final class LogoutEventSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private UrlGeneratorInterface $urlGenerator)
+    public function __construct(private readonly UrlGeneratorInterface $urlGenerator)
     {
     }
 

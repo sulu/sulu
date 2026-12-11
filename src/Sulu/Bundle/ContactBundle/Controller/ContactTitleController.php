@@ -36,9 +36,9 @@ class ContactTitleController extends AbstractRestController implements SecuredCo
 
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private ContactTitleRepository $contactTitleRepository,
-        private EntityManagerInterface $entityManager,
-        private DomainEventCollectorInterface $domainEventCollector
+        private readonly ContactTitleRepository $contactTitleRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector
     ) {
         parent::__construct($viewHandler);
     }

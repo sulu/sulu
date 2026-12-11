@@ -21,8 +21,8 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 class ContentPersister implements ContentPersisterInterface
 {
     public function __construct(
-        private DimensionContentCollectionFactoryInterface $dimensionContentCollectionFactory,
-        private ContentMergerInterface $contentMerger
+        private readonly DimensionContentCollectionFactoryInterface $dimensionContentCollectionFactory,
+        private readonly ContentMergerInterface $contentMerger
     ) {
     }
 

@@ -22,9 +22,9 @@ use Sulu\Content\Domain\Model\DimensionContentCollection;
 class ArticleOrderedEvent extends DomainEvent
 {
     public function __construct(
-        private ArticleInterface $article,
-        private string $locale,
-        private int $targetPosition,
+        private readonly ArticleInterface $article,
+        private readonly string $locale,
+        private readonly int $targetPosition,
     ) {
         parent::__construct();
     }

@@ -42,12 +42,12 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class ArticleRouteDefaultsProvider implements RouteDefaultsProviderInterface
 {
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
-        private ContentAggregatorInterface $contentAggregator,
-        private MetadataProviderRegistry $metadataProviderRegistry,
-        private CacheLifetimeResolverInterface $cacheLifetimeResolver,
-        private RouteGeneratorInterface $routeGenerator,
-        private RequestStack $requestStack,
+        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly MetadataProviderRegistry $metadataProviderRegistry,
+        private readonly CacheLifetimeResolverInterface $cacheLifetimeResolver,
+        private readonly RouteGeneratorInterface $routeGenerator,
+        private readonly RequestStack $requestStack,
     ) {
     }
 

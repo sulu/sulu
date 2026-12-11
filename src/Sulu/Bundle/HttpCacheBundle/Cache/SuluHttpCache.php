@@ -39,7 +39,7 @@ class SuluHttpCache extends HttpCache implements CacheInvalidation
 
     public const HEADER_REVERSE_PROXY_TTL = 'X-Reverse-Proxy-TTL';
 
-    private bool $debug;
+    private readonly bool $debug;
 
     /**
      * @param string $cacheDir

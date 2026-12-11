@@ -20,8 +20,8 @@ use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
 class MediaCropRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private MediaInterface $media,
-        private string $formatKey
+        private readonly MediaInterface $media,
+        private readonly string $formatKey
     ) {
         parent::__construct();
     }

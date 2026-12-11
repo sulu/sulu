@@ -34,9 +34,9 @@ class InstanceOfFormMetadataVisitor implements FormMetadataVisitorInterface
      * @param array<string, array{instanceOf: class-string, priority: int}> $forms
      */
     public function __construct(
-        private XmlFormMetadataLoader $xmlFormMetadataLoader,
-        private string $formKey,
-        private array $forms
+        private readonly XmlFormMetadataLoader $xmlFormMetadataLoader,
+        private readonly string $formKey,
+        private readonly array $forms
     ) {
     }
 

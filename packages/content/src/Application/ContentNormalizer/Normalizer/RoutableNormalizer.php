@@ -23,7 +23,7 @@ use Sulu\Route\Domain\Model\Route;
 class RoutableNormalizer implements NormalizerInterface
 {
     public function __construct(
-        private MetadataProviderRegistry $metadataProviderRegistry,
+        private readonly MetadataProviderRegistry $metadataProviderRegistry,
     ) {
     }
 

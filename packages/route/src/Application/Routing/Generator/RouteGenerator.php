@@ -23,10 +23,10 @@ use Symfony\Component\Translation\LocaleSwitcher;
 final class RouteGenerator implements RouteGeneratorInterface
 {
     public function __construct(
-        private ContainerInterface $webspaceRouteGeneratorLocator,
-        private RequestContext $requestContext,
-        private RequestStack $requestStack,
-        private LocaleSwitcher $localeSwitcher,
+        private readonly ContainerInterface $webspaceRouteGeneratorLocator,
+        private readonly RequestContext $requestContext,
+        private readonly RequestStack $requestStack,
+        private readonly LocaleSwitcher $localeSwitcher,
     ) {
     }
 

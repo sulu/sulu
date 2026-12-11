@@ -25,11 +25,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class RouteSchemaEvaluator implements RouteSchemaEvaluatorInterface
 {
-    private ExpressionLanguage $expressionLanguage;
+    private readonly ExpressionLanguage $expressionLanguage;
 
     public function __construct(
-        private TranslatorInterface $translator,
-        private PathCleanupInterface $pathCleanup,
+        private readonly TranslatorInterface $translator,
+        private readonly PathCleanupInterface $pathCleanup,
     ) {
         $this->expressionLanguage = new ExpressionLanguage();
         $this->registerFunctions();

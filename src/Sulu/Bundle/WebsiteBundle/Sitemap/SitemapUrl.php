@@ -50,7 +50,7 @@ class SitemapUrl
         private $loc,
         private $locale,
         private $defaultLocale,
-        private ?\DateTimeInterface $lastmod = null,
+        private readonly ?\DateTimeInterface $lastmod = null,
         private $changefreq = null,
         private $priority = null,
         private $attributes = []

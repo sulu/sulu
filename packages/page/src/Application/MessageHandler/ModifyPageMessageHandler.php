@@ -31,11 +31,11 @@ final class ModifyPageMessageHandler
      * @param iterable<PageMapperInterface> $pageMappers
      */
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
+        private readonly PageRepositoryInterface $pageRepository,
         /** @var iterable<PageMapperInterface> */
-        private iterable $pageMappers,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ContentHashChecker $contentHashChecker,
+        private readonly iterable $pageMappers,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ContentHashChecker $contentHashChecker,
     ) {
     }
 

@@ -26,9 +26,9 @@ use Symfony\Component\Finder\SplFileInfo;
 class FormatCacheRegenerateCommand extends Command
 {
     public function __construct(
-        private Filesystem $filesystem,
-        private FormatManagerInterface $formatManager,
-        private string $localFormatCachePath
+        private readonly Filesystem $filesystem,
+        private readonly FormatManagerInterface $formatManager,
+        private readonly string $localFormatCachePath
     ) {
         parent::__construct();
     }

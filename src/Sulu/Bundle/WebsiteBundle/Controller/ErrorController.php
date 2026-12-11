@@ -29,9 +29,9 @@ class ErrorController
 
     public function __construct(
         SymfonyErrorController $symfonyErrorController,
-        private TemplateAttributeResolverInterface $templateAttributeResolver,
-        private Environment $twig,
-        private bool $debug = false
+        private readonly TemplateAttributeResolverInterface $templateAttributeResolver,
+        private readonly Environment $twig,
+        private readonly bool $debug = false
     ) {
         $this->symfonyErrorController = $symfonyErrorController;
     }

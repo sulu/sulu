@@ -25,9 +25,9 @@ class ArticleRemovedEvent extends DomainEvent
      * } $context
      */
     public function __construct(
-        private string $articleId,
-        private ?string $articleTitle,
-        private array $context = [],
+        private readonly string $articleId,
+        private readonly ?string $articleTitle,
+        private readonly array $context = [],
     ) {
         parent::__construct();
     }

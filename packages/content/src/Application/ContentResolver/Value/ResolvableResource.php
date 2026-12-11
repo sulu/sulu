@@ -18,19 +18,19 @@ namespace Sulu\Content\Application\ContentResolver\Value;
  */
 class ResolvableResource implements ResolvableInterface
 {
-    private \Closure $callback;
+    private readonly \Closure $callback;
 
     /**
      * @param array<string, mixed>|null $metadata Optional metadata for additional context
      */
     public function __construct(
         private string|int $id,
-        private string $resourceLoaderKey,
-        private int $priority,
+        private readonly string $resourceLoaderKey,
+        private readonly int $priority,
         ?\Closure $resourceCallback = null,
-        private ?array $metadata = null,
-        private ?string $resourceKey = null,
-        private ?string $itemsPropertyName = null,
+        private readonly ?array $metadata = null,
+        private readonly ?string $resourceKey = null,
+        private readonly ?string $itemsPropertyName = null,
     ) {
         $this->callback = $resourceCallback ?? (static fn (mixed $resource) => $resource);
     }

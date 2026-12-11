@@ -16,7 +16,7 @@ namespace Sulu\Bundle\AdminBundle\Exception;
  */
 class ResourceNotFoundException extends \Exception
 {
-    public function __construct(private string $resourceKey)
+    public function __construct(private readonly string $resourceKey)
     {
         parent::__construct(\sprintf('The resource with the key "%s" does not exist.', $resourceKey));
     }

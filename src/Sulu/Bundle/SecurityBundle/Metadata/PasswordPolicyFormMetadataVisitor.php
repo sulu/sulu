@@ -25,9 +25,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class PasswordPolicyFormMetadataVisitor implements FormMetadataVisitorInterface
 {
     public function __construct(
-        private TranslatorInterface $translator,
-        private ?string $passwordPattern = null,
-        private ?string $passwordInformationTranslationKey = null,
+        private readonly TranslatorInterface $translator,
+        private readonly ?string $passwordPattern = null,
+        private readonly ?string $passwordInformationTranslationKey = null,
     ) {
     }
 

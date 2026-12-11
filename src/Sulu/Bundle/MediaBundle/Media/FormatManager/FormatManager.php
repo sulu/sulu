@@ -55,9 +55,9 @@ class FormatManager implements FormatManagerInterface
      * @param array $formats
      */
     public function __construct(
-        private MediaRepositoryInterface $mediaRepository,
-        private FormatCacheInterface $formatCache,
-        private ImageConverterInterface $converter,
+        private readonly MediaRepositoryInterface $mediaRepository,
+        private readonly FormatCacheInterface $formatCache,
+        private readonly ImageConverterInterface $converter,
         $saveImage,
         private $responseHeaders,
         private $formats,

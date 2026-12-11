@@ -26,7 +26,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
  */
 class SecuredEntitySubscriber implements EventSubscriberInterface
 {
-    public function __construct(private AccessControlManagerInterface $accessControlManager, private TokenStorageInterface $tokenStorage)
+    public function __construct(private readonly AccessControlManagerInterface $accessControlManager, private readonly TokenStorageInterface $tokenStorage)
     {
     }
 

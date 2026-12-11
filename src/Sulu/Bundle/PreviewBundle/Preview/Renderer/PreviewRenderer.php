@@ -40,13 +40,13 @@ use Twig\Error\Error;
 class PreviewRenderer implements PreviewRendererInterface
 {
     public function __construct(
-        private RequestStack $requestStack,
-        private KernelFactoryInterface $kernelFactory,
-        private WebspaceManagerInterface $webspaceManager,
-        private EventDispatcherInterface $eventDispatcher,
-        private array $previewDefaults,
-        private string $environment,
-        private ?string $targetGroupHeader = null,
+        private readonly RequestStack $requestStack,
+        private readonly KernelFactoryInterface $kernelFactory,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly array $previewDefaults,
+        private readonly string $environment,
+        private readonly ?string $targetGroupHeader = null,
     ) {
     }
 

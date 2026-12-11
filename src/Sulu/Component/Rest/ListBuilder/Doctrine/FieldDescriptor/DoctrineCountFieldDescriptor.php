@@ -30,7 +30,7 @@ class DoctrineCountFieldDescriptor extends DoctrineFieldDescriptor
         string $searchability = FieldDescriptorInterface::SEARCHABILITY_NEVER,
         string $type = '',
         bool $sortable = true,
-        private bool $distinct = false,
+        private readonly bool $distinct = false,
         string $width = FieldDescriptorInterface::WIDTH_AUTO
     ) {
         parent::__construct(

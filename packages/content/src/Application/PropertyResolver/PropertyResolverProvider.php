@@ -28,7 +28,7 @@ final class PropertyResolverProvider implements PropertyResolverProviderInterfac
     /**
      * @var array<PropertyResolverInterface>
      */
-    private array $propertyResolvers;
+    private readonly array $propertyResolvers;
 
     /**
      * @param iterable<PropertyResolverInterface> $propertyResolvers

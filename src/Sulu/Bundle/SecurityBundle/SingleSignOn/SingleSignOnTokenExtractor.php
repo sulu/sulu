@@ -18,7 +18,7 @@ use Symfony\Component\Security\Http\AccessToken\AccessTokenExtractorInterface;
 
 final class SingleSignOnTokenExtractor implements AccessTokenExtractorInterface
 {
-    public function __construct(private SingleSignOnAdapterProvider $singleSignOnAdapterProvider)
+    public function __construct(private readonly SingleSignOnAdapterProvider $singleSignOnAdapterProvider)
     {
     }
 

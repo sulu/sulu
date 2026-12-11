@@ -19,9 +19,9 @@ class ModifyCustomUrlMessage
      * @param array<mixed> $data
      */
     public function __construct(
-        private string $uuid,
-        private string $webspaceKey,
-        private array $data
+        private readonly string $uuid,
+        private readonly string $webspaceKey,
+        private readonly array $data
     ) {
     }
 

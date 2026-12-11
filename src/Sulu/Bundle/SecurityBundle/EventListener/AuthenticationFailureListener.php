@@ -26,8 +26,8 @@ use Symfony\Component\Uid\Uuid;
 class AuthenticationFailureListener implements EventSubscriberInterface
 {
     public function __construct(
-        private PasswordHasherFactoryInterface $passwordHasherFactory,
-        private UserRepositoryInterface $userRepository,
+        private readonly PasswordHasherFactoryInterface $passwordHasherFactory,
+        private readonly UserRepositoryInterface $userRepository,
     ) {
     }
 

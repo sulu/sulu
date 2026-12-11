@@ -23,7 +23,7 @@ class Builder implements BuilderInterface
         return new self();
     }
 
-    private ProviderConfiguration $configuration;
+    private readonly ProviderConfiguration $configuration;
 
     public function __construct()
     {

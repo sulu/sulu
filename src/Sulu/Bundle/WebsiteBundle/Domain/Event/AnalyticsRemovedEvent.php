@@ -19,8 +19,8 @@ class AnalyticsRemovedEvent extends DomainEvent
 {
     public function __construct(
         private int $id,
-        private string $webspaceKey,
-        private ?string $analyticsTitle
+        private readonly string $webspaceKey,
+        private readonly ?string $analyticsTitle
     ) {
         parent::__construct();
     }

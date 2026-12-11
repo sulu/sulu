@@ -49,14 +49,14 @@ class KeywordController extends AbstractRestController implements SecuredControl
      */
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private RestHelperInterface $restHelper,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private KeywordManagerInterface $keywordManager,
-        private KeywordRepositoryInterface $keywordRepository,
-        private CategoryRepositoryInterface $categoryRepository,
-        private EntityManagerInterface $entityManager,
-        private string $keywordClass
+        private readonly RestHelperInterface $restHelper,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly KeywordManagerInterface $keywordManager,
+        private readonly KeywordRepositoryInterface $keywordRepository,
+        private readonly CategoryRepositoryInterface $categoryRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly string $keywordClass
     ) {
         parent::__construct($viewHandler);
     }

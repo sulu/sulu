@@ -19,8 +19,8 @@ use Sulu\Bundle\ContactBundle\Entity\ContactInterface;
 class AccountContactRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private AccountInterface $account,
-        private ContactInterface $contact,
+        private readonly AccountInterface $account,
+        private readonly ContactInterface $contact,
     ) {
         parent::__construct();
     }

@@ -24,10 +24,10 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 class ContentCopier implements ContentCopierInterface
 {
     public function __construct(
-        private ContentAggregatorInterface $contentAggregator,
-        private ContentMergerInterface $contentMerger,
-        private ContentPersisterInterface $contentPersister,
-        private ContentNormalizerInterface $contentNormalizer
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly ContentMergerInterface $contentMerger,
+        private readonly ContentPersisterInterface $contentPersister,
+        private readonly ContentNormalizerInterface $contentNormalizer
     ) {
     }
 

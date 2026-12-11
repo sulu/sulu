@@ -22,9 +22,9 @@ use Sulu\Content\Domain\Model\DimensionContentCollection;
 class ArticleWorkflowTransitionAppliedEvent extends DomainEvent
 {
     public function __construct(
-        private ArticleInterface $article,
-        private string $workflowTransitionName,
-        private string $locale
+        private readonly ArticleInterface $article,
+        private readonly string $workflowTransitionName,
+        private readonly string $locale
     ) {
         parent::__construct();
     }

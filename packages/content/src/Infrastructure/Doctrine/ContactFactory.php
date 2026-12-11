@@ -19,7 +19,7 @@ use Sulu\Content\Domain\Factory\ContactFactoryInterface;
 
 class ContactFactory implements ContactFactoryInterface
 {
-    public function __construct(private EntityManagerInterface $entityManager)
+    public function __construct(private readonly EntityManagerInterface $entityManager)
     {
     }
 

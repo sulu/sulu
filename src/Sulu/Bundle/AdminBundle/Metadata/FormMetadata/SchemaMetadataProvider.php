@@ -22,7 +22,7 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\SchemaMetadata;
  */
 class SchemaMetadataProvider
 {
-    public function __construct(private PropertyMetadataMapperRegistry $propertyMetadataMapperRegistry)
+    public function __construct(private readonly PropertyMetadataMapperRegistry $propertyMetadataMapperRegistry)
     {
     }
 

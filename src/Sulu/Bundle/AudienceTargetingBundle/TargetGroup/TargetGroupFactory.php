@@ -20,7 +20,7 @@ use Sulu\Content\Domain\Factory\TargetGroupFactoryInterface;
 class TargetGroupFactory implements TargetGroupFactoryInterface
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 

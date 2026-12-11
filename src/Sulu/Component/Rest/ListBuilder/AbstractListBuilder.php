@@ -117,7 +117,7 @@ abstract class AbstractListBuilder implements ListBuilderInterface
      */
     protected $permission;
 
-    public function __construct(private FilterTypeRegistry $filterTypeRegistry)
+    public function __construct(private readonly FilterTypeRegistry $filterTypeRegistry)
     {
     }
 

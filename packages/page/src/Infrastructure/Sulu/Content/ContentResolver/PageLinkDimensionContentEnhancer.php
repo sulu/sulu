@@ -35,10 +35,10 @@ class PageLinkDimensionContentEnhancer implements DimensionContentEnhancerInterf
     use LinkUrlTrait;
 
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private ContentAggregatorInterface $contentAggregator,
-        private LinkProviderPoolInterface $linkProviderPool,
-        private RouteRepositoryInterface $routeRepository,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly LinkProviderPoolInterface $linkProviderPool,
+        private readonly RouteRepositoryInterface $routeRepository,
     ) {
     }
 

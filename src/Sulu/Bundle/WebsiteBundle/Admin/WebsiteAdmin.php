@@ -28,10 +28,10 @@ class WebsiteAdmin extends Admin
     public const ANALYTICS_LIST_VIEW = 'sulu_webspace.analytics_list';
 
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private WebspaceManagerInterface $webspaceManager,
-        private SecurityCheckerInterface $securityChecker,
-        private UrlGeneratorInterface $urlGenerator,
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly UrlGeneratorInterface $urlGenerator,
     ) {
     }
 

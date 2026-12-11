@@ -23,8 +23,8 @@ class MediaRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private MediaInterface $media,
-        private array $payload
+        private readonly MediaInterface $media,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

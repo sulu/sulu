@@ -36,12 +36,12 @@ class FormatOptionsManager implements FormatOptionsManagerInterface
      * @param EntityRepository<FormatOptions> $formatOptionsRepository
      */
     public function __construct(
-        private EntityManagerInterface $em,
-        private EntityRepository $formatOptionsRepository,
-        private MediaManagerInterface $mediaManager,
-        private FormatManagerInterface $formatManager,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private array $formats,
+        private readonly EntityManagerInterface $em,
+        private readonly EntityRepository $formatOptionsRepository,
+        private readonly MediaManagerInterface $mediaManager,
+        private readonly FormatManagerInterface $formatManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly array $formats,
     ) {
     }
 

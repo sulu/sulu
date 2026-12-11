@@ -29,9 +29,9 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class SingleSignOnLoginRequestSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private SingleSignOnAdapterProvider $singleSignOnAdapterProvider,
-        private UrlGeneratorInterface $urlGenerator,
-        private UserRepository $userRepository,
+        private readonly SingleSignOnAdapterProvider $singleSignOnAdapterProvider,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly UserRepository $userRepository,
     ) {
     }
 

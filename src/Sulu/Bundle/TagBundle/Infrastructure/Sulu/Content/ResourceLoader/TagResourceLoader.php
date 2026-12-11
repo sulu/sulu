@@ -26,7 +26,7 @@ class TagResourceLoader implements ResourceLoaderInterface
     public const RESOURCE_LOADER_KEY = 'tag';
 
     public function __construct(
-        private TagRepositoryInterface $tagRepository
+        private readonly TagRepositoryInterface $tagRepository
     ) {
     }
 

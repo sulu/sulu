@@ -19,7 +19,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 class SetDomainEventUserSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private ?Security $security
+        private readonly ?Security $security
     ) {
     }
 

@@ -27,7 +27,7 @@ use Sulu\Snippet\Infrastructure\Sulu\Content\ResourceLoader\SnippetResourceLoade
 class SnippetSelectionPropertyResolver implements PropertyResolverInterface
 {
     public function __construct(
-        private ?DeduplicationStoreInterface $deduplicationStore = null,
+        private readonly ?DeduplicationStoreInterface $deduplicationStore = null,
     ) {
         if (null === $this->deduplicationStore) {
             @trigger_deprecation('sulu/sulu', '3.0.12', \sprintf('Instantiating %s without the $deduplicationStore argument is deprecated.', static::class));

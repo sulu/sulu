@@ -73,16 +73,16 @@ final class SnippetController implements SecuredControllerInterface
      * @param SnippetAreaConfig $snippetAreas
      */
     public function __construct(
-        private SnippetRepositoryInterface $snippetRepository,
+        private readonly SnippetRepositoryInterface $snippetRepository,
         MessageBusInterface $messageBus,
-        private NormalizerInterface $normalizer,
-        private ContentManagerInterface $contentManager,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelperInterface $restHelper,
-        private SecurityCheckerInterface $securityChecker,
-        private array $snippetAreas = [],
-        private bool $isSingleLocale = false,
+        private readonly NormalizerInterface $normalizer,
+        private readonly ContentManagerInterface $contentManager,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelperInterface $restHelper,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly array $snippetAreas = [],
+        private readonly bool $isSingleLocale = false,
     ) {
         $this->messageBus = $messageBus;
     }
