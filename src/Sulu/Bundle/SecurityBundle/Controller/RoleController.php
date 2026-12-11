@@ -185,10 +185,8 @@ class RoleController extends AbstractRestController implements ClassResourceInte
 
             $permissions = $request->request->all('permissions');
 
-            if (!empty($permissions)) {
-                foreach ($permissions as $permissionData) {
-                    $this->addPermission($role, $permissionData);
-                }
+            foreach ($permissions as $permissionData) {
+                $this->addPermission($role, $permissionData);
             }
 
             $securityTypeData = $request->request->all('securityType');

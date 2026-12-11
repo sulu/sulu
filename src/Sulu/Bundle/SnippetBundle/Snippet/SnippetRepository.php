@@ -114,11 +114,10 @@ class SnippetRepository
         $sortOrder = null
     ) {
         $query = $this->getSnippetsQuery($locale, $type, $offset, $max, $search, $sortBy, $sortOrder);
-        $documents = $this->documentManager->createQuery($query, $locale, [
+
+        return $this->documentManager->createQuery($query, $locale, [
             'load_ghost_content' => true,
         ])->execute();
-
-        return $documents;
     }
 
     /**

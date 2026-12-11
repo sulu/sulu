@@ -48,7 +48,7 @@ class AddAdminPass implements CompilerPassInterface
 
         \krsort($adminServiceDefinitions);
 
-        foreach ($adminServiceDefinitions as $priority => $serviceDefinitions) {
+        foreach ($adminServiceDefinitions as $serviceDefinitions) {
             foreach ($serviceDefinitions as $serviceDefinition) {
                 $pool->addMethodCall('addAdmin', [$serviceDefinition]);
             }

@@ -86,8 +86,6 @@ class InstantiatorSubscriber implements EventSubscriberInterface
             ));
         }
 
-        $document = new $class();
-
-        return $document;
+        return new $class();
     }
 }

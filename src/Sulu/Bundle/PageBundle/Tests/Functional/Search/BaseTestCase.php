@@ -48,9 +48,7 @@ class BaseTestCase extends SuluTestCase
 
     public function getSearchManager()
     {
-        $searchManager = $this->getContainer()->get('massive_search.search_manager');
-
-        return $searchManager;
+        return $this->getContainer()->get('massive_search.search_manager');
     }
 
     public function generateDocumentIndex($count, $urlPrefix = '/test-')

@@ -132,9 +132,8 @@ class ListQueryBuilder
         } else {
             $orderDQL = '';
         }
-        $dql = \sprintf('%s %s %s', $selectFromDQL, $whereDQL, $orderDQL);
 
-        return $dql;
+        return \sprintf('%s %s %s', $selectFromDQL, $whereDQL, $orderDQL);
     }
 
     /**

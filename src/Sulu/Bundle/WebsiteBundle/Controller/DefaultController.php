@@ -30,13 +30,11 @@ class DefaultController extends WebsiteController
      */
     public function indexAction(StructureInterface $structure, $preview = false, $partial = false)
     {
-        $response = $this->renderStructure(
+        return $this->renderStructure(
             $structure,
             [],
             $preview,
             $partial
         );
-
-        return $response;
     }
 }

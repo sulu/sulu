@@ -349,8 +349,6 @@ class SuluNodeHelper
             );
         }
 
-        $name = $this->paths[$name];
-
-        return $name;
+        return $this->paths[$name];
     }
 }
