@@ -168,6 +168,10 @@ class Collection implements CollectionInterface, PermissionInheritanceInterface
 
     public function setParent(?CollectionInterface $parent = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->parent = $parent;
 
         return $this;
@@ -247,6 +251,10 @@ class Collection implements CollectionInterface, PermissionInheritanceInterface
 
     public function setDefaultMeta(?CollectionMeta $defaultMeta = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->defaultMeta = $defaultMeta;
 
         return $this;

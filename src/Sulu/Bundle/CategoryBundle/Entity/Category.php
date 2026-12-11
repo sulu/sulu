@@ -134,6 +134,10 @@ class Category implements CategoryInterface
 
     public function setParent(?CategoryInterface $parent = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->parent = $parent;
 
         return $this;

@@ -142,11 +142,19 @@ class FieldMetadata extends ItemMetadata
 
     public function setSpaceAfter(?int $spaceAfter = null): void
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->spaceAfter = $spaceAfter;
     }
 
     public function setMinOccurs(?int $minOccurs = null): void
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->minOccurs = $minOccurs;
     }
 
@@ -157,6 +165,10 @@ class FieldMetadata extends ItemMetadata
 
     public function setMaxOccurs(?int $maxOccurs = null): void
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->maxOccurs = $maxOccurs;
     }
 
@@ -167,6 +179,10 @@ class FieldMetadata extends ItemMetadata
 
     public function setOnInvalid(?string $onInvalid = null): void
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->onInvalid = $onInvalid;
     }
 
