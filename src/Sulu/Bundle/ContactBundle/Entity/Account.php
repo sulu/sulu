@@ -206,6 +206,10 @@ class Account implements AccountInterface
 
     public function setParent(?AccountInterface $parent = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->parent = $parent;
 
         return $this;
@@ -698,6 +702,10 @@ class Account implements AccountInterface
 
     public function setMainEmail(?string $mainEmail = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->mainEmail = $mainEmail;
 
         return $this;
@@ -710,6 +718,10 @@ class Account implements AccountInterface
 
     public function setMainPhone(?string $mainPhone = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->mainPhone = $mainPhone;
 
         return $this;
@@ -722,6 +734,10 @@ class Account implements AccountInterface
 
     public function setMainFax(?string $mainFax = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->mainFax = $mainFax;
 
         return $this;
@@ -746,6 +762,10 @@ class Account implements AccountInterface
 
     public function setMainUrl(?string $mainUrl = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->mainUrl = $mainUrl;
 
         return $this;
@@ -787,6 +807,10 @@ class Account implements AccountInterface
 
     public function setMainContact(?ContactInterface $mainContact = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->mainContact = $mainContact;
 
         return $this;
