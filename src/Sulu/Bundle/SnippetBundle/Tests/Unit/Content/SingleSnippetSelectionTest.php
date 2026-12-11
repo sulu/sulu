@@ -239,8 +239,7 @@ class SingleSnippetSelectionTest extends TestCase
         $this->singleSnippetSelection = new SingleSnippetSelection(
             $this->snippetResolver->reveal(),
             $this->defaultSnippetManager->reveal(),
-            $this->referenceStore->reveal(),
-            null
+            $this->referenceStore->reveal()
         );
 
         $property = $this->prophesize(PropertyInterface::class);

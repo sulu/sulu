@@ -1451,7 +1451,7 @@ class AccountControllerTest extends SuluTestCase
             ]
         );
 
-        $this->em->getConnection()->getConfiguration()->setSQLLogger(null);
+        $this->em->getConnection()->getConfiguration()->setSQLLogger();
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         /** @var array{medias: list<int>} $response */

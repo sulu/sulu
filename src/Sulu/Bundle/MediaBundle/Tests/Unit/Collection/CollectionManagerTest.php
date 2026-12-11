@@ -213,8 +213,7 @@ class CollectionManagerTest extends TestCase
             [
                 'id' => 1,
                 'locale' => 'de',
-            ],
-            null
+            ]
         );
     }
 }

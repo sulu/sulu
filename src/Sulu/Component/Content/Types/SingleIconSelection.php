@@ -23,21 +23,17 @@ class SingleIconSelection extends SimpleContentType
 
     public function getContentData(PropertyInterface $property)
     {
-        $content = [
+        return [
             'icon' => $property->getValue(),
         ];
-
-        return $content;
     }
 
     public function getViewData(PropertyInterface $property)
     {
         $params = $property->getParams();
 
-        $view = [
+        return [
             'iconSet' => $params['icon_set']->getValue(),
         ];
-
-        return $view;
     }
 }

@@ -38,11 +38,6 @@ class SeoStructureExtensionTest extends TestCase
         $this->extension = new SeoStructureExtension();
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     public function testSave(): void
     {
         $content = [];

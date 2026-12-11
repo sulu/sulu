@@ -56,9 +56,7 @@ class GroupRepository extends EntityRepository
             $qb = $this->createQueryBuilder('grp');
             $query = $qb->getQuery();
 
-            $result = $query->getResult();
-
-            return $result;
+            return $query->getResult();
         } catch (NoResultException $ex) {
             return;
         }

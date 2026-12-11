@@ -168,10 +168,10 @@ class CollectionController extends AbstractRestController implements ClassResour
     public function cgetAction(Request $request)
     {
         $depth = $request->query->getInt('depth');
-        $parentId = $request->query->get('parentId', null);
+        $parentId = $request->query->get('parentId');
 
         // allow disabling pagination for tree handling
-        $limit = $request->query->get('limit', null);
+        $limit = $request->query->get('limit');
         if (!\is_null($limit)) {
             $limit = (int) $limit;
         }
