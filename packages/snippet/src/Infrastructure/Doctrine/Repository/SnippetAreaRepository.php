@@ -43,9 +43,7 @@ class SnippetAreaRepository implements SnippetAreaRepositoryInterface
 
     public function createNew(string $areaKey, string $webspaceKey, ?string $uuid = null): SnippetAreaInterface
     {
-        $className = $this->snippetAreaClassName;
-
-        return new $className($areaKey, $webspaceKey, $uuid);
+        return new $this->snippetAreaClassName($areaKey, $webspaceKey, $uuid);
     }
 
     public function getOneBy(array $filters): SnippetAreaInterface

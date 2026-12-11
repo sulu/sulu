@@ -15,7 +15,7 @@ use Webmozart\Assert\Assert;
 
 class CreatePageMessage
 {
-    private ?string $uuid = null;
+    private ?string $uuid;
 
     /**
      * @param mixed[] $data

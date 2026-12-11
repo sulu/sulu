@@ -15,7 +15,7 @@ use Webmozart\Assert\Assert;
 
 class CreateCustomUrlMessage
 {
-    private ?string $uuid = null;
+    private ?string $uuid;
 
     /**
      * @param array<string, mixed> $data

@@ -87,9 +87,7 @@ final class SnippetRepository implements SnippetRepositoryInterface
 
     public function createNew(?string $uuid = null): SnippetInterface
     {
-        $className = $this->snippetClassName;
-
-        return new $className($uuid);
+        return new $this->snippetClassName($uuid);
     }
 
     public function getOneBy(array $filters, array $selects = []): SnippetInterface

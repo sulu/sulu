@@ -87,9 +87,7 @@ final class ArticleRepository implements ArticleRepositoryInterface
 
     public function createNew(?string $uuid = null): ArticleInterface
     {
-        $className = $this->articleClassName;
-
-        return new $className($uuid);
+        return new $this->articleClassName($uuid);
     }
 
     public function getOneBy(array $filters, array $selects = []): ArticleInterface
