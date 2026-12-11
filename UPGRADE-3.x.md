@@ -1,5 +1,14 @@
 # Upgrade
 
+## 3.0.13
+
+### Duplicate property names in templates and forms throw an exception
+
+Templates and forms that use the same name for more than one property or block, also when they are in different
+sections, now throw an `InvalidArgumentException` when they are loaded. Before, the fields shared the same data or one
+of them was dropped without a notice. Give each property a unique name. Properties of different block types may
+still use the same name.
+
 ## 3.0.12
 
 ### Article smart content is limited to 100 items by default
