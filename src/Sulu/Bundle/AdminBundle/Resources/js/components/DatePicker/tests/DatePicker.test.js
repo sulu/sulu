@@ -5,6 +5,8 @@ import moment from 'moment-timezone';
 import userEvent from '@testing-library/user-event';
 import DatePicker from '../DatePicker';
 
+const minDate = () => moment.tz('2017-04-15 08:00', 'Europe/Vienna').toDate();
+
 beforeEach(() => {
     const constantDate = new Date(Date.UTC(2017, 3, 15, 6, 32, 20));
     (Date: any).now = jest.fn().mockReturnValue(constantDate);
@@ -171,6 +173,65 @@ test('DatePicker should render error when invalid value is set', async() => {
     await user.clear(input);
     await user.type(input, '2018');
     await user.tab(); // tab away from input
+
+    expect(input.parentElement).not.toHaveClass('error');
+});
+
+test('DatePicker should render error when a date before the minimum date is typed', async() => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const options = {
+        dateFormat: 'YYYY-MM-DD',
+    };
+    render(
+        <DatePicker
+            minDate={minDate}
+            onChange={onChange}
+            options={options}
+            placeholder="My placeholder"
+            value={null}
+        />
+    );
+
+    const input = screen.queryByPlaceholderText('My placeholder');
+    await user.type(input, '2017-04-14');
+    await user.tab();
+
+    expect(input.parentElement).toHaveClass('error');
+
+    await user.clear(input);
+    await user.type(input, '2017-04-15');
+    await user.tab();
+
+    expect(input.parentElement).not.toHaveClass('error');
+});
+
+test('DatePicker should compare the time with the minimum date when a time format is set', async() => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const options = {
+        dateFormat: 'YYYY-MM-DD',
+        timeFormat: 'HH:mm',
+    };
+    render(
+        <DatePicker
+            minDate={minDate}
+            onChange={onChange}
+            options={options}
+            placeholder="My placeholder"
+            value={null}
+        />
+    );
+
+    const input = screen.queryByPlaceholderText('My placeholder');
+    await user.type(input, '2017-04-15 07:59');
+    await user.tab();
+
+    expect(input.parentElement).toHaveClass('error');
+
+    await user.clear(input);
+    await user.type(input, '2017-04-15 08:00');
+    await user.tab();
 
     expect(input.parentElement).not.toHaveClass('error');
 });

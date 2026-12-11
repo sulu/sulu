@@ -17,6 +17,7 @@ type Props = {|
     disabled: boolean,
     id?: string,
     inputRef?: (ref: ?ElementRef<'input'>) => void,
+    minDate?: ?() => Date,
     onChange: (value: ?Date) => void,
     options: {|
         dateFormat?: ?string | boolean,
@@ -79,7 +80,7 @@ class DatePicker extends React.Component<Props> {
         this.inputChanged = false;
         this.props.onChange(date);
 
-        this.setShowError(!!this.value && !date);
+        this.setShowError((!!this.value && !date) || this.isBeforeMinDate(date));
 
         // can be removed when is fixed the following is fixed:
         // https://github.com/arqex/react-datetime/pull/741
@@ -135,6 +136,22 @@ class DatePicker extends React.Component<Props> {
             this.setValue(value);
             props.onChange(event);
         };
+    };
+
+    isBeforeMinDate = (date: ?Date): boolean => {
+        const {minDate} = this.props;
+
+        if (!date || !minDate) {
+            return false;
+        }
+
+        return moment(date).isBefore(minDate(), this.getTimeFormat() ? 'minute' : 'day');
+    };
+
+    isValidDate = (currentDate: Moment): boolean => {
+        const {minDate} = this.props;
+
+        return !minDate || !currentDate.isBefore(minDate(), 'day');
     };
 
     getDateFormat = (): string => {
@@ -217,6 +234,7 @@ class DatePicker extends React.Component<Props> {
                                 <ReactDatetime
                                     {...fieldOptions}
                                     inputProps={inputProps}
+                                    isValidDate={this.props.minDate ? this.isValidDate : undefined}
                                     onChange={this.handleDatepickerChange}
                                     onClose={this.handleCloseOverlay}
                                     open={this.open}

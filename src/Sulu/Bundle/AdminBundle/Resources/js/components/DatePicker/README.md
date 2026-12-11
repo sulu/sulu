@@ -113,3 +113,23 @@ const onChange = (value) => {
     <DatePicker value={value} valid={valid} onChange={onChange} />
 </div>
 ```
+
+The prop `minDate` takes a function that returns the earliest allowed date. Earlier days are disabled in the calendar. A
+typed or picked value before it, down to the minute when a time is shown, marks the input as invalid. The function is
+called on every check, so it can return the current time.
+
+```javascript
+const [value, setValue] = React.useState(null);
+
+const onChange = (value) => setValue(value);
+const minDate = () => new Date();
+
+const options = {
+    timeFormat: true,
+};
+
+<div>
+    <div style={{paddingBottom: '50px'}}>Current value: {value ? value.toLocaleString() : 'null'}</div>
+    <DatePicker value={value} minDate={minDate} onChange={onChange} options={options} />
+</div>
+```
