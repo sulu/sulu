@@ -523,7 +523,11 @@ class RoutableDataMapperTest extends TestCase
         $route = new Route(Example::RESOURCE_KEY, '1', 'en', '/elsewhere/child', null, $parentRoute);
         $localizedDimensionContent->setRoute($route);
 
-        $this->routeRepository->findOneBy(Argument::any())->shouldNotBeCalled();
+        $this->routeRepository->findOneBy([
+            'locale' => 'en',
+            'resourceKey' => Example::RESOURCE_KEY,
+            'resourceId' => '1',
+        ])->willReturn($route)->shouldBeCalled();
         $this->routeRepository->add(Argument::any())->shouldNotBeCalled();
 
         $mapper = $this->createRouteDataMapperInstance($this->createTypedFormMetadataWithPageTreeRoute());

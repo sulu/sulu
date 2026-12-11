@@ -103,15 +103,9 @@ class RoutableDataMapper implements DataMapperInterface
             return;
         }
 
-        $route = $localizedDimensionContent->getRoute();
-
         // all stages share the route of the draft, so only the draft changes its slug: the data of the other stages
         // is the normalized draft, which cannot express every slug (e.g. a page tree route outside of its parent page)
         if (DimensionContentInterface::STAGE_DRAFT !== $localizedDimensionContent->getStage()) {
-            if ($route instanceof Route) {
-                return;
-            }
-
             $route = $this->routeRepository->findOneBy([
                 'locale' => $locale,
                 'resourceKey' => $localizedDimensionContent::getResourceKey(),
@@ -135,6 +129,7 @@ class RoutableDataMapper implements DataMapperInterface
         $parentRoute = $this->findParentRoute($property, $data[$name], $locale);
         $routeSlug = $this->extractRouteSlug($property, $data[$name], $parentRoute);
 
+        $route = $localizedDimensionContent->getRoute();
         if ($route instanceof Route) {
             $route->setSlug($routeSlug);
             $route->setParentRoute($parentRoute);
