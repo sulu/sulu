@@ -712,15 +712,13 @@ class WebspaceManagerTest extends WebspaceTestCase
             '/test',
             'dev',
             'en_us',
-            'massiveart',
-            null,
-            null
+            'massiveart'
         );
 
         $this->assertCount(1, $result);
         $this->assertContains('http://massiveart.lo/en-us/test', $result);
 
-        $result = $this->webspaceManager->findUrlsByResourceLocator('/test', 'dev', 'de_at', 'sulu_io', null, null);
+        $result = $this->webspaceManager->findUrlsByResourceLocator('/test', 'dev', 'de_at', 'sulu_io');
         $this->assertEquals(['http://sulu.lo/test'], $result);
     }
 

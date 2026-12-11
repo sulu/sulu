@@ -131,8 +131,7 @@ class ResourceLocatorRepository implements ResourceLocatorRepositoryInterface
                 $title = $parts[$property->getName()] . $separator . $title;
             }
         }
-        $title = \substr($title, 0, -1);
 
-        return $title;
+        return \substr($title, 0, -1);
     }
 }

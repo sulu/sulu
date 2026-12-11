@@ -16,8 +16,4 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 
 class Kernel extends SuluTestKernel
 {
-    public function registerContainerConfiguration(LoaderInterface $loader): void
-    {
-        parent::registerContainerConfiguration($loader);
-    }
 }

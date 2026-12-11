@@ -331,7 +331,7 @@ class AccountController extends AbstractRestController implements ClassResourceI
 
             // Remove main contact when relation with main was removed.
             if ($account->getMainContact() && $account->getMainContact()->getId() === $id) {
-                $account->setMainContact(null);
+                $account->setMainContact();
             }
 
             $this->entityManager->remove($accountContact);
@@ -622,7 +622,7 @@ class AccountController extends AbstractRestController implements ClassResourceI
             }
             $account->setParent($parent);
         } else {
-            $account->setParent(null);
+            $account->setParent();
         }
     }
 

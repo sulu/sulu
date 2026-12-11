@@ -558,7 +558,7 @@ class ContactManager extends AbstractContactManager implements DataProviderRepos
             if ($mainAccountContact && $mainAccountContact !== $accountContact) {
                 // if this contact is the main-Contact - set mainContact to null
                 if ($mainAccountContact->getAccount()->getMainContact() === $contact) {
-                    $mainAccountContact->getAccount()->setMainContact(null);
+                    $mainAccountContact->getAccount()->setMainContact();
                 }
 
                 $this->domainEventCollector->collect(
@@ -583,7 +583,7 @@ class ContactManager extends AbstractContactManager implements DataProviderRepos
             if ($accountContact = $this->getMainAccountContact($contact)) {
                 // if this contact is the main-Contact - set mainContact to null
                 if ($accountContact->getAccount()->getMainContact() === $contact) {
-                    $accountContact->getAccount()->setMainContact(null);
+                    $accountContact->getAccount()->setMainContact();
                 }
 
                 $contact->removeAccountContact($accountContact);

@@ -972,8 +972,7 @@ class ContentRepositoryTest extends SuluTestCase
         $page = $this->createPage(
             'test-1',
             'de',
-            [],
-            null
+            []
         );
 
         $result = $this->contentRepository->find(

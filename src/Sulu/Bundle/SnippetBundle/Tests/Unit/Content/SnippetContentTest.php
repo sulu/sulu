@@ -166,8 +166,7 @@ class SnippetContentTest extends TestCase
             $this->defaultSnippetManager->reveal(),
             $this->snippetResolver->reveal(),
             $this->referenceStore->reveal(),
-            false,
-            null
+            false
         );
 
         $property = $this->prophesize(PropertyInterface::class);

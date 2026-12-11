@@ -205,9 +205,7 @@ class Export
         $propertyValues = $loadedDocument->getStructure()->toArray();
         $properties = $metaData->getProperties();
 
-        $contentData = $this->getPropertiesContentData($properties, $propertyValues);
-
-        return $contentData;
+        return $this->getPropertiesContentData($properties, $propertyValues);
     }
 
     /**

@@ -68,7 +68,7 @@ class ListRestHelper implements ListRestHelperInterface
 
     public function getSortColumn()
     {
-        $sortColumn = $this->getRequest()->get('sortBy', null);
+        $sortColumn = $this->getRequest()->get('sortBy');
         if (null === $sortColumn || !\is_string($sortColumn)) {
             return null;
         }
