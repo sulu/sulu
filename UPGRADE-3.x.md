@@ -2,6 +2,12 @@
 
 ## 3.1.0
 
+### Calling setters without an argument is deprecated
+
+Setters with a `null` default, e.g. `Contact::setCreator()`, `Account::setParent()` or `Media::setPreviewImage()`,
+trigger a deprecation when called without an argument. Pass `null` explicitly instead. The default value will be
+removed in Sulu 4.0.
+
 ### PHP 8.4 upgrade
 
 Before upgrading to Sulu 3.1, ensure that your project's code and dependencies

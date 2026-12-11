@@ -184,6 +184,10 @@ class Account extends ApiWrapper
      */
     public function setParent(?AccountInterface $parent = null)
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->entity->setParent($parent);
 
         return $this;
@@ -755,6 +759,10 @@ class Account extends ApiWrapper
      */
     public function setMainContact(?ContactEntity $mainContact = null)
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->entity->setMainContact($mainContact);
 
         return $this;
