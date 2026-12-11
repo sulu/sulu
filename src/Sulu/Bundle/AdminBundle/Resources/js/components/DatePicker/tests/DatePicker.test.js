@@ -5,7 +5,7 @@ import moment from 'moment-timezone';
 import userEvent from '@testing-library/user-event';
 import DatePicker from '../DatePicker';
 
-const minDate = () => new Date(2017, 3, 15, 8, 0);
+const minDate = () => moment.tz('2017-04-15 08:00', 'Europe/Vienna').toDate();
 
 beforeEach(() => {
     const constantDate = new Date(Date.UTC(2017, 3, 15, 6, 32, 20));
