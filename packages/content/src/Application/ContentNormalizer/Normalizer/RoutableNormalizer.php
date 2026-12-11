@@ -111,7 +111,7 @@ class RoutableNormalizer implements NormalizerInterface
         $parentSlug = $parentRoute->getSlug();
         $slug = $route->getSlug();
         $parentSlugTrimmed = \rtrim($parentSlug, '/');
-        $suffix = \str_starts_with($slug, $parentSlugTrimmed)
+        $suffix = \str_starts_with($slug, $parentSlugTrimmed . '/')
             ? \substr($slug, \strlen($parentSlugTrimmed))
             : '';
 

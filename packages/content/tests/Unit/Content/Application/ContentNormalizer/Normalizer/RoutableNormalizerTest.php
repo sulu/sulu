@@ -172,6 +172,29 @@ class RoutableNormalizerTest extends TestCase
         );
     }
 
+    public function testEnhanceFillsEmptyPageTreeRouteSuffixWhenSlugOnlySharesThePrefixOfTheParent(): void
+    {
+        $parentRoute = new Route('pages', 'parent-uuid', 'en', '/parent');
+        $route = new Route('pages', 'child-uuid', 'en', '/parent-other/child', null, $parentRoute);
+        $object = $this->createDimensionContent('en', 'default', $route);
+
+        $this->primeFormMetadata('example', 'en', 'default', [
+            'url' => $this->createField('url', 'page_tree_route'),
+        ]);
+
+        $result = $this->normalizer->enhance($object, []);
+
+        $this->assertSame(
+            [
+                'url' => [
+                    'page' => ['uuid' => 'parent-uuid', 'path' => '/parent'],
+                    'suffix' => '',
+                ],
+            ],
+            $result
+        );
+    }
+
     public function testEnhanceAddsNullUrlWhenRouteIsNull(): void
     {
         $object = $this->createDimensionContent('en', 'default');
