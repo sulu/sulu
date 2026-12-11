@@ -57,6 +57,17 @@ class RouteCollectionForRequestRouteLoaderTest extends TestCase
                 ];
             }
         });
+        $container->set('redirect_example', new class() implements RouteDefaultsProviderInterface {
+            public function getDefaults(Route $route): array
+            {
+                // the resource id is used as redirect target to test the different kinds of urls
+                return [
+                    '_controller' => RedirectController::class,
+                    'path' => $route->getResourceId(),
+                    'permanent' => true,
+                ];
+            }
+        });
 
         $this->routeRepository = $this->prophesize(RouteRepositoryInterface::class);
         $this->requestContext = new RequestContext();
@@ -227,6 +238,70 @@ class RouteCollectionForRequestRouteLoaderTest extends TestCase
 
         $this->assertCount(1, $routeCollection);
         $this->assertNotNull($routeCollection->get('sulu_route.route_id_1'));
+    }
+
+    /**
+     * @return iterable<string, array{string|null, string, string}>
+     */
+    public static function provideRedirectRequestFormat(): iterable
+    {
+        yield 'json format is kept' => ['json', '/new-test', '/new-test.json'];
+        yield 'xml format is kept' => ['xml', '/new-test', '/new-test.xml'];
+        yield 'html format is dropped' => ['html', '/new-test', '/new-test'];
+        yield 'htm format is dropped' => ['htm', '/new-test', '/new-test'];
+        yield 'no format' => [null, '/new-test', '/new-test'];
+        yield 'format is added before the query and the anchor' => ['json', '/new-test?page=2#top', '/new-test.json?page=2#top'];
+        yield 'format is added before the anchor' => ['json', '/new-test#top', '/new-test.json#top'];
+        yield 'trailing slash url is kept as is' => ['json', '/en/', '/en/'];
+        yield 'absolute url on the requested host keeps the format' => ['json', 'http://localhost/new-test', 'http://localhost/new-test.json'];
+        yield 'absolute url without path is kept as is' => ['json', 'http://localhost', 'http://localhost'];
+        yield 'external url is kept as is' => ['json', 'https://example.org/new-test', 'https://example.org/new-test'];
+    }
+
+    #[DataProvider('provideRedirectRequestFormat')]
+    public function testGetRouteCollectionForRequestRedirectKeepsRequestFormat(?string $requestFormat, string $targetPath, string $expectedPath): void
+    {
+        $request = Request::create('/test');
+        if (null !== $requestFormat) {
+            $request->setRequestFormat($requestFormat);
+        }
+        $request->attributes->set(RequestAttributeEnum::WEBSPACE->value, 'the_site');
+        $request->attributes->set(RequestAttributeEnum::SLUG->value, '/test');
+
+        $routeModel = new Route('redirect_example', $targetPath, 'en', '/test', 'the_site');
+        static::setPrivateProperty($routeModel, 'id', 1);
+
+        $this->routeRepository->findFirstBy(Argument::cetera())->willReturn($routeModel);
+        $routeCollection = $this->routeCollectionForRequestRouteLoader->getRouteCollectionForRequest($request);
+
+        $route = $routeCollection->get('sulu_route.route_id_1');
+
+        $this->assertNotNull($route);
+        $this->assertSame($expectedPath, $route->getDefault('path'));
+    }
+
+    public function testGetRouteCollectionForRequestDoesNotChangeNonRedirectDefaults(): void
+    {
+        $request = Request::create('/test.json');
+        $request->setRequestFormat('json');
+        $request->attributes->set(RequestAttributeEnum::WEBSPACE->value, 'the_site');
+        $request->attributes->set(RequestAttributeEnum::SLUG->value, '/test');
+
+        $routeModel = new Route('resource_key_example', '1', 'en', '/test', 'the_site');
+        static::setPrivateProperty($routeModel, 'id', 1);
+
+        $this->routeRepository->findFirstBy(Argument::cetera())->willReturn($routeModel);
+        $routeCollection = $this->routeCollectionForRequestRouteLoader->getRouteCollectionForRequest($request);
+
+        $route = $routeCollection->get('sulu_route.route_id_1');
+        $this->assertNotNull($route);
+        $this->assertSame(
+            [
+                '_controller' => 'example.controller',
+                '_sulu_route' => $routeModel,
+            ],
+            $route->getDefaults(),
+        );
     }
 
     #[DataProvider('provideEncodedSlugMatches')]
