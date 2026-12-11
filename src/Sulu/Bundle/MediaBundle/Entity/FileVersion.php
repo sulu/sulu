@@ -254,6 +254,10 @@ class FileVersion implements AuditableInterface
 
     public function setFile(?File $file = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->file = $file;
 
         return $this;
@@ -297,6 +301,10 @@ class FileVersion implements AuditableInterface
 
     public function setDefaultMeta(?FileVersionMeta $defaultMeta = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->defaultMeta = $defaultMeta;
 
         return $this;
