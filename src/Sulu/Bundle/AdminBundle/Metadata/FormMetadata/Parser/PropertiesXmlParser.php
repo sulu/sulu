@@ -47,9 +47,11 @@ class PropertiesXmlParser
     }
 
     /**
+     * @param array<string, true> $propertyNames names of the properties and blocks already used in the same form or block type
+     *
      * @return array<string, array<string, mixed>>
      */
-    private function loadProperties(\DOMXPath $xpath, \DOMNode $context, ?string $formKey): array
+    private function loadProperties(\DOMXPath $xpath, \DOMNode $context, ?string $formKey, array &$propertyNames = []): array
     {
         $result = [];
 
@@ -57,17 +59,37 @@ class PropertiesXmlParser
         foreach (($xpath->query('x:*', $context) ?: []) as $node) {
             if ('property' === $node->tagName) {
                 $value = $this->loadProperty($xpath, $node, $formKey);
+                $this->addPropertyName($propertyNames, $value['name'], $node);
                 $result[$value['name']] = $value;
             } elseif ('block' === $node->tagName) {
                 $value = $this->loadBlock($xpath, $node, $formKey);
+                $this->addPropertyName($propertyNames, $value['name'], $node);
                 $result[$value['name']] = $value;
             } elseif ('section' === $node->tagName) {
-                $value = $this->loadSection($xpath, $node, $formKey);
+                $value = $this->loadSection($xpath, $node, $formKey, $propertyNames);
                 $result[$value['name']] = $value;
             }
         }
 
         return $result;
+    }
+
+    /**
+     * @param array<string, true> $propertyNames
+     */
+    private function addPropertyName(array &$propertyNames, string $name, \DOMElement $node): void
+    {
+        if (\array_key_exists($name, $propertyNames)) {
+            throw new \InvalidArgumentException(\sprintf(
+                "Element '{http://schemas.sulu.io/template/template}%s', attribute 'name': The name \"%s\" is used more than once. Property and block names must be unique, also across sections. (in %s - line %s)",
+                $node->tagName,
+                $name,
+                $node->baseURI,
+                $node->getLineNo()
+            ));
+        }
+
+        $propertyNames[$name] = true;
     }
 
     /**
@@ -209,6 +231,8 @@ class PropertiesXmlParser
     }
 
     /**
+     * @param array<string, true> $propertyNames
+     *
      * @return array{
      *      name: string,
      *      colspan: int|null,
@@ -234,7 +258,7 @@ class PropertiesXmlParser
      *      properties?: array<string, array<string, mixed>>,
      * }
      */
-    private function loadSection(\DOMXPath $xpath, \DOMNode $node, ?string $formKey): array
+    private function loadSection(\DOMXPath $xpath, \DOMNode $node, ?string $formKey, array &$propertyNames): array
     {
         $result = $this->loadValues(
             $xpath,
@@ -248,7 +272,7 @@ class PropertiesXmlParser
 
         $propertiesNode = ($xpath->query('x:properties', $node) ?: null)?->item(0);
         \assert(null !== $propertiesNode, 'The properties tag not found in section node.');
-        $result['properties'] = $this->loadProperties($xpath, $propertiesNode, $formKey);
+        $result['properties'] = $this->loadProperties($xpath, $propertiesNode, $formKey, $propertyNames);
 
         return $result;
     }

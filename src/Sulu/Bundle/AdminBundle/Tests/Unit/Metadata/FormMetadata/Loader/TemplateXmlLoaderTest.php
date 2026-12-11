@@ -496,6 +496,38 @@ class TemplateXmlLoaderTest extends TestCase
         $this->assertNull($formMetadata->getGroup());
     }
 
+    public function testLoadTemplateWithDuplicatePropertyNames(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageMatches('/"title" is used more than once/');
+
+        $this->loader->load($this->getDataDirectory() . 'template_duplicate_property.xml');
+    }
+
+    public function testLoadTemplateWithDuplicatePropertyNamesInSections(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageMatches('/"my_title" is used more than once/');
+
+        $this->loader->load($this->getDataDirectory() . 'template_duplicate_property_in_sections.xml');
+    }
+
+    public function testLoadTemplateWithDuplicatePropertyNamesInBlockType(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageMatches('/"text" is used more than once/');
+
+        $this->loader->load($this->getDataDirectory() . 'template_duplicate_property_in_block_type.xml');
+    }
+
+    public function testLoadTemplateWithSamePropertyNameInDifferentScopes(): void
+    {
+        $formMetadata = $this->loader->load($this->getDataDirectory() . 'template_same_property_name_in_different_scopes.xml');
+
+        $this->assertSame('duplicate', $formMetadata->getKey());
+        $this->assertSame(['title', 'subtitle', 'blocks'], \array_keys($formMetadata->getItems()));
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -536,5 +568,10 @@ class TemplateXmlLoaderTest extends TestCase
     {
         return \dirname(__DIR__, 4) . \DIRECTORY_SEPARATOR
             . 'Application' . \DIRECTORY_SEPARATOR . 'config' . \DIRECTORY_SEPARATOR . 'templates' . \DIRECTORY_SEPARATOR . 'pages' . \DIRECTORY_SEPARATOR;
+    }
+
+    private function getDataDirectory(): string
+    {
+        return \dirname(__DIR__) . \DIRECTORY_SEPARATOR . 'data' . \DIRECTORY_SEPARATOR;
     }
 }

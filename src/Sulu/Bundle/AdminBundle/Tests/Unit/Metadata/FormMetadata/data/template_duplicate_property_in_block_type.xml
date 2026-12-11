@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<template xmlns="http://schemas.sulu.io/template/template"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://schemas.sulu.io/template/template http://schemas.sulu.io/template/template-1.0.xsd">
+
+    <key>duplicate</key>
+
+    <view>pages/duplicate</view>
+    <controller>Sulu\Content\UserInterface\Controller\Website\ContentController::indexAction</controller>
+    <cacheLifetime>3600</cacheLifetime>
+
+    <properties>
+        <block name="blocks" default-type="text">
+            <types>
+                <type name="text">
+                    <properties>
+                        <property name="text" type="text_line"/>
+                        <property name="text" type="text_editor"/>
+                    </properties>
+                </type>
+            </types>
+        </block>
+    </properties>
+</template>
