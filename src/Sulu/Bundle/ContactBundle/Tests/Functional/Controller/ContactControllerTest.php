@@ -2279,7 +2279,7 @@ class ContactControllerTest extends SuluTestCase
             ]
         );
 
-        $this->em->getConnection()->getConfiguration()->setSQLLogger();
+        $this->em->getConnection()->getConfiguration()->setSQLLogger(null);
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         /** @var array{medias: list<int>} $response */

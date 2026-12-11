@@ -107,7 +107,7 @@ class MediaStreamController
                 \ob_end_clean();
             }
 
-            $version = $request->get('v');
+            $version = $request->get('v', null);
             $version = \is_numeric($version) ? ((int) $version) : null;
             $noCount = $request->get('no-count', false);
 

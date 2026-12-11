@@ -333,7 +333,8 @@ class BaseDataProviderTest extends TestCase
             [],
             ['locale' => 'en', 'webspace' => 'sulu_io'],
             -1,
-            1
+            1,
+            null
         );
     }
 
@@ -382,7 +383,8 @@ class BaseDataProviderTest extends TestCase
             [],
             ['locale' => 'en', 'webspace' => 'sulu_io'],
             -1,
-            1
+            1,
+            null
         );
     }
 

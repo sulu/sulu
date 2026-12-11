@@ -250,7 +250,8 @@ abstract class AbstractMediaController extends AbstractRestController
                         $fieldDescriptors,
                         $user,
                         [],
-                        !$request->get('sortBy')
+                        !$request->get('sortBy'),
+                        null
                     );
 
                     $listBuilder->setParameter('contactId', $contactId);

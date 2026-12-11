@@ -133,7 +133,7 @@ class MediaPreviewController extends AbstractMediaController implements ClassRes
             if (null !== $mediaEntity->getPreviewImage()) {
                 $previousPreviewImageId = $mediaEntity->getPreviewImage()->getId();
 
-                $mediaEntity->setPreviewImage();
+                $mediaEntity->setPreviewImage(null);
                 $this->mediaManager->addFormatsAndUrl($media);
 
                 $this->domainEventCollector->collect(

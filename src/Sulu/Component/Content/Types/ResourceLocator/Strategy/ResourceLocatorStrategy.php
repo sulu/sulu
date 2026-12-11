@@ -185,7 +185,8 @@ abstract class ResourceLocatorStrategy implements ResourceLocatorStrategyInterfa
         return $this->mapper->loadByContent(
             $this->documentInspector->getNode($document),
             $this->documentInspector->getWebspace($document),
-            $this->documentInspector->getOriginalLocale($document)
+            $this->documentInspector->getOriginalLocale($document),
+            null
         );
     }
 

@@ -240,7 +240,7 @@ class ContentMapper implements ContentMapperInterface
 
         $documents = $query->execute();
 
-        return $this->documentsToStructureCollection($documents);
+        return $this->documentsToStructureCollection($documents, null);
     }
 
     public function loadByQuery(

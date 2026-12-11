@@ -60,7 +60,7 @@ class UserBlameSubscriberIntegrationTest extends SuluTestCase
         $this->assertSame($user, $contact->getChanger());
         $this->assertSame($user, $contact->getCreator());
 
-        $contact->setCreator();
+        $contact->setCreator(null);
         $this->getEntityManager()->flush();
 
         $this->assertSame($user, $contact->getChanger());

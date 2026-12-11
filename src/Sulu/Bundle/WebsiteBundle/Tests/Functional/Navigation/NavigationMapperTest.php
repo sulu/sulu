@@ -133,7 +133,7 @@ class NavigationMapperTest extends SuluTestCase
 
         $this->data = $this->prepareTestData();
 
-        $contentQuery = new ContentQueryExecutor($this->sessionManager, $this->contentMapper);
+        $contentQuery = new ContentQueryExecutor($this->sessionManager, $this->contentMapper, null);
 
         $this->navigationMapper = new NavigationMapper(
             $this->contentMapper,
@@ -292,7 +292,7 @@ class NavigationMapperTest extends SuluTestCase
     {
         $navigationMapper = new NavigationMapper(
             $this->contentMapper,
-            new ContentQueryExecutor($this->sessionManager, $this->contentMapper),
+            new ContentQueryExecutor($this->sessionManager, $this->contentMapper, null),
             new NavigationQueryBuilder($this->structureManager, $this->extensionManager, $this->languageNamespace),
             $this->sessionManager,
             null,
@@ -387,7 +387,7 @@ class NavigationMapperTest extends SuluTestCase
     {
         $navigationMapper = new NavigationMapper(
             $this->contentMapper,
-            new ContentQueryExecutor($this->sessionManager, $this->contentMapper),
+            new ContentQueryExecutor($this->sessionManager, $this->contentMapper, null),
             new NavigationQueryBuilder($this->structureManager, $this->extensionManager, $this->languageNamespace),
             $this->sessionManager,
             null,

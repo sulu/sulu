@@ -243,7 +243,7 @@ class RoleController extends AbstractRestController implements ClassResourceInte
                 if ($this->checkSecurityTypeData($securityTypeData)) {
                     $this->setSecurityType($role, $securityTypeData);
                 } else {
-                    $role->setSecurityType();
+                    $role->setSecurityType(null);
                 }
 
                 $this->eventCollector->collect(new RoleModifiedEvent($role, $request->request->all()));

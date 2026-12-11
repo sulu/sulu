@@ -155,7 +155,7 @@ class WorkflowStageSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $this->setWorkflowStageOnNode($event->getNode(), $event->getLocale(), WorkflowStage::TEST);
+        $this->setWorkflowStageOnNode($event->getNode(), $event->getLocale(), WorkflowStage::TEST, null);
     }
 
     /**

@@ -939,13 +939,17 @@ class BlockContentTypeTest extends TestCase
     {
         $mediaSelectionContentType = new MediaSelectionContentType(
             $this->prophesize(MediaManagerInterface::class)->reveal(),
-            new ReferenceStore()
+            new ReferenceStore(),
+            null,
+            null,
+            null
         );
         $this->contentTypeManager->get('media_selection')->willReturn($mediaSelectionContentType);
         $singleMediaSelection = new SingleMediaSelection(
             $this->prophesize(MediaManagerInterface::class)->reveal(),
             new ReferenceStore(),
             $this->prophesize(RequestAnalyzerInterface::class)->reveal(),
+            null,
         );
         $this->contentTypeManager->get('single_media_selection')->willReturn($singleMediaSelection);
 
@@ -973,13 +977,17 @@ class BlockContentTypeTest extends TestCase
     {
         $mediaSelectionContentType = new MediaSelectionContentType(
             $this->prophesize(MediaManagerInterface::class)->reveal(),
-            new ReferenceStore()
+            new ReferenceStore(),
+            null,
+            null,
+            null
         );
         $this->contentTypeManager->get('media_selection')->willReturn($mediaSelectionContentType);
         $singleMediaSelection = new SingleMediaSelection(
             $this->prophesize(MediaManagerInterface::class)->reveal(),
             new ReferenceStore(),
             $this->prophesize(RequestAnalyzerInterface::class)->reveal(),
+            null,
         );
         $this->contentTypeManager->get('single_media_selection')->willReturn($singleMediaSelection);
 

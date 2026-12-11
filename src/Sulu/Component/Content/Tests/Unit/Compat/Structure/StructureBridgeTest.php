@@ -206,7 +206,8 @@ class StructureBridgeTest extends TestCase
         $structure = new StructureBridge(
             $metadata->reveal(),
             $inspector->reveal(),
-            $propertyFactory->reveal()
+            $propertyFactory->reveal(),
+            null
         );
 
         $this->assertNull($structure->getWebspaceKey());

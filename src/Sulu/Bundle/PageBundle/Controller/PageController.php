@@ -88,7 +88,7 @@ class PageController extends AbstractRestController implements ClassResourceInte
         $locale = $this->getLocale($request);
         $complete = $this->getBooleanRequestParameter($request, 'complete', false, true);
         $ghostContent = $this->getBooleanRequestParameter($request, 'ghost-content', false, false);
-        $template = $this->getRequestParameter($request, 'template', false);
+        $template = $this->getRequestParameter($request, 'template', false, null);
 
         $view = $this->responseGetById(
             $id,
@@ -403,7 +403,7 @@ class PageController extends AbstractRestController implements ClassResourceInte
      */
     public function getLocale(Request $request)
     {
-        $locale = $this->getRequestParameter($request, 'locale', false);
+        $locale = $this->getRequestParameter($request, 'locale', false, null);
 
         if ($locale) {
             return $locale;
@@ -423,7 +423,7 @@ class PageController extends AbstractRestController implements ClassResourceInte
             $request,
             'expandedIds',
             false,
-            $this->getRequestParameter($request, 'selectedIds', false)
+            $this->getRequestParameter($request, 'selectedIds', false, null)
         );
         $locale = $this->getLocale($request);
         $webspaceKey = $this->getRequestParameter($request, 'webspace', false);
