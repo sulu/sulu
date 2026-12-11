@@ -13,7 +13,11 @@ namespace Sulu\Component\Persistence\EventSubscriber\ORM;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
+use Sulu\Article\Domain\Model\ArticleDimensionContentAdditionalWebspace;
 use Sulu\Content\Domain\Model\TemplateInterface;
+use Sulu\Page\Domain\Model\Page;
+use Sulu\Page\Domain\Model\PageDimensionContentNavigationContext;
+use Sulu\Route\Domain\Model\Route;
 
 /**
  * Shrinks field lengths back down to the pre-3.x column widths for installations whose
@@ -35,10 +39,10 @@ class LegacyLengthSubscriber
      * @var array<string, array<string, int>>
      */
     private const LEGACY_FIELD_LENGTHS = [
-        'Sulu\Route\Domain\Model\Route' => ['webspace' => 31],
-        'Sulu\Page\Domain\Model\Page' => ['webspaceKey' => 31],
-        'Sulu\Page\Domain\Model\PageDimensionContentNavigationContext' => ['navigationContext' => 31],
-        'Sulu\Article\Domain\Model\ArticleDimensionContentAdditionalWebspace' => ['additionalWebspace' => 31],
+        Route::class => ['webspace' => 31],
+        Page::class => ['webspaceKey' => 31],
+        PageDimensionContentNavigationContext::class => ['navigationContext' => 31],
+        ArticleDimensionContentAdditionalWebspace::class => ['additionalWebspace' => 31],
     ];
 
     public function loadClassMetadata(LoadClassMetadataEventArgs $event): void
@@ -48,7 +52,7 @@ class LegacyLengthSubscriber
 
         $fieldLengths = self::LEGACY_FIELD_LENGTHS[$className] ?? [];
 
-        if ('Sulu\Route\Domain\Model\Route' === $className) {
+        if (Route::class === $className) {
             $platform = $event->getEntityManager()->getConnection()->getDatabasePlatform();
             $fieldLengths['slug'] = $platform instanceof PostgreSQLPlatform
                 ? self::LEGACY_SLUG_LENGTH_POSTGRES

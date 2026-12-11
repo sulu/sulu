@@ -15,6 +15,7 @@ use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\Loader\TemplateXmlLoader;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\Parser\TemplateXmlParser;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TemplateMetadata;
+use Sulu\Content\UserInterface\Controller\Website\ContentController;
 
 class TemplateXmlParserTest extends TestCase
 {
@@ -35,7 +36,7 @@ class TemplateXmlParserTest extends TestCase
         $templateMetadata = $this->templateXmlParser->load($xpath, $templateNode);
 
         $this->assertSame([
-            'controller' => 'Sulu\Content\UserInterface\Controller\Website\ContentController::indexAction',
+            'controller' => ContentController::class . '::indexAction',
             'view' => 'pages/animals',
             'cacheLifetime' => [
                 'type' => 'seconds',
@@ -54,7 +55,7 @@ class TemplateXmlParserTest extends TestCase
         $templateMetadata = $this->templateXmlParser->load($xpath, $templateNode);
 
         $this->assertSame([
-            'controller' => 'Sulu\Content\UserInterface\Controller\Website\ContentController::indexAction',
+            'controller' => ContentController::class . '::indexAction',
             'view' => 'pages/overview',
             'cacheLifetime' => [
                 'type' => 'expression',

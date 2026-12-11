@@ -28,6 +28,8 @@ use Sulu\Content\Application\ContentAggregator\ContentAggregatorInterface;
 use Sulu\Content\Application\ContentResolver\ContentResolverInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
+use Sulu\Page\Domain\Model\Page;
+use Sulu\Page\Domain\Model\PageDimensionContent;
 use Sulu\Page\Domain\Model\PageDimensionContentInterface;
 use Sulu\Page\Domain\Model\PageInterface;
 use Sulu\Page\Infrastructure\Doctrine\Repository\NavigationRepository;
@@ -109,8 +111,8 @@ class NavigationRepositoryTest extends TestCase
         $this->entityManager->getRepository(PageInterface::class)->willReturn($this->nestedTreeRepository->reveal());
         $this->entityManager->getRepository(PageDimensionContentInterface::class)->willReturn($this->dimensionContentRepository->reveal());
 
-        $this->nestedTreeRepository->getClassName()->willReturn('Sulu\Page\Domain\Model\Page');
-        $this->dimensionContentRepository->getClassName()->willReturn('Sulu\Page\Domain\Model\PageDimensionContent');
+        $this->nestedTreeRepository->getClassName()->willReturn(Page::class);
+        $this->dimensionContentRepository->getClassName()->willReturn(PageDimensionContent::class);
 
         $this->navigationRepository = new NavigationRepository(
             $this->entityManager->reveal(),
@@ -156,7 +158,7 @@ class NavigationRepositoryTest extends TestCase
         $this->dimensionContentQueryEnhancer->addFilters(
             $queryBuilder->reveal(),
             'page',
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             $expectedFilters,
             []
         )->shouldBeCalled();
@@ -165,7 +167,7 @@ class NavigationRepositoryTest extends TestCase
         $queryBuilder->leftJoin('page.dimensionContents', 'dimensionContent')->willReturn($queryBuilder->reveal());
         $this->dimensionContentQueryEnhancer->addSelects(
             $queryBuilder->reveal(),
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             [
                 'locale' => $expectedFilters['locale'],
                 'stage' => $expectedFilters['stage'],
@@ -236,7 +238,7 @@ class NavigationRepositoryTest extends TestCase
         $this->dimensionContentQueryEnhancer->addFilters(
             $queryBuilder->reveal(),
             'page',
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             $expectedFilters,
             []
         )->shouldBeCalled();
@@ -245,7 +247,7 @@ class NavigationRepositoryTest extends TestCase
         $queryBuilder->leftJoin('page.dimensionContents', 'dimensionContent')->willReturn($queryBuilder->reveal());
         $this->dimensionContentQueryEnhancer->addSelects(
             $queryBuilder->reveal(),
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             [
                 'locale' => $expectedFilters['locale'],
                 'stage' => $expectedFilters['stage'],
@@ -320,7 +322,7 @@ class NavigationRepositoryTest extends TestCase
         $this->dimensionContentQueryEnhancer->addFilters(
             $queryBuilder->reveal(),
             'page',
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             $expectedFilters,
             []
         )->shouldBeCalled();
@@ -329,7 +331,7 @@ class NavigationRepositoryTest extends TestCase
         $queryBuilder->leftJoin('page.dimensionContents', 'dimensionContent')->willReturn($queryBuilder->reveal());
         $this->dimensionContentQueryEnhancer->addSelects(
             $queryBuilder->reveal(),
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             [
                 'locale' => $expectedFilters['locale'],
                 'stage' => $expectedFilters['stage'],
@@ -405,7 +407,7 @@ class NavigationRepositoryTest extends TestCase
         $this->dimensionContentQueryEnhancer->addFilters(
             $queryBuilder->reveal(),
             'page',
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             $expectedFilters,
             []
         )->shouldBeCalled();
@@ -414,7 +416,7 @@ class NavigationRepositoryTest extends TestCase
         $queryBuilder->leftJoin('page.dimensionContents', 'dimensionContent')->willReturn($queryBuilder->reveal());
         $this->dimensionContentQueryEnhancer->addSelects(
             $queryBuilder->reveal(),
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             [
                 'locale' => $expectedFilters['locale'],
                 'stage' => $expectedFilters['stage'],
@@ -490,7 +492,7 @@ class NavigationRepositoryTest extends TestCase
         $this->dimensionContentQueryEnhancer->addFilters(
             $queryBuilder->reveal(),
             'page',
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             $expectedFilters,
             []
         )->shouldBeCalled();
@@ -499,7 +501,7 @@ class NavigationRepositoryTest extends TestCase
         $queryBuilder->leftJoin('page.dimensionContents', 'dimensionContent')->willReturn($queryBuilder->reveal());
         $this->dimensionContentQueryEnhancer->addSelects(
             $queryBuilder->reveal(),
-            'Sulu\Page\Domain\Model\PageDimensionContent',
+            PageDimensionContent::class,
             [
                 'locale' => $expectedFilters['locale'],
                 'stage' => $expectedFilters['stage'],

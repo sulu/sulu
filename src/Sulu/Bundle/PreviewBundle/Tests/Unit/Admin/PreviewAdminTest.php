@@ -14,6 +14,7 @@ namespace Sulu\Bundle\PreviewBundle\Tests\Unit\Admin;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
+use Sulu\Bundle\AudienceTargetingBundle\SuluAudienceTargetingBundle;
 use Sulu\Bundle\PreviewBundle\Admin\PreviewAdmin;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
@@ -74,7 +75,7 @@ class PreviewAdminTest extends TestCase
             $this->urlGenerator->reveal(),
             200,
             'auto',
-            ['SuluAudienceTargetingBundle' => 'Sulu\\Bundle\\AudienceTargetingBundle\\SuluAudienceTargetingBundle']
+            ['SuluAudienceTargetingBundle' => SuluAudienceTargetingBundle::class]
         );
 
         $config = $previewAdmin->getConfig();
@@ -88,7 +89,7 @@ class PreviewAdminTest extends TestCase
      */
     private function getConfigWithBundle(): array
     {
-        return $this->getConfig(['SuluAudienceTargetingBundle' => 'Sulu\\Bundle\\AudienceTargetingBundle\\SuluAudienceTargetingBundle']);
+        return $this->getConfig(['SuluAudienceTargetingBundle' => SuluAudienceTargetingBundle::class]);
     }
 
     /**

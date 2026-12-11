@@ -15,6 +15,9 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
+use Sulu\Bundle\ContactBundle\Entity\Contact;
+use Sulu\Bundle\MediaBundle\Entity\Media;
+use Sulu\Bundle\TagBundle\Entity\Tag;
 use Sulu\Component\Rest\ListBuilder\FieldDescriptorInterface;
 use Sulu\Component\Rest\ListBuilder\Metadata\AbstractPropertyMetadata;
 use Sulu\Component\Rest\ListBuilder\Metadata\ConcatenationPropertyMetadata;
@@ -48,7 +51,7 @@ class ListXmlLoaderTest extends TestCase
 
         $this->parameterBag = $this->prophesize(ParameterBagInterface::class);
 
-        $this->parameterBag->resolveValue('%sulu.model.contact.class%')->willReturn('Sulu\Bundle\ContactBundle\Entity\Contact');
+        $this->parameterBag->resolveValue('%sulu.model.contact.class%')->willReturn(Contact::class);
         $this->parameterBag->resolveValue('%sulu.model.contact.class%.avatar')->willReturn(
             'Sulu\Bundle\ContactBundle\Entity\Contact.avatar'
         );
@@ -76,7 +79,7 @@ class ListXmlLoaderTest extends TestCase
         $this->assertSingleMetadata(
             [
                 'name' => 'id',
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
                 'translation' => 'public.id',
                 'type' => 'integer',
             ],
@@ -85,7 +88,7 @@ class ListXmlLoaderTest extends TestCase
         $this->assertSingleMetadata(
             [
                 'name' => 'firstName',
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
                 'translation' => 'contact.contacts.firstName',
                 'visibility' => FieldDescriptorInterface::VISIBILITY_ALWAYS,
             ],
@@ -94,7 +97,7 @@ class ListXmlLoaderTest extends TestCase
         $this->assertSingleMetadata(
             [
                 'name' => 'lastName',
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
                 'translation' => 'contact.contacts.lastName',
                 'visibility' => FieldDescriptorInterface::VISIBILITY_ALWAYS,
             ],
@@ -103,14 +106,14 @@ class ListXmlLoaderTest extends TestCase
         $this->assertSingleMetadata(
             [
                 'name' => 'avatar',
-                'entityName' => 'Sulu\Bundle\MediaBundle\Entity\Media',
+                'entityName' => Media::class,
                 'translation' => 'public.avatar',
                 'visibility' => FieldDescriptorInterface::VISIBILITY_ALWAYS,
                 'type' => 'thumbnails',
                 'sortable' => false,
                 'joins' => [
                     [
-                        'entityName' => 'Sulu\Bundle\MediaBundle\Entity\Media',
+                        'entityName' => Media::class,
                         'entityField' => 'Sulu\Bundle\ContactBundle\Entity\Contact.avatar',
                     ],
                 ],
@@ -129,11 +132,11 @@ class ListXmlLoaderTest extends TestCase
                 'fields' => [
                     [
                         'name' => 'firstName',
-                        'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                        'entityName' => Contact::class,
                     ],
                     [
                         'name' => 'lastName',
-                        'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                        'entityName' => Contact::class,
                     ],
                 ],
             ],
@@ -156,7 +159,7 @@ class ListXmlLoaderTest extends TestCase
                 'name' => 'id',
                 'translation' => 'public.id',
                 'type' => 'integer',
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
             ],
             $propertiesMetadata[0]
         );
@@ -166,7 +169,7 @@ class ListXmlLoaderTest extends TestCase
                 'translation' => 'contact.contacts.firstName',
                 'visibility' => FieldDescriptorInterface::VISIBILITY_ALWAYS,
                 'searchability' => FieldDescriptorInterface::SEARCHABILITY_YES,
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
                 'width' => FieldDescriptorInterface::WIDTH_SHRINK,
             ],
             $propertiesMetadata[1]
@@ -177,7 +180,7 @@ class ListXmlLoaderTest extends TestCase
                 'translation' => 'contact.contacts.lastName',
                 'visibility' => FieldDescriptorInterface::VISIBILITY_ALWAYS,
                 'searchability' => FieldDescriptorInterface::SEARCHABILITY_NO,
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
             ],
             $propertiesMetadata[2]
         );
@@ -198,7 +201,7 @@ class ListXmlLoaderTest extends TestCase
                 'name' => 'id',
                 'translation' => 'public.id',
                 'type' => 'integer',
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
             ],
             $propertiesMetadata[0]
         );
@@ -208,7 +211,7 @@ class ListXmlLoaderTest extends TestCase
                 'translation' => 'contact.contacts.firstName',
                 'visibility' => FieldDescriptorInterface::VISIBILITY_ALWAYS,
                 'searchability' => FieldDescriptorInterface::SEARCHABILITY_YES,
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
             ],
             $propertiesMetadata[1]
         );
@@ -218,7 +221,7 @@ class ListXmlLoaderTest extends TestCase
                 'translation' => 'contact.contacts.lastName',
                 'visibility' => FieldDescriptorInterface::VISIBILITY_ALWAYS,
                 'searchability' => FieldDescriptorInterface::SEARCHABILITY_NO,
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
             ],
             $propertiesMetadata[2]
         );
@@ -358,10 +361,10 @@ class ListXmlLoaderTest extends TestCase
             [
                 'name' => 'tags',
                 'translation' => 'Tags',
-                'entityName' => 'Sulu\Bundle\TagBundle\Entity\Tag',
+                'entityName' => Tag::class,
                 'joins' => [
                     [
-                        'entityName' => 'Sulu\Bundle\TagBundle\Entity\Tag',
+                        'entityName' => Tag::class,
                         'entityField' => 'Sulu\Bundle\ContactBundle\Entity\Contact.tags',
                     ],
                 ],
@@ -391,7 +394,7 @@ class ListXmlLoaderTest extends TestCase
             [
                 'name' => 'tags',
                 'translation' => 'Tags',
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
                 'filter-type' => 'test',
                 'filter-type-params' => [
                     'testCollection' => [
@@ -419,7 +422,7 @@ class ListXmlLoaderTest extends TestCase
             [
                 'name' => 'tags',
                 'translation' => 'Tags',
-                'entityName' => 'Sulu\Bundle\ContactBundle\Entity\Contact',
+                'entityName' => Contact::class,
                 'filter-type' => 'test',
                 'filter-type-params' => [
                     'testCollection' => [
