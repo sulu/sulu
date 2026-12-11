@@ -32,8 +32,6 @@ class CustomUrl implements ArrayableInterface
     }
 
     /**
-     * Sets the url.
-     *
      * @param string $url
      */
     public function setUrl($url)

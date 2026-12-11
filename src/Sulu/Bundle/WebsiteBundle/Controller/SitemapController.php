@@ -198,8 +198,6 @@ class SitemapController
     }
 
     /**
-     * Create a binary file response.
-     *
      * @param string $file
      *
      * @return BinaryFileResponse

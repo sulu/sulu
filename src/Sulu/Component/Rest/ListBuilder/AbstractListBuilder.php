@@ -299,9 +299,6 @@ abstract class AbstractListBuilder implements ListBuilderInterface
         }
     }
 
-    /**
-     * Adds a field descriptor.
-     */
     protected function addFieldDescriptor(FieldDescriptorInterface $fieldDescriptor)
     {
         $this->fieldDescriptors[$fieldDescriptor->getName()] = $fieldDescriptor;

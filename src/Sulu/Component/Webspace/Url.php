@@ -61,8 +61,6 @@ class Url implements ArrayableInterface
     }
 
     /**
-     * Sets the url.
-     *
      * @param string $url
      */
     public function setUrl($url)
@@ -191,8 +189,6 @@ class Url implements ArrayableInterface
     }
 
     /**
-     * Sets the environment.
-     *
      * @param string $environment
      */
     public function setEnvironment($environment)

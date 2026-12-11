@@ -41,8 +41,6 @@ class ContactLocale extends ApiWrapper
     }
 
     /**
-     * Set locale.
-     *
      * @param string $locale
      *
      * @return $this
@@ -55,8 +53,6 @@ class ContactLocale extends ApiWrapper
     }
 
     /**
-     * Get locale.
-     *
      * @return string
      */
     #[VirtualProperty]

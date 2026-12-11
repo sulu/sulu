@@ -236,8 +236,6 @@ class MediaRepository extends EntityRepository implements MediaRepositoryInterfa
     }
 
     /**
-     * Extracts filter vars.
-     *
      * @return array{mixed, mixed, mixed, mixed, mixed, string|null, mixed} collection, systemCollections, types, search, orderBy, orderSort, ids
      */
     private function extractFilterVars(array $filter)

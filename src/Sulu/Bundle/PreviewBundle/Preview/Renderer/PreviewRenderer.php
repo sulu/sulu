@@ -170,8 +170,6 @@ class PreviewRenderer implements PreviewRendererInterface
     }
 
     /**
-     * Create server attributes.
-     *
      * @return array
      */
     private function createServerAttributes(PortalInformation $portalInformation, ?Request $currentRequest = null)

@@ -34,8 +34,6 @@ class DispositionTypeTwigExtension extends AbstractExtension
     }
 
     /**
-     * Get media url.
-     *
      * @param null|string $dispositionType
      *
      * @return string

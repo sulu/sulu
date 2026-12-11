@@ -254,9 +254,6 @@ interface ListBuilderInterface
      */
     public function getFieldDescriptor($name);
 
-    /**
-     * Adds an expression.
-     */
     public function addExpression(ExpressionInterface $expression);
 
     /**
@@ -308,15 +305,11 @@ interface ListBuilderInterface
     public function createOrExpression(array $expressions);
 
     /**
-     * Creates an is null expression.
-     *
      * @return IsNullExpressionInterface
      */
     public function createIsNullExpression(FieldDescriptorInterface $fieldDescriptor);
 
     /**
-     * Creates an is not null expression.
-     *
      * @return IsNotNullExpressionInterface
      */
     public function createIsNotNullExpression(FieldDescriptorInterface $fieldDescriptor);

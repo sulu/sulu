@@ -70,8 +70,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set lft.
-     *
      * @param int $lft
      *
      * @return Account
@@ -84,8 +82,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set rgt.
-     *
      * @param int $rgt
      *
      * @return Account
@@ -98,8 +94,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set depth.
-     *
      * @param int $depth
      *
      * @return Account
@@ -112,8 +106,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get depth.
-     *
      * @return int
      */
     #[VirtualProperty]
@@ -125,8 +117,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set name.
-     *
      * @param string $name
      *
      * @return Account
@@ -139,8 +129,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get name.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -152,8 +140,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get created.
-     *
      * @return \DateTime
      */
     #[VirtualProperty]
@@ -165,8 +151,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get changed.
-     *
      * @return \DateTime
      */
     #[VirtualProperty]
@@ -178,8 +162,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set parent.
-     *
      * @return Account
      */
     public function setParent(?AccountInterface $parent = null)
@@ -190,8 +172,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get parent.
-     *
      * @return self|null
      */
     public function getParent()
@@ -233,8 +213,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get urls.
-     *
      * @return UrlEntity[]
      */
     public function getUrls()
@@ -270,8 +248,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get phones.
-     *
      * @return PhoneEntity[]
      */
     public function getPhones()
@@ -307,8 +283,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get emails.
-     *
      * @return EmailEntity[]
      */
     public function getEmails()
@@ -357,8 +331,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get notes.
-     *
      * @return NoteEntity[]
      */
     #[VirtualProperty]
@@ -411,8 +383,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get faxes.
-     *
      * @return FaxEntity[]
      */
     public function getFaxes()
@@ -428,8 +398,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Add social media profile.
-     *
      * @return Account
      */
     public function addSocialMediaProfile(SocialMediaProfileEntity $socialMediaProfile)
@@ -439,17 +407,12 @@ class Account extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Remove social media profile.
-     */
     public function removeSocialMediaProfile(SocialMediaProfileEntity $socialMediaProfile)
     {
         $this->entity->removeSocialMediaProfile($socialMediaProfile);
     }
 
     /**
-     * Get social media profiles.
-     *
      * @return SocialMediaProfileEntity[]
      */
     public function getSocialMediaProfiles()
@@ -465,8 +428,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set corporation.
-     *
      * @param string $corporation
      *
      * @return Account
@@ -479,8 +440,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get corporation.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -492,8 +451,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set uid.
-     *
      * @param string $uid
      *
      * @return Account
@@ -506,8 +463,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get uid.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -519,8 +474,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set registerNumber.
-     *
      * @param string $registerNumber
      *
      * @return Account
@@ -533,8 +486,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get registerNumber.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -566,8 +517,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get bankAccounts.
-     *
      * @return BankAccountEntity[]
      */
     #[VirtualProperty]
@@ -607,8 +556,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get tags.
-     *
      * @return TagInterface[]
      */
     public function getTags()
@@ -648,8 +595,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get accountContacts.
-     *
      * @return AccountContact[]
      */
     #[VirtualProperty]
@@ -668,8 +613,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set placeOfJurisdiction.
-     *
      * @param string $placeOfJurisdiction
      *
      * @return Account
@@ -682,8 +625,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get placeOfJurisdiction.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -695,8 +636,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set number.
-     *
      * @param string $number
      *
      * @return Account
@@ -709,8 +648,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get number.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -722,8 +659,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set externalId.
-     *
      * @param string $externalId
      *
      * @return Account
@@ -736,8 +671,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get externalId.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -749,8 +682,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set mainContact.
-     *
      * @return Account
      */
     public function setMainContact(?ContactEntity $mainContact = null)
@@ -760,9 +691,6 @@ class Account extends ApiWrapper
         return $this;
     }
 
-    /**
-     * Get mainContact.
-     */
     #[VirtualProperty]
     #[SerializedName('mainContact')]
     #[Groups(['fullAccount'])]
@@ -780,8 +708,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set mainEmail.
-     *
      * @param string $mainEmail
      *
      * @return Account
@@ -794,8 +720,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get mainEmail.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -807,8 +731,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set mainPhone.
-     *
      * @param string $mainPhone
      *
      * @return Account
@@ -821,8 +743,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get mainPhone.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -834,8 +754,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set mainFax.
-     *
      * @param string $mainFax
      *
      * @return Account
@@ -848,8 +766,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get mainFax.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -861,8 +777,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Set mainUrl.
-     *
      * @param string $mainUrl
      *
      * @return Account
@@ -875,8 +789,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get mainUrl.
-     *
      * @return string
      */
     #[VirtualProperty]
@@ -908,8 +820,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get accountAddresses.
-     *
      * @return AccountAddress[]
      */
     #[VirtualProperty]
@@ -974,8 +884,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get contacts.
-     *
      * @return Contact[]
      */
     #[VirtualProperty]
@@ -1026,8 +934,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Add media.
-     *
      * @return Account
      */
     public function addMedia(MediaInterface $media)
@@ -1046,8 +952,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get medias.
-     *
      * @return Media[]
      */
     #[VirtualProperty]
@@ -1066,8 +970,6 @@ class Account extends ApiWrapper
     }
 
     /**
-     * Get categories.
-     *
      * @return Category[]
      */
     #[VirtualProperty]

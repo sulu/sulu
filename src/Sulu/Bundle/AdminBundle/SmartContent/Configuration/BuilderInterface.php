@@ -19,8 +19,6 @@ interface BuilderInterface
     public static function create(): BuilderInterface;
 
     /**
-     * Enables tags.
-     *
      * @param bool|true $enable
      *
      * @return BuilderInterface
@@ -38,8 +36,6 @@ interface BuilderInterface
     public function enableTypes(array $types = []);
 
     /**
-     * Enables categories.
-     *
      * @param bool|true $enable
      *
      * @return BuilderInterface
@@ -47,8 +43,6 @@ interface BuilderInterface
     public function enableCategories(bool $enable = true);
 
     /**
-     * Enables limit.
-     *
      * @param bool|true $enable
      *
      * @return BuilderInterface
@@ -56,8 +50,6 @@ interface BuilderInterface
     public function enableLimit(bool $enable = true);
 
     /**
-     * Enables pagination.
-     *
      * @param bool|true $enable
      *
      * @return BuilderInterface
@@ -65,8 +57,6 @@ interface BuilderInterface
     public function enablePagination(bool $enable = true);
 
     /**
-     * Enables present as.
-     *
      * @param bool|true $enable
      *
      * @return BuilderInterface
@@ -74,15 +64,11 @@ interface BuilderInterface
     public function enablePresentAs(bool $enable = true);
 
     /**
-     * Enables datasource.
-     *
      * @return BuilderInterface
      */
     public function enableDatasource(string $resourceKey, string $listKey, string $adapter);
 
     /**
-     * Enables audience targeting.
-     *
      * @return BuilderInterface
      */
     public function enableAudienceTargeting(bool $enable = true);
