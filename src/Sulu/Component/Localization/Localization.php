@@ -403,7 +403,7 @@ class Localization implements \Stringable, \JsonSerializable, ArrayableInterface
         $children = $this->getChildren();
         if ($children) {
             foreach ($this->getChildren() as $childLocalization) {
-                $res['children'][] = $childLocalization->toArray();
+                $res['children'][] = $childLocalization->toArray(null);
             }
         }
 
