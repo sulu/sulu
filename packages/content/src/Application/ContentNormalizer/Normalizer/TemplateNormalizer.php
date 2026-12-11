@@ -35,10 +35,6 @@ class TemplateNormalizer implements NormalizerInterface
 
     public function getIgnoredAttributes(object $object): array
     {
-        if (!$object instanceof TemplateInterface) {
-            return [];
-        }
-
         return [];
     }
 }

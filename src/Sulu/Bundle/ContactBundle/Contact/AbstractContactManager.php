@@ -1417,11 +1417,11 @@ abstract class AbstractContactManager implements ContactManagerInterface
     protected function getBooleanValue($value)
     {
         if (\is_string($value)) {
-            return 'true' === $value ? true : false;
+            return 'true' === $value;
         } elseif (\is_bool($value)) {
             return $value;
         } elseif (\is_numeric($value)) {
-            return 1 === $value ? true : false;
+            return 1 === $value;
         }
 
         return false;
