@@ -11,13 +11,20 @@ declare(strict_types=1);
  * with this source code in the file LICENSE.
  */
 
+use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
+use Rector\DeadCode\Rector\Class_\RemoveParentDelegatingClassMethodRector;
+use Rector\DeadCode\Rector\Foreach_\RemoveUnusedForeachKeyRector;
+use Rector\DeadCode\Rector\If_\RemoveUnusedNonEmptyArrayBeforeForeachRector;
+use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\Doctrine\Set\DoctrineSetList;
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\StaticDataProviderClassMethodRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Set\ValueObject\LevelSetList;
 use Rector\Set\ValueObject\SetList;
 use Rector\Symfony\Set\SymfonySetList;
+use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 
 return RectorConfig::configure()
     ->withRootFiles()
@@ -46,4 +53,11 @@ return RectorConfig::configure()
     ])
     ->withRules([
         StaticDataProviderClassMethodRector::class,
+        RecastingRemovalRector::class,
+        RemoveNullArgOnNullDefaultParamRector::class,
+        RemoveParentDelegatingClassMethodRector::class,
+        RemoveUnusedForeachKeyRector::class,
+        RemoveUnusedNonEmptyArrayBeforeForeachRector::class,
+        SimplifyUselessVariableRector::class,
+        AddClosureVoidReturnTypeWhereNoReturnRector::class,
     ]);
