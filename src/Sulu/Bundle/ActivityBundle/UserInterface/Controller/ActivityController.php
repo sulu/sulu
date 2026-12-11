@@ -281,7 +281,7 @@ class ActivityController extends AbstractRestController implements ClassResource
             } elseif (\is_numeric($value)) {
                 $translationParameters[$prefix . $key . $suffix] = $value;
             } elseif (\is_scalar($value)) {
-                $value = (string) $value;
+                $value = $value;
 
                 if (\array_key_exists($key . 'Locale', $array)) {
                     $valueLocale = $array[$key . 'Locale'] ?? null;

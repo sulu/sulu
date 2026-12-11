@@ -33,7 +33,7 @@ class RouteGenerator implements RouteGeneratorInterface
         \preg_match_all('/{(.*?)}/', $routeSchema, $matches);
         $tokenNames = $matches[1];
 
-        foreach ($tokenNames as $index => $name) {
+        foreach ($tokenNames as $name) {
             $tokenName = '{' . $name . '}';
             $tokenValue = $this->tokenProvider->provide($entity, $name, $options);
 

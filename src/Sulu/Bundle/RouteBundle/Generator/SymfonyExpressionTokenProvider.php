@@ -74,13 +74,11 @@ class SymfonyExpressionTokenProvider implements TokenProviderInterface
                 $this->setLocale($entityLocale);
             }
 
-            $result = $this->expressionLanguage->evaluate($name, [
+            return $this->expressionLanguage->evaluate($name, [
                 'object' => $entity,
                 'translator' => new TranslatorWrapper($this->translator),
                 'locale' => $entityLocale,
             ]);
-
-            return $result;
         } catch (\Exception $e) {
             throw new CannotEvaluateTokenException($name, $entity, $e);
         } finally {

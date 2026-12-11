@@ -284,7 +284,7 @@ class ContentType extends ComplexContentType implements ContentTypeExportInterfa
         $this->getContentData($property);
         $config = $property->getValue();
 
-        $config = \array_merge(
+        return \array_merge(
             [
                 'dataSource' => null,
                 'includeSubFolders' => null,
@@ -303,8 +303,6 @@ class ContentType extends ComplexContentType implements ContentTypeExportInterfa
             ],
             $config
         );
-
-        return $config;
     }
 
     /**

@@ -96,7 +96,7 @@ class PortalLoader extends FileLoader
         try {
             unset(self::$loading[$resource]);
 
-            return $this->import($resource, null);
+            return $this->import($resource);
         } finally {
             self::$loading[$resource] = true;
         }

@@ -240,7 +240,7 @@ class ContentMapper implements ContentMapperInterface
 
         $documents = $query->execute();
 
-        return $this->documentsToStructureCollection($documents, null);
+        return $this->documentsToStructureCollection($documents);
     }
 
     public function loadByQuery(
@@ -372,9 +372,7 @@ class ContentMapper implements ContentMapperInterface
             );
         }
 
-        $items = \array_reverse($items);
-
-        return $items;
+        return \array_reverse($items);
     }
 
     public function delete($uuid, $webspaceKey/*, bool $forceRemoveChildren = false*/)
