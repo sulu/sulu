@@ -11,6 +11,15 @@ We recommend performing the PHP upgrade as a separate step before updating to
 Sulu 3.1. This will make it easier for you to identify any bugs that may occur
 in the project code with PHP 8.4.
 
+### ResourceTabViewBuilderInterface gained a method
+
+`ResourceTabViewBuilderInterface` gained the method `addRouterAttributesToFormRequest()`. Implementations of the
+interface outside of Sulu have to provide it:
+
+```php
+public function addRouterAttributesToFormRequest(array $routerAttributesToFormRequest): self;
+```
+
 ### Content resolvers declare their type and output path on the interface
 
 `ResolverInterface` gained two methods that every implementation must now provide:

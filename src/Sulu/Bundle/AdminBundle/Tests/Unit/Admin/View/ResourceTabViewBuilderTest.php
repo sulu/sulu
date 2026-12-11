@@ -143,6 +143,17 @@ class ResourceTabViewBuilderTest extends TestCase
         $this->assertSame('sulu_admin.test', $view->getParent());
     }
 
+    public function testBuildResourceTabWithRouterAttributesToFormRequest(): void
+    {
+        $view = (new ResourceTabViewBuilder('sulu_product.variant_tabs', '/products/:productId/variants/:id'))
+            ->setResourceKey('product_variants')
+            ->addRouterAttributesToFormRequest(['productId' => 'parentId'])
+            ->addRouterAttributesToFormRequest(['webspace'])
+            ->getView();
+
+        $this->assertSame(['productId' => 'parentId', 0 => 'webspace'], $view->getOption('routerAttributesToFormRequest'));
+    }
+
     public function testBuildFormWithOption(): void
     {
         $view = (new ResourceTabViewBuilder('sulu_role.add_form', '/roles'))

@@ -32,6 +32,11 @@ interface ResourceTabViewBuilderInterface extends ViewBuilderInterface
      */
     public function addRouterAttributesToBlacklist(array $routerAttributesToBlacklist): self;
 
+    /**
+     * @param array<string|int, string> $routerAttributesToFormRequest
+     */
+    public function addRouterAttributesToFormRequest(array $routerAttributesToFormRequest): self;
+
     public function setTitleProperty(string $titleProperty): self;
 
     public function setTabTitle(string $tabTitle): self;
