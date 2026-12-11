@@ -128,7 +128,7 @@ class RouteSubscriber implements EventSubscriberInterface
         $webspaceKey = $targetDocument->getWebspaceName();
         $locale = $this->documentInspector->getLocale($document);
 
-        $routePath = $this->sessionManager->getRoutePath($webspaceKey, $locale)
+        $routePath = $this->sessionManager->getRoutePath($webspaceKey, $locale, null)
             . $targetDocument->getResourceSegment();
 
         // create a route node if it is not a new document and the path changed
@@ -218,7 +218,7 @@ class RouteSubscriber implements EventSubscriberInterface
                         'path' => $this->documentInspector->getPath($referrer),
                     ]
                 );
-                $this->documentManager->publish($referrer);
+                $this->documentManager->publish($referrer, null);
             }
         }
     }

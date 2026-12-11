@@ -31,7 +31,7 @@ class SingleSnippetSelection extends SimpleContentType implements PreResolvableC
         private ReferenceStoreInterface $snippetReferenceStore,
         private ?ReferenceStoreInterface $snippetAreaReferenceStore = null
     ) {
-        parent::__construct('SingleSnippetSelection');
+        parent::__construct('SingleSnippetSelection', null);
 
         if (null === $this->snippetAreaReferenceStore) {
             @trigger_deprecation(

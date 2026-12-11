@@ -357,7 +357,7 @@ class SnippetController implements SecuredControllerInterface, ClassResourceInte
             @trigger_deprecation('sulu/sulu', '2.1', 'The usage of the "language" parameter in the SnippetController is deprecated. Please use "locale" instead.');
         }
 
-        return $request->query->get('language');
+        return $request->query->get('language', null);
     }
 
     public function getSecurityContext()

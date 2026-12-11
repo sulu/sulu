@@ -17,7 +17,6 @@ use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\DeadCode\Rector\Class_\RemoveParentDelegatingClassMethodRector;
 use Rector\DeadCode\Rector\Foreach_\RemoveUnusedForeachKeyRector;
 use Rector\DeadCode\Rector\If_\RemoveUnusedNonEmptyArrayBeforeForeachRector;
-use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\Doctrine\Set\DoctrineSetList;
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\StaticDataProviderClassMethodRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
@@ -54,7 +53,6 @@ return RectorConfig::configure()
     ->withRules([
         StaticDataProviderClassMethodRector::class,
         RecastingRemovalRector::class,
-        RemoveNullArgOnNullDefaultParamRector::class,
         RemoveParentDelegatingClassMethodRector::class,
         RemoveUnusedForeachKeyRector::class,
         RemoveUnusedNonEmptyArrayBeforeForeachRector::class,
