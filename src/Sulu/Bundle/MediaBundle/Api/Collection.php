@@ -183,7 +183,7 @@ class Collection extends ApiWrapper
         if (null !== $parent) {
             $this->entity->setParent($parent->getEntity());
         } else {
-            $this->entity->setParent();
+            $this->entity->setParent(null);
         }
 
         // FIXME remove cache for parent and generate it on the fly
