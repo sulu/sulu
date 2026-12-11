@@ -19,6 +19,6 @@ class WebspaceDefaultSegmentNotFoundException extends WebspaceException
     {
         $this->webspace = $webspace;
         $message = 'The webspace definition for "' . $webspace->getKey() . '" has no default segment';
-        parent::__construct($message, 0);
+        parent::__construct($message);
     }
 }

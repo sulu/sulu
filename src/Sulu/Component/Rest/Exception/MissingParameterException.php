@@ -24,7 +24,7 @@ class MissingParameterException extends RestException
      */
     public function __construct(private $controller, private $name)
     {
-        parent::__construct(\sprintf('Missing parameter %s in %s', $name, $controller), 0);
+        parent::__construct(\sprintf('Missing parameter %s in %s', $name, $controller));
     }
 
     /**

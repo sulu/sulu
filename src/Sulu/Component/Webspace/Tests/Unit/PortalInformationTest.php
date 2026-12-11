@@ -47,10 +47,6 @@ class PortalInformationTest extends TestCase
     {
         $this->portalInformation = new PortalInformation(
             type: null,
-            webspace: null,
-            portal: null,
-            localization: null,
-            url: null,
         );
         $this->webspace = $this->prophesize(Webspace::class);
         $this->portal = $this->prophesize(Portal::class);

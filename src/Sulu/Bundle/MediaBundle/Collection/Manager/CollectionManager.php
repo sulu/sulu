@@ -349,9 +349,9 @@ class CollectionManager implements CollectionManagerInterface
     public function save(array $data, ?int $userId = null, bool $breadcrumb = false)
     {
         if (isset($data['id'])) {
-            $collection = $this->modifyCollection($data, $this->getUser($userId), $breadcrumb);
+            $collection = $this->modifyCollection($data, $this->getUser($userId));
         } else {
-            $collection = $this->createCollection($data, $this->getUser($userId), $breadcrumb);
+            $collection = $this->createCollection($data, $this->getUser($userId));
         }
 
         if ($breadcrumb) {
@@ -362,7 +362,7 @@ class CollectionManager implements CollectionManagerInterface
         return $collection;
     }
 
-    private function modifyCollection($data, $user, $breadcrumb): Collection
+    private function modifyCollection($data, $user): Collection
     {
         $locale = $data['locale'];
         $collection = $this->getById($data['id'], $locale);
@@ -407,7 +407,7 @@ class CollectionManager implements CollectionManagerInterface
         return $collection;
     }
 
-    private function createCollection($data, $user, $breadcrumb): Collection
+    private function createCollection($data, $user): Collection
     {
         $data['changer'] = $user;
         $data['creator'] = $user;

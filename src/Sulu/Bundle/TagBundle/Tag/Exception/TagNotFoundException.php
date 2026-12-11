@@ -22,7 +22,7 @@ class TagNotFoundException extends \Exception
     public function __construct(protected $id)
     {
         $message = 'The tag with the id "' . $this->id . '" was not found.';
-        parent::__construct($message, 0);
+        parent::__construct($message);
     }
 
     /**

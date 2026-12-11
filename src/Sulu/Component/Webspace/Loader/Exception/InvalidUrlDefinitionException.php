@@ -23,7 +23,7 @@ class InvalidUrlDefinitionException extends WebspaceException
         $this->webspace = $portal;
         $message = 'The url pattern "' . $this->urlPattern . '" in the webspace definition "' . $portal->getKey() . '" ' .
             'has not specified the required attributes (either with xml attributes or as placeholders in the pattern)';
-        parent::__construct($message, 0);
+        parent::__construct($message);
     }
 
     /**
