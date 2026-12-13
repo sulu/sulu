@@ -1,5 +1,10 @@
 # Upgrade
 
+## 3.1.1
+
+### Service Changes
+- The `RoleController` and the `RoleSettingController` now no longer extend the `AbstractRestController`.
+
 ## 3.1.0
 
 ### PHP 8.4 upgrade
@@ -331,7 +336,6 @@ used as it is, the value is not appended:
   `review`) saying what the current user may do with it. The admin renders the review overlay and the
   banner's cancel action from it, because content without object security, an article or a snippet,
   delivers no `_permissions` of its own.
-- The `RoleController` and the `RoleSettingController` now no longer extend the `AbstractRestController`.
 
 
 ## 3.0.12
