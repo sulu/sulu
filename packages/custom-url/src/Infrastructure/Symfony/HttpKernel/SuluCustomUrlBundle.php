@@ -160,8 +160,7 @@ final class SuluCustomUrlBundle extends AbstractBundle
                 service(SecurityCheckerInterface::class),
                 '%kernel.environment%',
             ])
-            ->tag('sulu.admin')
-            ->tag('sulu.context', ['context' => 'admin']);
+            ->tag('sulu.admin');
         $services->alias(CustomUrlAdmin::class, 'sulu_custom_urls.admin');
 
         $services->set('sulu_custom_urls.custom_url_controller', CustomUrlController::class)

@@ -43,6 +43,5 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_message_bus'),
             new Reference('fos_rest.view_handler'),
             new Reference('security.token_storage', DIContainerInterface::NULL_ON_INVALID_REFERENCE),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 };

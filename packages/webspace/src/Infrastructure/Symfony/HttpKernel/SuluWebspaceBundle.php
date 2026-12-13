@@ -174,12 +174,10 @@ final class SuluWebspaceBundle extends AbstractBundle
                 new Reference('sulu_core.webspace.webspace_manager'),
                 new Reference('sulu_activity.activity_list_view_builder_factory'),
             ])
-            ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu.admin');
 
         $services->set('sulu_webspace.webspace_settings_security_condition_provider')
             ->class(WebspaceSettingsSecurityConditionProvider::class)
-            ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu_content.security_condition_provider', ['resource_key' => WebspaceSettingsInterface::RESOURCE_KEY]);
 
         $services->set('sulu_webspace.webspace_settings_form_metadata_loader')
@@ -204,8 +202,7 @@ final class SuluWebspaceBundle extends AbstractBundle
                 new Reference('sulu_security.security_checker'),
                 new Reference('request_stack'),
                 new Reference('sulu_core.webspace.webspace_manager'),
-            ])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ]);
 
         $services->set('sulu_webspace.webspace_settings_twig_extension')
             ->class(WebspaceSettingsTwigExtension::class)
@@ -243,8 +240,7 @@ final class SuluWebspaceBundle extends AbstractBundle
                 new Reference('sulu_content.content_metadata_inspector'),
                 new Reference('sulu_webspace.webspace_settings_repository'),
             ])
-            ->tag('kernel.event_subscriber')
-            ->tag('sulu.context', ['context' => 'admin']);
+            ->tag('kernel.event_subscriber');
 
         $services->set('sulu_webspace.webspace_settings_reference_refresher')
             ->class(WebspaceSettingsReferenceRefresher::class)

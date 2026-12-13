@@ -69,8 +69,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_content.content_excerpt_forms%',
             '%sulu_content.content_seo_forms%',
             tagged_iterator('sulu_content.save_toolbar_action_provider'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(ContentViewBuilderFactoryInterface::class, 'sulu_content.content_view_builder_factory');
 

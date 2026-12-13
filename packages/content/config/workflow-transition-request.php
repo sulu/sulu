@@ -66,24 +66,21 @@ return static function(ContainerConfigurator $container) {
     $services = $container->services();
 
     $services->set('sulu_content.workflow_transition_request_repository', WorkflowTransitionRequestRepository::class)
-        ->args([new Reference('doctrine.orm.entity_manager')])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->args([new Reference('doctrine.orm.entity_manager')]);
 
     $services->alias(WorkflowTransitionRequestRepositoryInterface::class, 'sulu_content.workflow_transition_request_repository');
 
     $services->set('sulu_content.active_workflow_transition_request_provider', ActiveWorkflowTransitionRequestProvider::class)
-        ->args([new Reference('sulu_content.workflow_transition_request_repository')])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->args([new Reference('sulu_content.workflow_transition_request_repository')]);
 
     $services->alias(ActiveWorkflowTransitionRequestProviderInterface::class, 'sulu_content.active_workflow_transition_request_provider');
 
     $services->set('sulu_content.request_workflow_pre_validator.seo_required', SeoRequiredPreValidator::class)
         ->tag('sulu_content.request_workflow_pre_validator')
-        ->tag('sulu.context', ['context' => 'admin']);
+    ;
 
     $services->set('sulu_content.request_workflow_pre_validator.excerpt_required', ExcerptRequiredPreValidator::class)
-        ->tag('sulu_content.request_workflow_pre_validator')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu_content.request_workflow_pre_validator');
 
     $services->set('sulu_content.request_workflow_pre_validator.publish_required', PublishRequiredPreValidator::class)
         ->args([
@@ -91,15 +88,14 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_admin.global_block_metadata_provider'),
         ])
         ->tag('sulu_content.request_workflow_pre_validator')
-        ->tag('sulu.context', ['context' => 'admin']);
+    ;
 
     $services->set('sulu_content.request_workflow_registry', RequestWorkflowRegistry::class)
         ->args([
             '%sulu_content.request_workflows%',
             tagged_locator('sulu_content.request_workflow_validator', indexAttribute: 'key', defaultIndexMethod: 'getKey'),
             tagged_locator('sulu_content.request_workflow_pre_validator', indexAttribute: 'key', defaultIndexMethod: 'getKey'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(RequestWorkflowRegistryInterface::class, 'sulu_content.request_workflow_registry');
 
@@ -107,21 +103,18 @@ return static function(ContainerConfigurator $container) {
         ->args([
             new Reference('sulu_content.request_workflow_registry'),
             new Reference('sulu_admin.metadata_provider_registry'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(RequestWorkflowResolverInterface::class, 'sulu_content.request_workflow_resolver');
 
     $services->set('sulu_content.workflow_transition_request_status_resolver', WorkflowTransitionRequestStatusResolver::class)
-        ->args([new Reference('sulu_content.request_workflow_registry')])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->args([new Reference('sulu_content.request_workflow_registry')]);
 
     $services->alias(WorkflowTransitionRequestStatusResolverInterface::class, 'sulu_content.workflow_transition_request_status_resolver');
     $services->set('sulu_content.workflow_transition_request_action_registry', WorkflowTransitionRequestActionRegistry::class)
         ->args([
             tagged_locator('sulu_content.workflow_transition_request_action', indexAttribute: 'key', defaultIndexMethod: 'getKey'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(WorkflowTransitionRequestActionRegistryInterface::class, 'sulu_content.workflow_transition_request_action_registry');
 
@@ -129,8 +122,7 @@ return static function(ContainerConfigurator $container) {
         ->args([
             new Reference('sulu_content.workflow_transition_request_status_resolver'),
             new Reference('sulu_content.workflow_transition_request_action_registry'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(WorkflowTransitionRequestReviewBypassCheckerInterface::class, 'sulu_content.workflow_transition_request_review_bypass_checker');
 
@@ -142,8 +134,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.workflow_transition_request_action_registry'),
             new Reference('sulu_security.security_checker'),
             new Reference('sulu_content.workflow_transition_request_security_context_resolver'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(WorkflowTransitionRequestViewFactoryInterface::class, 'sulu_content.workflow_transition_request_view_factory');
 
@@ -151,16 +142,14 @@ return static function(ContainerConfigurator $container) {
         ->args([
             new Reference('sulu_content.active_workflow_transition_request_provider'),
         ])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_content.pre_validation_checker', PreValidationChecker::class)
         ->args([
             new Reference('security.token_storage'),
             new Reference('sulu_content.request_workflow_resolver'),
             new Reference('sulu_content.content_merger'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(PreValidationCheckerInterface::class, 'sulu_content.pre_validation_checker');
 
@@ -172,23 +161,20 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.request_workflow_resolver'),
             new Reference('sulu_content.pre_validation_checker'),
             new Reference('sulu_content.content_metadata_inspector'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_content.request_workflow_pre_validation_subscriber', RequestWorkflowPreValidationSubscriber::class)
         ->args([
             new Reference('sulu_content.pre_validation_checker'),
         ])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_content.workflow_transition_request_cancel_transition_subscriber', WorkflowTransitionRequestCancelTransitionSubscriber::class)
         ->args([
             new Reference('sulu_content.active_workflow_transition_request_provider'),
             new Reference('event_dispatcher'),
         ])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_content.workflow_transition_request_publish_transition_subscriber', WorkflowTransitionRequestPublishTransitionSubscriber::class)
         ->args([
@@ -197,8 +183,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.workflow_transition_request_review_bypass_checker'),
             new Reference('sulu_content.workflow_transition_request_repository'),
         ])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_content.approve_workflow_transition_request_handler', ApproveWorkflowTransitionRequestMessageHandler::class)
         ->args([
@@ -207,8 +192,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('event_dispatcher'),
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ])
-        ->tag('messenger.message_handler')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('messenger.message_handler');
 
     $services->set('sulu_content.reject_workflow_transition_request_handler', RejectWorkflowTransitionRequestMessageHandler::class)
         ->args([
@@ -217,8 +201,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('event_dispatcher'),
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ])
-        ->tag('messenger.message_handler')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('messenger.message_handler');
 
     $services->set('sulu_content.retry_workflow_transition_request_validation_handler', RetryWorkflowTransitionRequestValidationMessageHandler::class)
         ->args([
@@ -227,8 +210,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('event_dispatcher'),
             new Reference('sulu_content.workflow_transition_admin_authorizer'),
         ])
-        ->tag('messenger.message_handler')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('messenger.message_handler');
 
     $services->set('sulu_content.workflow_transition_request_submitter', WorkflowTransitionRequestSubmitter::class)
         ->args([
@@ -236,8 +218,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('event_dispatcher'),
             new Reference('sulu_message_bus'),
             new Reference('sulu_content.workflow_transition_request_repository'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_content.submit_workflow_transition_request_handler', SubmitWorkflowTransitionRequestMessageHandler::class)
         ->args([
@@ -246,8 +227,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.workflow_transition_request_submitter'),
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ])
-        ->tag('messenger.message_handler')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('messenger.message_handler');
 
     $services->set('sulu_content.execute_workflow_transition_request_action_handler', ExecuteWorkflowTransitionRequestActionMessageHandler::class)
         ->args([
@@ -255,8 +235,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.workflow_transition_request_action_registry'),
             new Reference('sulu_content.workflow_transition_admin_authorizer'),
         ])
-        ->tag('messenger.message_handler')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('messenger.message_handler');
 
     $services->set('sulu_content.validate_workflow_transition_request_handler', ValidateWorkflowTransitionRequestMessageHandler::class)
         ->args([
@@ -266,21 +245,18 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.worker_state'),
             new Reference('event_dispatcher'),
         ])
-        ->tag('messenger.message_handler')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('messenger.message_handler');
 
     $services->set('sulu_content.worker_state', WorkerState::class)
         ->tag('kernel.event_listener', ['event' => WorkerStartedEvent::class, 'method' => 'onWorkerStarted'])
-        ->tag('kernel.event_listener', ['event' => WorkerStoppedEvent::class, 'method' => 'onWorkerStopped'])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_listener', ['event' => WorkerStoppedEvent::class, 'method' => 'onWorkerStopped']);
 
     $services->set('sulu_content.validate_workflow_transition_request_failure_listener', ValidateWorkflowTransitionRequestFailureListener::class)
         ->args([
             new Reference('sulu_content.workflow_transition_request_repository'),
             new Reference('event_dispatcher'),
         ])
-        ->tag('kernel.event_listener', ['event' => WorkerMessageFailedEvent::class])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_listener', ['event' => WorkerMessageFailedEvent::class]);
 
     $services->set('sulu_content.workflow_transition_request_normalizer', WorkflowTransitionRequestNormalizer::class)
         ->args([
@@ -288,23 +264,20 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.request_workflow_resolver'),
             new Reference('sulu_content.workflow_transition_request_view_factory'),
         ])
-        ->tag('sulu_content.normalizer', ['priority' => 0])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu_content.normalizer', ['priority' => 0]);
 
     $services->set('sulu_content.content_review_lock_subscriber', ContentReviewLockSubscriber::class)
         ->args([
             new Reference('request_stack'),
             new Reference('sulu_content.active_workflow_transition_request_provider'),
         ])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_content.workflow_transition_request_security_context_resolver', WorkflowTransitionRequestSecurityContextResolver::class)
         ->args([
             '%sulu_admin.resources%',
             tagged_locator('sulu_content.security_condition_provider', 'resource_key'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(WorkflowTransitionRequestSecurityContextResolverInterface::class, 'sulu_content.workflow_transition_request_security_context_resolver');
 
@@ -318,8 +291,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.workflow_transition_request_action_registry'),
             '%sulu.context%',
             new Reference('sulu_security.access_control_manager'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(WorkflowTransitionAdminAuthorizerInterface::class, 'sulu_content.workflow_transition_admin_authorizer');
 
@@ -329,8 +301,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.request_workflow_resolver'),
             new Reference('sulu_content.workflow_transition_request_security_context_resolver'),
         ])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     // No context tag: there is no database FK from the request to the content, so this listener is
     // the only cleanup, and an orphaned row would hold its unique active_key forever.

@@ -104,7 +104,6 @@ final class SuluSearchBundle extends AbstractBundle
             ->args([
                 new Reference('sulu_admin.view_builder_factory'),
             ])
-            ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu.admin');
 
         // Controllers services
@@ -118,8 +117,7 @@ final class SuluSearchBundle extends AbstractBundle
                 new Reference('sulu_media.media_manager'),
                 new Reference('security.token_storage'),
                 new Reference('sulu_security.mask_converter'),
-            ])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ]);
 
         $services->set('sulu_search.controller.website_search')
             ->class(WebsiteSearchController::class)

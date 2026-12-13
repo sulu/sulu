@@ -251,7 +251,6 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_activity.activity_list_view_builder_factory'),
                 new Reference('sulu_admin.metadata_group_provider'),
             ])
-            ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu.admin');
 
         $services->set('sulu_snippet.snippet_area_admin')
@@ -262,7 +261,6 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_core.webspace.webspace_manager'),
                 new Reference('sulu_admin.metadata_group_provider'),
             ])
-            ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu.admin');
 
         $services->set('sulu_snippet.template_select_provider')
@@ -323,16 +321,14 @@ final class SuluSnippetBundle extends AbstractBundle
                 SnippetInterface::TEMPLATE_TYPE,
                 SnippetAdmin::SECURITY_CONTEXT,
             ])
-            ->tag('sulu_content.security_condition_provider', ['resource_key' => SnippetInterface::RESOURCE_KEY])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => SnippetInterface::RESOURCE_KEY]);
 
         $services->set('sulu_snippet.permission_checker')
             ->class(TemplateGroupPermissionChecker::class)
             ->args([
                 new Reference('sulu_security.security_checker'),
                 new Reference('sulu_snippet.security_context_resolver'),
-            ])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ]);
 
         // Controllers services
         $services->set('sulu_snippet.admin_snippet_controller')
@@ -351,8 +347,7 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_snippet.permission_checker'),
                 param(SnippetAreaCompilerPass::SNIPPET_AREA_PARAM),
                 param('sulu_core.is_single_locale'),
-            ])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ]);
 
         $services->set('sulu_snippet.admin_snippet_area_controller')
             ->class(SnippetAreaController::class)
@@ -365,8 +360,7 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_core.doctrine_rest_helper'),
                 new Reference('sulu_security.security_checker'),
                 param(SnippetAreaCompilerPass::SNIPPET_AREA_PARAM),
-            ])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ]);
 
         // PropertyResolver services
         $services->set('sulu_snippet.single_snippet_selection_property_resolver')
@@ -460,8 +454,7 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_content.content_metadata_inspector'),
                 new Reference('sulu_snippet.snippet_repository'),
             ])
-            ->tag('kernel.event_subscriber')
-            ->tag('sulu.context', ['context' => 'admin']);
+            ->tag('kernel.event_subscriber');
 
         // Trash services
         /** @var array<string, class-string> $bundles */

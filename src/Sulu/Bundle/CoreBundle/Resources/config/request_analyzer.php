@@ -52,7 +52,6 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_core.webspace.webspace_manager'),
             '%kernel.environment%',
         ])
-        ->tag('sulu.context', ['context' => 'admin'])
         ->tag('sulu.request_attributes', ['priority' => 0]);
 
     $services->set('sulu_core.request_processor.website', WebsiteRequestProcessor::class)

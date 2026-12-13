@@ -367,7 +367,6 @@ final class SuluPageBundle extends AbstractBundle
                 new Reference('sulu_activity.activity_list_view_builder_factory'),
                 new Reference('sulu_admin.teaser_provider_pool'),
             ])
-            ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu.admin');
 
         // Route Integration
@@ -442,16 +441,14 @@ final class SuluPageBundle extends AbstractBundle
                 new Reference('sulu_core.webspace.webspace_manager'),
                 new Reference('sulu_security.security_checker'),
                 param('sulu_core.is_single_locale'),
-            ])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ]);
 
         $services->set('sulu_page.security_condition_provider')
             ->class(PageSecurityConditionProvider::class)
             ->args([
                 new Reference('doctrine.orm.entity_manager'),
             ])
-            ->tag('sulu_content.security_condition_provider', ['resource_key' => 'pages'])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => 'pages']);
 
         // Preview service
         $services->set('sulu_page.page_preview_provider')
@@ -465,7 +462,6 @@ final class SuluPageBundle extends AbstractBundle
                 null, // pages resolve their webspace context via SecuredEntityInterface
                 new Reference('sulu_content.content_normalizer'),
             ])
-            ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu_preview.object_provider', ['provider-key' => 'pages']);
 
         $services->set('sulu_page.page_route_defaults_provider')
@@ -750,8 +746,7 @@ final class SuluPageBundle extends AbstractBundle
                 new Reference('sulu_content.content_metadata_inspector'),
                 new Reference('sulu_page.page_repository'),
             ])
-            ->tag('kernel.event_subscriber')
-            ->tag('sulu.context', ['context' => 'admin']);
+            ->tag('kernel.event_subscriber');
     }
 
     /**

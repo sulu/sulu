@@ -45,8 +45,7 @@ return static function(ContainerConfigurator $container): void {
 
     $services->set('sulu_preview.cache_command_subscriber', CacheCommandSubscriber::class)
         ->args([new Reference('sulu_preview.preview.kernel_factory')])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     // No context tag: the extension must also load in the website kernel that renders the preview.
     $services->set('sulu_preview.preview_deep_link_twig_extension', PreviewDeepLinkExtension::class)
