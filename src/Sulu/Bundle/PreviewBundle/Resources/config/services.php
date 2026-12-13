@@ -41,8 +41,7 @@ return static function(ContainerConfigurator $container): void {
             '%kernel.bundles%',
             new Reference('sulu_security.security_checker'),
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_preview.cache_command_subscriber', CacheCommandSubscriber::class)
         ->args([new Reference('sulu_preview.preview.kernel_factory')])
@@ -55,8 +54,7 @@ return static function(ContainerConfigurator $container): void {
         ->tag('twig.extension');
 
     $services->set('sulu_preview.preview_deep_link_script_subscriber', PreviewDeepLinkScriptSubscriber::class)
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_preview.preview.kernel_factory', WebsiteKernelFactory::class)
         ->args(['%kernel.environment%']);
@@ -104,8 +102,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_preview.preview'),
             new Reference('security.token_storage'),
             new Reference('profiler', ContainerInterface::NULL_ON_INVALID_REFERENCE),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_preview.public_preview_controller', PublicPreviewController::class)
         ->public()
@@ -115,8 +112,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_preview.preview_link_repository'),
             new Reference('twig'),
             new Reference('profiler', ContainerInterface::NULL_ON_INVALID_REFERENCE),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_preview.preview_link_controller', PreviewLinkController::class)
         ->public()
@@ -127,6 +123,5 @@ return static function(ContainerConfigurator $container): void {
             new Reference('security.token_storage'),
             new Reference('sulu_preview.preview_object_provider_registry'),
             new Reference('sulu_security.security_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 };

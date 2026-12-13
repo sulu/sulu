@@ -97,8 +97,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_admin.email%',
             '%kernel.secret%',
             new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_security.admin', SecurityAdmin::class)
         ->lazy()
@@ -114,21 +113,18 @@ return static function(ContainerConfigurator $container): void {
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             '%sulu_security.two_factor_setup_methods%',
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_security.security_systems_select_helper', SecuritySystemsSelect::class)
         ->public()
         ->args([
             new Reference('sulu_admin.admin_pool'),
             '%sulu_security.system%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_security.system_language_select_helper', SystemLanguageSelect::class)
         ->public()
-        ->args(['%sulu_core.translated_locales%'])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->args(['%sulu_core.translated_locales%']);
 
     $services->set('sulu_security.authentication_entry_point', AuthenticationEntryPoint::class);
 
@@ -194,8 +190,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu.repository.role'),
             new Reference('fos_rest.view_handler'),
             '%sulu_admin.resources%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_security.profile_controller', ProfileController::class)
         ->public()
@@ -208,8 +203,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu.model.user.class%',
             '%sulu.model.contact.class%',
             new Reference('sulu_security.two_factor_force_checker'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_security.two_factor_backup_code_generator', BackupCodeGenerator::class);
 
@@ -225,8 +219,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('security.token_storage'),
             new Reference('sulu_security.two_factor_force_checker'),
         ])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_security.profile_two_factor_controller', ProfileTwoFactorController::class)
         ->public()
@@ -240,8 +233,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('scheb_two_factor.security.email.code_generator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             '%sulu_security.two_factor_backup_codes_enabled%',
             '%sulu_security.two_factor_force_pattern%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_security.routing.two_factor_loader', TwoFactorRouteLoader::class)
         ->args(['%sulu_security.two_factor_setup_methods%'])
@@ -259,8 +251,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('doctrine.orm.entity_manager'),
             new Reference('sulu_activity.domain_event_collector'),
             '%sulu.model.role.class%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_security.role_setting_controller', RoleSettingController::class)
         ->public()
@@ -268,8 +259,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('fos_rest.view_handler'),
             new Reference('sulu.repository.role_setting'),
             new Reference('doctrine.orm.entity_manager'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_security.user_controller', UserController::class)
         ->public()
@@ -281,8 +271,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('doctrine.orm.entity_manager'),
             '%sulu.model.user.class%',
             new Reference(FieldDescriptorFactoryInterface::class),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_security.user_setting_repository', UserSettingRepository::class)
         ->public()
@@ -312,8 +301,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_security.access_control_manager'),
             new Reference('security.token_storage'),
         ])
-        ->tag('jms_serializer.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('jms_serializer.event_subscriber');
 
     $services->set('sulu_security.twig_extension.user.cache_adapter', ArrayAdapter::class)
         // second argument is $storeSerialized before Symfony 8 and $deepClone since, so it is set positionally
@@ -332,8 +320,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('security.token_storage'),
             new Reference('translator'),
         ])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_security.system_listener', SystemListener::class)
         ->args([
@@ -347,13 +334,11 @@ return static function(ContainerConfigurator $container): void {
             new Reference('security.password_hasher_factory'),
             new Reference('sulu.repository.user'),
         ])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_security.logout_event_subscriber', LogoutEventSubscriber::class)
         ->args([new Reference('router')])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_security.access_control_query_enhancer', AccessControlQueryEnhancer::class)
         ->args([

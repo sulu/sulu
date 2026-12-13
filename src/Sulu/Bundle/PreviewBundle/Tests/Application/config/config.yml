@@ -7,7 +7,6 @@ services:
         class: Sulu\Bundle\PreviewBundle\Tests\Application\ExamplePreviewDefaultsProvider
         arguments: []
         tags:
-            - { name: 'sulu.context', context: 'admin' }
             - { name: 'sulu_preview.object_provider', provider-key: 'examples' }
 
     sulu_preview.preview.kernel_factory:

@@ -82,16 +82,14 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_security.permissions%',
             new Reference('fos_rest.view_handler'),
             new Reference('security.token_storage'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_activity.activity_admin', ActivityAdmin::class)
         ->args([
             new Reference('sulu_admin.view_builder_factory'),
             new Reference('sulu_security.security_checker'),
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_activity.activity_list_view_builder_factory', ActivityViewBuilderFactory::class)
         ->args([
