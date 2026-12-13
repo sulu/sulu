@@ -1,5 +1,5 @@
 sulu_snippet:
-    prefix: /api
+    prefix: /admin/api
     resource: '@SuluSnippetBundle/Resources/config/routing_api.yaml'
 
 sulu_media_website:

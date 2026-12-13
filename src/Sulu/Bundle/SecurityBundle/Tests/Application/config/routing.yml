@@ -1,10 +1,10 @@
 sulu_security:
     resource: "@SuluSecurityBundle/Resources/config/routing.yaml"
-    prefix: /security
+    prefix: /admin/security
 
 sulu_security_api:
     resource: "@SuluSecurityBundle/Resources/config/routing_api.yaml"
-    prefix: /api
+    prefix: /admin/api
 
 sulu_admin:
     resource: "@SuluAdminBundle/Resources/config/routing.yaml"
@@ -12,7 +12,7 @@ sulu_admin:
 
 sulu_preview:
     resource: "@SuluPreviewBundle/Resources/config/routing.yaml"
-    prefix: /admin
+    prefix: /admin/preview
 
 sulu_preview_api:
     resource: "@SuluPreviewBundle/Resources/config/routing_api.yaml"
@@ -24,7 +24,7 @@ sulu_preview_public:
 
 sulu_website:
     resource: "@SuluWebsiteBundle/Resources/config/routing.yaml"
-    prefix: /admin
+    prefix: /admin/website
 
 sulu_media:
     resource: "@SuluMediaBundle/Resources/config/routing.yaml"

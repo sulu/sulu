@@ -86,7 +86,7 @@ class PageControllerCopyPermissionTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $page->getUuid() . '?language=en&action=copy&destination=' . $destinationUuid,
+            '/admin/api/pages/' . $page->getUuid() . '?language=en&action=copy&destination=' . $destinationUuid,
             [],
             ['PHP_AUTH_USER' => $username, 'PHP_AUTH_PW' => $username]
         );

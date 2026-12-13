@@ -6,4 +6,4 @@ sulu_search_website:
 
 sulu_search_api:
     resource: "@SuluSearchBundle/Resources/config/routing.yaml"
-    prefix: /search
+    prefix: /admin/search

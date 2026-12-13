@@ -38,7 +38,7 @@ class ResourcelocatorControllerTest extends SuluTestCase
 
     public function testGenerate(): void
     {
-        $this->client->jsonRequest('POST', '/api/resourcelocators?action=generate', [
+        $this->client->jsonRequest('POST', '/admin/api/resourcelocators?action=generate', [
             'parts' => ['title' => 'test1', 'discription' => 'test2'],
             'locale' => 'en',
             'webspace' => 'sulu_io',
@@ -55,7 +55,7 @@ class ResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&locale=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&locale=en&action=publish',
             [
                 'title' => 'Produkte',
                 'template' => 'default',
@@ -64,7 +64,7 @@ class ResourcelocatorControllerTest extends SuluTestCase
         );
         $parentPage = \json_decode($this->client->getResponse()->getContent(), true);
 
-        $this->client->jsonRequest('POST', '/api/resourcelocators?action=generate', [
+        $this->client->jsonRequest('POST', '/admin/api/resourcelocators?action=generate', [
             'parentId' => $parentPage['id'],
             'parts' => ['title' => 'test1', 'discription' => 'test2'],
             'locale' => 'en',
@@ -82,7 +82,7 @@ class ResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             [
                 'title' => 'Test',
                 'template' => 'default',
@@ -91,7 +91,7 @@ class ResourcelocatorControllerTest extends SuluTestCase
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('POST', '/api/resourcelocators?action=generate', [
+        $this->client->jsonRequest('POST', '/admin/api/resourcelocators?action=generate', [
             'parts' => ['title' => 'test'],
             'locale' => 'en',
             'webspace' => 'sulu_io',

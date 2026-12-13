@@ -141,7 +141,7 @@ class ActivityControllerTest extends SuluTestCase
             $parameters
         );
 
-        $this->client->jsonRequest('GET', '/api/activities', $urlParameters);
+        $this->client->jsonRequest('GET', '/admin/api/activities', $urlParameters);
         $content = \json_decode((string) $this->client->getResponse()->getContent());
 
         self::assertSame($expectedTotal, $content->total);
@@ -149,7 +149,7 @@ class ActivityControllerTest extends SuluTestCase
 
     public function testCgetActionActivityText(): void
     {
-        $this->client->jsonRequest('GET', '/api/activities', [
+        $this->client->jsonRequest('GET', '/admin/api/activities', [
             'resourceKey' => 'pages',
             'resourceId' => 1,
         ]);
@@ -169,7 +169,7 @@ class ActivityControllerTest extends SuluTestCase
 
     public function testCgetActionActivityResource(): void
     {
-        $this->client->jsonRequest('GET', '/api/activities', [
+        $this->client->jsonRequest('GET', '/admin/api/activities', [
             'resourceKey' => 'pages',
             'resourceId' => 1,
         ]);

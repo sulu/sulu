@@ -1,3 +1,3 @@
 sulu_activity_api:
     resource: "@SuluActivityBundle/Resources/config/routing_api.yaml"
-    prefix: /api
+    prefix: /admin/api

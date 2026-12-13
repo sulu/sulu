@@ -110,21 +110,21 @@ class PageResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&locale=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&locale=en&action=publish',
             $data[0]
         );
         $data[0] = (array) \json_decode($this->client->getResponse()->getContent(), true);
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&locale=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&locale=en&action=publish',
             $data[1]
         );
         $data[1] = (array) \json_decode($this->client->getResponse()->getContent(), true);
-        $this->client->jsonRequest('POST', '/api/pages?webspace=sulu_io&locale=en&action=publish&parentId=' . $data[1]['id'], $data[2]);
+        $this->client->jsonRequest('POST', '/admin/api/pages?webspace=sulu_io&locale=en&action=publish&parentId=' . $data[1]['id'], $data[2]);
         $data[2] = (array) \json_decode($this->client->getResponse()->getContent(), true);
-        $this->client->jsonRequest('POST', '/api/pages?webspace=sulu_io&locale=en&action=publish&parentId=' . $data[1]['id'], $data[3]);
+        $this->client->jsonRequest('POST', '/admin/api/pages?webspace=sulu_io&locale=en&action=publish&parentId=' . $data[1]['id'], $data[3]);
         $data[3] = (array) \json_decode($this->client->getResponse()->getContent(), true);
-        $this->client->jsonRequest('POST', '/api/pages?webspace=sulu_io&locale=en&action=publish&parentId=' . $data[3]['id'], $data[4]);
+        $this->client->jsonRequest('POST', '/admin/api/pages?webspace=sulu_io&locale=en&action=publish&parentId=' . $data[3]['id'], $data[4]);
         $data[4] = (array) \json_decode($this->client->getResponse()->getContent(), true);
 
         return $data;
@@ -134,7 +134,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/resourcelocators/generates?webspace=sulu_io&locale=en&template=default',
+            '/admin/api/pages/resourcelocators/generates?webspace=sulu_io&locale=en&template=default',
             ['parts' => ['title' => 'test']]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -143,7 +143,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/resourcelocators/generates?parent=' . $this->data[0]['id'] . '&webspace=sulu_io&locale=en&template=default',
+            '/admin/api/pages/resourcelocators/generates?parent=' . $this->data[0]['id'] . '&webspace=sulu_io&locale=en&template=default',
             ['parts' => ['title' => 'test']]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -152,7 +152,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/resourcelocators/generates?parent=' . $this->data[1]['id'] . '&webspace=sulu_io&locale=en&template=default',
+            '/admin/api/pages/resourcelocators/generates?parent=' . $this->data[1]['id'] . '&webspace=sulu_io&locale=en&template=default',
             ['parts' => ['title' => 'test']]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -161,7 +161,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/resourcelocators/generates?parent=' . $this->data[3]['id'] . '&webspace=sulu_io&locale=en&template=default',
+            '/admin/api/pages/resourcelocators/generates?parent=' . $this->data[3]['id'] . '&webspace=sulu_io&locale=en&template=default',
             ['parts' => ['title' => 'test']]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -173,7 +173,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/resourcelocators/generates?webspace=sulu_io&locale=en&template=overview',
+            '/admin/api/pages/resourcelocators/generates?webspace=sulu_io&locale=en&template=overview',
             ['parts' => ['title' => 'test1', 'subtitle' => 'test2']]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -182,7 +182,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/resourcelocators/generates?webspace=sulu_io&locale=en&template=overview',
+            '/admin/api/pages/resourcelocators/generates?webspace=sulu_io&locale=en&template=overview',
             ['parts' => ['title' => 'test']]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -191,7 +191,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/resourcelocators/generates?webspace=sulu_io&locale=en&template=overview',
+            '/admin/api/pages/resourcelocators/generates?webspace=sulu_io&locale=en&template=overview',
             ['parts' => ['subtitle' => 'test']]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -206,7 +206,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
         $newsData['url'] = '/test';
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $newsData['id'] . '?webspace=sulu_io&locale=en&action=publish',
+            '/admin/api/pages/' . $newsData['id'] . '?webspace=sulu_io&locale=en&action=publish',
             $newsData
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -214,7 +214,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $newsData['id'] . '/resourcelocators?webspace=sulu_io&locale=en'
+            '/admin/api/pages/' . $newsData['id'] . '/resourcelocators?webspace=sulu_io&locale=en'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $result = (array) \json_decode($this->client->getResponse()->getContent(), true);
@@ -231,7 +231,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
         $newsData['url'] = '/test';
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $newsData['id'] . '?webspace=sulu_io&locale=en&action=publish',
+            '/admin/api/pages/' . $newsData['id'] . '?webspace=sulu_io&locale=en&action=publish',
             $newsData
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -239,7 +239,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $newsData['id'] . '/resourcelocators?webspace=sulu_io&locale=en'
+            '/admin/api/pages/' . $newsData['id'] . '/resourcelocators?webspace=sulu_io&locale=en'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $history = (array) \json_decode($this->client->getResponse()->getContent(), true);
@@ -247,7 +247,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'DELETE',
             \sprintf(
-                '/api/pages/%s/resourcelocators?ids=%s&webspace=sulu_io&locale=en',
+                '/admin/api/pages/%s/resourcelocators?ids=%s&webspace=sulu_io&locale=en',
                 $newsData['id'],
                 $history['_embedded']['page_resourcelocators'][0]['id']
             )
@@ -257,7 +257,7 @@ class PageResourcelocatorControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $newsData['id'] . '/resourcelocators?webspace=sulu_io&locale=en'
+            '/admin/api/pages/' . $newsData['id'] . '/resourcelocators?webspace=sulu_io&locale=en'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $result = (array) \json_decode($this->client->getResponse()->getContent(), true);

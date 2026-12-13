@@ -135,7 +135,7 @@ class CustomUrlControllerTest extends SuluTestCase
             $data['targetDocument'] = $this->contentDocument->getUuid();
         }
 
-        $this->client->jsonRequest('POST', '/api/webspaces/sulu_io/custom-urls', $data);
+        $this->client->jsonRequest('POST', '/admin/api/webspaces/sulu_io/custom-urls', $data);
 
         $response = $this->client->getResponse();
         $responseData = \json_decode($response->getContent(), true);
@@ -530,7 +530,7 @@ class CustomUrlControllerTest extends SuluTestCase
             $data['targetDocument'] = $this->contentDocument->getUuid();
         }
 
-        $this->client->jsonRequest('PUT', '/api/webspaces/sulu_io/custom-urls/' . $uuid, $data);
+        $this->client->jsonRequest('PUT', '/admin/api/webspaces/sulu_io/custom-urls/' . $uuid, $data);
 
         $response = $this->client->getResponse();
         $responseData = \json_decode($response->getContent(), true);
@@ -600,7 +600,7 @@ class CustomUrlControllerTest extends SuluTestCase
 
         $dateTime = new \DateTime();
 
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/custom-urls/' . $uuid);
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/custom-urls/' . $uuid);
 
         $response = $this->client->getResponse();
         $responseData = \json_decode($response->getContent(), true);
@@ -671,7 +671,7 @@ class CustomUrlControllerTest extends SuluTestCase
             $items[$url]['id'] = $this->testPost($data, $url);
         }
 
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/custom-urls');
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/custom-urls');
         $requestTime = new \DateTime();
 
         $response = $this->client->getResponse();
@@ -712,14 +712,14 @@ class CustomUrlControllerTest extends SuluTestCase
         static::assertNull($this->activityRepository->findOneBy(['resourceId' => $uuid, 'type' => 'removed']));
         static::assertNull($this->trashItemRepository->findOneBy(['resourceId' => $uuid]));
 
-        $this->client->jsonRequest('DELETE', '/api/webspaces/sulu_io/custom-urls/' . $uuid);
+        $this->client->jsonRequest('DELETE', '/admin/api/webspaces/sulu_io/custom-urls/' . $uuid);
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(204, $response);
 
         static::assertNotNull($this->activityRepository->findOneBy(['resourceId' => $uuid, 'type' => 'removed']));
         static::assertNotNull($this->trashItemRepository->findOneBy(['resourceId' => $uuid]));
 
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/custom-urls/' . $uuid);
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/custom-urls/' . $uuid);
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(404, $response);
     }
@@ -751,12 +751,12 @@ class CustomUrlControllerTest extends SuluTestCase
             $uuids[] = $this->testPost($data, $url);
         }
         /** @var array<string> $uuids */
-        $this->client->jsonRequest('DELETE', '/api/webspaces/sulu_io/custom-urls?ids=' . \implode(',', $uuids));
+        $this->client->jsonRequest('DELETE', '/admin/api/webspaces/sulu_io/custom-urls?ids=' . \implode(',', $uuids));
 
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(204, $response);
 
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/custom-urls');
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/custom-urls');
 
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(200, $response);

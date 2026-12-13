@@ -70,7 +70,7 @@ class ContactMediaPermissionTest extends SuluTestCase
 
     public function testContactMediaRequiresContactPermission(): void
     {
-        $url = '/api/contacts/' . $this->contact->getId() . '/medias?locale=en';
+        $url = '/admin/api/contacts/' . $this->contact->getId() . '/medias?locale=en';
 
         $this->client->jsonRequest('GET', $url, [], $this->auth('organizations'));
         $this->assertHttpStatusCode(403, $this->client->getResponse());
@@ -81,7 +81,7 @@ class ContactMediaPermissionTest extends SuluTestCase
 
     public function testAccountMediaRequiresAccountPermission(): void
     {
-        $url = '/api/accounts/' . $this->account->getId() . '/medias?locale=en';
+        $url = '/admin/api/accounts/' . $this->account->getId() . '/medias?locale=en';
 
         $this->client->jsonRequest('GET', $url, [], $this->auth('people'));
         $this->assertHttpStatusCode(403, $this->client->getResponse());
@@ -92,8 +92,8 @@ class ContactMediaPermissionTest extends SuluTestCase
 
     public function testAddAndRemoveMediaRequireTheEntitiesPermission(): void
     {
-        $contactUrl = '/api/contacts/' . $this->contact->getId() . '/medias';
-        $accountUrl = '/api/accounts/' . $this->account->getId() . '/medias';
+        $contactUrl = '/admin/api/contacts/' . $this->contact->getId() . '/medias';
+        $accountUrl = '/admin/api/accounts/' . $this->account->getId() . '/medias';
         $mediaId = $this->media->getId();
 
         $this->client->jsonRequest('POST', $contactUrl, ['mediaId' => $mediaId], $this->auth('organizations'));
@@ -119,7 +119,7 @@ class ContactMediaPermissionTest extends SuluTestCase
 
     public function testUserWithContactPermissionCanAddAndRemoveContactMedia(): void
     {
-        $url = '/api/contacts/' . $this->contact->getId() . '/medias';
+        $url = '/admin/api/contacts/' . $this->contact->getId() . '/medias';
 
         $this->client->jsonRequest('POST', $url, ['mediaId' => $this->media->getId()], $this->auth('people'));
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -132,7 +132,7 @@ class ContactMediaPermissionTest extends SuluTestCase
 
     public function testUserWithAccountPermissionCanAddAndRemoveAccountMedia(): void
     {
-        $url = '/api/accounts/' . $this->account->getId() . '/medias';
+        $url = '/admin/api/accounts/' . $this->account->getId() . '/medias';
 
         $this->client->jsonRequest('POST', $url, ['mediaId' => $this->media->getId()], $this->auth('organizations'));
         $this->assertHttpStatusCode(200, $this->client->getResponse());

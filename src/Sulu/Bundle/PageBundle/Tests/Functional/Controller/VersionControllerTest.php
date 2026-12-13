@@ -54,7 +54,7 @@ class VersionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $document->getUuid() . '/versions/1_0?action=restore&locale=de&webspace=sulu_io'
+            '/admin/api/pages/' . $document->getUuid() . '/versions/1_0?action=restore&locale=de&webspace=sulu_io'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -75,7 +75,7 @@ class VersionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $document->getUuid() . '/versions/2_0?action=restore&locale=de&webspace=sulu_io'
+            '/admin/api/pages/' . $document->getUuid() . '/versions/2_0?action=restore&locale=de&webspace=sulu_io'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -100,7 +100,7 @@ class VersionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $document->getUuid() . '/versions?locale=de&webspace=sulu_io'
+            '/admin/api/pages/' . $document->getUuid() . '/versions?locale=de&webspace=sulu_io'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());

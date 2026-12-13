@@ -44,7 +44,7 @@ class AnalyticsControllerTest extends SuluTestCase
 
     public function testListEmptyResponse(): void
     {
-        $this->client->jsonRequest('GET', '/api/webspaces/test/analytics');
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/test/analytics');
 
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -54,7 +54,7 @@ class AnalyticsControllerTest extends SuluTestCase
 
     public function testListWithAllDomains(): void
     {
-        $this->client->jsonRequest('GET', '/api/webspaces/blog_sulu_io/analytics');
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/blog_sulu_io/analytics');
 
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -70,7 +70,7 @@ class AnalyticsControllerTest extends SuluTestCase
 
     public function testList(): void
     {
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/analytics');
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/analytics');
 
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -105,7 +105,7 @@ class AnalyticsControllerTest extends SuluTestCase
 
     public function testGet(): void
     {
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/analytics/' . $this->entities[0]->getId());
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/analytics/' . $this->entities[0]->getId());
 
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -121,7 +121,7 @@ class AnalyticsControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/webspaces/sulu_io/analytics',
+            '/admin/api/webspaces/sulu_io/analytics',
             [
                 'title' => 'test-1',
                 'type' => 'google',
@@ -145,7 +145,7 @@ class AnalyticsControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/webspaces/sulu_io/analytics',
+            '/admin/api/webspaces/sulu_io/analytics',
             [
                 'title' => 'test-10',
                 'type' => 'custom',
@@ -169,10 +169,10 @@ class AnalyticsControllerTest extends SuluTestCase
 
     public function testDelete(): void
     {
-        $this->client->jsonRequest('DELETE', '/api/webspaces/test_io/analytics/' . $this->entities[4]->getId());
+        $this->client->jsonRequest('DELETE', '/admin/api/webspaces/test_io/analytics/' . $this->entities[4]->getId());
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/webspaces/test_io/analytics');
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/test_io/analytics');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
@@ -188,10 +188,10 @@ class AnalyticsControllerTest extends SuluTestCase
             $this->entities[3]->getId(),
         ];
 
-        $this->client->jsonRequest('DELETE', '/api/webspaces/sulu_io/analytics?ids=' . \implode(',', $ids));
+        $this->client->jsonRequest('DELETE', '/admin/api/webspaces/sulu_io/analytics?ids=' . \implode(',', $ids));
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/analytics');
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/analytics');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 

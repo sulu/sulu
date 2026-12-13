@@ -75,7 +75,7 @@ class SnippetControllerTest extends SuluTestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('provideGet')]
     public function testGet($locale, $expected): void
     {
-        $this->client->jsonRequest('GET', '/api/snippets/' . $this->hotel1->getUuid() . '?locale=' . $locale);
+        $this->client->jsonRequest('GET', '/admin/api/snippets/' . $this->hotel1->getUuid() . '?locale=' . $locale);
         $response = $this->client->getResponse();
 
         $result = \json_decode($response->getContent(), true);
@@ -116,7 +116,7 @@ class SnippetControllerTest extends SuluTestCase
     public function testGetMany(): void
     {
         $this->client->jsonRequest('GET', \sprintf(
-            '/api/snippets?ids=%s,%s%s',
+            '/admin/api/snippets?ids=%s,%s%s',
             $this->hotel1->getUuid(),
             $this->hotel2->getUuid(),
             '&locale=de'
@@ -137,7 +137,7 @@ class SnippetControllerTest extends SuluTestCase
     public function testGetManyWithGhosts(): void
     {
         $this->client->jsonRequest('GET', \sprintf(
-            '/api/snippets?ids=%s,%s&locale=en',
+            '/admin/api/snippets?ids=%s,%s&locale=en',
             $this->hotel1->getUuid(),
             $this->hotel2->getUuid()
         ));
@@ -161,7 +161,7 @@ class SnippetControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/snippets?ids=%s&locale=fr',
+                '/admin/api/snippets?ids=%s&locale=fr',
                 $this->hotel1->getUuid()
             )
         );
@@ -177,7 +177,7 @@ class SnippetControllerTest extends SuluTestCase
     public function testGetMultipleWithNotExistingIds(): void
     {
         $this->client->jsonRequest('GET', \sprintf(
-            '/api/snippets?ids=%s,%s,%s%s',
+            '/admin/api/snippets?ids=%s,%s,%s%s',
             $this->hotel1->getUuid(),
             '99999999-754c-4da0-bbc7-bf909b05c352',
             $this->hotel2->getUuid(),
@@ -263,7 +263,7 @@ class SnippetControllerTest extends SuluTestCase
         ], $params);
 
         $query = \http_build_query($params);
-        $this->client->jsonRequest('GET', '/api/snippets?' . $query);
+        $this->client->jsonRequest('GET', '/admin/api/snippets?' . $query);
         $response = $this->client->getResponse();
 
         $this->assertHttpStatusCode(200, $response);
@@ -280,7 +280,7 @@ class SnippetControllerTest extends SuluTestCase
     public function testIndexWithFields(): void
     {
         $fields = ['id', 'title', 'path'];
-        $this->client->jsonRequest('GET', '/api/snippets?locale=de&fields=' . \implode(',', $fields));
+        $this->client->jsonRequest('GET', '/admin/api/snippets?locale=de&fields=' . \implode(',', $fields));
         $response = $this->client->getResponse();
 
         $this->assertHttpStatusCode(200, $response);
@@ -335,7 +335,7 @@ class SnippetControllerTest extends SuluTestCase
         ];
 
         $query = \http_build_query($params);
-        $this->client->jsonRequest('POST', '/api/snippets?' . $query, $data);
+        $this->client->jsonRequest('POST', '/admin/api/snippets?' . $query, $data);
         $response = $this->client->getResponse();
 
         $result = \json_decode($response->getContent(), true);
@@ -371,7 +371,7 @@ class SnippetControllerTest extends SuluTestCase
         ];
 
         $query = \http_build_query($params);
-        $this->client->jsonRequest('POST', '/api/snippets?' . $query, $data);
+        $this->client->jsonRequest('POST', '/admin/api/snippets?' . $query, $data);
         $response = $this->client->getResponse();
 
         $this->assertHttpStatusCode(200, $response);
@@ -394,7 +394,7 @@ class SnippetControllerTest extends SuluTestCase
         ];
 
         $query = \http_build_query($params);
-        $this->client->jsonRequest('PUT', \sprintf('/api/snippets/%s?%s', $this->hotel1->getUuid(), $query), $data);
+        $this->client->jsonRequest('PUT', \sprintf('/admin/api/snippets/%s?%s', $this->hotel1->getUuid(), $query), $data);
         $response = $this->client->getResponse();
 
         $result = \json_decode($response->getContent(), true);
@@ -426,7 +426,7 @@ class SnippetControllerTest extends SuluTestCase
         ];
 
         $query = \http_build_query($params);
-        $this->client->jsonRequest('PUT', \sprintf('/api/snippets/%s?%s', $this->hotel1->getUuid(), $query), $data);
+        $this->client->jsonRequest('PUT', \sprintf('/admin/api/snippets/%s?%s', $this->hotel1->getUuid(), $query), $data);
         $response = $this->client->getResponse();
 
         $this->assertHttpStatusCode(200, $response);
@@ -448,7 +448,7 @@ class SnippetControllerTest extends SuluTestCase
             'description' => 'My car is red.',
         ];
 
-        $this->client->jsonRequest('POST', '/api/snippets?locale=de', $data);
+        $this->client->jsonRequest('POST', '/admin/api/snippets?locale=de', $data);
         $response = $this->client->getResponse();
 
         $this->assertHttpStatusCode(200, $response);
@@ -456,7 +456,7 @@ class SnippetControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/snippets/' . $result['id'] . '?locale=de',
+            '/admin/api/snippets/' . $result['id'] . '?locale=de',
             \array_merge(['_hash' => $result['_hash']], $data)
         );
 
@@ -471,7 +471,7 @@ class SnippetControllerTest extends SuluTestCase
             'description' => 'My car is red.',
         ];
 
-        $this->client->jsonRequest('POST', '/api/snippets?locale=de', $data);
+        $this->client->jsonRequest('POST', '/admin/api/snippets?locale=de', $data);
         $response = $this->client->getResponse();
 
         $this->assertHttpStatusCode(200, $response);
@@ -479,7 +479,7 @@ class SnippetControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/snippets/' . $result['id'] . '?locale=de',
+            '/admin/api/snippets/' . $result['id'] . '?locale=de',
             \array_merge(['_hash' => 'wrong-hash'], $data)
         );
 
@@ -504,7 +504,7 @@ class SnippetControllerTest extends SuluTestCase
         ];
 
         $query = \http_build_query($params);
-        $this->client->jsonRequest('PUT', \sprintf('/api/snippets/%s?%s', $this->hotel1->getUuid(), $query), $data);
+        $this->client->jsonRequest('PUT', \sprintf('/admin/api/snippets/%s?%s', $this->hotel1->getUuid(), $query), $data);
         $response = $this->client->getResponse();
 
         $result = \json_decode($response->getContent(), true);
@@ -531,7 +531,7 @@ class SnippetControllerTest extends SuluTestCase
 
         $this->defaultSnippetManager->save('sulu_io', 'sport_hotel', $this->hotel1->getUuid(), 'en');
 
-        $this->client->jsonRequest('DELETE', '/api/snippets/' . $this->hotel1->getUuid());
+        $this->client->jsonRequest('DELETE', '/admin/api/snippets/' . $this->hotel1->getUuid());
 
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(409, $response);
@@ -565,7 +565,7 @@ class SnippetControllerTest extends SuluTestCase
 
         static::assertCount(0, $this->trashItemRepository->findAll());
 
-        $this->client->jsonRequest('DELETE', '/api/snippets/' . $this->hotel1->getUuid() . '?force=true');
+        $this->client->jsonRequest('DELETE', '/admin/api/snippets/' . $this->hotel1->getUuid() . '?force=true');
         $response = $this->client->getResponse();
         $content = \json_decode($response->getContent(), true);
 
@@ -592,7 +592,7 @@ class SnippetControllerTest extends SuluTestCase
         $this->documentManager->publish($snippet, 'de');
         $this->documentManager->flush();
 
-        $this->client->jsonRequest('POST', '/api/snippets/' . $snippet->getUuid() . '?action=copy-locale&dest=en&locale=de');
+        $this->client->jsonRequest('POST', '/admin/api/snippets/' . $snippet->getUuid() . '?action=copy-locale&dest=en&locale=de');
         $this->documentManager->clear();
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -628,7 +628,7 @@ class SnippetControllerTest extends SuluTestCase
         $this->documentManager->publish($snippet, 'de');
         $this->documentManager->flush();
 
-        $this->client->jsonRequest('POST', '/api/snippets/' . $snippet->getUuid() . '?action=copy-locale&dest=en&locale=en&src=de');
+        $this->client->jsonRequest('POST', '/admin/api/snippets/' . $snippet->getUuid() . '?action=copy-locale&dest=en&locale=en&src=de');
         $this->documentManager->clear();
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -658,7 +658,7 @@ class SnippetControllerTest extends SuluTestCase
         ];
 
         $query = \http_build_query($params);
-        $this->client->jsonRequest('POST', \sprintf('/api/snippets/%s?%s', $this->hotel1->getUuid(), $query));
+        $this->client->jsonRequest('POST', \sprintf('/admin/api/snippets/%s?%s', $this->hotel1->getUuid(), $query));
         $response = $this->client->getResponse();
 
         $result = \json_decode($response->getContent(), true);

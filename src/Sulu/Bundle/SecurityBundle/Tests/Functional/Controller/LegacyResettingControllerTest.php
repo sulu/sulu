@@ -89,7 +89,7 @@ class LegacyResettingControllerTest extends SuluTestCase
     {
         $this->client->enableProfiler();
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $this->users[0]->getEmail(),
         ]);
 
@@ -127,7 +127,7 @@ class LegacyResettingControllerTest extends SuluTestCase
     {
         $this->client->enableProfiler();
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $this->users[0]->getUsername(),
         ]);
 
@@ -166,7 +166,7 @@ class LegacyResettingControllerTest extends SuluTestCase
     {
         $this->client->enableProfiler();
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $this->users[1]->getUsername(),
         ]);
 
@@ -209,7 +209,7 @@ class LegacyResettingControllerTest extends SuluTestCase
         $counter = 1;
         $maxNumberEmails = $this->getContainer()->getParameter('sulu_security.reset_password.mail.token_send_limit');
         for (; $counter < $maxNumberEmails; ++$counter) {
-            $this->client->jsonRequest('GET', '/security/reset/email', [
+            $this->client->jsonRequest('GET', '/admin/security/reset/email', [
                 'user' => $this->users[2]->getEmail(),
             ]);
 
@@ -222,7 +222,7 @@ class LegacyResettingControllerTest extends SuluTestCase
         }
 
         // now this request should fail
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $this->users[2]->getEmail(),
         ]);
 
@@ -247,7 +247,7 @@ class LegacyResettingControllerTest extends SuluTestCase
         $counter = 1;
         $maxNumberEmails = $this->getContainer()->getParameter('sulu_security.reset_password.mail.token_send_limit');
         for (; $counter < $maxNumberEmails; ++$counter) {
-            $this->client->jsonRequest('GET', '/security/reset/email', [
+            $this->client->jsonRequest('GET', '/admin/security/reset/email', [
                 'user' => $this->users[2]->getEmail(),
             ]);
 
@@ -271,7 +271,7 @@ class LegacyResettingControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $user->getEmail(),
         ]);
 
@@ -293,7 +293,7 @@ class LegacyResettingControllerTest extends SuluTestCase
     {
         $this->client->enableProfiler();
 
-        $this->client->jsonRequest('GET', '/security/reset/email');
+        $this->client->jsonRequest('GET', '/admin/security/reset/email');
 
         $mailCollector = $this->client->getProfile()->getCollector('swiftmailer');
 
@@ -308,7 +308,7 @@ class LegacyResettingControllerTest extends SuluTestCase
     {
         $this->client->enableProfiler();
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => 'lord.voldemort@askab.an',
         ]);
 
@@ -325,7 +325,7 @@ class LegacyResettingControllerTest extends SuluTestCase
     {
         $this->client->enableProfiler();
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $this->users[0]->getUsername(),
         ]);
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -334,7 +334,7 @@ class LegacyResettingControllerTest extends SuluTestCase
         $this->assertEquals(null, $response);
 
         // second request should be blocked
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $this->users[0]->getUsername(),
         ]);
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -349,7 +349,7 @@ class LegacyResettingControllerTest extends SuluTestCase
     {
         $newPassword = 'anewpasswordishouldremeber';
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $this->users[2]->getUsername(),
         ]);
         $mailCollector = $this->client->getProfile()->getCollector('swiftmailer');
@@ -357,7 +357,7 @@ class LegacyResettingControllerTest extends SuluTestCase
         \preg_match('/forgotPasswordToken=(.*)/', $message->getBody(), $regexMatches);
         $token = $regexMatches[1];
 
-        $this->client->jsonRequest('GET', '/security/reset', [
+        $this->client->jsonRequest('GET', '/admin/security/reset', [
             'token' => $token,
             'password' => $newPassword,
         ]);
@@ -383,7 +383,7 @@ class LegacyResettingControllerTest extends SuluTestCase
     {
         $passwordBefore = $this->users[2]->getPassword();
 
-        $this->client->jsonRequest('GET', '/security/reset', [
+        $this->client->jsonRequest('GET', '/admin/security/reset', [
             'password' => 'thispasswordshouldnotbeapplied',
         ]);
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -398,7 +398,7 @@ class LegacyResettingControllerTest extends SuluTestCase
     {
         $passwordBefore = $this->users[2]->getPassword();
 
-        $this->client->jsonRequest('GET', '/security/reset', [
+        $this->client->jsonRequest('GET', '/admin/security/reset', [
             'token' => 'thistokendoesnotexist',
             'password' => 'thispasswordshouldnotbeapplied',
         ]);
@@ -417,7 +417,7 @@ class LegacyResettingControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $user->getUsername(),
         ]);
         $this->assertHttpStatusCode(204, $this->client->getResponse());
@@ -440,7 +440,7 @@ class LegacyResettingControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $user->getUsername(),
         ]);
         $this->assertHttpStatusCode(204, $this->client->getResponse());

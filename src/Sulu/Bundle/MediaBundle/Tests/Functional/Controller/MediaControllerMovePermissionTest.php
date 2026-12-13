@@ -74,14 +74,14 @@ class MediaControllerMovePermissionTest extends SuluTestCase
         $auth = ['PHP_AUTH_USER' => 'attacker', 'PHP_AUTH_PW' => 'attacker'];
 
         // baseline: the attacker cannot even read the media inside the forbidden collection
-        $this->client->jsonRequest('GET', '/api/media/' . $media->getId() . '?locale=en', [], $auth);
+        $this->client->jsonRequest('GET', '/admin/api/media/' . $media->getId() . '?locale=en', [], $auth);
         $this->assertHttpStatusCode(403, $this->client->getResponse());
 
         // exploit attempt: move the media out of B while naming collection A (which the attacker controls)
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/media/%s?action=move&collection=%s&destination=%s&locale=en',
+                '/admin/api/media/%s?action=move&collection=%s&destination=%s&locale=en',
                 $media->getId(),
                 $allowedCollectionId,
                 $allowedCollectionId

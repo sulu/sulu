@@ -61,7 +61,7 @@ class SmartContentItemControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/items?provider=media&locale=en&dataSource=' . $collection->getId()
+            '/admin/api/items?provider=media&locale=en&dataSource=' . $collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -92,7 +92,7 @@ class SmartContentItemControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/items?provider=media&sortBy=fileVersionMeta.title&locale=en&dataSource=' . $collection->getId()
+            '/admin/api/items?provider=media&sortBy=fileVersionMeta.title&locale=en&dataSource=' . $collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
