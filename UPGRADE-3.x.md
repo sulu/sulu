@@ -16,6 +16,14 @@ This only affects test kernels which extend `SuluTestKernel`:
 - The security checker is also enabled on the website. A webspace with `<security>` therefore needs
   an anonymous role with the matching permissions.
 
+### Services are registered in the website context
+
+Sulu services are no longer removed from the website context through the `sulu.context` tag. The
+website context therefore needs `SecurityBundle` to be registered and configured, and
+`sulu_security.checker.enabled: true`. With the checker enabled, a webspace with a security system
+checks permissions on website requests, so visitors need an anonymous role with the matching
+permissions, for example to download media.
+
 ### PHP 8.4 upgrade
 
 Before upgrading to Sulu 3.1, ensure that your project's code and dependencies
