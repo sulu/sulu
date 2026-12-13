@@ -24,7 +24,7 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 class UserLocaleListener implements EventSubscriberInterface
 {
     public function __construct(
-        private TokenStorageInterface $tokenStorage,
+        private ?TokenStorageInterface $tokenStorage,
         private LocaleAwareInterface $translator
     ) {
     }
@@ -39,7 +39,7 @@ class UserLocaleListener implements EventSubscriberInterface
      */
     public function copyUserLocaleToRequest(RequestEvent $event)
     {
-        $token = $this->tokenStorage->getToken();
+        $token = $this->tokenStorage?->getToken();
         if (!$token) {
             return;
         }

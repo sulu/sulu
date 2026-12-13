@@ -104,7 +104,7 @@ return static function(ContainerConfigurator $container): void {
         ->public()
         ->args([
             new Reference('router'),
-            new Reference('security.token_storage'),
+            new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference('sulu_admin.admin_pool'),
             new Reference('jms_serializer'),
             new Reference('fos_rest.view_handler'),
@@ -134,7 +134,7 @@ return static function(ContainerConfigurator $container): void {
 
     $services->set('sulu_admin.sulu_admin', SuluAdmin::class)
         ->args([
-            new Reference('security.token_storage'),
+            new Reference('security.token_storage', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('sulu_admin.view_registry'),
             new Reference('sulu_admin.navigation_registry'),
             new Reference('sulu_admin.field_type_option_registry'),

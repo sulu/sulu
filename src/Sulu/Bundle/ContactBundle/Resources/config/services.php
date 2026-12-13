@@ -60,7 +60,7 @@ return static function(ContainerConfigurator $container): void {
     $services->set('sulu_contact.admin', ContactAdmin::class)
         ->args([
             new Reference(ViewBuilderFactoryInterface::class),
-            new Reference('sulu_security.security_checker'),
+            new Reference('sulu_security.security_checker', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('doctrine'),
         ])
         ->tag('sulu.admin');
@@ -156,7 +156,7 @@ return static function(ContainerConfigurator $container): void {
         ->public()
         ->args([
             new Reference('fos_rest.view_handler'),
-            new Reference('security.token_storage'),
+            new Reference('security.token_storage', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('sulu_core.doctrine_rest_helper'),
             new Reference('sulu_core.doctrine_list_builder_factory'),
             new Reference('sulu_core.list_builder.field_descriptor_factory'),
@@ -175,7 +175,7 @@ return static function(ContainerConfigurator $container): void {
         ->public()
         ->args([
             new Reference('fos_rest.view_handler'),
-            new Reference('security.token_storage'),
+            new Reference('security.token_storage', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('sulu_core.doctrine_rest_helper'),
             new Reference('sulu_core.doctrine_list_builder_factory'),
             new Reference('doctrine.orm.entity_manager'),
@@ -194,7 +194,7 @@ return static function(ContainerConfigurator $container): void {
         ->public()
         ->args([
             new Reference('fos_rest.view_handler'),
-            new Reference('security.token_storage'),
+            new Reference('security.token_storage', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('sulu_core.doctrine_rest_helper'),
             new Reference('sulu_core.list_builder.field_descriptor_factory'),
             new Reference('sulu_core.doctrine_list_builder_factory'),
@@ -208,7 +208,7 @@ return static function(ContainerConfigurator $container): void {
         ->public()
         ->args([
             new Reference('fos_rest.view_handler'),
-            new Reference('security.token_storage'),
+            new Reference('security.token_storage', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('sulu_core.doctrine_rest_helper'),
             new Reference('sulu_core.doctrine_list_builder_factory'),
             new Reference('doctrine.orm.entity_manager'),

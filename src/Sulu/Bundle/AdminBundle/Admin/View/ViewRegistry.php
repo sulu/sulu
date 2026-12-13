@@ -57,13 +57,15 @@ class ViewRegistry implements ResetInterface
      */
     public function findViewByName(string $name): View
     {
+        $names = [];
         foreach ($this->getViews() as $view) {
             if ($view->getName() === $name) {
                 return $view;
             }
+            $names[] = $view->getName();
         }
 
-        throw new ViewNotFoundException($name);
+        throw new ViewNotFoundException($name, $names);
     }
 
     private function loadViews(): void

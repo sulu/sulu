@@ -28,7 +28,7 @@ class ViewCollection
     public function get(string $viewName): ViewBuilderInterface
     {
         if (!\array_key_exists($viewName, $this->views)) {
-            throw new ViewNotFoundException($viewName);
+            throw new ViewNotFoundException($viewName, \array_keys($this->views));
         }
 
         return $this->views[$viewName];

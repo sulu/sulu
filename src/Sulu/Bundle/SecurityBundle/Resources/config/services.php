@@ -80,10 +80,10 @@ return static function(ContainerConfigurator $container): void {
             new Reference('translator'),
             new Reference('sulu_security.token_generator'),
             new Reference('twig'),
-            new Reference('security.token_storage'),
+            new Reference('security.token_storage', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('event_dispatcher'),
             new Reference('mailer'),
-            new Reference('security.password_hasher_factory'),
+            new Reference('security.password_hasher_factory', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('sulu.repository.user'),
             new Reference('router'),
             new Reference('doctrine.orm.entity_manager'),
@@ -103,7 +103,7 @@ return static function(ContainerConfigurator $container): void {
         ->lazy()
         ->args([
             new Reference(ViewBuilderFactoryInterface::class),
-            new Reference('sulu_security.security_checker'),
+            new Reference('sulu_security.security_checker', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('router'),
             new Reference('translator'),
             new Reference('sulu_admin.admin_pool'),
@@ -186,7 +186,7 @@ return static function(ContainerConfigurator $container): void {
         ->public()
         ->args([
             new Reference('sulu_security.access_control_manager'),
-            new Reference('sulu_security.security_checker'),
+            new Reference('sulu_security.security_checker', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
             new Reference('sulu.repository.role'),
             new Reference('fos_rest.view_handler'),
             '%sulu_admin.resources%',

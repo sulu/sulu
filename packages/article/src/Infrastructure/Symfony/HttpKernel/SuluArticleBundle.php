@@ -298,9 +298,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu.core.localization_manager'),
                 new Reference('sulu_activity.activity_list_view_builder_factory'),
                 new Reference('sulu_admin.metadata_group_provider'),
-            ])
-            ->tag('sulu.context', ['context' => 'admin'])
-            ->tag('sulu.admin');
+            ]);
 
         $services->set('sulu_article.article_repository')
             ->class(ArticleRepository::class)
@@ -326,8 +324,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_core.doctrine_rest_helper'),
                 new Reference('sulu_article.permission_checker'),
                 param('sulu_core.is_single_locale'),
-            ])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ]);
 
         $services->set('sulu_article.single_article_selection_property_resolver')
             ->class(SingleArticleSelectionPropertyResolver::class)
@@ -361,7 +358,6 @@ final class SuluArticleBundle extends AbstractBundle
                 ArticleAdmin::SECURITY_CONTEXT,
                 new Reference('sulu_content.content_normalizer'),
             ])
-            ->tag('sulu.context', ['context' => 'admin'])
             ->tag('sulu_preview.object_provider', ['provider-key' => 'articles']);
 
         $services->set('sulu_article.article_teaser_provider')
@@ -466,8 +462,7 @@ final class SuluArticleBundle extends AbstractBundle
                 new Reference('sulu_content.content_metadata_inspector'),
                 new Reference('sulu_article.article_repository'),
             ])
-            ->tag('kernel.event_subscriber')
-            ->tag('sulu.context', ['context' => 'admin']);
+            ->tag('kernel.event_subscriber');
 
         // Sitemap
         $services->set('sulu_article.articles_sitemap_provider')
@@ -539,16 +534,14 @@ final class SuluArticleBundle extends AbstractBundle
                 ArticleInterface::TEMPLATE_TYPE,
                 ArticleAdmin::SECURITY_CONTEXT,
             ])
-            ->tag('sulu_content.security_condition_provider', ['resource_key' => ArticleInterface::RESOURCE_KEY])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => ArticleInterface::RESOURCE_KEY]);
 
         $services->set('sulu_article.permission_checker')
             ->class(TemplateGroupPermissionChecker::class)
             ->args([
                 new Reference('sulu_security.security_checker'),
                 new Reference('sulu_article.security_context_resolver'),
-            ])
-            ->tag('sulu.context', ['context' => 'admin']);
+            ]);
 
         $services->set('sulu_article.admin_article_reindex_provider')
             ->class(AdminArticleReindexProvider::class)

@@ -3,3 +3,4 @@ services:
     test.sulu_admin.resource_view_url_generator:
         alias: sulu_admin.resource_view_url_generator
         public: true
+

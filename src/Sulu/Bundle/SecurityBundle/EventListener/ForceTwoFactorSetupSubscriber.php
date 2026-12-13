@@ -59,7 +59,7 @@ class ForceTwoFactorSetupSubscriber implements EventSubscriberInterface
     private const INTERNAL_ROUTE_PREFIX = '_';
 
     public function __construct(
-        private TokenStorageInterface $tokenStorage,
+        private ?TokenStorageInterface $tokenStorage,
         private TwoFactorForceChecker $twoFactorForceChecker,
     ) {
     }
@@ -83,6 +83,10 @@ class ForceTwoFactorSetupSubscriber implements EventSubscriberInterface
             || \in_array($route, self::ALLOWED_ROUTES, true)
             || \str_starts_with($route, self::INTERNAL_ROUTE_PREFIX)
         ) {
+            return;
+        }
+
+        if (null === $this->tokenStorage) {
             return;
         }
 

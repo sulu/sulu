@@ -16,9 +16,18 @@ namespace Sulu\Bundle\AdminBundle\Exception;
  */
 class ViewNotFoundException extends \Exception
 {
-    public function __construct(private string $view)
+    /** @param array<string> $availableViews */
+    public function __construct(private string $view, ?array $availableViews = null)
     {
-        parent::__construct(\sprintf('The view with the name "%s" does not exist.', $view));
+        $message = \sprintf('The view with the name "%s" does not exist.', $view);
+
+        if (\is_array($availableViews)) {
+            $message .= " available views:\n" . \implode(
+                "\n",
+                \array_map(fn (string $name): string => '"' . $name . '"', $availableViews)
+            );
+        }
+        parent::__construct($message);
 
         $this->view = $view;
     }
