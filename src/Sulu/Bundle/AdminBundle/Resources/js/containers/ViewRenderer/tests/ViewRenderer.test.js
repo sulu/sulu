@@ -1,8 +1,11 @@
 /* eslint-disable flowtype/require-valid-file-annotation */
 import React from 'react';
-import {render, screen} from '@testing-library/react';
+import {runInAction} from 'mobx';
+import {act, render, screen} from '@testing-library/react';
+import userStore from '../../../stores/userStore';
 import ViewRenderer from '../ViewRenderer';
 import viewRegistry from '../registries/viewRegistry';
+import viewRendererContext from '../viewRendererContext';
 
 jest.mock('../registries/viewRegistry', () => ({
     get: jest.fn(),
@@ -11,6 +14,7 @@ jest.mock('../registries/viewRegistry', () => ({
 
 beforeEach(() => {
     jest.clearAllMocks();
+    userStore.clear();
 });
 
 function createRouter(route, attributes = {}) {
@@ -309,4 +313,85 @@ test('Clear bindings of router when same view with a different rerender attribut
 
     updateRouteHook(route, {locale: 'de', webspace: 'example'});
     expect(router.clearBindings).toHaveBeenCalledWith();
+});
+
+function createUser(id) {
+    return {id, locale: 'en', roles: [], settings: {}, username: 'user' + id};
+}
+
+function logIn(user) {
+    runInAction(() => {
+        userStore.setUser(user);
+        userStore.setLoggedIn(true);
+    });
+}
+
+function renderMountProbe() {
+    const onMount = jest.fn();
+    const router = createRouter({type: 'test'});
+    viewRegistry.get.mockReturnValue(function MountProbeView() {
+        React.useEffect(onMount, []);
+
+        return <h1>Test</h1>;
+    });
+    viewRegistry.getConfig.mockReturnValue({});
+
+    render(<ViewRenderer router={router} />);
+
+    return onMount;
+}
+
+test('Remount views when another user logs in', () => {
+    logIn(createUser(1));
+    const onMount = renderMountProbe();
+    expect(onMount).toHaveBeenCalledTimes(1);
+
+    act(() => {
+        userStore.setLoggedIn(false);
+        userStore.clear();
+    });
+    act(() => logIn(createUser(2)));
+
+    expect(onMount).toHaveBeenCalledTimes(2);
+});
+
+test('Do not remount views when the same user logs in again', () => {
+    logIn(createUser(1));
+    const onMount = renderMountProbe();
+
+    act(() => {
+        userStore.setLoggedIn(false);
+        userStore.clear();
+    });
+    act(() => logIn(createUser(1)));
+
+    expect(onMount).toHaveBeenCalledTimes(1);
+});
+
+test('Pass the toolbar store key and the sidebar availability to the views', () => {
+    const router = createRouter({type: 'test'});
+    viewRegistry.get.mockReturnValue(function ContextProbe() {
+        const {sidebarAvailable, toolbarStoreKey} = React.useContext(viewRendererContext);
+
+        return <h1>{toolbarStoreKey + '__' + String(sidebarAvailable)}</h1>;
+    });
+    viewRegistry.getConfig.mockReturnValue({});
+
+    render(<ViewRenderer router={router} sidebarAvailable={false} toolbarStoreKey="overlay" />);
+
+    expect(screen.getByRole('heading', {name: 'overlay__false'})).toBeInTheDocument();
+});
+
+test('Make the sidebar available and leave the toolbar store key open by default', () => {
+    const router = createRouter({type: 'test'});
+    viewRegistry.get.mockReturnValue(function ContextProbe() {
+        const {sidebarAvailable, toolbarStoreKey} = React.useContext(viewRendererContext);
+
+        return <h1>{String(toolbarStoreKey) + '__' + String(sidebarAvailable)}</h1>;
+    });
+    viewRegistry.getConfig.mockReturnValue({});
+
+    render(<ViewRenderer router={router} />);
+
+    expect(screen.getByRole('heading', {name: 'undefined__true'})).toBeInTheDocument();
 });

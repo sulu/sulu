@@ -31,7 +31,7 @@ class GeolocatorResponseTest extends TestCase
     public function setUp(): void
     {
         $this->response = new GeolocatorResponse();
-        $this->location = $this->getMockBuilder(GeolocatorLocation::class)->getMock();
+        $this->location = $this->createMock(GeolocatorLocation::class);
     }
 
     public function testToArray(): void

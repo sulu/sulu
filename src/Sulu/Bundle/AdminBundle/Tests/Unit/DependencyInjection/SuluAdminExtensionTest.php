@@ -33,8 +33,10 @@ class SuluAdminExtensionTest extends TestCase
         // The shipped configs arrive through prepend(), exactly as the kernel assembles them.
         $extension = new SuluAdminExtension();
         $extension->prepend($container);
+        /** @var list<array<mixed>> $prependedConfigs */
+        $prependedConfigs = $container->getExtensionConfig('sulu_admin');
         $extension->load(
-            [...$container->getExtensionConfig('sulu_admin'), ['text_editor' => ['configs' => $config]]],
+            [...$prependedConfigs, ['text_editor' => ['configs' => $config]]],
             $container
         );
 

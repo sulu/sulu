@@ -25,6 +25,7 @@ use Sulu\Bundle\MediaBundle\Controller\MediaFormatController;
 use Sulu\Bundle\MediaBundle\Controller\MediaPreviewController;
 use Sulu\Bundle\MediaBundle\Controller\MediaRedirectController;
 use Sulu\Bundle\MediaBundle\Controller\MediaStreamController;
+use Sulu\Bundle\MediaBundle\Controller\MediaVersionController;
 use Sulu\Bundle\MediaBundle\DataFixtures\ORM\LoadCollectionTypes;
 use Sulu\Bundle\MediaBundle\Domain\Event\CollectionCreatedEvent;
 use Sulu\Bundle\MediaBundle\Domain\Event\CollectionModifiedEvent;
@@ -44,6 +45,7 @@ use Sulu\Bundle\MediaBundle\EventListener\CacheInvalidationListener;
 use Sulu\Bundle\MediaBundle\FileInspector\SvgFileInspector;
 use Sulu\Bundle\MediaBundle\FileInspector\SvgSanitizerFactory;
 use Sulu\Bundle\MediaBundle\FileInspector\UploadFileSubscriber;
+use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Admin\ClassificationFormMetadataVisitor;
 use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Content\SmartContent\MediaSmartContentProvider;
 use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Content\Visitor\MediaSmartContentFiltersVisitor;
 use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\ListBuilder\ContentLocaleFilterType;
@@ -52,6 +54,7 @@ use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Search\AdminCollectionReindexPro
 use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Search\AdminMediaIndexListener;
 use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Search\AdminMediaReindexProvider;
 use Sulu\Bundle\MediaBundle\Markup\Link\MediaLinkProvider;
+use Sulu\Bundle\MediaBundle\Media\Classification\ClassificationProvider;
 use Sulu\Bundle\MediaBundle\Media\ContentLocale\ContentLocaleProvider;
 use Sulu\Bundle\MediaBundle\Media\DispositionType\DispositionTypeResolver;
 use Sulu\Bundle\MediaBundle\Media\FileValidator\FileValidator;
@@ -81,6 +84,7 @@ use Sulu\Bundle\MediaBundle\Media\TypeManager\TypeManager;
 use Sulu\Bundle\MediaBundle\Media\TypeManager\TypeManagerInterface;
 use Sulu\Bundle\MediaBundle\Media\Video\VideoThumbnailService;
 use Sulu\Bundle\MediaBundle\Metadata\ImageMapFieldMetadataValidator;
+use Sulu\Bundle\MediaBundle\Metadata\MediaValidityFormMetadataVisitor;
 use Sulu\Bundle\MediaBundle\Serializer\Subscriber\MediaPermissionsSubscriber;
 use Sulu\Bundle\MediaBundle\Twig\DispositionTypeTwigExtension;
 use Sulu\Bundle\MediaBundle\Twig\MediaTwigExtension;
@@ -93,7 +97,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
     $parameters = $container->parameters();
     $parameters->set('sulu_media.collection_entity', Collection::class);
@@ -157,6 +161,18 @@ return static function(ContainerConfigurator $container) {
             new Reference('doctrine.orm.entity_manager'),
             new Reference('sulu_media.media_manager'),
             new Reference('sulu_security.security_checker'),
+        ])
+        ->tag('sulu.context', ['context' => 'admin']);
+
+    $services->set('sulu_media.media_version_controller', MediaVersionController::class)
+        ->public()
+        ->args([
+            new Reference('fos_rest.view_handler'),
+            new Reference('sulu_media.media_manager'),
+            new Reference('sulu_security.security_checker'),
+            new Reference('sulu_core.list_builder.field_descriptor_factory'),
+            new Reference('sulu_core.doctrine_list_builder_factory'),
+            new Reference('sulu_core.doctrine_rest_helper'),
         ])
         ->tag('sulu.context', ['context' => 'admin']);
 
@@ -410,6 +426,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('security.helper', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             expr('container.hasParameter(\'sulu_audience_targeting.enabled\')'),
             '%sulu_security.permissions%',
+            new Reference('sulu_content.deduplication_store', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ])
         ->tag('sulu_content.smart_content_provider', ['type' => 'media']);
 
@@ -432,7 +449,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference('sulu_media.system_collections.cache'),
             '%kernel.default_locale%',
-        ]);
+        ])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->alias(SystemCollectionManagerInterface::class, 'sulu_media.system_collections.manager');
 
@@ -547,6 +565,23 @@ return static function(ContainerConfigurator $container) {
             '%sulu_media.content_locales%',
             new Reference('sulu.core.localization_manager'),
         ]);
+
+    $services->set('sulu_media.validity_form_metadata_visitor', MediaValidityFormMetadataVisitor::class)
+        ->args(['%sulu_media.validity%'])
+        ->tag('sulu_admin.form_metadata_visitor');
+
+    $services->set('sulu_media.classification_provider', ClassificationProvider::class)
+        ->public()
+        ->args([
+            '%sulu_media.classifications%',
+            new Reference('translator'),
+        ]);
+
+    $services->set('sulu_media.classification_form_metadata_visitor', ClassificationFormMetadataVisitor::class)
+        ->args([
+            new Reference('sulu_media.classification_provider'),
+        ])
+        ->tag('sulu_admin.form_metadata_visitor');
 
     $services->set('sulu_media.content_locale_filter_type', ContentLocaleFilterType::class)
         ->tag('sulu_core.list_builder_filter_type');

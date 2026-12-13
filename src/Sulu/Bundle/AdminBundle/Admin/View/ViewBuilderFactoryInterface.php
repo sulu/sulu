@@ -11,6 +11,9 @@
 
 namespace Sulu\Bundle\AdminBundle\Admin\View;
 
+/**
+ * @method ViewOverlayListViewBuilderInterface createViewOverlayListViewBuilder(string $name, string $path)
+ */
 interface ViewBuilderFactoryInterface
 {
     public function createViewBuilder(string $name, string $path, string $type): ViewBuilderInterface;

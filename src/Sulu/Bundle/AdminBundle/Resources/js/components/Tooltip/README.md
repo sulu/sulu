@@ -8,6 +8,8 @@ import Icon from '../Icon';
 </Tooltip>
 ```
 
+The tooltip opens above its content, or below if there is not enough space above.
+
 The tooltip itself is rendered on the root body element to avoid z-index problems, as this means
 it is out of context it is rendered as `aria-hidden`.
 

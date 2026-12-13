@@ -23,7 +23,6 @@ use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Bundle\TrashBundle\Domain\Model\TrashItemInterface;
-use Sulu\Component\Cache\CacheInterface;
 use Sulu\Component\Media\SystemCollections\SystemCollectionManagerInterface;
 use Sulu\Component\Security\Authorization\AccessControl\AccessControlManager;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -51,11 +50,6 @@ class CollectionControllerTest extends SuluTestCase
     private $collectionType2;
 
     /**
-     * @var CacheInterface
-     */
-    private $systemCollectionCache;
-
-    /**
      * @var array
      */
     private $systemCollectionConfig;
@@ -78,12 +72,12 @@ class CollectionControllerTest extends SuluTestCase
         $this->em = $this->getEntityManager();
         $this->initOrm();
 
-        $this->systemCollectionCache = $this->getContainer()->get('sulu_media_test.system_collections.cache');
+        $systemCollectionCache = $this->getContainer()->get('sulu_media_test.system_collections.cache');
         $this->systemCollectionConfig = $this->getContainer()->getParameter('sulu_media.system_collections');
         $this->accessControlManager = $this->getContainer()->get('sulu_security.access_control_manager');
 
         // to be sure that the system collections will rebuild after purge database
-        $this->systemCollectionCache->invalidate();
+        $systemCollectionCache->invalidate();
     }
 
     /**

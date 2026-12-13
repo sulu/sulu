@@ -44,7 +44,7 @@ class SnippetTemplateSelectProviderTest extends SuluTestCase
         $keys = \array_keys($options);
         \sort($keys);
 
-        $this->assertSame(['review', 'snippet', 'snippet-alternate'], $keys);
+        $this->assertSame(['publish-required', 'review', 'snippet', 'snippet-alternate'], $keys);
     }
 
     public function testGetFilterValuesWithTemplatesParamNarrowsOptions(): void

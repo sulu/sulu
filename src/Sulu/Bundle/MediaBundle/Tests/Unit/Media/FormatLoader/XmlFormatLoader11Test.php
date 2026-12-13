@@ -58,7 +58,7 @@ class XmlFormatLoader11Test extends WebspaceTestCase
     {
         $result = $this->loader->load(\dirname(__DIR__) . '/../../Fixtures/image-formats/version11.xml');
 
-        $this->assertEquals(4, \count($result));
+        $this->assertCount(4, $result);
 
         $this->assertArrayHasKey('400x400', $result);
         $this->assertEquals(

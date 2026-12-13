@@ -22,7 +22,7 @@ use Symfony\Component\Config\Loader\DelegatingLoader;
 use Symfony\Component\Config\Loader\LoaderResolver;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
     $parameters = $container->parameters();
     $parameters->set('sulu_core.webspace.cache_class', '%sulu.context%WebspaceCollectionCache');
@@ -53,7 +53,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('router.request_context'),
             new Reference('sulu_admin.metadata_provider_registry'),
         ])
-        ->tag('sulu.localization_provider');
+        ->tag('sulu.localization_provider')
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->alias(WebspaceManagerInterface::class, 'sulu_core.webspace.webspace_manager');
 

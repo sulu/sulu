@@ -387,6 +387,7 @@ class PageControllerPermissionsTest extends SuluTestCase
             'locale' => 'en',
             'active' => true,
         ]);
+        $request->submit([]);
         $request->addApproval($this->createReviewer(), WorkflowTransitionRequestDecisionMessage::text('looks good'));
         self::getEntityManager()->flush();
 

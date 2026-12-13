@@ -20,3 +20,5 @@ export type VerticalCrop = {
 };
 
 export type HorizontalAnchorMode = 'left' | 'center';
+
+export type VerticalAnchorMode = 'bottom' | 'top';

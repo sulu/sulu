@@ -17,7 +17,7 @@ use Sulu\Content\Application\ResourceLoader\Loader\TeaserResourceLoader;
 use Sulu\Content\Application\ResourceLoader\ResourceLoaderProvider;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_content.resource_loader_provider', ResourceLoaderProvider::class)

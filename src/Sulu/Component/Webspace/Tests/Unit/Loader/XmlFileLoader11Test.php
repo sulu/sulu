@@ -80,6 +80,7 @@ class XmlFileLoader11Test extends WebspaceTestCase
         $this->assertEquals(true, $webspace->getLocalizations()[1]->isDefault());
 
         $this->assertEquals(['template1', 'template2'], $webspace->getExcludedTemplates());
+        $this->assertSame('website_setting', $webspace->getSettingsForm());
 
         $this->assertEquals('de_at', $webspace->getDefaultLocalization()->getLocale());
 
@@ -291,6 +292,7 @@ class XmlFileLoader11Test extends WebspaceTestCase
 
         $this->assertEquals('Sulu CMF', $webspace->getName());
         $this->assertEquals('tree_leaf_edit', $webspace->getResourceLocatorStrategy());
+        $this->assertNull($webspace->getSettingsForm());
     }
 
     public function testLoadWithoutPortalLocalizations(): void
@@ -417,9 +419,11 @@ class XmlFileLoader11Test extends WebspaceTestCase
         $this->assertEquals('en', $localizations[0]->getChildren()[0]->getLanguage());
         $this->assertEquals('ca', $localizations[0]->getChildren()[0]->getCountry());
         $this->assertEquals(null, $localizations[0]->getChildren()[0]->getShadow());
-        $this->assertEquals('en', $localizations[0]->getChildren()[0]->getParent()->getLanguage());
-        $this->assertEquals('us', $localizations[0]->getChildren()[0]->getParent()->getCountry());
-        $this->assertEquals('auto', $localizations[0]->getChildren()[0]->getParent()->getShadow());
+        $parent = $localizations[0]->getChildren()[0]->getParent();
+        $this->assertNotNull($parent);
+        $this->assertEquals('en', $parent->getLanguage());
+        $this->assertEquals('us', $parent->getCountry());
+        $this->assertEquals('auto', $parent->getShadow());
 
         $this->assertEquals('fr', $localizations[1]->getLanguage());
         $this->assertEquals('ca', $localizations[1]->getCountry());

@@ -132,9 +132,8 @@ class RecoverCommand extends Command
             ->select('count(c2.id) as results')
             ->join('c2.parent', 'c1')
             ->where('(c2.depth - 1) <> c1.depth');
-        $depthGapResult = $qb->getQuery()->getSingleScalarResult();
 
-        return $depthGapResult;
+        return $qb->getQuery()->getSingleScalarResult();
     }
 
     /**
@@ -175,7 +174,7 @@ class RecoverCommand extends Command
     /**
      * Set every category where depth > 0 and has no parents to depth 0.
      */
-    private function fixCategoriesWithoutParents()
+    private function fixCategoriesWithoutParents(): void
     {
         // fix categories that have no parent but depth > 0
         $qb = $this->categoryRepository->createQueryBuilder('c2')

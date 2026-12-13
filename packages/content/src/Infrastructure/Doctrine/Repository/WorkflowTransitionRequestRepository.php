@@ -24,6 +24,7 @@ use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionReques
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionMessage;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 
 /**
  * @phpstan-type WorkflowTransitionRequestFilters array{
@@ -129,7 +130,88 @@ final class WorkflowTransitionRequestRepository implements WorkflowTransitionReq
         $this->entityManager->persist($workflowTransitionRequest);
     }
 
+    public function removeCreated(WorkflowTransitionRequest $workflowTransitionRequest): bool
+    {
+        $tableName = $this->entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
+
+        $deleted = (int) $this->entityManager->getConnection()->executeStatement(
+            \sprintf('DELETE FROM %s WHERE id = :id AND place = :created', $tableName),
+            [
+                'id' => $workflowTransitionRequest->getId(),
+                'created' => WorkflowTransitionRequestPlaceEnum::CREATED->value,
+            ],
+        );
+
+        if (0 === $deleted) {
+            return false;
+        }
+
+        // The statement bypasses the unit of work, which must not hold on to or write a deleted row.
+        $this->entityManager->detach($workflowTransitionRequest);
+
+        return true;
+    }
+
     public function settleDecision(
+        WorkflowTransitionRequestDecision $decision,
+        WorkflowTransitionRequestDecisionStatusEnum $status,
+        array $messages,
+    ): ?array {
+        $connection = $this->entityManager->getConnection();
+
+        return $connection->transactional(function() use ($connection, $decision, $status, $messages): ?array {
+            // The first read of the transaction, so that no snapshot predates the lock and the count below
+            // sees every check the other workers settled before they released it. A request closed by a
+            // cancel or a publish while the check ran is not found, so a late verdict is dropped.
+            $requestId = $connection->createQueryBuilder()
+                ->select('r.id')
+                ->from($this->entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName(), 'r')
+                ->innerJoin('r', $this->entityManager->getClassMetadata(WorkflowTransitionRequestDecision::class)->getTableName(), 'd', 'd.workflow_transition_request_id = r.id')
+                ->where('d.id = :id')
+                ->andWhere('r.place = :open')
+                ->setParameter('id', $decision->getId())
+                ->setParameter('open', WorkflowTransitionRequestPlaceEnum::OPEN->value)
+                ->forUpdate()
+                ->fetchOne();
+
+            if (!\is_string($requestId) || !$this->claimDecision($decision, $status, $messages)) {
+                return null;
+            }
+
+            return $this->countValidatorDecisions($requestId);
+        });
+    }
+
+    public function modifyLocked(WorkflowTransitionRequest $workflowTransitionRequest, \Closure $modify): void
+    {
+        $connection = $this->entityManager->getConnection();
+
+        $connection->transactional(function() use ($connection, $workflowTransitionRequest, $modify): void {
+            $lockedId = $connection->createQueryBuilder()
+                ->select('r.id')
+                ->from($this->entityManager->getClassMetadata(WorkflowTransitionRequest::class)->getTableName(), 'r')
+                ->where('r.id = :id')
+                ->setParameter('id', $workflowTransitionRequest->getId())
+                ->forUpdate()
+                ->fetchOne();
+
+            if (false === $lockedId) {
+                throw new WorkflowTransitionRequestNotFoundException(['id' => $workflowTransitionRequest->getId()]);
+            }
+
+            // After the lock, so no snapshot predates it and the entity shows what the last writer committed.
+            $this->entityManager->refresh($workflowTransitionRequest);
+
+            $modify($workflowTransitionRequest);
+
+            $this->entityManager->flush();
+        });
+    }
+
+    /**
+     * @param list<WorkflowTransitionRequestDecisionMessage> $messages
+     */
+    private function claimDecision(
         WorkflowTransitionRequestDecision $decision,
         WorkflowTransitionRequestDecisionStatusEnum $status,
         array $messages,
@@ -165,6 +247,29 @@ final class WorkflowTransitionRequestRepository implements WorkflowTransitionReq
         $decision->settle($status, $messages, $decidedAt);
 
         return true;
+    }
+
+    /**
+     * @return array{approved: int, rejected: int, pending: int}
+     */
+    private function countValidatorDecisions(string $workflowTransitionRequestId): array
+    {
+        $tableName = $this->entityManager->getClassMetadata(WorkflowTransitionRequestDecision::class)->getTableName();
+
+        /** @var array<string, int|string> $countsByStatus */
+        $countsByStatus = $this->entityManager->getConnection()->fetchAllKeyValue(
+            \sprintf(
+                'SELECT status, COUNT(*) FROM %s WHERE workflow_transition_request_id = :id AND validator_key IS NOT NULL GROUP BY status',
+                $tableName,
+            ),
+            ['id' => $workflowTransitionRequestId],
+        );
+
+        return [
+            'approved' => (int) ($countsByStatus[WorkflowTransitionRequestDecisionStatusEnum::APPROVED->value] ?? 0),
+            'rejected' => (int) ($countsByStatus[WorkflowTransitionRequestDecisionStatusEnum::REJECTED->value] ?? 0),
+            'pending' => (int) ($countsByStatus[WorkflowTransitionRequestDecisionStatusEnum::PENDING->value] ?? 0),
+        ];
     }
 
     /**

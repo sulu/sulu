@@ -55,7 +55,7 @@ abstract class AbstractMediaController extends AbstractRestController
     /** @var string */
     protected static $mediaEntityKey = 'media';
 
-    protected $fieldDescriptors = null;
+    protected $fieldDescriptors;
 
     /**
      * @param class-string $mediaClass
@@ -116,8 +116,7 @@ abstract class AbstractMediaController extends AbstractRestController
             $view = $this->view(
                 new Media(
                     $media,
-                    $this->getUser()->getLocale(),
-                    null
+                    $this->getUser()->getLocale()
                 ),
                 200
             );
@@ -145,7 +144,7 @@ abstract class AbstractMediaController extends AbstractRestController
     protected function removeMediaFromEntity($entityName, $id, $mediaId, $dispatchDomainEventCallback = null)
     {
         try {
-            $delete = function() use ($entityName, $id, $mediaId, $dispatchDomainEventCallback) {
+            $delete = function() use ($entityName, $id, $mediaId, $dispatchDomainEventCallback): void {
                 $entity = $this->entityManager->getRepository($entityName)->find($id);
                 $media = $this->mediaRepository->find($mediaId);
 

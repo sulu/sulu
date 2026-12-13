@@ -11,6 +11,11 @@ class PageTabs extends React.Component<ViewProps> {
         const props = {...this.props};
 
         const {
+            route: {
+                options: {
+                    titleProperty = 'title',
+                },
+            },
             router: {
                 attributes: {
                     webspace,
@@ -26,7 +31,7 @@ class PageTabs extends React.Component<ViewProps> {
             <ResourceTabs
                 {...props}
                 locales={webspaceStore.getWebspace(webspace).allLocalizations.map((localization) => localization.name)}
-                titleProperty="title"
+                titleProperty={titleProperty}
             />
         );
     }

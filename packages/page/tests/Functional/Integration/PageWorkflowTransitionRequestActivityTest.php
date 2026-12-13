@@ -21,7 +21,9 @@ use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
+use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Page\Domain\Model\Page;
 use Sulu\Page\Domain\Model\PageInterface;
 use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
@@ -109,6 +111,132 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
         $this->assertCount(2, $this->findActivities('workflow_transition_request.validated'));
     }
 
+    public function testPublishWhileTheRequestIsPendingStoresAnActivityThatMarksTheBypass(): void
+    {
+        $id = $this->createPageInReview('review');
+
+        $this->publish($this->client, $id);
+
+        $activity = $this->findActivity('workflow_transition.publish_without_review');
+        $this->assertSame('pages', $activity->getResourceKey());
+        $this->assertSame($id, $activity->getResourceId());
+        $this->assertSame('en', $activity->getResourceLocale());
+        $this->assertSame('Page In Review', $activity->getResourceTitle());
+        $this->assertSame(self::getTestUser()->getId(), $activity->getUser()?->getId());
+        $this->assertSame([], $this->findActivities('workflow_transition.publish'), 'The bypass replaces the plain publish activity.');
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::BYPASSED, $this->findRequest($id)->getPlace());
+    }
+
+    public function testPublishAfterTheApprovalStoresThePlainPublishActivity(): void
+    {
+        $id = $this->createPageInReview('review');
+        $this->createReviewer();
+        $this->act($this->createReviewerClient(), $id, 'approve');
+
+        $this->publish($this->createCreatorClient(), $id);
+
+        $this->assertCount(1, $this->findActivities('workflow_transition.publish'));
+        $this->assertSame([], $this->findActivities('workflow_transition.publish_without_review'));
+        $this->assertSame(WorkflowTransitionRequestPlaceEnum::PUBLISHED, $this->findRequest($id)->getPlace());
+    }
+
+    public function testPublishWithoutARequestStoresThePlainPublishActivity(): void
+    {
+        $id = $this->createPage();
+
+        $this->publish($this->client, $id);
+
+        $this->assertCount(1, $this->findActivities('workflow_transition.publish'));
+        $this->assertSame([], $this->findActivities('workflow_transition.publish_without_review'));
+    }
+
+    /**
+     * The activity list renders `sulu_activity.description.<resourceKey>.<type>`, and a missing key
+     * shows the raw key instead of failing.
+     */
+    public function testTheActivitySaysThatThePageWasPublishedWithoutReview(): void
+    {
+        $id = $this->createPageInReview('review');
+        $this->publish($this->client, $id);
+
+        $activity = $this->findActivity('workflow_transition.publish_without_review');
+
+        foreach (['en' => 'has published the page "Page In Review" without review', 'de' => 'hat die Seite "Page In Review" ohne Review veröffentlicht'] as $locale => $expected) {
+            $this->assertSame(
+                '{user} ' . $expected,
+                self::getContainer()->get('translator')->trans(
+                    \sprintf('sulu_activity.description.%s.%s', $activity->getResourceKey(), $activity->getType()),
+                    ['{userFullName}' => '{user}', '{resourceTitle}' => 'Page In Review'],
+                    'admin',
+                    $locale,
+                ),
+            );
+        }
+    }
+
+    private function publish(KernelBrowser $client, string $pageId): void
+    {
+        $client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=publish', $pageId));
+        $this->assertHttpStatusCode(200, $client->getResponse());
+    }
+
+    private function findRequest(string $pageId): WorkflowTransitionRequest
+    {
+        self::getEntityManager()->clear();
+
+        return self::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class)->getOneBy([
+            'resourceKey' => PageInterface::RESOURCE_KEY,
+            'resourceId' => $pageId,
+        ]);
+    }
+
+    /**
+     * The activity drives the notification, so nobody is told before there is something to review.
+     */
+    public function testRequestForReviewIsLoggedWhenTheRequestIsSubmittedAndNotBefore(): void
+    {
+        $id = $this->createPage('review');
+
+        $requestId = $this->requestReview($id);
+
+        $this->assertSame([], $this->findActivities('workflow_transition.request_for_review'), 'A created request is no ask for a review.');
+
+        $this->submitRequest($requestId);
+
+        $activity = $this->findActivity('workflow_transition.request_for_review');
+        $this->assertSame('pages', $activity->getResourceKey());
+        $this->assertSame($id, $activity->getResourceId());
+        $this->assertSame('en', $activity->getResourceLocale());
+        $this->assertSame('Page In Review', $activity->getResourceTitle());
+        $this->assertSame(self::getTestUser()->getId(), $activity->getUser()?->getId());
+    }
+
+    /**
+     * The page is not in review while the request is created, so there is nothing to reject and
+     * nothing to log.
+     */
+    public function testRejectIsNotAvailableWhileTheRequestIsCreated(): void
+    {
+        $id = $this->createPage('review');
+        $this->requestReview($id);
+
+        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io&action=reject', $id));
+        $this->assertSame(500, $this->client->getResponse()->getStatusCode(), 'The transition is unavailable, which no exception map covers.');
+
+        $this->assertSame([], $this->findActivities('workflow_transition.cancel_review'));
+        $this->assertSame([], $this->findActivities('workflow_transition.reject'));
+    }
+
+    public function testRejectOfAnOpenRequestIsStillLoggedAsReject(): void
+    {
+        $id = $this->createPageInReview('review');
+
+        $this->rejectContent($id);
+
+        $this->assertCount(1, $this->findActivities('workflow_transition.reject'));
+        $this->assertSame([], $this->findActivities('workflow_transition.cancel_review'));
+    }
+
     /**
      * @param array<string, string> $body
      * @param array<string, string> $query
@@ -177,6 +305,16 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
         return $user;
     }
 
+    private function createCreatorClient(): KernelBrowser
+    {
+        self::ensureKernelShutdown();
+
+        return $this->createAuthenticatedClient(
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
+        );
+    }
+
     private function createReviewerClient(): KernelBrowser
     {
         self::ensureKernelShutdown();
@@ -213,7 +351,47 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
         return $activities[0];
     }
 
+    private function rejectContent(string $id): void
+    {
+        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&webspace=sulu-io&action=reject', $id));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+    }
+
     private function createPageInReview(string $template): string
+    {
+        $id = $this->createPage($template);
+        $requestId = $this->requestReview($id);
+        $this->submitRequest($requestId);
+
+        return $id;
+    }
+
+    private function requestReview(string $id): string
+    {
+        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review', $id));
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{activeWorkflowTransitionRequest: array{id: string}} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        return $content['activeWorkflowTransitionRequest']['id'];
+    }
+
+    private function submitRequest(string $requestId): void
+    {
+        // The checks and the reviewers only get to the request once it is handed over.
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=submit', $requestId),
+            [],
+            [],
+            [],
+            '{}',
+        );
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+    }
+
+    private function createPage(string $template = 'review'): string
     {
         $homepage = new Page('0199ee04-c220-784e-a6fa-ac985870f2d5');
         $homepage->setLft(0);
@@ -235,11 +413,7 @@ class PageWorkflowTransitionRequestActivityTest extends SuluTestCase
 
         /** @var array{id: string} $content */
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
-        $id = $content['id'];
 
-        $this->client->request('POST', \sprintf('/admin/api/pages/%s?locale=en&action=request_for_review', $id));
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
-
-        return $id;
+        return $content['id'];
     }
 }

@@ -26,7 +26,7 @@ class CacheTagsKernel extends Kernel
     {
         parent::registerContainerConfiguration($loader);
 
-        $loader->load(function(ContainerBuilder $container) {
+        $loader->load(function(ContainerBuilder $container): void {
             $container->loadFromExtension('sulu_http_cache', [
                 'proxy_client' => [
                     'noop' => true,

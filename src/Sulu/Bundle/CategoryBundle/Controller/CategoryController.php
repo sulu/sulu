@@ -153,7 +153,7 @@ class CategoryController extends AbstractRestController implements SecuredContro
 
     public function deleteAction($id)
     {
-        $deleteCallback = function($id) {
+        $deleteCallback = function($id): void {
             $this->categoryManager->delete($id);
         };
 

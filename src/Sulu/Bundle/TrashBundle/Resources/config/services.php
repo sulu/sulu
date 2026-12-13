@@ -22,7 +22,7 @@ use Sulu\Bundle\TrashBundle\UserInterface\Controller\Admin\TrashItemController;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_trash.trash_item_repository', TrashItemRepository::class)

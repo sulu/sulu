@@ -19,6 +19,7 @@ const getCroppedDimensionsArguments = (croppedDimensionsArguments = {}) => {
         verticalOffset: VERTICAL_OFFSET,
         centerChildOffsetTop: 100,
         alignOnVerticalEdges: false,
+        verticalAnchorMode: undefined,
     }, croppedDimensionsArguments);
 
     return [
@@ -32,8 +33,7 @@ const getCroppedDimensionsArguments = (croppedDimensionsArguments = {}) => {
         mergedCroppedDimensionsArguments.verticalOffset,
         mergedCroppedDimensionsArguments.centerChildOffsetTop,
         mergedCroppedDimensionsArguments.alignOnVerticalEdges,
-        mergedCroppedDimensionsArguments.windowWidth,
-        mergedCroppedDimensionsArguments.windowHeight,
+        mergedCroppedDimensionsArguments.verticalAnchorMode,
     ];
 };
 
@@ -121,3 +121,22 @@ test('The positioner should return the correct dimensions when the popover under
         )).toEqual({top: 148, left: 230, height: 400, scrollTop: 0});
     }
 );
+
+test.each([
+    ['below the anchor by default', undefined, 400, 432],
+    ['above the anchor with the top mode', 'top', 400, 378],
+    ['above the anchor if it just fits there', 'top', 32, 10],
+    ['below the anchor if it does not fit above', 'top', 31, 63],
+])('The positioner should position the popover %s', (description, verticalAnchorMode, anchorTop, top) => {
+    window.innerWidth = 1920;
+    window.innerHeight = 1000;
+
+    expect(PopoverPositioner.getCroppedDimensions(
+        ...(getCroppedDimensionsArguments({
+            popoverHeight: 20,
+            anchorTop,
+            alignOnVerticalEdges: true,
+            verticalAnchorMode,
+        }))
+    )).toEqual({top, left: 480, height: 20, scrollTop: 0});
+});

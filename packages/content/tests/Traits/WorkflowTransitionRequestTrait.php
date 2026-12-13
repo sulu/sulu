@@ -19,7 +19,10 @@ use Sulu\Bundle\SecurityBundle\Entity\Role;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Content\Application\RequestWorkflow\WorkflowTransitionRequestStatusResolverInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestSubmitter;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Admin\ExampleAdmin;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
@@ -43,6 +46,45 @@ trait WorkflowTransitionRequestTrait
         $resolver = static::getContainer()->get(WorkflowTransitionRequestStatusResolverInterface::class);
 
         return $resolver->resolve($request);
+    }
+
+    /**
+     * Requesting a review leaves the request in the place created. Most tests are about what follows,
+     * so they hand it over here, without data, the way the admin does after the overlay.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function submitActiveRequest(Example $example, array $data = [], string $locale = 'en'): WorkflowTransitionRequest
+    {
+        /** @var WorkflowTransitionRequestRepositoryInterface $repository */
+        $repository = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class);
+        $request = $repository->getOneBy([
+            'resourceKey' => Example::RESOURCE_KEY,
+            'resourceId' => (string) $example->getId(),
+            'locale' => $locale,
+            'active' => true,
+        ]);
+
+        /** @var WorkflowTransitionRequestSubmitter $submitter */
+        $submitter = static::getContainer()->get('sulu_content.workflow_transition_request_submitter');
+        $submitter->submit($request, $data);
+        static::getEntityManager()->flush();
+
+        return $request;
+    }
+
+    /**
+     * The click on "Request for publish": creates the request in the place created. The place of the
+     * content stays, and it changes when {@see submitActiveRequest} hands the request over.
+     */
+    private function requestForReview(Example $example, string $locale = 'en'): WorkflowTransitionRequest
+    {
+        /** @var WorkflowTransitionRequestCreator $creator */
+        $creator = static::getContainer()->get('sulu_content.workflow_transition_request_creator');
+        $request = $creator->create($example, $locale);
+        static::getEntityManager()->flush();
+
+        return $request;
     }
 
     private function createExampleAtDraft(string $template = self::REVIEW_TEMPLATE): Example

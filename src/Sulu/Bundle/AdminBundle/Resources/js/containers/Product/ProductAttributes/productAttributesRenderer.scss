@@ -9,7 +9,7 @@ $valueTableLabelWidth: 30%;
  */
 $rowHeight: 44px;
 $inputHeight: 30px;
-$labelLineHeight: 18px;
+$labelLineHeight: 19px;
 $cellBorderWidth: 1px;
 $cellPaddingVertical: calc(($rowHeight - $inputHeight - 2 * $cellBorderWidth) / 2);
 
@@ -20,6 +20,8 @@ $cellPaddingVertical: calc(($rowHeight - $inputHeight - 2 * $cellBorderWidth) / 
     overflow: visible;
     white-space: normal;
     color: $mineShaft;
+    font-size: 14px;
+    line-height: $labelLineHeight;
 }
 
 .fieldCell.fieldCell {
@@ -66,6 +68,75 @@ $cellPaddingVertical: calc(($rowHeight - $inputHeight - 2 * $cellBorderWidth) / 
 
 .fieldCell > div > div > div > div:empty {
     display: none;
+}
+
+/*
+ * An overridable attribute: the field and, at the end of the row, its override toggle. Field and switch
+ * share the row's centre line, the switch with its text next to it.
+ */
+.fieldWithToggle {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+}
+
+.field {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.toggle {
+    flex: 0 0 130px;
+    display: flex;
+    align-items: center;
+    min-height: $inputHeight;
+}
+
+/* the same Grid.Item and Form.Field resets as for the cell, one level deeper because of the wrapper */
+.field > div,
+.toggle > div:last-child {
+    float: none;
+    margin: 0;
+    padding-right: 0;
+    width: 100%;
+}
+
+.field > div > div,
+.toggle > div:last-child > div {
+    margin-bottom: 0;
+}
+
+.field > div > div > div:empty,
+.toggle > div:last-child > div > div:empty {
+    display: none;
+}
+
+/* the items of a multi-property attribute side by side; the rules mirror the ones above for one level deeper */
+.section-items {
+    display: flex;
+    gap: 10px;
+}
+
+.section-items > div {
+    flex: 1 1 0;
+    float: none;
+    min-width: 0;
+    padding-right: 0;
+    width: auto;
+}
+
+.section-items > div > div {
+    margin-bottom: 0;
+}
+
+.section-items > div > div > div:empty {
+    display: none;
+}
+
+.section-items label {
+    font-size: 12px;
+    margin-bottom: 4px;
 }
 
 /* one line at every width: the search gives way, the toggler keeps its size and its single line */

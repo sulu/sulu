@@ -48,6 +48,8 @@ class DropdownToolbarActionSubscriber implements EventSubscriberInterface
 
         $options = $dropdownToolbarAction->getOptions();
         $options['label'] = $this->translator->trans($options['label'], [], 'admin');
+        // A key would turn the entries into an object, which the admin cannot map over.
+        $options['toolbarActions'] = \array_values($options['toolbarActions']);
         $serializedOptions = $visitor->visitArray($options, [], $event->getContext());
         $visitor->setData('options', $serializedOptions);
     }

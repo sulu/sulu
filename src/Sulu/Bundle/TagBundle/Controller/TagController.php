@@ -209,7 +209,7 @@ class TagController extends AbstractRestController implements SecuredControllerI
      */
     public function deleteAction($id)
     {
-        $delete = function($id) {
+        $delete = function($id): void {
             try {
                 $this->tagManager->delete($id);
             } catch (TagNotFoundException $tnfe) {

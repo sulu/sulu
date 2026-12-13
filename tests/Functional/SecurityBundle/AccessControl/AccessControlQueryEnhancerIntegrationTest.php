@@ -124,7 +124,6 @@ class AccessControlQueryEnhancerIntegrationTest extends SuluTestCase
         }
 
         $this->assertNotNull($accessControlQuery, 'Query should contain AccessControl check with EXISTS');
-        $this->assertIsArray($accessControlParams, 'Query should have parameters');
 
         // Verify EXISTS subquery structure
         $this->assertStringContainsString('EXISTS', $accessControlQuery, 'Should use EXISTS clause');

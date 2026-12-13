@@ -1,7 +1,7 @@
 // @flow
 import React, {Fragment} from 'react';
 import {observer} from 'mobx-react';
-import {action, observable, toJS} from 'mobx';
+import {action, computed, observable, toJS} from 'mobx';
 import {translate} from '../../utils/Translator';
 import {ResourceFormStore, resourceFormStoreFactory} from '../../containers/Form';
 import FormOverlay from '../../containers/FormOverlay';
@@ -12,6 +12,7 @@ import type {IObservableValue} from 'mobx/lib/mobx';
 import type {ElementRef} from 'react';
 
 type Props = ViewProps & {
+    locales?: Array<string>,
     resourceStore?: ResourceStore,
 };
 
@@ -23,6 +24,21 @@ class FormOverlayList extends React.Component<Props> {
     listRef: ?ElementRef<typeof List>;
 
     @observable formStore: ?ResourceFormStore;
+
+    @computed.struct get locales() {
+        const {
+            locales: propsLocales,
+            router: {
+                route: {
+                    options: {
+                        locales: routeLocales,
+                    },
+                },
+            },
+        } = this.props;
+
+        return routeLocales ? routeLocales : propsLocales;
+    }
 
     handleItemAdd = () => {
         this.createFormOverlay(undefined);
@@ -191,6 +207,7 @@ class FormOverlayList extends React.Component<Props> {
                         confirmDisabled={!formStore.dirty}
                         confirmText={translate('sulu_admin.save')}
                         formStore={formStore}
+                        locales={this.locales}
                         onClose={this.handleFormOverlayClose}
                         onConfirm={this.handleFormOverlayConfirm}
                         open={!!formStore}

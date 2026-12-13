@@ -37,7 +37,7 @@ class ListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('/"setResourceKey"/');
 
-        $view = (new ListViewBuilder('sulu_category.list', '/category'))
+        (new ListViewBuilder('sulu_category.list', '/category'))
             ->getView();
     }
 
@@ -46,7 +46,7 @@ class ListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('/"addListAdapters"/');
 
-        $view = (new ListViewBuilder('sulu_category.list', '/category'))
+        (new ListViewBuilder('sulu_category.list', '/category'))
             ->setResourceKey('categories')
             ->setListKey('roles')
             ->getView();
@@ -155,7 +155,7 @@ class ListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('":locale"');
 
-        $view = (new ListViewBuilder('sulu_role.list', '/roles'))
+        (new ListViewBuilder('sulu_role.list', '/roles'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->setListKey('roles')
             ->addListAdapters(['table'])
@@ -170,7 +170,7 @@ class ListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('":locale"');
 
-        $view = (new ListViewBuilder('sulu_role.list', '/roles/:locale'))
+        (new ListViewBuilder('sulu_role.list', '/roles/:locale'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->setListKey('roles')
             ->addListAdapters(['table'])
@@ -182,7 +182,7 @@ class ListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('"listKey"');
 
-        $view = (new ListViewBuilder('sulu_role.list', '/roles/:locale'))
+        (new ListViewBuilder('sulu_role.list', '/roles/:locale'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->addListAdapters(['table'])
             ->getView();

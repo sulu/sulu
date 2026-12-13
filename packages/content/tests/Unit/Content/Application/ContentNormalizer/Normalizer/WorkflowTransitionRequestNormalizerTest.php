@@ -25,6 +25,7 @@ use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionR
 use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestViewFactoryInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionContent;
 
@@ -148,7 +149,7 @@ class WorkflowTransitionRequestNormalizerTest extends TestCase
 
     public function testEnhanceDelegatesActiveRequestToViewFactory(): void
     {
-        $workflowTransitionRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '7', 'en', 'default');
+        $workflowTransitionRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '7', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $workflowTransitionRequest->setCreator($this->prophesize(UserInterface::class)->reveal());
 
         $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
@@ -173,6 +174,34 @@ class WorkflowTransitionRequestNormalizerTest extends TestCase
         $this->assertSame($view, $result['activeWorkflowTransitionRequest']);
         $this->assertTrue($result['workflowTransitionRequestEnabled']);
         $this->assertTrue($result['_locked']);
+    }
+
+    public function testEnhanceDeliversACreatedRequestWithoutLockingTheContent(): void
+    {
+        $workflowTransitionRequest = new WorkflowTransitionRequest(Example::RESOURCE_KEY, '7', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED);
+        $workflowTransitionRequest->setCreator($this->prophesize(UserInterface::class)->reveal());
+
+        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
+        $provider->find(Argument::cetera())->willReturn($workflowTransitionRequest);
+
+        $dimensionContent = $this->createDraftDimensionContent(7, 'en');
+
+        $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
+        $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [], 1));
+
+        $view = ['id' => $workflowTransitionRequest->getId(), 'place' => 'created'];
+        $factory = $this->prophesize(WorkflowTransitionRequestViewFactoryInterface::class);
+        $factory->build($workflowTransitionRequest)->willReturn($view);
+
+        $normalizer = new WorkflowTransitionRequestNormalizer(
+            $provider->reveal(),
+            $resolver->reveal(),
+            $factory->reveal(),
+        );
+        $result = $normalizer->enhance($dimensionContent, ['title' => 'Hello']);
+
+        $this->assertSame($view, $result['activeWorkflowTransitionRequest']);
+        $this->assertFalse($result['_locked'], 'The creator needs the request to reopen the overlay, but nothing is locked yet.');
     }
 
     private function createDraftDimensionContent(int $resourceId, string $locale): ExampleDimensionContent

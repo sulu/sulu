@@ -40,11 +40,9 @@ class DoctrineAndExpressionTest extends TestCase
 
     public function setUp(): void
     {
-        $this->queryBuilder = $this->getMockBuilder(QueryBuilder::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->queryBuilder = $this->createMock(QueryBuilder::class);
 
-        $this->queryBuilder->expects($this->any())->method('setParameter')->willReturnSelf();
+        $this->queryBuilder->method('setParameter')->willReturnSelf();
     }
 
     public function testGetStatement(): void

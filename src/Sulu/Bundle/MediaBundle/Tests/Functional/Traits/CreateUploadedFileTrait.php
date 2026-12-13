@@ -30,9 +30,7 @@ trait CreateUploadedFileTrait
 
         \file_put_contents($tempFilePath, $videoFile);
 
-        $uploadedFile = new UploadedFile($tempFilePath, 'video.mp4');
-
-        return $uploadedFile;
+        return new UploadedFile($tempFilePath, 'video.mp4');
     }
 
     private function createUploadedFileImage(): UploadedFile
@@ -50,9 +48,7 @@ trait CreateUploadedFileTrait
 
         \file_put_contents($tempFilePath, $pngImage);
 
-        $uploadedFile = new UploadedFile($tempFilePath, '1x1.png');
-
-        return $uploadedFile;
+        return new UploadedFile($tempFilePath, '1x1.png');
     }
 
     private function createUploadedFileSvgImage(?int $width = null, ?int $height = null): UploadedFile
@@ -81,8 +77,6 @@ trait CreateUploadedFileTrait
             </svg>'
         );
 
-        $uploadedFile = new UploadedFile($tempFilePath, $width . 'x' . $height . '.svg');
-
-        return $uploadedFile;
+        return new UploadedFile($tempFilePath, $width . 'x' . $height . '.svg');
     }
 }

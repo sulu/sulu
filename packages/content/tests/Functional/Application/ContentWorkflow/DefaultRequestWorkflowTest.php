@@ -16,10 +16,7 @@ namespace Sulu\Content\Tests\Functional\Application\ContentWorkflow;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
-use Sulu\Content\Application\ContentManager\ContentManagerInterface;
 use Sulu\Content\Domain\Exception\NoRequestWorkflowException;
-use Sulu\Content\Domain\Model\DimensionContentInterface;
-use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Infrastructure\Sulu\Admin\ContentViewBuilderFactoryInterface;
 use Sulu\Content\Tests\Application\DefaultRequestWorkflowKernel;
@@ -36,8 +33,6 @@ class DefaultRequestWorkflowTest extends SuluTestCase
 {
     use WorkflowTransitionRequestTrait;
 
-    private ContentManagerInterface $contentManager;
-
     private WorkflowTransitionRequestRepositoryInterface $workflowTransitionRequestRepository;
 
     protected static function getKernelClass(): string
@@ -49,7 +44,6 @@ class DefaultRequestWorkflowTest extends SuluTestCase
     {
         self::purgeDatabase();
 
-        $this->contentManager = static::getContainer()->get(ContentManagerInterface::class);
         $this->workflowTransitionRequestRepository = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class);
         $this->authenticateAsRequestCreator();
     }
@@ -58,11 +52,7 @@ class DefaultRequestWorkflowTest extends SuluTestCase
     {
         $example = $this->createExampleAtDraft('example-2');
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
@@ -80,35 +70,36 @@ class DefaultRequestWorkflowTest extends SuluTestCase
         $example = $this->createExampleAtDraft('example-no-workflow');
 
         $this->expectException(NoRequestWorkflowException::class);
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
     }
 
-    public function testTheRequestForPublishActionListsTheTemplatesTheCreateFormMayOfferItFor(): void
+    public function testTheRequestForPublishConditionCoversTheTemplatesTheCreateFormMayOfferItFor(): void
     {
         /** @var ContentViewBuilderFactoryInterface $contentViewBuilderFactory */
         $contentViewBuilderFactory = static::getContainer()->get('sulu_content.content_view_builder_factory');
 
-        $templates = null;
+        $condition = null;
         foreach ($this->getSaveDropdownEntries($contentViewBuilderFactory) as $action) {
             if ('sulu_content.request_for_publish' === $action->getType()) {
-                $templates = $action->getOptions()['templates'] ?? null;
+                $condition = $action->getOptions()['visible_condition'] ?? null;
             }
         }
-        $this->assertIsArray($templates);
+        $this->assertIsString($condition);
 
-        $this->assertContains(
-            'example-2',
-            $templates,
+        $this->assertStringContainsString(
+            '"example-2"',
+            $condition,
             'An untagged template is covered by the default workflow, which lists this resource.',
         );
-        $this->assertNotContains(
-            'example-no-workflow',
-            $templates,
+        $this->assertStringNotContainsString(
+            '"example-no-workflow"',
+            $condition,
             'A template tagged `none` opts out, on the create form too.',
+        );
+        $this->assertStringContainsString(
+            '!template',
+            $condition,
+            'A create form without a template picker saves the default template, which the default workflow covers.',
         );
     }
 
@@ -127,15 +118,24 @@ class DefaultRequestWorkflowTest extends SuluTestCase
             $conditions[$label] = $options['visible_condition'];
         }
 
-        $this->assertStringNotContainsString(
-            'workflowTransitionRequestEnabled',
+        $this->assertStringContainsString(
+            '(workflowTransitionRequestEnabled',
             $conditions['sulu_content.request_for_publish'],
-            'Whether a workflow covers the content is the toolbar action\'s own answer, not a condition.',
+            'Request for publish shows when a workflow covers the content.',
+        );
+        $this->assertStringContainsString(
+            '!(workflowTransitionRequestEnabled',
+            $conditions['sulu_admin.publish'],
+            'Publish gives way to the bypass entry when a workflow covers the content.',
+        );
+        $this->assertStringContainsString(
+            '(workflowTransitionRequestEnabled',
+            $conditions['sulu_content.workflow_transition_request.bypass_review_publish'],
+            'The bypass entry is the one publish entry when a workflow covers the content.',
         );
         $this->assertStringNotContainsString(
-            'workflowTransitionRequestEnabled',
-            $conditions['sulu_admin.publish'],
-            'Publishing directly is one route now: with no open request the guard has nothing to hold.',
+            '!(workflowTransitionRequestEnabled',
+            $conditions['sulu_content.workflow_transition_request.bypass_review_publish'],
         );
         $this->assertStringContainsString(
             '!activeWorkflowTransitionRequest',

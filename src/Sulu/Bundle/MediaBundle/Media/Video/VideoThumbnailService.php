@@ -79,8 +79,6 @@ class VideoThumbnailService implements VideoThumbnailServiceInterface
      */
     protected function normalizeFilename($filename)
     {
-        $filename = \str_replace(':', '.', $filename);
-
-        return $filename;
+        return \str_replace(':', '.', $filename);
     }
 }

@@ -24,7 +24,7 @@ use Sulu\Content\Application\ContentMerger\Merger\TemplateMerger;
 use Sulu\Content\Application\ContentMerger\Merger\WebspaceMerger;
 use Sulu\Content\Application\ContentMerger\Merger\WorkflowMerger;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_content.routable_merger', RoutableMerger::class)

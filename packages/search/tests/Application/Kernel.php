@@ -59,16 +59,6 @@ class Kernel extends SuluTestKernel
         }
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    protected function getKernelParameters(): array
-    {
-        $parameters = parent::getKernelParameters();
-
-        return $parameters;
-    }
-
     public function getCacheDir(): string
     {
         return parent::getCacheDir() . '/' . $this->config;

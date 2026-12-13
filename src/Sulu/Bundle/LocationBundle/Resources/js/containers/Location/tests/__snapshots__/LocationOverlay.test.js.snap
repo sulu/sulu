@@ -56,7 +56,20 @@ exports[`Component should render with a given initial-value 1`] = `
             <label
               class="label"
             >
-              sulu_location.latitude *
+              sulu_location.latitude
+              <span
+                class="required"
+              >
+                <span
+                  class="tooltipContainer"
+                >
+                  <span
+                    aria-label="sulu_admin.required_field"
+                  >
+                    *
+                  </span>
+                </span>
+              </span>
             </label>
             <div
               class="input default left"
@@ -81,7 +94,20 @@ exports[`Component should render with a given initial-value 1`] = `
             <label
               class="label"
             >
-              sulu_location.longitude *
+              sulu_location.longitude
+              <span
+                class="required"
+              >
+                <span
+                  class="tooltipContainer"
+                >
+                  <span
+                    aria-label="sulu_admin.required_field"
+                  >
+                    *
+                  </span>
+                </span>
+              </span>
             </label>
             <div
               class="input default left"
@@ -106,7 +132,20 @@ exports[`Component should render with a given initial-value 1`] = `
             <label
               class="label"
             >
-              sulu_location.zoom *
+              sulu_location.zoom
+              <span
+                class="required"
+              >
+                <span
+                  class="tooltipContainer"
+                >
+                  <span
+                    aria-label="sulu_admin.required_field"
+                  >
+                    *
+                  </span>
+                </span>
+              </span>
             </label>
             <div
               class="input default left"
@@ -352,7 +391,20 @@ exports[`Component should render without a given initial-value 1`] = `
             <label
               class="label"
             >
-              sulu_location.latitude *
+              sulu_location.latitude
+              <span
+                class="required"
+              >
+                <span
+                  class="tooltipContainer"
+                >
+                  <span
+                    aria-label="sulu_admin.required_field"
+                  >
+                    *
+                  </span>
+                </span>
+              </span>
             </label>
             <div
               class="input default left"
@@ -377,7 +429,20 @@ exports[`Component should render without a given initial-value 1`] = `
             <label
               class="label"
             >
-              sulu_location.longitude *
+              sulu_location.longitude
+              <span
+                class="required"
+              >
+                <span
+                  class="tooltipContainer"
+                >
+                  <span
+                    aria-label="sulu_admin.required_field"
+                  >
+                    *
+                  </span>
+                </span>
+              </span>
             </label>
             <div
               class="input default left"
@@ -402,7 +467,20 @@ exports[`Component should render without a given initial-value 1`] = `
             <label
               class="label"
             >
-              sulu_location.zoom *
+              sulu_location.zoom
+              <span
+                class="required"
+              >
+                <span
+                  class="tooltipContainer"
+                >
+                  <span
+                    aria-label="sulu_admin.required_field"
+                  >
+                    *
+                  </span>
+                </span>
+              </span>
             </label>
             <div
               class="input default left"

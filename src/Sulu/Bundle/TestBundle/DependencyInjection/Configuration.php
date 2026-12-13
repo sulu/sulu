@@ -22,7 +22,7 @@ final class Configuration implements ConfigurationInterface
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder('sulu_test');
-        $rootNode = $treeBuilder->getRootNode()
+        $treeBuilder->getRootNode()
             ->children()
                 ->booleanNode('enable_test_user_provider')->defaultFalse()->end()
             ->end();

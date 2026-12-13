@@ -15,9 +15,7 @@ namespace Sulu\Content\Tests\Functional\Application\ContentWorkflow;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
-use Sulu\Content\Application\ContentManager\ContentManagerInterface;
-use Sulu\Content\Domain\Model\DimensionContentInterface;
-use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Content\Application\Message\ValidateWorkflowTransitionRequestMessage;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
@@ -26,6 +24,7 @@ use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Application\Kernel;
 use Sulu\Content\Tests\Traits\ConsumeTransportTrait;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
+use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 /**
@@ -40,7 +39,7 @@ class WorkflowTransitionRequestAsyncValidationTest extends SuluTestCase
 
     private const CONFIGURED_TEMPLATE = 'example-configured-workflow';
 
-    private ContentManagerInterface $contentManager;
+    private const MULTIPLE_VALIDATORS_TEMPLATE = 'example-multiple-validators-workflow';
 
     private WorkflowTransitionRequestRepositoryInterface $workflowTransitionRequestRepository;
 
@@ -48,7 +47,6 @@ class WorkflowTransitionRequestAsyncValidationTest extends SuluTestCase
     {
         self::purgeDatabase();
 
-        $this->contentManager = static::getContainer()->get(ContentManagerInterface::class);
         $this->workflowTransitionRequestRepository = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class);
         $this->authenticateAsRequestCreator('async-author');
     }
@@ -108,6 +106,47 @@ class WorkflowTransitionRequestAsyncValidationTest extends SuluTestCase
         );
     }
 
+    public function testEveryValidatorGetsItsOwnMessage(): void
+    {
+        $example = $this->sendForReview($this->createExampleAtDraft(self::MULTIPLE_VALIDATORS_TEMPLATE));
+
+        $validatorKeys = \array_map(
+            static function(Envelope $envelope): string {
+                $message = $envelope->getMessage();
+                self::assertInstanceOf(ValidateWorkflowTransitionRequestMessage::class, $message);
+
+                return $message->getValidatorKey();
+            },
+            $this->transport()->getSent(),
+        );
+        \sort($validatorKeys);
+
+        $this->assertSame(['test_configured_result', 'unpublished_example_references'], $validatorKeys);
+
+        foreach ($this->findRequest($example)->getDecisions() as $decision) {
+            $this->assertSame(WorkflowTransitionRequestDecisionStatusEnum::PENDING, $decision->getStatus());
+        }
+    }
+
+    public function testConsumingEveryMessageSettlesEveryValidator(): void
+    {
+        $example = $this->sendForReview($this->createExampleAtDraft(self::MULTIPLE_VALIDATORS_TEMPLATE));
+
+        $this->consumeTransport(Kernel::VALIDATION_TRANSPORT);
+
+        static::getEntityManager()->clear();
+        $request = $this->findRequest($example);
+
+        $this->assertSame(
+            WorkflowTransitionRequestDecisionStatusEnum::APPROVED,
+            $request->getValidatorDecision('unpublished_example_references')?->getStatus(),
+        );
+        $this->assertSame(
+            WorkflowTransitionRequestDecisionStatusEnum::REJECTED,
+            $request->getValidatorDecision('test_configured_result')?->getStatus(),
+        );
+    }
+
     private function transport(): InMemoryTransport
     {
         /** @var InMemoryTransport $transport */
@@ -118,12 +157,9 @@ class WorkflowTransitionRequestAsyncValidationTest extends SuluTestCase
 
     private function sendForReview(Example $example): Example
     {
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         return $example;
     }

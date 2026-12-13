@@ -131,7 +131,7 @@ abstract class BaseXmlFormatLoader extends FileLoader
      *
      * @param array $formats
      */
-    private function addFormatFromFormatNode(\DOMNode $formatNode, &$formats)
+    private function addFormatFromFormatNode(\DOMNode $formatNode, &$formats): void
     {
         $key = $this->getKeyFromFormatNode($formatNode);
         $internal = $this->getInternalFlagFromFormatNode($formatNode);

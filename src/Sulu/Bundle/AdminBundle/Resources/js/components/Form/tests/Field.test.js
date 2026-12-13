@@ -4,6 +4,8 @@ import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Field from '../Field';
 
+jest.mock('../../../utils/Translator');
+
 test('Display a field with label', () => {
     const {container} = render(
         <Field label="Test" skin="dark">
@@ -62,6 +64,56 @@ test('Display a field with a required label', () => {
         </Field>
     );
     expect(container).toMatchSnapshot();
+});
+
+test('Show a tooltip on the asterisk of a required label', async() => {
+    const user = userEvent.setup();
+    render(
+        <Field label="Testlabel" required={true}>
+            <div>Test</div>
+        </Field>
+    );
+
+    expect(screen.queryByText('sulu_admin.required_field')).not.toBeInTheDocument();
+    await user.hover(screen.getByLabelText('sulu_admin.required_field'));
+    expect(screen.getByText('sulu_admin.required_field')).toBeInTheDocument();
+});
+
+test('Display a globe marker with a tooltip for a non multilingual field', async() => {
+    const user = userEvent.setup();
+    render(
+        <Field label="Testlabel" multilingual={false}>
+            <div>Test</div>
+        </Field>
+    );
+
+    const marker = screen.getByLabelText('sulu_admin.applies_to_all_locales');
+    expect(marker.querySelector('.su-globe')).toBeInTheDocument();
+
+    await user.hover(marker);
+    expect(screen.getByText('sulu_admin.applies_to_all_locales')).toBeInTheDocument();
+});
+
+test('Display the asterisk before the globe marker', () => {
+    render(
+        <Field label="Testlabel" multilingual={false} required={true}>
+            <div>Test</div>
+        </Field>
+    );
+
+    const globe = screen.getByLabelText('sulu_admin.applies_to_all_locales');
+    const asterisk = screen.getByLabelText('sulu_admin.required_field');
+    expect(asterisk.compareDocumentPosition(globe)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test('Do not display a globe marker for a multilingual field', () => {
+    render(
+        <Field label="Testlabel">
+            <div>Test</div>
+        </Field>
+    );
+
+    expect(screen.queryByLabelText('sulu_admin.applies_to_all_locales')).not.toBeInTheDocument();
 });
 
 test('Display a field with an error', () => {

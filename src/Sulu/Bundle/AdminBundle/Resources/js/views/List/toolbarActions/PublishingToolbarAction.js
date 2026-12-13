@@ -15,11 +15,12 @@ export default class PublishingToolbarAction extends AbstractListToolbarAction {
 
     // a ghost item has no content in this locale, and a live item without a draft would only get an identical version
     get publishableItems(): Array<Object> {
-        return this.listStore.selections.filter((item) => !item.ghostLocale && !item.publishedState);
+        return this.listStore.selections
+            .filter((item) => !item.ghostLocale && !item.publishedState && !isInReview(item));
     }
 
     get unpublishableItems(): Array<Object> {
-        return this.listStore.selections.filter((item) => !item.ghostLocale && !!item.published);
+        return this.listStore.selections.filter((item) => !item.ghostLocale && !!item.published && !isInReview(item));
     }
 
     getNode() {
@@ -100,6 +101,11 @@ export default class PublishingToolbarAction extends AbstractListToolbarAction {
             listStore.reload();
         }));
     }
+}
+
+// The review of an item is decided in its form, where publishing without the approvals is a choice of its own.
+function isInReview(item: Object): boolean {
+    return item.workflowPlace === 'review' || item.workflowPlace === 'review_draft';
 }
 
 // a failed request rejects with the fetch response

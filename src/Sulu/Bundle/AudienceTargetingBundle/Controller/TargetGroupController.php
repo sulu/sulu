@@ -150,9 +150,7 @@ class TargetGroupController extends AbstractRestController implements SecuredCon
     public function getAction($id)
     {
         $findCallback = function($id) {
-            $targetGroup = $this->targetGroupRepository->find($id);
-
-            return $targetGroup;
+            return $this->targetGroupRepository->find($id);
         };
 
         $view = $this->responseGetById($id, $findCallback);
@@ -257,9 +255,9 @@ class TargetGroupController extends AbstractRestController implements SecuredCon
 
         // Unset IDs of Conditions, otherwise they won't be able to save as id is null.
         if (\array_key_exists('rules', $data)) {
-            foreach ($data['rules'] as $ruleKey => &$rule) {
+            foreach ($data['rules'] as &$rule) {
                 if (\array_key_exists('conditions', $rule)) {
-                    foreach ($rule['conditions'] as $key => &$condition) {
+                    foreach ($rule['conditions'] as &$condition) {
                         if (\array_key_exists('id', $condition) && \is_null($condition['id'])) {
                             unset($condition['id']);
                         }

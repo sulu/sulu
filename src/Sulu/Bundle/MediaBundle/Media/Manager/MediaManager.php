@@ -36,8 +36,11 @@ use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
 use Sulu\Bundle\MediaBundle\Entity\MediaRepositoryInterface;
 use Sulu\Bundle\MediaBundle\Media\Exception\CollectionNotFoundException;
 use Sulu\Bundle\MediaBundle\Media\Exception\FileVersionNotFoundException;
+use Sulu\Bundle\MediaBundle\Media\Exception\InvalidClassificationException;
 use Sulu\Bundle\MediaBundle\Media\Exception\InvalidFileException;
 use Sulu\Bundle\MediaBundle\Media\Exception\InvalidMediaTypeException;
+use Sulu\Bundle\MediaBundle\Media\Exception\InvalidValidityDateException;
+use Sulu\Bundle\MediaBundle\Media\Exception\InvalidValidityRangeException;
 use Sulu\Bundle\MediaBundle\Media\Exception\MediaNotFoundException;
 use Sulu\Bundle\MediaBundle\Media\FileValidator\FileValidatorInterface;
 use Sulu\Bundle\MediaBundle\Media\FormatManager\FormatManagerInterface;
@@ -101,7 +104,7 @@ class MediaManager implements MediaManagerInterface
     {
         $mediaEntity = $this->getEntityById($id);
 
-        return $this->addFormatsAndUrl(new Media($mediaEntity, $locale, null));
+        return $this->addFormatsAndUrl(new Media($mediaEntity, $locale));
     }
 
     public function getEntityById($id)
@@ -127,7 +130,7 @@ class MediaManager implements MediaManagerInterface
         $this->count = \count($mediaEntities);
         foreach ($mediaEntities as $mediaEntity) {
             $media[\array_search($mediaEntity->getId(), $ids)] = $this->addFormatsAndUrl(
-                new Media($mediaEntity, $locale, null)
+                new Media($mediaEntity, $locale)
             );
         }
 
@@ -149,7 +152,7 @@ class MediaManager implements MediaManagerInterface
         $this->count = $this->mediaRepository->count($filter);
 
         foreach ($mediaEntities as $mediaEntity) {
-            $media[] = $this->addFormatsAndUrl(new Media($mediaEntity, $locale, null));
+            $media[] = $this->addFormatsAndUrl(new Media($mediaEntity, $locale));
         }
 
         return $media;
@@ -222,6 +225,9 @@ class MediaManager implements MediaManagerInterface
         if (!$currentFileVersion) {
             throw new FileVersionNotFoundException($mediaEntity->getId(), $version);
         }
+
+        $this->validateValidity($data, $currentFileVersion);
+        $this->validateClassification($data);
 
         $shouldEmitModifiedEvent = true;
         $fileVersion = null;
@@ -297,7 +303,7 @@ class MediaManager implements MediaManagerInterface
             }
         }
 
-        $media = new Media($mediaEntity, $locale, null);
+        $media = new Media($mediaEntity, $locale);
 
         $isNewLocale = true;
         $latestFileVersion = $mediaEntity->getFiles()[0]->getLatestFileVersion();
@@ -359,6 +365,8 @@ class MediaManager implements MediaManagerInterface
         }
 
         $this->validator->validate($uploadedFile);
+        $this->validateValidity($data, null);
+        $this->validateClassification($data);
 
         /** @var string $locale */
         $locale = $data['locale'] ?? 'en';
@@ -419,7 +427,7 @@ class MediaManager implements MediaManagerInterface
         $file->addFileVersion($fileVersion);
         $mediaEntity->addFile($file);
 
-        $media = new Media($mediaEntity, $data['locale'], null);
+        $media = new Media($mediaEntity, $data['locale']);
 
         $media = $this->setDataToMedia(
             $media,
@@ -466,11 +474,14 @@ class MediaManager implements MediaManagerInterface
                 || 'focusPointX' === $attribute
                 || 'focusPointY' === $attribute
                 || 'type' === $attribute
+                || 'classification' === $attribute
                 || 'origin' === $attribute
                 || 'aiDisclosureDisabled' === $attribute
                 || 'aiDisclosureText' === $attribute
                 || 'aiDisclosureIconVariant' === $attribute
                 || 'contentLocales' === $attribute
+                || 'validFrom' === $attribute
+                || 'validTo' === $attribute
             ) {
                 switch ($attribute) {
                     case 'size':
@@ -573,6 +584,9 @@ class MediaManager implements MediaManagerInterface
                     case 'focusPointY':
                         $media->setFocusPointY($value);
                         break;
+                    case 'classification':
+                        $media->setClassification(\is_string($value) && '' !== $value ? $value : null);
+                        break;
                     case 'origin':
                         $media->setOrigin($value ?? 'unknown');
                         break;
@@ -588,11 +602,78 @@ class MediaManager implements MediaManagerInterface
                     case 'contentLocales':
                         $media->setContentLocales(\is_array($value) ? \array_filter($value, 'is_string') : []);
                         break;
+                    case 'validFrom':
+                        $media->setValidFrom($this->parseValidityDate($value));
+                        break;
+                    case 'validTo':
+                        $media->setValidTo($this->parseValidityDate($value));
+                        break;
                 }
             }
         }
 
         return $media;
+    }
+
+    /**
+     * Rejects an invalid validity before the entity is touched or a file is stored.
+     *
+     * @param array<mixed> $data
+     *
+     * @throws InvalidValidityDateException
+     * @throws InvalidValidityRangeException
+     */
+    private function validateValidity(array $data, ?FileVersion $currentFileVersion): void
+    {
+        if (!\array_key_exists('validFrom', $data) && !\array_key_exists('validTo', $data)) {
+            return;
+        }
+
+        $validFrom = \array_key_exists('validFrom', $data) ? $this->parseValidityDate($data['validFrom']) : $currentFileVersion?->getValidFrom();
+        $validTo = \array_key_exists('validTo', $data) ? $this->parseValidityDate($data['validTo']) : $currentFileVersion?->getValidTo();
+
+        if ($validFrom && $validTo && $validTo < $validFrom) {
+            throw new InvalidValidityRangeException();
+        }
+    }
+
+    /**
+     * Rejects a classification the column cannot hold before anything is stored.
+     *
+     * @param array<mixed> $data
+     *
+     * @throws InvalidClassificationException
+     */
+    private function validateClassification(array $data): void
+    {
+        $classification = $data['classification'] ?? null;
+
+        if (null !== $classification && (!\is_string($classification) || \mb_strlen($classification) > 191)) {
+            throw new InvalidClassificationException();
+        }
+    }
+
+    /**
+     * @throws InvalidValidityDateException
+     */
+    private function parseValidityDate(mixed $value): ?\DateTimeImmutable
+    {
+        if (null === $value || '' === $value) {
+            return null;
+        }
+
+        if (!\is_string($value)) {
+            throw new InvalidValidityDateException();
+        }
+
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        // a rolled over date like 2026-02-30 formats differently than it was given
+        if (!$date || $date->format('Y-m-d') !== $value) {
+            throw new InvalidValidityDateException();
+        }
+
+        return $date;
     }
 
     /**
@@ -722,7 +803,7 @@ class MediaManager implements MediaManagerInterface
 
         $this->em->flush();
 
-        return $this->addFormatsAndUrl(new Media($mediaEntity, $locale, null));
+        return $this->addFormatsAndUrl(new Media($mediaEntity, $locale));
     }
 
     public function increaseDownloadCounter($fileVersionId)

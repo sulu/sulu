@@ -59,10 +59,8 @@ class CacheController
     /**
      * Check the permissions for all webspaces.
      * Returns true if the user has cache permission in all webspaces.
-     *
-     * @return bool
      */
-    private function checkCachePermissionForAllWebspaces()
+    private function checkCachePermissionForAllWebspaces(): bool
     {
         foreach ($this->webspaceManager->getWebspaceCollection() as $webspace) {
             if (!$this->checkCachePermissionForWebspace($webspace->getKey())) {

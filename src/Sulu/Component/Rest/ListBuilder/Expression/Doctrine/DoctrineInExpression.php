@@ -51,14 +51,12 @@ class DoctrineInExpression extends AbstractDoctrineExpression implements InExpre
      */
     protected function filterNullValues(array $values)
     {
-        $result = \array_filter(
+        return \array_filter(
             $values,
             function($val) {
                 return $val || 0 === $val || false === $val;
             }
         );
-
-        return $result;
     }
 
     public function getValues()

@@ -9,6 +9,16 @@ jest.mock('../../../utils/Translator', () => ({
     translate: jest.fn((key, params) => (params ? key + ':' + JSON.stringify(params) : key)),
 }));
 
+jest.mock('../../../containers/Form/stores/memoryFormStoreFactory', () => ({
+    createFromFormKey: jest.fn(() => ({
+        loading: false,
+        schema: {
+            publishAt: {label: 'Publish at', type: 'datetime'},
+            message: {label: 'Message to the reviewer', type: 'text_area'},
+        },
+    })),
+}));
+
 jest.mock('../../../stores/userStore', () => ({
     user: {id: 1},
 }));
@@ -67,6 +77,7 @@ function renderOverlay(props?: Object = {}) {
             canPublish={props.canPublish}
             canRetry={props.canRetry ?? true}
             mode={props.mode}
+            onAction={props.onAction}
             onApprove={props.onApprove ?? jest.fn()}
             onClose={props.onClose ?? jest.fn()}
             onPublish={props.onPublish}
@@ -118,6 +129,74 @@ test('counts the passed checks separately from the approvals', () => {
     expect(screen.getByText(
         'sulu_content.workflow_transition_request.n_of_m_checks_passed:{"passed":1,"total":2}'
     )).toBeInTheDocument();
+});
+
+test('shows the message and the date of the requester to the reviewer', () => {
+    renderOverlay({
+        request: createRequest({
+            data: {message: 'Please look at the second paragraph.', publishAt: '2026-11-25T10:00:00+00:00'},
+        }),
+    });
+
+    expect(screen.getByText('sulu_content.workflow_transition_request.request_details')).toBeInTheDocument();
+    expect(screen.getByText('Message to the reviewer')).toBeInTheDocument();
+    expect(screen.getByText('Please look at the second paragraph.')).toBeInTheDocument();
+    expect(screen.getByText('Publish at')).toBeInTheDocument();
+});
+
+test('shows no details when the requester wrote none', () => {
+    renderOverlay({request: createRequest({data: {message: '  '}})});
+
+    expect(screen.queryByText('sulu_content.workflow_transition_request.request_details')).not.toBeInTheDocument();
+});
+
+test('shows the actions of bundles in the footer and runs one by its key', async() => {
+    const user = userEvent.setup();
+    const onAction = jest.fn(() => Promise.resolve());
+    renderOverlay({
+        onAction,
+        request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}]}),
+    });
+
+    await user.click(screen.getByText('acme.schedule'));
+
+    expect(onAction).toHaveBeenCalledWith('schedule');
+});
+
+test('translates the label of an action with its parameters', () => {
+    renderOverlay({
+        onAction: jest.fn(),
+        request: createRequest({
+            actions: [{key: 'schedule', label: 'acme.schedule', labelParameters: {date: '25.11.2026 10:00'}}],
+        }),
+    });
+
+    expect(screen.getByText('acme.schedule:{"date":"25.11.2026 10:00"}')).toBeInTheDocument();
+});
+
+test('shows the actions of bundles to someone who cannot decide, too', () => {
+    renderOverlay({
+        canAct: false,
+        onAction: jest.fn(),
+        request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}]}),
+    });
+
+    expect(screen.getByText('acme.schedule')).toBeInTheDocument();
+});
+
+test('shows no actions of bundles on a closed request', () => {
+    renderOverlay({
+        onAction: jest.fn(),
+        request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}], status: 'published'}),
+    });
+
+    expect(screen.queryByText('acme.schedule')).not.toBeInTheDocument();
+});
+
+test('shows no actions of bundles without a handler for them', () => {
+    renderOverlay({request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}]})});
+
+    expect(screen.queryByText('acme.schedule')).not.toBeInTheDocument();
 });
 
 test('omits the check card when the workflow configured no validators', () => {
@@ -217,6 +296,16 @@ test('disables both decisions once the request is closed', () => {
 
     expect(screen.getByRole('button', {name: 'sulu_content.reject'})).toBeDisabled();
     expect(screen.getByRole('button', {name: 'sulu_content.approve'})).toBeDisabled();
+});
+
+test('treats a request that was published without review as closed', () => {
+    renderOverlay({onPublish: jest.fn(), request: createRequest({status: 'bypassed'})});
+
+    expect(screen.getByRole('button', {name: 'sulu_content.reject'})).toBeDisabled();
+    expect(screen.getByRole('button', {name: 'sulu_content.approve'})).toBeDisabled();
+    expect(screen.queryByRole('button', {name: 'sulu_content.workflow_transition_request.publish_without_review'}))
+        .not.toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'sulu_admin.publish'})).not.toBeInTheDocument();
 });
 
 test('approves with a comment and closes the overlay afterwards', async() => {

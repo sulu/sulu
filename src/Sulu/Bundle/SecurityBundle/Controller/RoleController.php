@@ -199,7 +199,7 @@ class RoleController implements SecuredControllerInterface
 
                 $view = View::create($this->convertRole($role), 200);
             } catch (UniqueConstraintViolationException $e) {
-                if (\strpos($e->getMessage(), 'Duplicate entry \'' . $role->getName())) {
+                if ($this->isNameViolation($e, $role->getName())) {
                     throw new RoleNameAlreadyExistsException($name, $e);
                 } else {
                     // @phpstan-ignore-next-line argument.type
@@ -254,7 +254,7 @@ class RoleController implements SecuredControllerInterface
         } catch (EntityNotFoundException $enfe) {
             $view = View::create($enfe->toArray(), 404);
         } catch (UniqueConstraintViolationException $e) {
-            if (\strpos($e->getMessage(), 'Duplicate entry \'' . $role->getName())) {
+            if ($this->isNameViolation($e, $role->getName())) {
                 throw new RoleNameAlreadyExistsException($name, $e);
             } else {
                 // @phpstan-ignore-next-line argument.type
@@ -312,7 +312,7 @@ class RoleController implements SecuredControllerInterface
             return $entity->getId();
         };
 
-        $delete = function($permission) {
+        $delete = function($permission): void {
             $this->entityManager->remove($permission);
         };
 
@@ -371,10 +371,8 @@ class RoleController implements SecuredControllerInterface
      * Updates an already existing permission.
      *
      * @param array{id?: int|string, context: string, permissions: Permissions} $permissionData
-     *
-     * @return bool
      */
-    private function updatePermission(Permission $permission, $permissionData)
+    private function updatePermission(Permission $permission, $permissionData): bool
     {
         $permission->setContext($permissionData['context']);
 
@@ -421,5 +419,17 @@ class RoleController implements SecuredControllerInterface
     public function getLocale(Request $request)
     {
         return $request->query->get('locale', $request->getLocale());
+    }
+
+    /**
+     * The message of the database depends on the platform: `Duplicate entry 'name' for key` on MySQL and
+     * `Key (name)=(name) already exists` on PostgreSQL.
+     */
+    private function isNameViolation(UniqueConstraintViolationException $exception, string $name): bool
+    {
+        $message = $exception->getMessage();
+
+        return \str_contains($message, 'Duplicate entry \'' . $name)
+            || \str_contains($message, 'Key (name)=(' . $name . ')');
     }
 }

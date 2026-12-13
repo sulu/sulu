@@ -103,6 +103,8 @@ final class SnippetRepository implements SnippetRepositoryInterface
             throw new SnippetNotFoundException($filters, 0, $e);
         }
 
+        $this->dimensionContentQueryEnhancer->preloadAssociations($queryBuilder, [$snippet]);
+
         return $snippet;
     }
 
@@ -116,6 +118,8 @@ final class SnippetRepository implements SnippetRepositoryInterface
         } catch (NoResultException $e) {
             return null;
         }
+
+        $this->dimensionContentQueryEnhancer->preloadAssociations($queryBuilder, [$snippet]);
 
         return $snippet;
     }
@@ -145,6 +149,7 @@ final class SnippetRepository implements SnippetRepositoryInterface
 
         /** @var iterable<SnippetInterface> $snippets */
         $snippets = $queryBuilder->getQuery()->getResult();
+        $this->dimensionContentQueryEnhancer->preloadAssociations($queryBuilder, $snippets);
 
         foreach ($snippets as $snippet) {
             yield $snippet;

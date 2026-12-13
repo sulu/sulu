@@ -76,6 +76,26 @@ class ContentWorkflowTest extends TestCase
         };
     }
 
+    /**
+     * @template T of DimensionContentInterface
+     *
+     * @param ObjectProphecy<T> $dimensionContentMock
+     *
+     * @return T
+     */
+    protected function wrapDimensionContentMock(ObjectProphecy $dimensionContentMock): DimensionContentInterface
+    {
+        return new class($dimensionContentMock) extends MockWrapper implements // @phpstan-ignore-line
+            DimensionContentInterface {
+            use DimensionContentMockWrapperTrait;
+
+            /**
+             * @var T
+             */
+            protected $instance;
+        };
+    }
+
     public function testTransitionNoWorkflowInterface(): void
     {
         $this->expectException(\RuntimeException::class);
@@ -94,19 +114,25 @@ class ContentWorkflowTest extends TestCase
         $dimensionContent1->getStage()->willReturn('draft');
         $dimensionContent1->getLocale()->willReturn(null);
         $dimensionContent2 = $this->prophesize(DimensionContentInterface::class);
+        $dimensionContent2->getLocale()->willReturn(null);
+        $dimensionContent2->getStage()->willReturn('draft');
+        $dimensionContent2->getVersion()->willReturn(DimensionContentInterface::CURRENT_VERSION);
         $dimensionContent1->getStage()->willReturn('draft');
         $dimensionContent1->getLocale()->willReturn('de');
         $dimensionContent1->getVersion()->willReturn(DimensionContentInterface::CURRENT_VERSION);
 
+        $wrappedDimensionContent1 = $this->wrapDimensionContentMock($dimensionContent1);
+        $wrappedDimensionContent2 = $this->wrapDimensionContentMock($dimensionContent2);
+
         $this->expectExceptionMessage(\sprintf(
             'Expected "%s" but "%s" given.',
             WorkflowInterface::class,
-            \get_class($dimensionContent2->reveal()))
+            \get_class($wrappedDimensionContent1))
         );
 
         $dimensionContents = new ArrayCollection([
-            $dimensionContent1->reveal(),
-            $dimensionContent2->reveal(),
+            $wrappedDimensionContent1,
+            $wrappedDimensionContent2,
         ]);
 
         $contentRichEntity = $this->prophesize(ContentRichEntityInterface::class);
@@ -139,9 +165,10 @@ class ContentWorkflowTest extends TestCase
         $dimensionContent1 = $this->prophesize(DimensionContentInterface::class);
         $dimensionContent1->getLocale()->willReturn(null);
         $dimensionContent1->getStage()->willReturn('draft');
+        $dimensionContent1->getVersion()->willReturn(DimensionContentInterface::CURRENT_VERSION);
 
         $dimensionContents = new ArrayCollection([
-            $dimensionContent1->reveal(),
+            $this->wrapDimensionContentMock($dimensionContent1),
         ]);
 
         $contentRichEntity = $this->prophesize(ContentRichEntityInterface::class);

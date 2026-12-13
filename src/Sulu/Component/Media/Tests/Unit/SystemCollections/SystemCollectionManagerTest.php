@@ -473,7 +473,7 @@ class SystemCollectionManagerTest extends TestCase
         return $collection->reveal();
     }
 
-    private function appendExistingCollection($collectionManager, $id, $key, $title, $locale, $setTitle, $parent)
+    private function appendExistingCollection($collectionManager, $id, $key, $title, $locale, $setTitle, $parent): void
     {
         $data = [
             'id' => $id,
@@ -501,7 +501,7 @@ class SystemCollectionManagerTest extends TestCase
         $setTitle,
         $parent,
         $shouldBeCalled
-    ) {
+    ): void {
         $data = [
             'title' => $setTitle,
             'key' => $key,
@@ -518,5 +518,28 @@ class SystemCollectionManagerTest extends TestCase
         if (true === $shouldBeCalled) {
             $tmp->shouldBeCalled();
         }
+    }
+
+    public function testReset(): void
+    {
+        $cache = $this->prophesize(CacheInterface::class);
+        $cache->isFresh()->willReturn(true);
+        $cache->read()->willReturn(['root' => 1], ['root' => 2]);
+
+        $manager = new SystemCollectionManager(
+            [],
+            $this->prophesize(CollectionManagerInterface::class)->reveal(),
+            $this->prophesize(EntityManagerInterface::class)->reveal(),
+            null,
+            $cache->reveal(),
+            'en'
+        );
+
+        $this->assertSame(1, $manager->getSystemCollection('root'));
+        $this->assertSame(1, $manager->getSystemCollection('root'));
+
+        $manager->reset();
+
+        $this->assertSame(2, $manager->getSystemCollection('root'));
     }
 }

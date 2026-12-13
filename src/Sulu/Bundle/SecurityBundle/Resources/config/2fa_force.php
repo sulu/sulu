@@ -13,7 +13,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\SecurityBundle\EventListener\ForceTwoFactorSubscriber;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_security.force_two_factor_listener', ForceTwoFactorSubscriber::class)

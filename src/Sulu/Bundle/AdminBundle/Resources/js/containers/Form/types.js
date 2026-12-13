@@ -57,6 +57,7 @@ export type SchemaEntry = {
     label?: string,
     maxOccurs?: number,
     minOccurs?: number,
+    multilingual?: boolean,
     onInvalid?: string,
     options?: SchemaOptions,
     required?: boolean,

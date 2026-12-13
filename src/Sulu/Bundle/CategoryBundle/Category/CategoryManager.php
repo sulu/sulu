@@ -149,7 +149,7 @@ class CategoryManager implements CategoryManagerInterface
 
         if (!$patch || $this->getProperty($data, 'description')) {
             $translationEntity = $this->findOrCreateCategoryTranslation($categoryEntity, $categoryWrapper, $locale);
-            $translationEntity->setDescription($this->getProperty($data, 'description', null));
+            $translationEntity->setDescription($this->getProperty($data, 'description'));
         }
 
         if (!$patch || $this->getProperty($data, 'medias')) {

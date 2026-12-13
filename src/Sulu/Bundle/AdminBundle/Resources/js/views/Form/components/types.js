@@ -1,6 +1,12 @@
 // @flow
 
-export type WorkflowTransitionRequestStatus = 'pending' | 'approved' | 'cancelled' | 'published' | 'unknown';
+export type WorkflowTransitionRequestStatus =
+    | 'pending'
+    | 'approved'
+    | 'cancelled'
+    | 'published'
+    | 'bypassed'
+    | 'unknown';
 
 /** A validator's decision starts pending and is answered later, possibly by a worker. */
 export type CheckStatus = 'pending' | 'approved' | 'rejected';
@@ -54,18 +60,31 @@ export type WorkflowTransitionRequestPermissions = {|
     review: boolean,
 |};
 
+export type WorkflowTransitionRequestAction = {|
+    key: string,
+    label: string,
+    /** Values for the placeholders of the translated label, for example a date. */
+    labelParameters?: {[string]: string},
+|};
+
 export type WorkflowTransitionRequestData = {|
+    /** Added by bundles: the footer of the review overlay shows them next to the actions of the core. */
+    actions?: Array<WorkflowTransitionRequestAction>,
     approvalProgress: ApprovalProgress,
     approvals: Array<WorkflowTransitionRequestApproval>,
     checks: Array<WorkflowTransitionRequestCheck>,
     createdBy: ?User,
+    data?: {[string]: mixed},
     id: string,
     locale: string,
     permissions: WorkflowTransitionRequestPermissions,
+    place?: 'created' | 'open',
     requestedAt: string,
     resourceId: string,
     resourceKey: string,
     status: WorkflowTransitionRequestStatus,
+    /** Added by bundles: replaces the message of the banner, e.g. to tell that the publish is scheduled. */
+    statusMessage?: {message: string, parameters?: {[string]: string}},
 |};
 
 export type PreValidationResult = {|

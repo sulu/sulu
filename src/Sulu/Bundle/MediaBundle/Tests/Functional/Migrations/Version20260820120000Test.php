@@ -150,6 +150,6 @@ class Version20260820120000Test extends SuluTestCase
         $entityManager->persist($fileVersionMeta);
         $entityManager->flush();
 
-        return [(int) $fileVersion->getId(), (int) $fileVersionMeta->getId()];
+        return [$fileVersion->getId(), $fileVersionMeta->getId()];
     }
 }

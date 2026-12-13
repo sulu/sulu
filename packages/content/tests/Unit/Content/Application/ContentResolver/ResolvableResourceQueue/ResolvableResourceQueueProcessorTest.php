@@ -190,4 +190,67 @@ class ResolvableResourceQueueProcessorTest extends TestCase
 
         self::assertSame([], $result);
     }
+
+    public function testAlignWithQueuedPrioritiesUsesTheHighestPriorityOfTheLoader(): void
+    {
+        $selection = new ResolvableResource('1', 'page', 150);
+        $link = new ResolvableResource('2', 'page', -50);
+        $media = new ResolvableResource('3', 'media', -50);
+        $result = new ResolvableResource('4', 'page', 0);
+        $mediaResult = new ResolvableResource('5', 'media', 0);
+        $contactResult = new ResolvableResource('6', 'contact', 0);
+
+        $queue = [
+            150 => ['page' => [0 => ['1' => ['a' => $selection]]]],
+            -50 => ['page' => [0 => ['2' => ['a' => $link]]], 'media' => [0 => ['3' => ['a' => $media]]]],
+        ];
+
+        $aligned = $this->processor->alignWithQueuedPriorities(
+            [0 => [
+                'page' => [0 => ['4' => ['a' => $result]]],
+                'media' => [0 => ['5' => ['a' => $mediaResult]]],
+                'contact' => [0 => ['6' => ['a' => $contactResult]]],
+            ]],
+            $queue,
+        );
+
+        self::assertSame(
+            [
+                150 => ['page' => [0 => ['4' => ['a' => $result]]]],
+                0 => ['contact' => [0 => ['6' => ['a' => $contactResult]]]],
+                -50 => ['media' => [0 => ['5' => ['a' => $mediaResult]]]],
+            ],
+            $aligned,
+        );
+    }
+
+    public function testAlignWithQueuedPrioritiesKeepsResourcesMovedToTheSamePriority(): void
+    {
+        $selection = new ResolvableResource('1', 'page', 150);
+        $first = new ResolvableResource('2', 'page', 0);
+        $second = new ResolvableResource('3', 'page', 10);
+
+        $aligned = $this->processor->alignWithQueuedPriorities(
+            [
+                10 => ['page' => [0 => ['3' => ['a' => $second]]]],
+                0 => ['page' => [0 => ['2' => ['a' => $first]]]],
+            ],
+            [150 => ['page' => [0 => ['1' => ['a' => $selection]]]]],
+        );
+
+        self::assertSame([150 => ['page' => [0 => ['3' => ['a' => $second], '2' => ['a' => $first]]]]], $aligned);
+    }
+
+    public function testExtractKeepsTheMetadataVariantsOfAnIdAtSeveralDepths(): void
+    {
+        $title = new ResolvableResource('1', 'page', 0, metadata: ['properties' => ['title' => 'title']]);
+        $url = new ResolvableResource('1', 'page', 0, metadata: ['properties' => ['url' => 'url']]);
+        $queue = [0 => ['page' => [0 => ['1' => ['title' => $title]], 1 => ['1' => ['url' => $url]]]]];
+
+        $result = $this->processor->extractHighestPriorityResources($queue, 5);
+
+        self::assertSame(['title' => $title, 'url' => $url], $result['resourcesToLoad']['page']['1']);
+        // the shallowest depth, so the max depth does not cut off what the outer item contains
+        self::assertSame(0, $result['loaderIdDepths']['page']['1']);
+    }
 }

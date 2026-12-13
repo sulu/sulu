@@ -14,8 +14,9 @@ namespace Sulu\Bundle\AdminBundle\Admin\View;
 use Sulu\Bundle\AdminBundle\Admin\AdminPool;
 use Sulu\Bundle\AdminBundle\Exception\ParentViewNotFoundException;
 use Sulu\Bundle\AdminBundle\Exception\ViewNotFoundException;
+use Symfony\Contracts\Service\ResetInterface;
 
-class ViewRegistry
+class ViewRegistry implements ResetInterface
 {
     /**
      * @var View[]
@@ -30,6 +31,11 @@ class ViewRegistry
     public function __construct(AdminPool $adminPool)
     {
         $this->adminPool = $adminPool;
+    }
+
+    public function reset(): void
+    {
+        $this->views = [];
     }
 
     /**

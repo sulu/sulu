@@ -210,7 +210,7 @@ class PositionController extends AbstractRestController implements SecuredContro
     public function deleteAction($id)
     {
         try {
-            $delete = function($id) {
+            $delete = function($id): void {
                 /** @var Position|null $position */
                 $position = $this->positionRepository->find($id);
                 if (null === $position) {

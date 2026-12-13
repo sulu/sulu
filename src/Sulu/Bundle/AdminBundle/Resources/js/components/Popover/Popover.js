@@ -3,12 +3,12 @@ import React, {Fragment} from 'react';
 import {Portal} from 'react-portal';
 import {observer} from 'mobx-react';
 import {action, computed, observable} from 'mobx';
-import Mousetrap from 'mousetrap';
 import {afterElementsRendered} from '../../utils/DOM';
+import {addEscapeHandler, removeEscapeHandler} from '../../utils/EscapeKey';
 import Backdrop from '../Backdrop';
 import PopoverPositioner from './PopoverPositioner';
 import popoverStyles from './popover.scss';
-import type {HorizontalAnchorMode, PopoverDimensions} from './types';
+import type {HorizontalAnchorMode, PopoverDimensions, VerticalAnchorMode} from './types';
 import type {ElementRef, Node} from 'react';
 
 type Props = {
@@ -27,10 +27,9 @@ type Props = {
     onClose?: () => void,
     open: boolean,
     popoverChildRef?: (ref: ?ElementRef<*>) => void,
+    verticalAnchorMode: VerticalAnchorMode,
     verticalOffset: number,
 };
-
-const CLOSE_KEY = 'esc';
 
 @observer
 class Popover extends React.Component<Props> {
@@ -39,6 +38,7 @@ class Popover extends React.Component<Props> {
         horizontalAnchorMode: 'left',
         horizontalOffset: 0,
         open: false,
+        verticalAnchorMode: 'bottom',
         verticalOffset: 0,
     };
 
@@ -61,7 +61,7 @@ class Popover extends React.Component<Props> {
         });
 
         if (this.props.open) {
-            Mousetrap.bind(CLOSE_KEY, this.close);
+            addEscapeHandler(this.close);
         }
     }
 
@@ -71,7 +71,7 @@ class Popover extends React.Component<Props> {
         this.mutationObserver.disconnect();
 
         if (this.props.open) {
-            Mousetrap.unbind(CLOSE_KEY);
+            removeEscapeHandler(this.close);
         }
     }
 
@@ -86,9 +86,9 @@ class Popover extends React.Component<Props> {
 
         if (prevProps.open !== this.props.open) {
             if (this.props.open) {
-                Mousetrap.bind(CLOSE_KEY, this.close);
+                addEscapeHandler(this.close);
             } else {
-                Mousetrap.unbind(CLOSE_KEY);
+                removeEscapeHandler(this.close);
             }
         }
     }
@@ -104,6 +104,7 @@ class Popover extends React.Component<Props> {
     @computed get dimensions(): PopoverDimensions {
         const {
             anchorElement,
+            verticalAnchorMode,
             verticalOffset,
             horizontalAnchorMode,
             horizontalOffset,
@@ -130,7 +131,8 @@ class Popover extends React.Component<Props> {
             horizontalOffsetValue + horizontalOffset,
             verticalOffset,
             centerChildOffsetTop,
-            alignOnVerticalAnchorEdges
+            alignOnVerticalAnchorEdges,
+            verticalAnchorMode
         );
     }
 

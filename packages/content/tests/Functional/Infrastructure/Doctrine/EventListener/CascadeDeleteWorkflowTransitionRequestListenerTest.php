@@ -20,6 +20,7 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Functional\Traits\CreateCategoryTrait;
 use Sulu\Content\Tests\Functional\Traits\CreateMediaTrait;
@@ -167,7 +168,7 @@ class CascadeDeleteWorkflowTransitionRequestListenerTest extends SuluTestCase
 
     private function persistRequest(string $resourceId, string $locale): void
     {
-        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, $resourceId, $locale, 'default');
+        $request = new WorkflowTransitionRequest(Example::RESOURCE_KEY, $resourceId, $locale, 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
         $this->workflowTransitionRequestRepository->add($request);
         static::getEntityManager()->flush();
     }

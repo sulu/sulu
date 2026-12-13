@@ -18,19 +18,15 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sulu\Content\Application\ContentWorkflow\Subscriber\WorkflowTransitionRequestTransitionSubscriber;
-use Sulu\Content\Application\RequestWorkflow\RequestWorkflow;
-use Sulu\Content\Application\RequestWorkflow\RequestWorkflowResolverInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
-use Sulu\Content\Domain\Exception\MissingAuthenticatedUserException;
 use Sulu\Content\Domain\Model\WorkflowInterface;
-use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\ExampleDimensionContent;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Component\Workflow\Event\TransitionEvent;
+use Symfony\Component\Workflow\Event\GuardEvent;
 use Symfony\Component\Workflow\Marking;
+use Symfony\Component\Workflow\Transition;
 
 #[CoversClass(WorkflowTransitionRequestTransitionSubscriber::class)]
 class WorkflowTransitionRequestTransitionSubscriberTest extends TestCase
@@ -41,75 +37,77 @@ class WorkflowTransitionRequestTransitionSubscriberTest extends TestCase
     {
         $this->assertSame(
             [
-                'workflow.content_workflow.transition.' . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW => 'onRequestForReview',
-                'workflow.content_workflow.transition.' . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT => 'onRequestForReview',
+                'workflow.content_workflow.guard.' . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW => 'onRequestForReview',
+                'workflow.content_workflow.guard.' . WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT => 'onRequestForReview',
             ],
             WorkflowTransitionRequestTransitionSubscriber::getSubscribedEvents(),
         );
     }
 
-    /**
-     * The admin always has a token, so only a CLI or a message consumer can reach this. The request
-     * needs a creator, because only the creator may cancel it again.
-     */
-    public function testOnRequestForReviewThrowsWithoutAnAuthenticatedUser(): void
+    public function testPassesWhenARequestInCreatedExists(): void
     {
-        $dimensionContent = $this->createDimensionContent($this->createExample('1'), 'en');
+        $event = $this->createGuardEvent();
 
-        $repository = $this->prophesize(WorkflowTransitionRequestRepositoryInterface::class);
-        $repository->add(Argument::any())->shouldNotBeCalled();
+        $this->createSubscriber(new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::CREATED))->onRequestForReview($event);
 
-        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
-        $provider->find(Argument::cetera())->willReturn(null);
+        $this->assertFalse($event->isBlocked());
+    }
 
-        $tokenStorage = $this->prophesize(TokenStorageInterface::class);
-        $tokenStorage->getToken()->willReturn(null);
+    public function testBlocksWithoutARequest(): void
+    {
+        $event = $this->createGuardEvent();
 
-        $resolver = $this->prophesize(RequestWorkflowResolverInterface::class);
-        $resolver->resolveForContent($dimensionContent)->willReturn(new RequestWorkflow('default', [], 1));
+        $this->createSubscriber(null)->onRequestForReview($event);
 
-        $subscriber = new WorkflowTransitionRequestTransitionSubscriber(
-            $repository->reveal(),
-            $provider->reveal(),
-            $tokenStorage->reveal(),
-            $resolver->reveal(),
-            $this->createMessageBus(),
+        $this->assertTrue($event->isBlocked());
+        $messages = \array_map(
+            static fn ($blocker) => $blocker->getMessage(),
+            \iterator_to_array($event->getTransitionBlockerList()),
         );
-
-        $this->expectException(MissingAuthenticatedUserException::class);
-
-        $subscriber->onRequestForReview(new TransitionEvent($dimensionContent, new Marking()));
+        $this->assertCount(1, $messages);
+        $this->assertStringContainsString('"examples" "1" in locale "en"', \reset($messages));
     }
 
-    private function createMessageBus(): MessageBusInterface
+    public function testBlocksWhenTheRequestIsOpen(): void
     {
-        $messageBus = $this->prophesize(MessageBusInterface::class);
-        $messageBus->dispatch(Argument::any(), Argument::any())
-            ->will(static function(array $args) {
-                /** @var object $message */
-                $message = $args[0];
+        $open = new WorkflowTransitionRequest('examples', '1', 'en', 'default', WorkflowTransitionRequestPlaceEnum::OPEN);
+        $event = $this->createGuardEvent();
 
-                return new Envelope($message);
-            });
+        $this->createSubscriber($open)->onRequestForReview($event);
 
-        return $messageBus->reveal();
+        $this->assertTrue($event->isBlocked());
     }
 
-    private function createExample(string $id): Example
+    public function testIgnoresForeignSubjects(): void
+    {
+        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
+        $provider->findForContent(Argument::cetera())->shouldNotBeCalled();
+
+        $event = new GuardEvent(new \stdClass(), new Marking(), new Transition('request_for_review', 'a', 'b'));
+        (new WorkflowTransitionRequestTransitionSubscriber($provider->reveal()))->onRequestForReview($event);
+
+        $this->assertFalse($event->isBlocked());
+    }
+
+    private function createSubscriber(?WorkflowTransitionRequest $active): WorkflowTransitionRequestTransitionSubscriber
+    {
+        $provider = $this->prophesize(ActiveWorkflowTransitionRequestProviderInterface::class);
+        $provider->findForContent(Argument::any())->willReturn($active);
+
+        return new WorkflowTransitionRequestTransitionSubscriber($provider->reveal());
+    }
+
+    /**
+     * @return GuardEvent<ExampleDimensionContent>
+     */
+    private function createGuardEvent(): GuardEvent
     {
         $example = new Example();
-        $reflection = new \ReflectionClass($example);
-        $property = $reflection->getProperty('id');
-        $property->setValue($example, $id);
+        (new \ReflectionClass($example))->getProperty('id')->setValue($example, '1');
 
-        return $example;
-    }
-
-    private function createDimensionContent(Example $example, string $locale): ExampleDimensionContent
-    {
         $dimensionContent = new ExampleDimensionContent($example);
-        $dimensionContent->setLocale($locale);
+        $dimensionContent->setLocale('en');
 
-        return $dimensionContent;
+        return new GuardEvent($dimensionContent, new Marking(), new Transition('request_for_review', 'unpublished', 'review'));
     }
 }

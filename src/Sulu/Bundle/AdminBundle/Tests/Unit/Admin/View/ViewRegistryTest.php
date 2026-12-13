@@ -18,6 +18,7 @@ use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\AdminPool;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilder;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewRegistry;
 use Sulu\Bundle\AdminBundle\Exception\ParentViewNotFoundException;
 use Sulu\Bundle\AdminBundle\Exception\ViewNotFoundException;
@@ -199,5 +200,19 @@ class ViewRegistryTest extends TestCase
             $this->readObjectAttribute($views[2], 'options')
         );
         $this->assertEquals(['value' => 'test'], $this->readObjectAttribute($views[3], 'options'));
+    }
+
+    public function testReset(): void
+    {
+        $this->admin1->configureViews(Argument::any())->shouldBeCalledTimes(2);
+        $this->admin2->configureViews(Argument::that(function(ViewCollection $viewCollection): bool {
+            $viewCollection->add(new ViewBuilder('test', '/test', 'test'));
+
+            return true;
+        }))->shouldBeCalledTimes(2);
+
+        $this->viewRegistry->getViews();
+        $this->viewRegistry->reset();
+        $this->viewRegistry->getViews();
     }
 }

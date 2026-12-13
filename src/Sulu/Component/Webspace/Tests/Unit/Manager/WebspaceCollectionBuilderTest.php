@@ -254,10 +254,10 @@ class WebspaceCollectionBuilderTest extends WebspaceTestCase
             'usa.sulu.io',
         ], \array_keys($portalInformations));
 
-        $this->assertSame($portalInformations['austria.sulu.io/de']->getPriority(), 10);
-        $this->assertSame($portalInformations['austria.sulu.io']->getPriority(), 9);
-        $this->assertSame($portalInformations['usa.sulu.io/en']->getPriority(), 10);
-        $this->assertSame($portalInformations['usa.sulu.io']->getPriority(), 9);
+        $this->assertSame(10, $portalInformations['austria.sulu.io/de']->getPriority());
+        $this->assertSame(9, $portalInformations['austria.sulu.io']->getPriority());
+        $this->assertSame(10, $portalInformations['usa.sulu.io/en']->getPriority());
+        $this->assertSame(9, $portalInformations['usa.sulu.io']->getPriority());
     }
 
     public function testThrowForMissingDefaultTemplate(): void
@@ -271,7 +271,7 @@ class WebspaceCollectionBuilderTest extends WebspaceTestCase
             []
         );
 
-        $webspaceCollection = $webspaceCollectionBuilder->build();
+        $webspaceCollectionBuilder->build();
     }
 
     public function testThrowForMissingExcludedTemplate(): void
@@ -285,7 +285,28 @@ class WebspaceCollectionBuilderTest extends WebspaceTestCase
             ['default', 'overview']
         );
 
+        $webspaceCollectionBuilder->build();
+    }
+
+    public function testBuildIndexesPortalsByKey(): void
+    {
+        $webspaceCollectionBuilder = new WebspaceCollectionBuilder(
+            $this->loader,
+            new Replacer(),
+            $this->getResourceDirectory() . '/DataFixtures/Webspace/multiple',
+            ['default', 'overview']
+        );
+
+        /** @var WebspaceCollection $webspaceCollection */
         $webspaceCollection = $webspaceCollectionBuilder->build();
+
+        $portals = $webspaceCollection->getPortals();
+        $this->assertNotEmpty($portals);
+
+        foreach ($portals as $key => $portal) {
+            $this->assertSame($portal->getKey(), $key);
+            $this->assertSame($portal, $webspaceCollection->getPortal($key));
+        }
     }
 
     public function testBuildSorting(): void

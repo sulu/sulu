@@ -84,7 +84,7 @@ class ContactMediaControllerTest extends SuluTestCase
         $this->assertEquals($media1->getId(), $response->_embedded->contact_media[0]->id);
         $this->assertTrue(\property_exists($response->_embedded->contact_media[0], 'thumbnails'));
         $this->assertTrue(\property_exists($response->_embedded->contact_media[0]->thumbnails, 'sulu-100x100'));
-        $this->assertTrue(\is_string($response->_embedded->contact_media[0]->thumbnails->{'sulu-100x100'}));
+        $this->assertIsString($response->_embedded->contact_media[0]->thumbnails->{'sulu-100x100'});
     }
 
     public function testContactMediaPost(): void

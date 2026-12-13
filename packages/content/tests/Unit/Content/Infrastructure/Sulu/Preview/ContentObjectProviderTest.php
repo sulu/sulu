@@ -512,8 +512,7 @@ class ContentObjectProviderTest extends TestCase
             $this->entityManager->reveal(),
             $this->contentAggregator->reveal(),
             $this->contentDataMapper->reveal(),
-            Example::class,
-            null
+            Example::class
         );
     }
 

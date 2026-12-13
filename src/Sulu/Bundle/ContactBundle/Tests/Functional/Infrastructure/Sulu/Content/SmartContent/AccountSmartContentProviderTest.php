@@ -18,13 +18,17 @@ use Sulu\Bundle\AdminBundle\SmartContent\SmartContentProviderInterface;
 use Sulu\Bundle\CategoryBundle\Entity\CategoryInterface;
 use Sulu\Bundle\ContactBundle\Entity\Account;
 use Sulu\Bundle\ContactBundle\Entity\AccountInterface;
+use Sulu\Bundle\ContactBundle\Infrastructure\Sulu\Content\SmartContent\AccountSmartContentProvider;
 use Sulu\Bundle\TagBundle\Entity\Tag;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
+use Sulu\Content\Application\DeduplicationStore\DeduplicationStore;
 use Sulu\Content\Tests\Traits\CreateCategoryTrait;
 use Sulu\Content\Tests\Traits\CreateTagTrait;
 
 /**
  * Tests for the AccountSmartContentProvider.
+ *
+ * @phpstan-import-type SmartContentBaseFilters from SmartContentProviderInterface
  */
 class AccountSmartContentProviderTest extends SuluTestCase
 {
@@ -326,6 +330,51 @@ class AccountSmartContentProviderTest extends SuluTestCase
         }
     }
 
+    /**
+     * @param string[] $categoryKeys
+     * @param 'AND'|'OR' $operator
+     * @param string[] $expectedKeys
+     */
+    #[DataProvider('categoryFilterProvider')]
+    public function testWebsiteCategoryFiltering(array $categoryKeys, string $operator, array $expectedKeys, int $expectedCount): void
+    {
+        $filters = [
+            ...$this->getDefaultFilters(),
+            'websiteCategories' => \array_map(fn ($key) => (string) self::$categories[$key]->getId(), $categoryKeys),
+            'websiteCategoryOperator' => $operator,
+        ];
+
+        $this->assertFilterResult($filters, $expectedKeys, $expectedCount);
+    }
+
+    /**
+     * @param string[] $tagKeys
+     * @param 'AND'|'OR' $operator
+     * @param string[] $expectedKeys
+     */
+    #[DataProvider('tagFilterProvider')]
+    public function testWebsiteTagFiltering(array $tagKeys, string $operator, array $expectedKeys, int $expectedCount): void
+    {
+        $filters = [
+            ...$this->getDefaultFilters(),
+            'websiteTags' => $tagKeys,
+            'websiteTagOperator' => $operator,
+        ];
+
+        $this->assertFilterResult($filters, $expectedKeys, $expectedCount);
+    }
+
+    public function testCategoryAndWebsiteCategoryFilters(): void
+    {
+        $filters = [
+            ...$this->getDefaultFilters(),
+            'categories' => [self::$categories['tech']->getId()],
+            'websiteCategories' => [(string) self::$categories['finance']->getId()],
+        ];
+
+        $this->assertFilterResult($filters, ['multi'], 1);
+    }
+
     public function testFindFlatByCategoryAndTagFilters(): void
     {
         $result = $this->smartContentProvider->findFlatBy([
@@ -374,6 +423,39 @@ class AccountSmartContentProviderTest extends SuluTestCase
         );
     }
 
+    public function testFindFlatByPaginatesEqualSortValuesWithoutGapsOrDuplicates(): void
+    {
+        $entityManager = self::getEntityManager();
+        $tag = self::createTag(['name' => 'equal-sort-values']);
+        $accounts = [];
+        for ($i = 0; $i < 25; ++$i) {
+            $accounts[] = self::createAccount('Equal Name', [$tag]);
+        }
+        $entityManager->flush();
+
+        try {
+            $filters = [...$this->getDefaultFilters(), 'tags' => [$tag->getId()]];
+            $sortBys = ['account.name' => 'asc'];
+
+            $allIds = \array_column($this->smartContentProvider->findFlatBy($filters, $sortBys), 'id');
+
+            $ids = [];
+            for ($offset = 0; $offset < \count($allIds); $offset += 4) {
+                $result = $this->smartContentProvider->findFlatBy([...$filters, 'limit' => 4, 'offset' => $offset], $sortBys);
+                $ids = [...$ids, ...\array_column($result, 'id')];
+            }
+
+            $this->assertCount(25, $allIds);
+            $this->assertSame($allIds, $ids);
+        } finally {
+            foreach ($accounts as $account) {
+                $entityManager->remove($account);
+            }
+            $entityManager->remove($tag);
+            $entityManager->flush();
+        }
+    }
+
     /**
      * @return array{
      *     categories: int[],
@@ -414,5 +496,114 @@ class AccountSmartContentProviderTest extends SuluTestCase
             'includeSubFolders' => false,
             'excludeDuplicates' => false,
         ];
+    }
+
+    /**
+     * @param SmartContentBaseFilters $filters
+     * @param string[] $expectedKeys
+     */
+    private function assertFilterResult(array $filters, array $expectedKeys, int $expectedCount): void
+    {
+        $result = $this->smartContentProvider->findFlatBy($filters, []);
+
+        $this->assertCount($expectedCount, $result);
+        $this->assertSame($expectedCount, $this->smartContentProvider->countBy($filters));
+
+        $resultIds = \array_map(fn ($item) => $item['id'], $result);
+        foreach ($expectedKeys as $key) {
+            $this->assertContains(self::$accounts[$key]->getId(), $resultIds, "Account '" . $key . "' should be in the result");
+        }
+    }
+
+    public function testFindFlatByExcludesTheStoredIdsWithExcludeDuplicates(): void
+    {
+        $store = $this->createDeduplicationStore();
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en'];
+
+        $allIds = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+        $this->assertNotEmpty($allIds);
+
+        $store->reset();
+        $store->add(AccountInterface::RESOURCE_KEY, $allIds[0]);
+
+        $filters['excludeDuplicates'] = true;
+        $this->assertSame(\count($allIds) - 1, $this->smartContentProvider->countBy($filters));
+        $ids = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+
+        $this->assertNotContains($allIds[0], $ids);
+        $this->assertCount(\count($allIds) - 1, $ids);
+    }
+
+    public function testFindFlatByKeepsTheStoredIdsWithoutExcludeDuplicates(): void
+    {
+        $store = $this->createDeduplicationStore();
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en', 'excludeDuplicates' => false];
+
+        $allIds = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+
+        $store->reset();
+        $store->add(AccountInterface::RESOURCE_KEY, $allIds[0]);
+
+        $ids = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+
+        $this->assertContains($allIds[0], $ids);
+        $this->assertCount(\count($allIds), $ids);
+        $this->assertSame(\count($allIds), $this->smartContentProvider->countBy($filters));
+    }
+
+    public function testFindFlatByExcludesTheNumericExcludedIds(): void
+    {
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en'];
+
+        $allIds = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+        $this->assertNotEmpty($allIds);
+
+        $filters['excluded'] = [$allIds[0]];
+        $ids = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+
+        $this->assertNotContains($allIds[0], $ids);
+        $this->assertCount(\count($allIds) - 1, $ids);
+        $this->assertSame(\count($allIds) - 1, $this->smartContentProvider->countBy($filters));
+    }
+
+    public function testFindFlatByAddsTheResultsToTheDeduplicationStore(): void
+    {
+        $store = $this->createDeduplicationStore();
+
+        $result = $this->smartContentProvider->findFlatBy([...$this->getDefaultFilters(), 'locale' => 'en'], []);
+
+        $ids = \array_map(fn (array $item) => (string) $item['id'], $result);
+        $this->assertNotEmpty($ids);
+        $this->assertEqualsCanonicalizing($ids, $store->getIds(AccountInterface::RESOURCE_KEY));
+    }
+
+    private function createDeduplicationStore(): DeduplicationStore
+    {
+        $store = self::getContainer()->get('sulu_content.deduplication_store');
+        $store->reset();
+
+        return $store;
+    }
+
+    public function testInstantiatingWithoutDeduplicationStoreIsDeprecated(): void
+    {
+        $container = self::getContainer();
+        $deprecations = [];
+        \set_error_handler(static function(int $errorNumber, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, \E_USER_DEPRECATED);
+
+        try {
+            new AccountSmartContentProvider(
+                $container->get('doctrine.orm.entity_manager'),
+                $container->get('sulu_admin.smart_content_query_enhancer'),
+            );
+        } finally {
+            \restore_error_handler();
+        }
+
+        $this->assertSame(['Since sulu/sulu 3.0.12: Instantiating ' . AccountSmartContentProvider::class . ' without the $deduplicationStore argument is deprecated.'], $deprecations);
     }
 }

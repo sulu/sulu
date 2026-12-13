@@ -35,7 +35,7 @@ class FormOverlayListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('/"setResourceKey"/');
 
-        $route = (new FormOverlayListViewBuilder('sulu_category.list', '/category'))
+        (new FormOverlayListViewBuilder('sulu_category.list', '/category'))
             ->getView();
     }
 
@@ -44,7 +44,7 @@ class FormOverlayListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('/"addListAdapters"/');
 
-        $route = (new FormOverlayListViewBuilder('sulu_category.list', '/category'))
+        (new FormOverlayListViewBuilder('sulu_category.list', '/category'))
             ->setResourceKey('categories')
             ->setListKey('roles')
             ->setFormKey('role_details')
@@ -157,7 +157,7 @@ class FormOverlayListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('":locale"');
 
-        $route = (new FormOverlayListViewBuilder('sulu_role.list', '/roles'))
+        (new FormOverlayListViewBuilder('sulu_role.list', '/roles'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->setListKey('roles')
             ->setFormKey('role_details')
@@ -173,7 +173,7 @@ class FormOverlayListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('":locale"');
 
-        $route = (new FormOverlayListViewBuilder('sulu_role.list', '/roles/:locale'))
+        (new FormOverlayListViewBuilder('sulu_role.list', '/roles/:locale'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->setListKey('roles')
             ->setFormKey('role_details')
@@ -186,7 +186,7 @@ class FormOverlayListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('"listKey"');
 
-        $route = (new FormOverlayListViewBuilder('sulu_role.list', '/roles/:locale'))
+        (new FormOverlayListViewBuilder('sulu_role.list', '/roles/:locale'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->addListAdapters(['table'])
             ->getView();
@@ -197,7 +197,7 @@ class FormOverlayListViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('"formKey"');
 
-        $route = (new FormOverlayListViewBuilder('sulu_role.list', '/roles/:locale'))
+        (new FormOverlayListViewBuilder('sulu_role.list', '/roles/:locale'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->setListKey('roles')
             ->addListAdapters(['table'])

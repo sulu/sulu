@@ -118,7 +118,7 @@ class ContactManager extends AbstractContactManager
          * iteration the logic was just moved from the Controller
          * to this class due to better reusability.
          */
-        $delete = function($id) {
+        $delete = function($id): void {
             /** @var Contact $contact */
             $contact = $this->contactRepository->findByIdAndDelete($id);
 
@@ -573,7 +573,7 @@ class ContactManager extends AbstractContactManager
      *
      * @throws EntityNotFoundException
      */
-    private function setAvatar(ContactInterface $contact, $avatar)
+    private function setAvatar(ContactInterface $contact, $avatar): void
     {
         $mediaEntity = null;
         if (\is_array($avatar) && $this->getProperty($avatar, 'id')) {
@@ -595,7 +595,7 @@ class ContactManager extends AbstractContactManager
      *
      * @throws EntityNotFoundException
      */
-    private function setMedias(ContactInterface $contact, $mediaIds)
+    private function setMedias(ContactInterface $contact, $mediaIds): void
     {
         // findMedia() fetch-joins the current file version, which the domain events below read
         /** @var MediaInterface[] $foundMedias */

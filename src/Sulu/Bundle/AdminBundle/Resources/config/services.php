@@ -13,6 +13,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\AdminBundle\Admin\AdminPool;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationRegistry;
+use Sulu\Bundle\AdminBundle\Admin\SuluAdmin;
 use Sulu\Bundle\AdminBundle\Admin\View\ResourceViewUrlGenerator;
 use Sulu\Bundle\AdminBundle\Admin\View\ResourceViewUrlGeneratorInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
@@ -28,12 +29,15 @@ use Sulu\Bundle\AdminBundle\Command\UpdateBuildCommand;
 use Sulu\Bundle\AdminBundle\Command\ValidateBuildCommand;
 use Sulu\Bundle\AdminBundle\Command\ViewDebugCommand;
 use Sulu\Bundle\AdminBundle\Controller\AdminController;
+use Sulu\Bundle\AdminBundle\Controller\AdminResourceViewUrlRedirectController;
 use Sulu\Bundle\AdminBundle\Controller\BlockIdController;
 use Sulu\Bundle\AdminBundle\Controller\CollaborationController;
 use Sulu\Bundle\AdminBundle\Controller\IconController;
 use Sulu\Bundle\AdminBundle\Controller\SmartContentItemController;
 use Sulu\Bundle\AdminBundle\Controller\TeaserController;
+use Sulu\Bundle\AdminBundle\Controller\WebsiteEditButtonController;
 use Sulu\Bundle\AdminBundle\Entity\CollaborationRepository;
+use Sulu\Bundle\AdminBundle\EventListener\WebsiteEditCookieSubscriber;
 use Sulu\Bundle\AdminBundle\ExpressionLanguage\ContainerExpressionLanguageProvider;
 use Sulu\Bundle\AdminBundle\FieldType\FieldTypeOptionRegistry;
 use Sulu\Bundle\AdminBundle\Icon\providers\IcomoonProvider;
@@ -41,6 +45,7 @@ use Sulu\Bundle\AdminBundle\Icon\providers\SvgProvider;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\CachedFormMetadataProvider;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\ExpressionFormMetadataVisitor;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataProvider;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\GlobalBlockMetadataProvider;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\GlobalBlocksTypedFormMetadataVisitor;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\Loader\FormXmlLoader;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\Loader\TemplateXmlLoader;
@@ -79,6 +84,7 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMinMaxValueR
 use Sulu\Bundle\AdminBundle\Serializer\Handler\SchemaHandler;
 use Sulu\Bundle\AdminBundle\Serializer\Subscriber\DropdownToolbarActionSubscriber;
 use Sulu\Bundle\AdminBundle\Serializer\Subscriber\MetadataSubscriber;
+use Sulu\Bundle\AdminBundle\Serializer\Subscriber\SaveAndCreateToolbarActionSubscriber;
 use Sulu\Bundle\AdminBundle\Serializer\Subscriber\SaveWithFormDialogToolbarActionSubscriber;
 use Sulu\Bundle\AdminBundle\Serializer\Subscriber\TogglerToolbarActionSubscriber;
 use Sulu\Bundle\AdminBundle\SmartContent\SmartContentQueryEnhancer;
@@ -91,7 +97,7 @@ use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_admin.admin_controller', AdminController::class)
@@ -105,6 +111,31 @@ return static function(ContainerConfigurator $container) {
             new Reference('twig'),
             new Reference('translator.default'),
             new Reference('sulu_admin.metadata_provider_registry'),
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            '%kernel.environment%',
+            '%sulu.version%',
+            '%app.version%',
+            null,
+            '%sulu_core.locales%',
+            '%sulu_core.translations%',
+            '%sulu_core.fallback_locale%',
+            null,
+            null,
+            '%sulu_security.password_policy_pattern%',
+            '%sulu_security.password_policy_info_translation_key%',
+            '%sulu_security.has_single_sign_on_providers%',
+        ])
+        ->tag('sulu.context', ['context' => 'admin']);
+
+    $services->set('sulu_admin.sulu_admin', SuluAdmin::class)
+        ->args([
+            new Reference('security.token_storage'),
             new Reference('sulu_admin.view_registry'),
             new Reference('sulu_admin.navigation_registry'),
             new Reference('sulu_admin.field_type_option_registry'),
@@ -112,25 +143,19 @@ return static function(ContainerConfigurator $container) {
             tagged_iterator('sulu_content.smart_content_provider', indexAttribute: 'type', defaultIndexMethod: 'getType'),
             new Reference('sulu_markup.link_tag.provider_pool'),
             new Reference('sulu.core.localization_manager'),
-            '%kernel.environment%',
-            '%sulu.version%',
-            '%app.version%',
             '%sulu_admin.resources%',
-            '%sulu_core.locales%',
-            '%sulu_core.translations%',
-            '%sulu_core.fallback_locale%',
             '%sulu_admin.collaboration_interval%',
             '%sulu_admin.collaboration_enabled%',
-            '%sulu_security.password_policy_pattern%',
-            '%sulu_security.password_policy_info_translation_key%',
-            '%sulu_security.has_single_sign_on_providers%',
             '%sulu_admin.text_editor_content_locales%',
             '%sulu_admin.text_editor_configs%',
         ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin')
+        ->tag('sulu.context', ['context' => 'admin'])
+    ;
 
     $services->set('sulu_admin.admin_pool', AdminPool::class)
         ->public()
+        ->lazy()
         ->args([tagged_iterator('sulu.admin', defaultPriorityMethod: 'getPriority')])
         ->tag('sulu.context', ['context' => 'admin']);
 
@@ -196,6 +221,9 @@ return static function(ContainerConfigurator $container) {
 
     $services->set('sulu_admin.tag_filter_typed_form_metadata_visitor', TagFilterTypedFormMetadataVisitor::class)
         ->tag('sulu_admin.typed_form_metadata_visitor');
+
+    $services->set('sulu_admin.global_block_metadata_provider', GlobalBlockMetadataProvider::class)
+        ->args([new Reference('sulu_admin.metadata_provider_registry')]);
 
     $services->set('sulu_admin.global_block_form_metadata_visitor', GlobalBlocksTypedFormMetadataVisitor::class)
         ->args([new Reference('sulu_admin.metadata_provider_registry')])
@@ -305,7 +333,8 @@ return static function(ContainerConfigurator $container) {
 
     $services->set('sulu_admin.view_registry', ViewRegistry::class)
         ->args([new Reference('sulu_admin.admin_pool')])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.context', ['context' => 'admin'])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_admin.view_url_generator', ViewUrlGenerator::class)
         ->args([
@@ -333,7 +362,8 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_admin.admin_pool'),
             new Reference('sulu_admin.view_registry'),
         ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.context', ['context' => 'admin'])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_admin.field_type_option_registry', FieldTypeOptionRegistry::class);
 
@@ -361,6 +391,10 @@ return static function(ContainerConfigurator $container) {
         ->tag('jms_serializer.event_subscriber');
 
     $services->set('sulu_admin.item_metadata_serializer_subscriber', MetadataSubscriber::class)
+        ->tag('jms_serializer.event_subscriber');
+
+    $services->set('sulu_admin.save_and_create_toolbar_action_subscriber', SaveAndCreateToolbarActionSubscriber::class)
+        ->args([new Reference('translator')])
         ->tag('jms_serializer.event_subscriber');
 
     $services->set('sulu_admin.save_with_form_dialog_toolbar_action_subscriber', SaveWithFormDialogToolbarActionSubscriber::class)
@@ -481,5 +515,25 @@ return static function(ContainerConfigurator $container) {
     $services->set('sulu_admin.block_id_controller', BlockIdController::class)
         ->public()
         ->args([new Reference(BlockIdGeneratorInterface::class)])
+        ->tag('sulu.context', ['context' => 'admin']);
+
+    $services->set('sulu_admin.admin_resource_view_url_redirect_controller', AdminResourceViewUrlRedirectController::class)
+        ->public()
+        ->args([
+            new Reference('sulu_core.webspace.webspace_manager'),
+            new Reference('sulu_route.route_repository'),
+            new Reference('sulu_admin.resource_view_url_generator'),
+            new Reference('router'),
+        ])
+        ->tag('sulu.context', ['context' => 'admin']);
+
+    $services->set('sulu_admin.website_edit_button_controller', WebsiteEditButtonController::class)
+        ->public()
+        ->args([new Reference('twig')])
+        ->tag('sulu.context', ['context' => 'admin']);
+
+    $services->set('sulu_admin.website_edit_cookie_subscriber', WebsiteEditCookieSubscriber::class)
+        ->args(['%session.storage.options%'])
+        ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
 };

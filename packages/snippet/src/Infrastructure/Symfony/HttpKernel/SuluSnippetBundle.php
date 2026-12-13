@@ -13,9 +13,10 @@ declare(strict_types=1);
 
 namespace Sulu\Snippet\Infrastructure\Symfony\HttpKernel;
 
-use Sulu\Bundle\HttpCacheBundle\ReferenceStore\ReferenceStore;
 use Sulu\Bundle\PersistenceBundle\DependencyInjection\PersistenceExtensionTrait;
 use Sulu\Bundle\PersistenceBundle\PersistenceBundleTrait;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupPermissionChecker;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupSecurityContextResolver;
 use Sulu\Snippet\Application\Mapper\SnippetContentMapper;
 use Sulu\Snippet\Application\Mapper\SnippetMapperInterface;
 use Sulu\Snippet\Application\MessageHandler\ApplyWorkflowTransitionSnippetMessageHandler;
@@ -58,6 +59,7 @@ use Sulu\Snippet\Infrastructure\Sulu\Content\SnippetSmartContentProvider;
 use Sulu\Snippet\Infrastructure\Sulu\HttpCache\EventSubscriber\SnippetAreaCacheInvalidationSubscriber;
 use Sulu\Snippet\Infrastructure\Sulu\HttpCache\EventSubscriber\SnippetCacheInvalidationSubscriber;
 use Sulu\Snippet\Infrastructure\Sulu\Reference\SnippetReferenceRefresher;
+use Sulu\Snippet\Infrastructure\Sulu\RequestWorkflow\SnippetSubmitTransitionSubscriber;
 use Sulu\Snippet\Infrastructure\Sulu\Search\AdminSnippetIndexListener;
 use Sulu\Snippet\Infrastructure\Sulu\Search\AdminSnippetReindexProvider;
 use Sulu\Snippet\Infrastructure\Sulu\Search\Visitor\AdminSnippetReindexProviderEnhancerInterface;
@@ -179,6 +181,8 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_snippet.snippet_repository'),
                 new Reference('sulu_content.content_workflow'),
                 new Reference('sulu_activity.domain_event_collector'),
+                new Reference('sulu_content.active_workflow_transition_request_provider', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference('sulu_content.workflow_transition_request_creator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->tag('messenger.message_handler');
 
@@ -284,7 +288,7 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_snippet.snippet_repository'),
                 new Reference('sulu_content.content_aggregator'),
                 new Reference('sulu_core.webspace.request_analyzer'),
-                new Reference('sulu_snippet.snippet_reference_store'),
+                new Reference('sulu_http_cache.reference_store'),
                 new Reference('sulu_content.content_resolver'),
             ])
             ->tag('twig.extension');
@@ -308,6 +312,28 @@ final class SuluSnippetBundle extends AbstractBundle
 
         $services->alias(SnippetAreaRepositoryInterface::class, 'sulu_snippet.snippet_area_repository');
 
+        $services->set('sulu_snippet.security_context_resolver')
+            ->class(TemplateGroupSecurityContextResolver::class)
+            ->args([
+                new Reference('doctrine.orm.entity_manager'),
+                new Reference('sulu_admin.metadata_group_provider'),
+                new Reference('sulu_admin.metadata_provider_registry'),
+                SnippetDimensionContentInterface::class,
+                'snippet',
+                SnippetInterface::TEMPLATE_TYPE,
+                SnippetAdmin::SECURITY_CONTEXT,
+            ])
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => SnippetInterface::RESOURCE_KEY])
+            ->tag('sulu.context', ['context' => 'admin']);
+
+        $services->set('sulu_snippet.permission_checker')
+            ->class(TemplateGroupPermissionChecker::class)
+            ->args([
+                new Reference('sulu_security.security_checker'),
+                new Reference('sulu_snippet.security_context_resolver'),
+            ])
+            ->tag('sulu.context', ['context' => 'admin']);
+
         // Controllers services
         $services->set('sulu_snippet.admin_snippet_controller')
             ->class(SnippetController::class)
@@ -322,15 +348,11 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_core.list_builder.field_descriptor_factory'),
                 new Reference('sulu_core.doctrine_list_builder_factory'),
                 new Reference('sulu_core.doctrine_rest_helper'),
-                new Reference('sulu_security.security_checker'),
+                new Reference('sulu_snippet.permission_checker'),
                 param(SnippetAreaCompilerPass::SNIPPET_AREA_PARAM),
                 param('sulu_core.is_single_locale'),
             ])
             ->tag('sulu.context', ['context' => 'admin']);
-
-        $services->set('sulu_snippet.snippet_reference_store')
-            ->class(ReferenceStore::class)
-            ->tag('sulu_website.reference_store', ['alias' => SnippetInterface::RESOURCE_KEY]);
 
         $services->set('sulu_snippet.admin_snippet_area_controller')
             ->class(SnippetAreaController::class)
@@ -349,10 +371,16 @@ final class SuluSnippetBundle extends AbstractBundle
         // PropertyResolver services
         $services->set('sulu_snippet.single_snippet_selection_property_resolver')
             ->class(SingleSnippetSelectionPropertyResolver::class)
+            ->args([
+                new Reference('sulu_content.deduplication_store'),
+            ])
             ->tag('sulu_content.property_resolver');
 
         $services->set('sulu_snippet.snippet_selection_property_resolver')
             ->class(SnippetSelectionPropertyResolver::class)
+            ->args([
+                new Reference('sulu_content.deduplication_store'),
+            ])
             ->tag('sulu_content.property_resolver');
 
         // SmartResolver services
@@ -373,11 +401,6 @@ final class SuluSnippetBundle extends AbstractBundle
             ])
             ->tag('sulu_content.resource_loader', ['type' => SnippetResourceLoader::RESOURCE_LOADER_KEY]);
 
-        // Content services
-        $services->set('sulu_snippet.snippet_reference_store')
-            ->class(ReferenceStore::class)
-            ->tag('sulu_website.reference_store', ['alias' => SnippetInterface::RESOURCE_KEY]);
-
         // Smart Content services
         $services->set('sulu_snippet.snippet_smart_content_provider')
             ->class(SnippetSmartContentProvider::class)
@@ -386,6 +409,7 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_admin.smart_content_query_enhancer'),
                 new Reference('doctrine.orm.entity_manager'),
                 new Reference('sulu_admin.metadata_group_provider'),
+                new Reference('sulu_content.deduplication_store'),
             ])
             ->tag('sulu_content.smart_content_provider', ['type' => SnippetInterface::RESOURCE_KEY]);
 
@@ -406,6 +430,7 @@ final class SuluSnippetBundle extends AbstractBundle
             ->args([
                 new Reference('sulu_http_cache.cache_manager', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference('sulu_content.content_aggregator'),
+                new Reference('sulu_snippet.snippet_area_repository'),
                 param(SnippetAreaCompilerPass::SNIPPET_AREA_PARAM),
             ])
             ->tag('kernel.event_subscriber');
@@ -427,6 +452,16 @@ final class SuluSnippetBundle extends AbstractBundle
                 new Reference('sulu_activity.domain_event_dispatcher'),
             ])
             ->tag('kernel.event_subscriber');
+
+        $services->set('sulu_snippet.snippet_submit_transition_subscriber')
+            ->class(SnippetSubmitTransitionSubscriber::class)
+            ->args([
+                new Reference('sulu_content.content_workflow'),
+                new Reference('sulu_content.content_metadata_inspector'),
+                new Reference('sulu_snippet.snippet_repository'),
+            ])
+            ->tag('kernel.event_subscriber')
+            ->tag('sulu.context', ['context' => 'admin']);
 
         // Trash services
         /** @var array<string, class-string> $bundles */
@@ -517,6 +552,7 @@ final class SuluSnippetBundle extends AbstractBundle
                             ],
                             'security_context' => SnippetAdmin::SECURITY_CONTEXT,
                             'views' => [
+                                'list' => SnippetAdmin::LIST_VIEW, // tab parent: SnippetResourceViewParameterProvider can not resolve "_{group}" yet
                                 'detail' => SnippetAdmin::EDIT_TABS_VIEW . '_{group}',
                             ],
                         ],

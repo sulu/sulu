@@ -96,8 +96,6 @@ class PermissionInheritanceSubscriberTest extends TestCase
      */
     private function createPostPersistEvent($entity): LifecycleEventArgs
     {
-        $event = new LifecycleEventArgs($entity, $this->entityManager->reveal());
-
-        return $event;
+        return new LifecycleEventArgs($entity, $this->entityManager->reveal());
     }
 }

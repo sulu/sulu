@@ -20,14 +20,12 @@ use Sulu\Component\Persistence\Model\AuditableTrait;
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Content\Domain\Exception\SelfReviewNotAllowedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @internal
- */
 class WorkflowTransitionRequest implements AuditableInterface
 {
     use AuditableTrait;
@@ -36,11 +34,19 @@ class WorkflowTransitionRequest implements AuditableInterface
 
     private string $id;
 
-    private WorkflowTransitionRequestPlaceEnum $place = WorkflowTransitionRequestPlaceEnum::OPEN;
+    private WorkflowTransitionRequestPlaceEnum $place;
 
     private ?string $activeKey = null;
 
     private string $workflowName;
+
+    /**
+     * What the requester filled into the request form. The core stores it as it comes and reads
+     * nothing from it, so a bundle that extends the form owns its keys.
+     *
+     * @var array<string, mixed>|null
+     */
+    private ?array $data = null;
 
     /**
      * @var Collection<int, WorkflowTransitionRequestDecision>
@@ -52,7 +58,9 @@ class WorkflowTransitionRequest implements AuditableInterface
         private readonly string $resourceId,
         private readonly string $locale,
         string $workflowName,
+        WorkflowTransitionRequestPlaceEnum $place = WorkflowTransitionRequestPlaceEnum::CREATED,
     ) {
+        $this->place = $place;
         $this->id = Uuid::v7()->toRfc4122();
         $this->decisions = new ArrayCollection();
         $this->workflowName = $workflowName;
@@ -80,9 +88,36 @@ class WorkflowTransitionRequest implements AuditableInterface
         return $this->locale;
     }
 
-    public function isOpen(): bool
+    /**
+     * @return array<string, mixed>
+     */
+    public function getData(): array
     {
-        return $this->place->isOpen();
+        return $this->data ?? [];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public function setData(array $data): void
+    {
+        $this->data = [] === $data ? null : $data;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->place->isActive();
+    }
+
+    /**
+     * Whether the request is handed over and waits for its verdict. A request that is only created
+     * is active, but not reviewable and does not lock the content.
+     *
+     * @experimental This is an experimental feature and may change in future releases.
+     */
+    public function isReviewable(): bool
+    {
+        return $this->place->isReviewable();
     }
 
     public function getPlace(): WorkflowTransitionRequestPlaceEnum
@@ -95,7 +130,7 @@ class WorkflowTransitionRequest implements AuditableInterface
      * each other's verdict. Both thresholds come from the workflow config rather than from the row,
      * so raising or lowering them applies to open requests as well.
      *
-     * The set of validators does not: the rows are written when the request is created, so a
+     * The set of validators does not: the rows are written when the request is submitted, so a
      * validator added to the config afterwards is not checked for requests that are already open.
      * Reading it live instead would leave them waiting on a row nothing can ever settle.
      *
@@ -109,6 +144,16 @@ class WorkflowTransitionRequest implements AuditableInterface
 
         if (WorkflowTransitionRequestPlaceEnum::PUBLISHED === $this->place) {
             return WorkflowTransitionRequestStatusEnum::PUBLISHED;
+        }
+
+        if (WorkflowTransitionRequestPlaceEnum::BYPASSED === $this->place) {
+            return WorkflowTransitionRequestStatusEnum::BYPASSED;
+        }
+
+        // Nobody can decide yet, so a workflow that needs no approvals must not read as approved
+        // before the requester handed the request over.
+        if (WorkflowTransitionRequestPlaceEnum::CREATED === $this->place) {
+            return WorkflowTransitionRequestStatusEnum::PENDING;
         }
 
         if ($this->countUserApprovals() < $requiredUserApprovals) {
@@ -155,30 +200,6 @@ class WorkflowTransitionRequest implements AuditableInterface
         $rejections = 0;
         foreach ($this->decisions as $decision) {
             if ($decision->isUserDecision() && $decision->isRejected() && null !== $decision->getUser()) {
-                ++$rejections;
-            }
-        }
-
-        return $rejections;
-    }
-
-    public function countValidatorApprovals(): int
-    {
-        $approvals = 0;
-        foreach ($this->decisions as $decision) {
-            if ($decision->isValidatorDecision() && $decision->isApproved()) {
-                ++$approvals;
-            }
-        }
-
-        return $approvals;
-    }
-
-    public function countValidatorRejections(): int
-    {
-        $rejections = 0;
-        foreach ($this->decisions as $decision) {
-            if ($decision->isValidatorDecision() && $decision->isRejected()) {
                 ++$rejections;
             }
         }
@@ -256,6 +277,20 @@ class WorkflowTransitionRequest implements AuditableInterface
         return null;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
+    public function submit(array $data): void
+    {
+        if (WorkflowTransitionRequestPlaceEnum::CREATED !== $this->place) {
+            throw new WorkflowTransitionRequestNotCreatedException($this);
+        }
+
+        $this->setData($data);
+        $this->place = WorkflowTransitionRequestPlaceEnum::OPEN;
+        $this->syncActiveKey();
+    }
+
     public function cancel(): void
     {
         $this->transitionTo(WorkflowTransitionRequestPlaceEnum::CANCELLED);
@@ -267,6 +302,14 @@ class WorkflowTransitionRequest implements AuditableInterface
     }
 
     /**
+     * Closes the request because the content was published without the approvals it asked for.
+     */
+    public function bypass(): void
+    {
+        $this->transitionTo(WorkflowTransitionRequestPlaceEnum::BYPASSED);
+    }
+
+    /**
      * @param list<WorkflowTransitionRequestDecisionMessage> $messages
      */
     private function decide(
@@ -274,7 +317,7 @@ class WorkflowTransitionRequest implements AuditableInterface
         WorkflowTransitionRequestDecisionStatusEnum $status,
         array $messages,
     ): void {
-        if (!$this->place->isOpen()) {
+        if (!$this->place->isReviewable()) {
             throw new WorkflowTransitionRequestClosedException($this);
         }
 
@@ -294,7 +337,7 @@ class WorkflowTransitionRequest implements AuditableInterface
 
     private function transitionTo(WorkflowTransitionRequestPlaceEnum $toPlace): void
     {
-        if (!$this->place->isOpen()) {
+        if (!$this->place->isActive()) {
             return;
         }
 
@@ -304,7 +347,7 @@ class WorkflowTransitionRequest implements AuditableInterface
 
     private function syncActiveKey(): void
     {
-        $this->activeKey = $this->place->isOpen()
+        $this->activeKey = $this->place->isActive()
             ? \sprintf('%s:%s:%s', $this->resourceKey, $this->resourceId, $this->locale)
             : null;
     }

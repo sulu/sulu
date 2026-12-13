@@ -46,7 +46,7 @@ use Sulu\Content\Application\SmartResolver\SmartResolverProvider;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_content.resolvable_resource_loader', ResolvableResourceLoader::class)
@@ -170,6 +170,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_admin.metadata_provider_registry'),
             tagged_iterator('sulu_content.block_visitor', indexAttribute: 'type', defaultIndexMethod: 'getType'),
             '%kernel.debug%',
+            new Reference('sulu_admin.global_block_metadata_provider'),
         ])
         ->call('setMetadataResolver', [new Reference('sulu_content.metadata_resolver')])
         ->tag('sulu_content.property_resolver');
@@ -181,6 +182,9 @@ return static function(ContainerConfigurator $container) {
         ->tag('sulu_content.property_resolver');
 
     $services->set('sulu_content.teaser_selection_property_resolver', TeaserSelectionPropertyResolver::class)
+        ->args([
+            new Reference('sulu_content.deduplication_store'),
+        ])
         ->tag('sulu_content.property_resolver');
 
     $services->set('sulu_content.date_property_resolver', DatePropertyResolver::class)

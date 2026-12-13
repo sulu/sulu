@@ -155,6 +155,7 @@ class SuluMediaExtension extends Extension implements PrependExtensionInterface
                                 'detail' => 'sulu_media.get_media',
                             ],
                             'views' => [
+                                'list' => MediaAdmin::MEDIA_OVERVIEW_VIEW,
                                 'detail' => MediaAdmin::EDIT_FORM_VIEW,
                             ],
                             'security_context' => 'sulu.media.collections',
@@ -173,6 +174,7 @@ class SuluMediaExtension extends Extension implements PrependExtensionInterface
                         ],
                         'media_versions' => [
                             'routes' => [
+                                'list' => 'sulu_media.get_media_versions',
                                 'detail' => 'sulu_media.delete_media_version',
                             ],
                         ],
@@ -279,6 +281,14 @@ class SuluMediaExtension extends Extension implements PrependExtensionInterface
         /** @var string[] $contentLocales */
         $contentLocales = $config['content_locales'];
         $container->setParameter('sulu_media.content_locales', $contentLocales);
+
+        /** @var bool $validity */
+        $validity = $config['validity'];
+        $container->setParameter('sulu_media.validity', $validity);
+
+        /** @var array<string, string> $classifications */
+        $classifications = $config['classifications'];
+        $container->setParameter('sulu_media.classifications', $classifications);
 
         // image-formats
         $container->setParameter('sulu_media.image_format_files', $config['image_format_files']);

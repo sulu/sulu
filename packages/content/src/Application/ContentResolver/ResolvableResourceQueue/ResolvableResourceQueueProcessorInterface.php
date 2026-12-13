@@ -33,6 +33,16 @@ interface ResolvableResourceQueueProcessorInterface
     public function mergeResolvableResources(array $resolvableResources, array $existingResolvableResources): array;
 
     /**
+     * Moves each resource to the highest priority at which its loader is already queued, so both are loaded together.
+     *
+     * @param array<int, array<string, array<int, array<string|int, array<string, ResolvableInterface>>>>> $resolvableResources
+     * @param array<int, array<string, array<int, array<string|int, array<string, ResolvableInterface>>>>> $priorityQueue Sorted by priority
+     *
+     * @return array<int, array<string, array<int, array<string|int, array<string, ResolvableInterface>>>>>
+     */
+    public function alignWithQueuedPriorities(array $resolvableResources, array $priorityQueue): array;
+
+    /**
      * Gets the highest priority resources from the queue.
      * Note: This modifies the provided priority queue by removing the processed items.
      *

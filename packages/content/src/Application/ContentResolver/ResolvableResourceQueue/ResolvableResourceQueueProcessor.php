@@ -48,6 +48,36 @@ class ResolvableResourceQueueProcessor implements ResolvableResourceQueueProcess
         return $existingResolvableResources;
     }
 
+    public function alignWithQueuedPriorities(array $resolvableResources, array $priorityQueue): array
+    {
+        $aligned = [];
+        foreach ($resolvableResources as $priority => $loaderResolvableResources) {
+            foreach ($loaderResolvableResources as $loaderKey => $resolvableResourcesPerLoader) {
+                $targetPriority = $this->findQueuedPriority($priorityQueue, $loaderKey) ?? $priority;
+                $aligned = $this->mergeResolvableResources(
+                    [$targetPriority => [$loaderKey => $resolvableResourcesPerLoader]],
+                    $aligned,
+                );
+            }
+        }
+
+        return $aligned;
+    }
+
+    /**
+     * @param array<int, array<string, array<int, array<string|int, array<string, ResolvableInterface>>>>> $priorityQueue
+     */
+    private function findQueuedPriority(array $priorityQueue, string $loaderKey): ?int
+    {
+        foreach ($priorityQueue as $priority => $loaderResolvableResources) {
+            if (isset($loaderResolvableResources[$loaderKey])) {
+                return $priority;
+            }
+        }
+
+        return null;
+    }
+
     public function extractHighestPriorityResources(array &$priorityQueue, int $maxDepth): array
     {
         if (empty($priorityQueue)) {
@@ -72,8 +102,8 @@ class ResolvableResourceQueueProcessor implements ResolvableResourceQueueProcess
                     continue;
                 }
                 foreach ($resources as $id => $resource) {
-                    $resourcesToLoad[$loaderKey][$id] = $resource;
-                    $loaderIdDepths[$loaderKey][$id] = $depth;
+                    $resourcesToLoad[$loaderKey][$id] = ($resourcesToLoad[$loaderKey][$id] ?? []) + $resource;
+                    $loaderIdDepths[$loaderKey][$id] = \min($loaderIdDepths[$loaderKey][$id] ?? $depth, $depth);
                 }
             }
         }

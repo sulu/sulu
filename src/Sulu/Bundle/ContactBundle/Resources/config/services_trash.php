@@ -15,7 +15,7 @@ use Sulu\Bundle\ContactBundle\Trash\AccountTrashItemHandler;
 use Sulu\Bundle\ContactBundle\Trash\ContactTrashItemHandler;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_contact.account_trash_item_handler', AccountTrashItemHandler::class)

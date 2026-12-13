@@ -6,6 +6,7 @@ import classNames from 'classnames';
 import ArrowMenu from '../ArrowMenu';
 import Grid from '../Grid';
 import Icon from '../Icon';
+import FieldMarkers from './FieldMarkers';
 import fieldStyles from './field.scss';
 import gridStyles from './grid.scss';
 import type {ColSpan} from '../Grid';
@@ -19,6 +20,7 @@ type Props<T: string | number> = {|
     error?: string,
     id?: string,
     label?: string,
+    multilingual: boolean,
     onTypeChange?: (type: T) => void,
     required: boolean,
     skin?: 'light' | 'dark',
@@ -31,6 +33,7 @@ type Props<T: string | number> = {|
 class Field<T: string | number> extends React.Component<Props<T>> {
     static defaultProps = {
         colSpan: 12,
+        multilingual: true,
         required: false,
         spaceAfter: 0,
     };
@@ -89,6 +92,7 @@ class Field<T: string | number> extends React.Component<Props<T>> {
             error,
             id,
             label,
+            multilingual,
             required,
             skin,
             spaceAfter,
@@ -136,7 +140,7 @@ class Field<T: string | number> extends React.Component<Props<T>> {
                                     </ArrowMenu.SingleItemSection>
                                 </ArrowMenu>
                             }
-                            {required && ' *'}
+                            <FieldMarkers multilingual={multilingual} required={required} />
                         </label>
                     }
                     {children}

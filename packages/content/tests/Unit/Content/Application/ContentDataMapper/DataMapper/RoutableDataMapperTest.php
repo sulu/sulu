@@ -307,7 +307,7 @@ class RoutableDataMapperTest extends TestCase
         $localizedDimensionContent->setLocale('en');
 
         $this->routeRepository->add(Argument::any())->shouldBeCalled();
-        $parentRoute = new Route('pages', $uuid, 'en', '/parent', 'sulu-io', null);
+        $parentRoute = new Route('pages', $uuid, 'en', '/parent', 'sulu-io');
         $this->routeRepository->findOneBy([
             'resourceKey' => 'pages',
             'resourceId' => $uuid,
@@ -321,6 +321,86 @@ class RoutableDataMapperTest extends TestCase
 
         $this->assertSame('/parent/test', $localizedDimensionContent->getRoute()?->getSlug());
         $this->assertSame([], $localizedDimensionContent->getTemplateData());
+    }
+
+    public function testMapPageTreeRoutePropertyUsesParentRouteOfTargetLocale(): void
+    {
+        $uuid = Uuid::v4()->toRfc4122();
+
+        // data copied from the "nl" locale still contains the path of the parent page in "nl"
+        $data = [
+            'url' => [
+                'page' => [
+                    'uuid' => $uuid,
+                    'path' => '/nieuws',
+                ],
+                'suffix' => '/test',
+            ],
+        ];
+
+        $example = new Example();
+        static::setPrivateProperty($example, 'id', 1);
+        $unlocalizedDimensionContent = new ExampleDimensionContent($example);
+        $unlocalizedDimensionContent->setStage('draft');
+        $localizedDimensionContent = new ExampleDimensionContent($example);
+        $localizedDimensionContent->setTemplateKey('default');
+        $localizedDimensionContent->setStage('draft');
+        $localizedDimensionContent->setLocale('en');
+
+        $this->routeRepository->add(Argument::any())->shouldBeCalled();
+        $parentRoute = new Route('pages', $uuid, 'en', '/news', 'sulu-io');
+        $this->routeRepository->findOneBy([
+            'resourceKey' => 'pages',
+            'resourceId' => $uuid,
+            'locale' => 'en',
+        ])
+            ->willReturn($parentRoute)
+            ->shouldBeCalled();
+
+        $mapper = $this->createRouteDataMapperInstance($this->createTypedFormMetadataWithPageTreeRoute());
+        $mapper->map($unlocalizedDimensionContent, $localizedDimensionContent, $data);
+
+        $this->assertSame('/news/test', $localizedDimensionContent->getRoute()?->getSlug());
+        $this->assertSame($parentRoute, $localizedDimensionContent->getRoute()->getParentRoute());
+    }
+
+    public function testMapPageTreeRoutePropertyWithoutParentRouteUsesSubmittedPath(): void
+    {
+        $uuid = Uuid::v4()->toRfc4122();
+
+        $data = [
+            'url' => [
+                'page' => [
+                    'uuid' => $uuid,
+                    'path' => '/parent',
+                ],
+                'suffix' => '/test',
+            ],
+        ];
+
+        $example = new Example();
+        static::setPrivateProperty($example, 'id', 1);
+        $unlocalizedDimensionContent = new ExampleDimensionContent($example);
+        $unlocalizedDimensionContent->setStage('draft');
+        $localizedDimensionContent = new ExampleDimensionContent($example);
+        $localizedDimensionContent->setTemplateKey('default');
+        $localizedDimensionContent->setStage('draft');
+        $localizedDimensionContent->setLocale('en');
+
+        $this->routeRepository->add(Argument::any())->shouldBeCalled();
+        $this->routeRepository->findOneBy([
+            'resourceKey' => 'pages',
+            'resourceId' => $uuid,
+            'locale' => 'en',
+        ])
+            ->willReturn(null)
+            ->shouldBeCalled();
+
+        $mapper = $this->createRouteDataMapperInstance($this->createTypedFormMetadataWithPageTreeRoute());
+        $mapper->map($unlocalizedDimensionContent, $localizedDimensionContent, $data);
+
+        $this->assertSame('/parent/test', $localizedDimensionContent->getRoute()?->getSlug());
+        $this->assertNull($localizedDimensionContent->getRoute()->getParentRoute());
     }
 
     public function testMapPageTreeRoutePropertyClearedThrowsWhenRouteIsMandatory(): void
@@ -398,7 +478,7 @@ class RoutableDataMapperTest extends TestCase
         $localizedDimensionContent->setStage('live');
         $localizedDimensionContent->setLocale('en');
 
-        $route = new Route(Example::RESOURCE_KEY, '1', 'en', '/test', null, null);
+        $route = new Route(Example::RESOURCE_KEY, '1', 'en', '/test');
 
         $this->routeRepository->findOneBy([
             'locale' => 'en',
@@ -505,8 +585,6 @@ class RoutableDataMapperTest extends TestCase
             '1',
             'en',
             '/test',
-            null,
-            null,
         );
 
         $example = new Example();

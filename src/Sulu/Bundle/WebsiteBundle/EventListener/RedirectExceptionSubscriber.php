@@ -22,6 +22,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
+use Symfony\Component\Routing\Exception\NoConfigurationException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\RequestMatcherInterface;
 
@@ -142,17 +144,15 @@ class RedirectExceptionSubscriber implements EventSubscriberInterface
      * Returns true if given url exists.
      *
      * @param string $url
-     *
-     * @return bool
      */
-    private function matchUrl($url)
+    private function matchUrl($url): bool
     {
         $request = Request::create($url);
         $this->requestAnalyzer->analyze($request);
 
         try {
             return null !== $this->router->matchRequest($request);
-        } catch (ResourceNotFoundException $exception) {
+        } catch (NoConfigurationException|ResourceNotFoundException|MethodNotAllowedException $exception) {
             return false;
         }
     }

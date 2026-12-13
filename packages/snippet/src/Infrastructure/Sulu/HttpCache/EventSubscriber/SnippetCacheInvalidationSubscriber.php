@@ -20,10 +20,12 @@ use Sulu\Content\Application\ContentAggregator\ContentAggregatorInterface;
 use Sulu\Content\Domain\Exception\ContentNotFoundException;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Snippet\Domain\Event\SnippetRemovedEvent;
+use Sulu\Snippet\Domain\Event\SnippetTranslationRemovedEvent;
 use Sulu\Snippet\Domain\Event\SnippetWorkflowTransitionAppliedEvent;
 use Sulu\Snippet\Domain\Model\SnippetAreaInterface;
 use Sulu\Snippet\Domain\Model\SnippetDimensionContentInterface;
 use Sulu\Snippet\Domain\Model\SnippetInterface;
+use Sulu\Snippet\Domain\Repository\SnippetAreaRepositoryInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -42,6 +44,7 @@ class SnippetCacheInvalidationSubscriber implements EventSubscriberInterface
     public function __construct(
         private ?CacheManagerInterface $cacheManager,
         private ContentAggregatorInterface $contentAggregator,
+        private SnippetAreaRepositoryInterface $snippetAreaRepository,
         private array $areas
     ) {
     }
@@ -51,6 +54,7 @@ class SnippetCacheInvalidationSubscriber implements EventSubscriberInterface
         return [
             SnippetWorkflowTransitionAppliedEvent::class => 'onWorkflowTransition',
             SnippetRemovedEvent::class => 'onSnippetRemoved',
+            SnippetTranslationRemovedEvent::class => 'onSnippetRemoved',
         ];
     }
 
@@ -72,7 +76,10 @@ class SnippetCacheInvalidationSubscriber implements EventSubscriberInterface
 
         $this->cacheManager->invalidateTag($uuid);
         $this->invalidateSnippetExcerpt($snippet, $event->getResourceLocale());
-        $this->invalidateSnippetArea($snippet, $event->getResourceLocale());
+
+        if (WorkflowInterface::WORKFLOW_TRANSITION_PUBLISH === $event->getWorkflowTransitionName()) {
+            $this->invalidateSnippetAreas($uuid);
+        }
     }
 
     private function invalidateSnippetExcerpt(SnippetInterface $snippet, ?string $locale): void
@@ -100,38 +107,29 @@ class SnippetCacheInvalidationSubscriber implements EventSubscriberInterface
         }
     }
 
-    private function invalidateSnippetArea(SnippetInterface $snippet, ?string $locale): void
+    private function invalidateSnippetAreas(string $snippetUuid): void
     {
-        if (!$this->cacheManager || !$locale) {
+        if (!$this->cacheManager) {
             return;
         }
 
-        try {
-            /** @var SnippetDimensionContentInterface $dimensionContent */
-            $dimensionContent = $this->contentAggregator->aggregate($snippet, [
-                'locale' => $locale,
-                'stage' => 'live',
-            ]);
-        } catch (ContentNotFoundException) {
-            return;
+        $areaKeys = [];
+        foreach ($this->snippetAreaRepository->findBy(['snippetUuid' => $snippetUuid]) as $snippetArea) {
+            $areaKeys[$snippetArea->getAreaKey()] = $snippetArea->getAreaKey();
         }
 
-        $templateKey = $dimensionContent->getTemplateKey();
-        if (!$templateKey) {
-            return;
-        }
+        foreach ($areaKeys as $areaKey) {
+            $area = $this->areas[$areaKey] ?? null;
 
-        foreach ($this->areas as $area) {
-            if ($area['template'] !== $templateKey || false === $area['cache-invalidation']) {
+            if (null === $area || false === $area['cache-invalidation']) {
                 continue;
             }
 
-            $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, $area['areaKey']);
-            break;
+            $this->cacheManager->invalidateReference(SnippetAreaInterface::RESOURCE_KEY, $areaKey);
         }
     }
 
-    public function onSnippetRemoved(SnippetRemovedEvent $event): void
+    public function onSnippetRemoved(SnippetRemovedEvent|SnippetTranslationRemovedEvent $event): void
     {
         if (!$this->cacheManager) {
             return;

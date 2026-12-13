@@ -435,7 +435,7 @@ class TargetGroupControllerTest extends SuluTestCase
         $targetGroup->setActive($this->getProperty($data, 'active', true));
 
         $webspaces = $this->getProperty($data, 'webspaces', []);
-        foreach ($webspaces as $index => $webspaceData) {
+        foreach ($webspaces as $webspaceData) {
             $this->createTargetGroupWebspace($webspaceData, $targetGroup);
         }
 

@@ -69,7 +69,7 @@ jobs:
             - name: Install and configure PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: '8.2'
+                  php-version: '8.4'
                   tools: 'composer:v2'
                   ini-values: memory_limit=-1
                   coverage: none
@@ -83,6 +83,14 @@ jobs:
             - name: Test Styleguidist build
               if: ${{ matrix.styleguide }}
               run: npm run styleguide:build
+
+            - name: Test Styleguidist examples
+              if: ${{ matrix.styleguide }}
+              run: |
+                  npm install --no-save playwright-core
+                  python3 -m http.server 8080 --directory styleguide &
+                  sleep 2
+                  node .github/scripts/check-styleguide.js http://localhost:8080/
 
     js-lint:
         name: "Node Lint"
@@ -138,27 +146,30 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    - php-version: '8.2'
+                    - php-version: '8.4'
                       database: mysql-57
                       dependency-versions: 'lowest'
+                      symfony-version: '6.4.*'
                       php-extensions: 'ctype, iconv, mysql, gd'
                       tools: 'composer:v2'
                       env:
                           SYMFONY_DEPRECATIONS_HELPER: disabled
                           DATABASE_URL: mysql://root@127.0.0.1:3306/sulu_test?serverVersion=5.7&charset=utf8mb4
 
-                    - php-version: '8.2'
+                    - php-version: '8.4'
                       database: mariadb-114
                       dependency-versions: 'highest'
+                      symfony-version: '6.4.*'
                       php-extensions: 'ctype, iconv, mysql, imagick'
                       tools: 'composer:v2'
                       env:
                           SYMFONY_DEPRECATIONS_HELPER: weak
                           DATABASE_URL: mysql://root:ChangeMe@127.0.0.1:3306/sulu_test?serverVersion=11.4.4-MariaDB&charset=utf8mb4
 
-                    - php-version: '8.3'
+                    - php-version: '8.4'
                       database: postgres-14
                       dependency-versions: 'highest'
+                      symfony-version: '7.4.*'
                       php-extensions: 'ctype, iconv, mysql, gd'
                       tools: 'composer:v2'
                       env:
@@ -181,8 +192,21 @@ jobs:
                       phpcr-transport: doctrinedbal
                       dependency-versions: 'highest'
                       php-extensions: 'ctype, iconv, mysql, imagick'
+                      tools: 'composer'
+                      env:
+                          SYMFONY_DEPRECATIONS_HELPER: weak
+                          DATABASE_URL: mysql://root:ChangeMe@127.0.0.1:3306/sulu_test?serverVersion=8.4
+                          DATABASE_CHARSET: utf8mb4
+                          DATABASE_COLLATE: utf8mb4_unicode_ci
+
+                    - php-version: '8.6'
+                      database: mysql-84
+                      phpcr-transport: doctrinedbal
+                      dependency-versions: 'highest'
+                      php-extensions: 'ctype, iconv, mysql, imagick'
                       tools: 'composer:snapshot'
                       composer-stability: 'dev'
+                      composer-options: '--ignore-platform-reqs'
                       env:
                           SYMFONY_DEPRECATIONS_HELPER: weak
                           DATABASE_URL: mysql://root:ChangeMe@127.0.0.1:3306/sulu_test?serverVersion=8.4&charset=utf8mb4
@@ -212,6 +236,13 @@ jobs:
             - name: Set composer stability
               if: ${{ matrix.composer-stability }}
               run: composer config minimum-stability ${{ matrix.composer-stability }}
+
+            - name: Set Symfony version
+              if: ${{ matrix.symfony-version }}
+              run: |
+                  composer global config --no-plugins allow-plugins.symfony/flex true
+                  composer global require symfony/flex
+                  composer config extra.symfony.require "${{ matrix.symfony-version }}"
 
             - name: Install composer dependencies
               uses: ramsey/composer-install@v3

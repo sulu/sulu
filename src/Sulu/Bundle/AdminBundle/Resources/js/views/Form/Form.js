@@ -52,6 +52,8 @@ class Form extends React.Component<Props> {
     @observable showDirtyWarning: boolean = false;
     @observable showHasChangedWarning: boolean = false;
     postponedSaveOptions: Object;
+    postponedSaveContinuation: ?(response: Object) => mixed;
+    submitContinuation: ?(response: Object) => mixed;
     navigateAfterPreValidation: ?() => void;
     postponedUpdateRouteMethod: ?UpdateRouteMethod;
     postponedRoute: ?Route;
@@ -358,6 +360,24 @@ class Form extends React.Component<Props> {
         this.form.submit(options);
     };
 
+    /**
+     * Submits the form through its validation and runs the continuation after the save, also after a forced one.
+     */
+    submitAndContinue = (options: {[string]: any}, continuation: (response: Object) => mixed) => {
+        if (!this.form) {
+            throw new Error('The form ref has not been set! This should not happen and is likely a bug.');
+        }
+
+        this.submitContinuation = continuation;
+
+        try {
+            return this.form.submit(options);
+        } finally {
+            // An invalid form never reaches handleSubmit, so the continuation must not wait for the next save.
+            this.submitContinuation = undefined;
+        }
+    };
+
     handleSubmit = (options: ?string | {[string]: any}) => {
         if (typeof options === 'string') {
             log.warn(
@@ -368,14 +388,17 @@ class Form extends React.Component<Props> {
             options = {action: options};
         }
 
-        return this.save(options);
+        const continuation = this.submitContinuation;
+        this.submitContinuation = undefined;
+
+        return this.save(options, continuation);
     };
 
     handleSuccess = () => {
         this.showSuccessSnackbar();
     };
 
-    save = (options: Object) => {
+    save = (options: Object, continuation: ?(response: Object) => mixed) => {
         const {resourceStore, router} = this.props;
 
         const {
@@ -410,23 +433,40 @@ class Form extends React.Component<Props> {
                 this.showSuccessSnackbar();
                 this.clearErrors();
 
-                if (editView) {
-                    router.navigate(
+                const navigateToEditView = editView
+                    ? () => router.navigate(
                         editView,
                         {
                             id: resourceStore.id,
                             locale: resourceStore.locale,
                             ...editViewParameters,
                         }
-                    );
+                    )
+                    : undefined;
+
+                if (!continuation) {
+                    navigateToEditView?.();
+
+                    return response;
                 }
 
-                return response;
+                return Promise.resolve(continuation(response)).then(() => {
+                    // The form is gone after the navigation, so a refusal the continuation reports to it
+                    // must be read first.
+                    if (navigateToEditView && this.preValidationResults.length > 0) {
+                        this.navigateAfterPreValidation = navigateToEditView;
+                    } else if (this.errors.length === 0) {
+                        navigateToEditView?.();
+                    }
+
+                    return response;
+                });
             })
             .catch(action((error) => {
                 if (error.code === HAS_CHANGED_ERROR_CODE) {
                     this.showHasChangedWarning = true;
                     this.postponedSaveOptions = options;
+                    this.postponedSaveContinuation = continuation;
 
                     return;
                 }
@@ -462,7 +502,18 @@ class Form extends React.Component<Props> {
 
                 return response;
             }))
-            .catch(this.handleTransitionError);
+            .catch((error) => {
+                // The Requester rejects with the raw response, whose body carries the code and the checks.
+                if (error && typeof error.json === 'function') {
+                    return error.json().then(this.handleTransitionError, () => this.handleTransitionError({}));
+                }
+
+                return this.handleTransitionError(error);
+            });
+    };
+
+    @action showPreValidationResults = (preValidationResults: Array<PreValidationResult>) => {
+        this.preValidationResults = preValidationResults;
     };
 
     handleTransitionError = action((error: Object) => {
@@ -471,7 +522,7 @@ class Form extends React.Component<Props> {
         // Every pre-validator travels as its own row, so the overlay lists them instead of one
         // snackbar line.
         if (error.code === ERROR_CODE_PRE_VALIDATION_FAILED && error.preValidationResults) {
-            this.preValidationResults = error.preValidationResults;
+            this.showPreValidationResults(error.preValidationResults);
 
             // A create has to take over the id the error carries, or the retry posts the
             // same content again and creates a second resource.
@@ -569,12 +620,14 @@ class Form extends React.Component<Props> {
     @action handleHasChangedWarningCancelClick = () => {
         this.showHasChangedWarning = false;
         this.postponedSaveOptions = undefined;
+        this.postponedSaveContinuation = undefined;
     };
 
     @action handleHasChangedWarningConfirmClick = () => {
-        this.save({...this.postponedSaveOptions, force: true});
+        this.save({...this.postponedSaveOptions, force: true}, this.postponedSaveContinuation);
         this.showHasChangedWarning = false;
         this.postponedSaveOptions = undefined;
+        this.postponedSaveContinuation = undefined;
     };
 
     setFormRef = (form: ?ElementRef<typeof FormContainer>) => {
@@ -604,6 +657,7 @@ class Form extends React.Component<Props> {
             <div className={formStyles.form}>
                 {titleVisible && title && <h1>{title}</h1>}
                 <FormContainer
+                    locales={this.locales}
                     onError={this.handleError}
                     onMissingTypeCancel={this.handleMissingTypeCancel}
                     onSubmit={this.handleSubmit}
@@ -722,9 +776,15 @@ export default withToolbar(Form, function() {
         const activeWorkflowTransitionRequest = formData.activeWorkflowTransitionRequest;
         const status = activeWorkflowTransitionRequest && activeWorkflowTransitionRequest.status;
 
-        const message = status === 'approved'
-            ? translate('sulu_content.workflow_transition_request.banner_approved')
-            : translate('sulu_content.workflow_transition_request.banner_pending');
+        const statusMessage = activeWorkflowTransitionRequest?.statusMessage;
+        let message;
+        if (statusMessage) {
+            message = translate(statusMessage.message, statusMessage.parameters);
+        } else if (status === 'approved') {
+            message = translate('sulu_content.workflow_transition_request.banner_approved');
+        } else {
+            message = translate('sulu_content.workflow_transition_request.banner_pending');
+        }
 
         // Cancelling takes the edit permission, which the request answers for content without
         // object security.
@@ -738,7 +798,9 @@ export default withToolbar(Form, function() {
                 }]
                 : [],
             message,
-            title: translate('sulu_content.workflow_transition_request.banner_title'),
+            title: translate(status === 'approved'
+                ? 'sulu_content.workflow_transition_request.banner_title_approved'
+                : 'sulu_content.workflow_transition_request.banner_title'),
         });
     }
 

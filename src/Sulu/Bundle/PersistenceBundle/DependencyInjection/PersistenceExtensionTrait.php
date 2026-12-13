@@ -160,10 +160,8 @@ trait PersistenceExtensionTrait
 
     /**
      * Get the entity manager.
-     *
-     * @return string
      */
-    private function getEntityManagerServiceKey()
+    private function getEntityManagerServiceKey(): string
     {
         return 'doctrine.orm.default_entity_manager';
     }

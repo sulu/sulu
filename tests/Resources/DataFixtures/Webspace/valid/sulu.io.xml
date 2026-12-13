@@ -27,6 +27,8 @@
         <excluded-template>template2</excluded-template>
     </excluded-templates>
 
+    <settings-form>website_setting</settings-form>
+
     <navigation>
         <contexts>
             <context key="main">

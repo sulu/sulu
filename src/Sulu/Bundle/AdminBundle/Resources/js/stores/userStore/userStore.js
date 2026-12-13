@@ -232,7 +232,12 @@ class UserStore {
         this.setLoading(true);
 
         return Requester.post(Config.endpoints.resetPassword, data)
-            .then(({user}) => this.handleLogin({username: user}))
+            .then(() => {
+                // the server does not log in after a reset, the user has to log in with the new password
+                this.setLoading(false);
+
+                return true;
+            })
             .catch(() => {
                 this.setLoading(false);
             });

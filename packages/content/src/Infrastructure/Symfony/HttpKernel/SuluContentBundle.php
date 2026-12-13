@@ -14,22 +14,30 @@ declare(strict_types=1);
 namespace Sulu\Content\Infrastructure\Symfony\HttpKernel;
 
 use Sulu\Content\Application\ContentResolver\Resolver\ResolverInterface;
+use Sulu\Content\Application\ContentResolver\Resolver\TemplateMetadataResolver;
 use Sulu\Content\Application\PropertyResolver\Resolver\PropertyResolverInterface;
 use Sulu\Content\Application\PropertyResolver\Resolver\PropertyResolverMetadataAwareInterface;
 use Sulu\Content\Application\RequestWorkflow\PreValidator\RequestWorkflowPreValidatorInterface;
 use Sulu\Content\Application\RequestWorkflow\Validator\RequestWorkflowValidatorInterface;
 use Sulu\Content\Application\ResourceLoader\Loader\ResourceLoaderInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\Action\WorkflowTransitionRequestActionInterface;
 use Sulu\Content\Domain\Exception\ContentInReviewException;
 use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
+use Sulu\Content\Domain\Exception\InvalidWorkflowTransitionRequestDataException;
 use Sulu\Content\Domain\Exception\MissingAuthenticatedUserException;
 use Sulu\Content\Domain\Exception\NoRequestWorkflowException;
 use Sulu\Content\Domain\Exception\SelfReviewNotAllowedException;
 use Sulu\Content\Domain\Exception\ShadowSourceNotPublishedException;
 use Sulu\Content\Domain\Exception\UnresolvableSecurityContextException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestActionNotAvailableException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestCancelNotAllowedException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotCreatedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestNotFoundException;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestPreValidationFailedException;
+use Sulu\Content\Domain\Exception\WorkflowTransitionRequestSubmitNotAllowedException;
 use Sulu\Content\Infrastructure\Doctrine\EventListener\RouteCleanupListener;
+use Sulu\Content\Infrastructure\Sulu\Admin\SaveToolbarActionProviderInterface;
 use Sulu\Content\Infrastructure\Symfony\HttpKernel\Compiler\ExcerptFormPass;
 use Sulu\Content\Infrastructure\Symfony\HttpKernel\Compiler\ResourceLoaderCacheCompilerPass;
 use Sulu\Content\Infrastructure\Symfony\HttpKernel\Compiler\SeoFormPass;
@@ -40,6 +48,7 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 /**
@@ -58,6 +67,10 @@ final class SuluContentBundle extends AbstractBundle
                     ->addDefaultsIfNotSet()
                     ->children()
                         ->scalarNode('max_depth')->defaultValue(5)->end()
+                        ->booleanNode('template_metadata')
+                            ->info('Resolves "template" to an array with the "key", "group" and "tags" of the template instead of its key.')
+                            ->defaultFalse()
+                        ->end()
                     ->end()
                 ->end()
                 ->arrayNode('request_workflows')
@@ -67,7 +80,7 @@ final class SuluContentBundle extends AbstractBundle
                     ->arrayPrototype()
                         ->children()
                             ->arrayNode('resources')
-                                ->info('Resource keys the "default" workflow covers for untagged templates, empty means all. Only "default" reads it, a named workflow is selected by its template tag and refuses it.')
+                                ->info('Resource keys the "default" workflow covers for untagged templates, empty means none, so only templates tagged workflow="default" use it. Only "default" reads it, a named workflow is selected by its template tag and refuses it.')
                                 ->example(['pages', 'articles'])
                                 ->scalarPrototype()->end()
                                 ->defaultValue([])
@@ -119,11 +132,20 @@ final class SuluContentBundle extends AbstractBundle
 
         $services = $container->services();
 
-        /** @var array{max_depth: int} $contentResolverConfig */
+        /** @var array{max_depth: int, template_metadata: bool} $contentResolverConfig */
         $contentResolverConfig = $config['content_resolver'];
 
         $builder->getDefinition('sulu_content.content_resolver')
             ->setArgument('$maxDepth', $contentResolverConfig['max_depth']);
+
+        if ($contentResolverConfig['template_metadata']) {
+            // above the settings resolver, so its "template" wins over the template key
+            $services->set('sulu_content.template_metadata_resolver', TemplateMetadataResolver::class)
+                ->args([new Reference('sulu_admin.form_metadata_provider')])
+                ->tag('sulu_content.content_resolver', ['priority' => 10]);
+        } else {
+            @trigger_deprecation('sulu/sulu', '3.1', 'Not enabling the "sulu_content.content_resolver.template_metadata" option is deprecated.');
+        }
 
         /** @var array<string, array{resources?: list<string>, validators?: array<string, array<string, mixed>>, pre_validators?: array<string, array<string, mixed>>, required_user_approvals?: int}> $requestWorkflowsConfig */
         $requestWorkflowsConfig = $config['request_workflows'] ?? [];
@@ -206,10 +228,15 @@ final class SuluContentBundle extends AbstractBundle
                     'exception' => [
                         'codes' => [
                             ShadowSourceNotPublishedException::class => 400,
+                            InvalidWorkflowTransitionRequestDataException::class => 400,
                             MissingAuthenticatedUserException::class => 401,
                             SelfReviewNotAllowedException::class => 403,
                             WorkflowTransitionRequestCancelNotAllowedException::class => 403,
+                            WorkflowTransitionRequestSubmitNotAllowedException::class => 403,
+                            WorkflowTransitionRequestNotFoundException::class => 404,
+                            WorkflowTransitionRequestActionNotAvailableException::class => 409,
                             WorkflowTransitionRequestClosedException::class => 409,
+                            WorkflowTransitionRequestNotCreatedException::class => 409,
                             ContentInReviewException::class => 409,
                             DuplicateActiveWorkflowTransitionRequestException::class => 409,
                             WorkflowTransitionRequestPreValidationFailedException::class => 422,
@@ -259,7 +286,13 @@ final class SuluContentBundle extends AbstractBundle
         $container->registerForAutoconfiguration(RequestWorkflowValidatorInterface::class)
             ->addTag('sulu_content.request_workflow_validator');
 
+        $container->registerForAutoconfiguration(WorkflowTransitionRequestActionInterface::class)
+            ->addTag('sulu_content.workflow_transition_request_action');
+
         $container->registerForAutoconfiguration(RequestWorkflowPreValidatorInterface::class)
             ->addTag('sulu_content.request_workflow_pre_validator');
+
+        $container->registerForAutoconfiguration(SaveToolbarActionProviderInterface::class)
+            ->addTag('sulu_content.save_toolbar_action_provider');
     }
 }

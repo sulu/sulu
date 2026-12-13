@@ -137,6 +137,7 @@ class SnippetAreaRepository implements SnippetAreaRepositoryInterface
      *     uuids?: string[],
      *     webspaceKey?: string,
      *     areaKey?: string,
+     *     snippetUuid?: string,
      *     page?: int,
      *     limit?: int,
      * } $filters
@@ -176,6 +177,13 @@ class SnippetAreaRepository implements SnippetAreaRepositoryInterface
             Assert::string($areaKey); // @phpstan-ignore staticMethod.alreadyNarrowedType
             $queryBuilder->andWhere('area.areaKey = :areaKey')
                 ->setParameter('areaKey', $areaKey);
+        }
+
+        $snippetUuid = $filters['snippetUuid'] ?? null;
+        if (null !== $snippetUuid) {
+            Assert::string($snippetUuid); // @phpstan-ignore staticMethod.alreadyNarrowedType
+            $queryBuilder->andWhere('IDENTITY(area.snippet) = :snippetUuid')
+                ->setParameter('snippetUuid', $snippetUuid);
         }
 
         $limit = $filters['limit'] ?? null;

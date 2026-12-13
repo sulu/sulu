@@ -19,7 +19,7 @@ use Sulu\Content\UserInterface\Controller\Website\ContentController;
 use Symfony\Component\DependencyInjection\ContainerInterface as DIContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_content.content_controller', ContentController::class)
@@ -39,6 +39,7 @@ return static function(ContainerConfigurator $container) {
             new Reference('sulu_content.workflow_transition_request_security_context_resolver'),
             new Reference('sulu_content.workflow_transition_request_view_factory'),
             new Reference('sulu_content.workflow_transition_request_status_resolver'),
+            new Reference('sulu_content.workflow_transition_request_action_registry'),
             new Reference('sulu_message_bus'),
             new Reference('fos_rest.view_handler'),
             new Reference('security.token_storage', DIContainerInterface::NULL_ON_INVALID_REFERENCE),

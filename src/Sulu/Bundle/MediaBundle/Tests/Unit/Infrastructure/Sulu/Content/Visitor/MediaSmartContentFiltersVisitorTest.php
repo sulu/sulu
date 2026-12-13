@@ -15,7 +15,6 @@ use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Content\Visitor\MediaSmartContentFiltersVisitor;
 use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
 use Sulu\Component\Webspace\Analyzer\RequestAnalyzer;
-use Sulu\Component\Webspace\Analyzer\RequestAnalyzerInterface;
 use Sulu\Component\Webspace\Webspace;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -23,16 +22,15 @@ use Symfony\Component\HttpFoundation\RequestStack;
 class MediaSmartContentFiltersVisitorTest extends TestCase
 {
     private RequestStack $requestStack;
-    private RequestAnalyzerInterface $requestAnalyzer;
     private MediaSmartContentFiltersVisitor $mediaSmartContentFiltersVisitor;
 
     protected function setUp(): void
     {
         $this->requestStack = new RequestStack();
-        $this->requestAnalyzer = new RequestAnalyzer($this->requestStack, []);
+        $requestAnalyzer = new RequestAnalyzer($this->requestStack, []);
 
         $this->mediaSmartContentFiltersVisitor = new MediaSmartContentFiltersVisitor(
-            $this->requestAnalyzer,
+            $requestAnalyzer,
             $this->requestStack,
         );
     }

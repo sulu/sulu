@@ -25,7 +25,7 @@ class UserEnabledEventTest extends TestCase
         $user = $this->prophesize(UserInterface::class);
         $event = new UserEnabledEvent($user->reveal());
 
-        $this->assertSame($event->getEventType(), 'enabled');
+        $this->assertSame('enabled', $event->getEventType());
     }
 
     public function testGetResourceKey(): void

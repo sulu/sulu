@@ -18,7 +18,7 @@ use Sulu\Bundle\SecurityBundle\Command\LockUserCommand;
 use Sulu\Bundle\SecurityBundle\Command\UnlockUserCommand;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_security.command.create_role', CreateRoleCommand::class)

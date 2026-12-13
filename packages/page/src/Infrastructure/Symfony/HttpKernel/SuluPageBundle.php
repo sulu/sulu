@@ -70,6 +70,7 @@ use Sulu\Page\Infrastructure\Sulu\Content\Visitor\SegmentSmartContentFiltersVisi
 use Sulu\Page\Infrastructure\Sulu\Content\Visitor\WebspaceSmartContentFiltersVisitor;
 use Sulu\Page\Infrastructure\Sulu\HttpCache\EventSubscriber\PageCacheInvalidationSubscriber;
 use Sulu\Page\Infrastructure\Sulu\Reference\PageReferenceRefresher;
+use Sulu\Page\Infrastructure\Sulu\RequestWorkflow\PageSubmitTransitionSubscriber;
 use Sulu\Page\Infrastructure\Sulu\Route\PageRouteDefaultsProvider;
 use Sulu\Page\Infrastructure\Sulu\Route\PageWebspaceRouteGenerator;
 use Sulu\Page\Infrastructure\Sulu\Search\AdminPageIndexListener;
@@ -82,6 +83,7 @@ use Sulu\Page\Infrastructure\Sulu\Search\Visitor\WebsitePageReindexTaxonomyEnhan
 use Sulu\Page\Infrastructure\Sulu\Search\WebsitePageIndexListener;
 use Sulu\Page\Infrastructure\Sulu\Search\WebsitePageReindexProvider;
 use Sulu\Page\Infrastructure\Sulu\Security\PageDescendantSecurityListener;
+use Sulu\Page\Infrastructure\Sulu\Security\PageSecurityConditionProvider;
 use Sulu\Page\Infrastructure\Sulu\Security\PageSecurityListener;
 use Sulu\Page\Infrastructure\Sulu\Sitemap\PagesSitemapProvider;
 use Sulu\Page\Infrastructure\Sulu\Trash\PageTrashItemHandler;
@@ -209,6 +211,8 @@ final class SuluPageBundle extends AbstractBundle
                 new Reference('sulu_page.page_repository'),
                 new Reference('sulu_content.content_workflow'),
                 new Reference('sulu_activity.domain_event_collector'),
+                new Reference('sulu_content.active_workflow_transition_request_provider', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference('sulu_content.workflow_transition_request_creator', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->tag('messenger.message_handler');
 
@@ -313,10 +317,16 @@ final class SuluPageBundle extends AbstractBundle
         // Property Resolver services
         $services->set('sulu_page.page_selection_property_resolver')
             ->class(PageSelectionPropertyResolver::class)
+            ->args([
+                new Reference('sulu_content.deduplication_store'),
+            ])
             ->tag('sulu_content.property_resolver');
 
         $services->set('sulu_page.single_page_selection_property_resolver')
             ->class(SinglePageSelectionPropertyResolver::class)
+            ->args([
+                new Reference('sulu_content.deduplication_store'),
+            ])
             ->tag('sulu_content.property_resolver');
 
         $services->set('sulu_page.page_tree_route_property_resolver')
@@ -435,6 +445,14 @@ final class SuluPageBundle extends AbstractBundle
             ])
             ->tag('sulu.context', ['context' => 'admin']);
 
+        $services->set('sulu_page.security_condition_provider')
+            ->class(PageSecurityConditionProvider::class)
+            ->args([
+                new Reference('doctrine.orm.entity_manager'),
+            ])
+            ->tag('sulu_content.security_condition_provider', ['resource_key' => 'pages'])
+            ->tag('sulu.context', ['context' => 'admin']);
+
         // Preview service
         $services->set('sulu_page.page_preview_provider')
             ->class(ContentObjectProvider::class)
@@ -500,6 +518,7 @@ final class SuluPageBundle extends AbstractBundle
                 new Reference('sulu_security.access_control_query_enhancer'),
                 new Reference('security.helper', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
                 param('sulu_security.permissions'),
+                new Reference('sulu_content.deduplication_store'),
             ])
             ->tag('sulu_content.smart_content_provider', ['type' => PageInterface::RESOURCE_KEY]);
 
@@ -723,6 +742,16 @@ final class SuluPageBundle extends AbstractBundle
                 new Reference('sulu_activity.domain_event_dispatcher'),
             ])
             ->tag('kernel.event_subscriber');
+
+        $services->set('sulu_page.page_submit_transition_subscriber')
+            ->class(PageSubmitTransitionSubscriber::class)
+            ->args([
+                new Reference('sulu_content.content_workflow'),
+                new Reference('sulu_content.content_metadata_inspector'),
+                new Reference('sulu_page.page_repository'),
+            ])
+            ->tag('kernel.event_subscriber')
+            ->tag('sulu.context', ['context' => 'admin']);
     }
 
     /**
@@ -759,6 +788,7 @@ final class SuluPageBundle extends AbstractBundle
                                 'detail' => 'sulu_page.get_page',
                             ],
                             'views' => [
+                                'list' => PageAdmin::PAGES_VIEW,
                                 'detail' => PageAdmin::EDIT_FORM_VIEW,
                             ],
                             'security_class' => Page::class,
@@ -776,6 +806,13 @@ final class SuluPageBundle extends AbstractBundle
                             'page_selection' => [
                                 'default_type' => 'list_overlay',
                                 'resource_key' => 'pages',
+                                'view' => [
+                                    'name' => PageAdmin::EDIT_FORM_VIEW,
+                                    'result_to_view' => [
+                                        'id' => 'id',
+                                        'webspaceKey' => 'webspace',
+                                    ],
+                                ],
                                 'types' => [
                                     'list_overlay' => [
                                         'adapter' => 'column_list',
@@ -792,6 +829,13 @@ final class SuluPageBundle extends AbstractBundle
                             'single_page_selection' => [
                                 'default_type' => 'list_overlay',
                                 'resource_key' => 'pages',
+                                'view' => [
+                                    'name' => PageAdmin::EDIT_FORM_VIEW,
+                                    'result_to_view' => [
+                                        'id' => 'id',
+                                        'webspace' => 'webspace',
+                                    ],
+                                ],
                                 'types' => [
                                     'list_overlay' => [
                                         'adapter' => 'column_list',

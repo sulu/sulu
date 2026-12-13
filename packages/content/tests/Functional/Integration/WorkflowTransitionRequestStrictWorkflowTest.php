@@ -60,12 +60,9 @@ class WorkflowTransitionRequestStrictWorkflowTest extends SuluTestCase
         $example = $this->createExampleWithStrictTemplate();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,
@@ -89,12 +86,9 @@ class WorkflowTransitionRequestStrictWorkflowTest extends SuluTestCase
         $example = $this->createExampleWithStrictTemplate();
         $dimensionAttributes = ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'];
 
-        $this->contentManager->applyTransition(
-            $example,
-            $dimensionAttributes,
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
 
         $request = $this->workflowTransitionRequestRepository->getOneBy([
             'resourceKey' => Example::RESOURCE_KEY,

@@ -120,6 +120,7 @@ import Form, {
     PublishToolbarAction as FormPublishToolbarAction,
     RequestForPublishToolbarAction as FormRequestForPublishToolbarAction,
     ReviewWorkflowTransitionRequestToolbarAction as FormReviewWorkflowTransitionRequestToolbarAction,
+    SaveAndCreateToolbarAction as FormSaveAndCreateToolbarAction,
     SaveWithFormDialogToolbarAction as FormSaveWithFormDialogToolbarAction,
     SaveWithPublishingToolbarAction as FormSaveWithPublishingToolbarAction,
     SetUnpublishedToolbarAction as FormSetUnpublishedToolbarAction,
@@ -133,6 +134,7 @@ import {navigationRegistry} from './containers/Navigation';
 import {smartContentConfigStore} from './containers/SmartContent';
 import PreviewForm from './views/PreviewForm';
 import FormOverlayList from './views/FormOverlayList';
+import ViewOverlayList from './views/ViewOverlayList';
 import Subscription from './views/Subscription';
 import {setSubscriptionConfig} from './views/Subscription/subscriptionConfig';
 import RequestLog from './views/RequestLog';
@@ -219,6 +221,7 @@ function registerViews() {
     viewRegistry.add('sulu_admin.preview_form', PreviewForm);
     viewRegistry.add('sulu_admin.list', List);
     viewRegistry.add('sulu_admin.form_overlay_list', FormOverlayList);
+    viewRegistry.add('sulu_admin.view_overlay_list', ViewOverlayList);
     viewRegistry.add('sulu_admin.resource_tabs', ResourceTabs, {disableDefaultSpacing: true});
     viewRegistry.add('sulu_admin.tabs', Tabs, {disableDefaultSpacing: true});
     viewRegistry.add(
@@ -382,6 +385,7 @@ function registerFormToolbarActions() {
     formToolbarActionRegistry.add('sulu_admin.save', FormSaveToolbarAction);
     formToolbarActionRegistry.add('sulu_admin.publish', FormPublishToolbarAction);
     formToolbarActionRegistry.add('sulu_admin.save_with_form_dialog', FormSaveWithFormDialogToolbarAction);
+    formToolbarActionRegistry.add('sulu_admin.save_and_create', FormSaveAndCreateToolbarAction);
     formToolbarActionRegistry.add('sulu_admin.set_unpublished', FormSetUnpublishedToolbarAction);
     formToolbarActionRegistry.add('sulu_admin.type', FormTypeToolbarAction);
     formToolbarActionRegistry.add('sulu_admin.toggler', FormTogglerToolbarAction);

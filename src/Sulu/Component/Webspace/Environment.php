@@ -81,7 +81,7 @@ class Environment
     /**
      * Sets the main url.
      */
-    private function setMainUrl(Url $url)
+    private function setMainUrl(Url $url): void
     {
         if (null !== $this->mainUrl) {
             $this->mainUrl->setMain(false);

@@ -13,8 +13,10 @@ declare(strict_types=1);
 
 namespace Sulu\Content\Application\MessageHandler;
 
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Content\Application\Message\RetryWorkflowTransitionRequestValidationMessage;
 use Sulu\Content\Application\Message\ValidateWorkflowTransitionRequestMessage;
+use Sulu\Content\Application\Security\WorkflowTransitionAdminAuthorizerInterface;
 use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestActionEvent;
 use Sulu\Content\Domain\Exception\WorkflowTransitionRequestClosedException;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
@@ -33,6 +35,7 @@ final class RetryWorkflowTransitionRequestValidationMessageHandler
         private readonly WorkflowTransitionRequestRepositoryInterface $workflowTransitionRequestRepository,
         private readonly MessageBusInterface $messageBus,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly WorkflowTransitionAdminAuthorizerInterface $workflowTransitionAdminAuthorizer,
     ) {
     }
 
@@ -42,18 +45,32 @@ final class RetryWorkflowTransitionRequestValidationMessageHandler
             'id' => $message->getWorkflowTransitionRequestId(),
         ]);
 
-        if (!$workflowTransitionRequest->isOpen()) {
+        // Asked here and not only where the controller dispatches this: the message is on the public bus.
+        $this->workflowTransitionAdminAuthorizer->assertHasPermission(
+            $workflowTransitionRequest->getResourceKey(),
+            $workflowTransitionRequest->getResourceId(),
+            $workflowTransitionRequest->getLocale(),
+            PermissionTypes::EDIT,
+        );
+
+        if (!$workflowTransitionRequest->isReviewable()) {
             // Re-running a check on a closed request would wipe the verdict it answered with, and the
             // validate handler refuses to run on it anyway, so the row would stay pending forever.
             throw new WorkflowTransitionRequestClosedException($workflowTransitionRequest);
         }
 
-        $workflowTransitionRequest->getValidatorDecision($message->getValidatorKey())?->resetToPending();
+        $decision = $workflowTransitionRequest->getValidatorDecision($message->getValidatorKey());
+        if (null === $decision) {
+            // Nothing to run again, so no message goes out and no activity claims a retry that did not happen.
+            return $workflowTransitionRequest;
+        }
+
+        $decision->resetToPending();
 
         // Held back until the reset row is flushed, so the validation run reads a pending row and
         // can claim it. A double dispatch is harmless, the first answer wins.
         $this->messageBus->dispatch(new Envelope(
-            new ValidateWorkflowTransitionRequestMessage($workflowTransitionRequest->getId()),
+            new ValidateWorkflowTransitionRequestMessage($workflowTransitionRequest->getId(), $message->getValidatorKey()),
             [new DispatchAfterCurrentBusStamp()],
         ));
 

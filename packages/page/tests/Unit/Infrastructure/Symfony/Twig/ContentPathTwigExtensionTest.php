@@ -33,19 +33,13 @@ class ContentPathTwigExtensionTest extends TestCase
 
     private RequestContext $requestContext;
 
-    private LocaleSwitcher $localeSwitcher;
-
-    private RequestStack $requestStack;
-
-    private UrlMatcherInterface $urlMatcher;
-
     private ContentPathTwigExtension $extension;
 
     protected function setUp(): void
     {
         $this->requestContext = new RequestContext();
-        $this->requestStack = new RequestStack();
-        $this->localeSwitcher = new LocaleSwitcher(
+        $requestStack = new RequestStack();
+        $localeSwitcher = new LocaleSwitcher(
             'en',
             [],
             $this->requestContext,
@@ -97,13 +91,13 @@ class ContentPathTwigExtensionTest extends TestCase
         $this->routeGenerator = new RouteGenerator(
             $container,
             $this->requestContext,
-            $this->requestStack,
-            $this->localeSwitcher,
+            $requestStack,
+            $localeSwitcher,
         );
 
-        $this->urlMatcher = $this->createNoMatchUrlMatcher();
+        $urlMatcher = $this->createNoMatchUrlMatcher();
 
-        $this->extension = new ContentPathTwigExtension($this->routeGenerator, $this->urlMatcher);
+        $this->extension = new ContentPathTwigExtension($this->routeGenerator, $urlMatcher);
     }
 
     public function testGetFunctions(): void

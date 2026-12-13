@@ -103,6 +103,21 @@ jest.mock('../../../components/Overlay', () => jest.fn((props) => {
     );
 }));
 
+jest.mock('../../../components/Snackbar', () => jest.fn((props) => {
+    const ReactMock = require('react');
+
+    return ReactMock.createElement(
+        'div',
+        {},
+        props.message,
+        ReactMock.createElement(
+            'button',
+            {'aria-label': 'close: ' + props.message, onClick: props.onCloseClick, type: 'button'},
+            'Close'
+        )
+    );
+}));
+
 jest.mock('../../../utils', () => ({
     translate: jest.fn((key) => key),
 }));
@@ -228,6 +243,18 @@ test('Should pass correct props to Overlay component when using default values',
     }));
 });
 
+test('Should pass the locales to the Form component', () => {
+    renderFormOverlay({locales: ['en', 'de']});
+
+    expect(mockFormProps.locales).toEqual(['en', 'de']);
+});
+
+test('Should put the class of the content around the form', () => {
+    renderFormOverlay({contentClassName: 'wide-content'});
+
+    expect(screen.getByTestId('form').parentElement).toHaveClass('wide-content');
+});
+
 test('Should pass correct props to Form component', () => {
     const formStore = new MemoryFormStore({}, {}, undefined, undefined);
 
@@ -309,7 +336,7 @@ test('Should call onConfirm callback directly in case of MemoryFormStore on subm
     expect(confirmSpy).toHaveBeenCalled();
 });
 
-test('Should display Snackbar with generic message if an error happens while saving ResourceFormStore', async() => {
+test('Should display alert with generic message if an error happens while saving ResourceFormStore', async() => {
     const user = userEvent.setup();
     const formStore = new ResourceFormStore(new ResourceStore('test'), 'test');
     const confirmSpy = jest.fn();
@@ -324,10 +351,10 @@ test('Should display Snackbar with generic message if an error happens while sav
 
     expect(formStore.save).toHaveBeenCalled();
     expect(confirmSpy).not.toHaveBeenCalled();
-    expect(await screen.findByTestId('snackbar')).toHaveTextContent('sulu_admin.form_save_server_error');
+    expect(await screen.findByRole('alert')).toHaveTextContent('sulu_admin.form_save_server_error');
 });
 
-test('Should display Snackbar with message from server if an error happens while saving ResourceFormStore', async() => {
+test('Should display alert with message from server if an error happens while saving ResourceFormStore', async() => {
     const user = userEvent.setup();
     const formStore = new ResourceFormStore(new ResourceStore('test'), 'test');
     const confirmSpy = jest.fn();
@@ -345,10 +372,10 @@ test('Should display Snackbar with message from server if an error happens while
 
     expect(formStore.save).toHaveBeenCalled();
     expect(confirmSpy).not.toHaveBeenCalled();
-    expect(await screen.findByTestId('snackbar')).toHaveTextContent('URL is already assigned to another page.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('URL is already assigned to another page.');
 });
 
-test('Should display Snackbar if a form is not valid', async() => {
+test('Should display alert if a form is not valid', async() => {
     const user = userEvent.setup();
     const formStore = new ResourceFormStore(new ResourceStore('test'), 'test');
     const confirmSpy = jest.fn();
@@ -360,10 +387,26 @@ test('Should display Snackbar if a form is not valid', async() => {
 
     await user.click(screen.getByLabelText('form-error'));
 
-    expect(screen.getByTestId('snackbar')).toHaveTextContent('sulu_admin.form_contains_invalid_values');
+    expect(screen.getByRole('alert')).toHaveTextContent('sulu_admin.form_contains_invalid_values');
 });
 
-test('Should hide Snackbar when closeClick callback of Snackbar is fired', async() => {
+test('Should keep the alerts in a sticky container beside the fields', async() => {
+    const user = userEvent.setup();
+    const formStore = new ResourceFormStore(new ResourceStore('test'), 'test');
+
+    renderFormOverlay({errorMessage: 'Server text', formStore});
+    await user.click(screen.getByLabelText('form-error'));
+
+    const alerts = screen.getAllByRole('alert');
+    const container = alerts[0].parentElement;
+
+    expect(alerts).toHaveLength(2);
+    expect(container).toHaveClass('errors');
+    expect(alerts[1].parentElement).toBe(container);
+    expect(container).not.toContainElement(screen.getByTestId('form'));
+});
+
+test('Should hide alert when its close icon is clicked', async() => {
     const user = userEvent.setup();
     const formStore = new ResourceFormStore(new ResourceStore('test'), 'test');
     const confirmSpy = jest.fn();
@@ -374,11 +417,11 @@ test('Should hide Snackbar when closeClick callback of Snackbar is fired', async
     });
 
     await user.click(screen.getByLabelText('form-error'));
-    expect(screen.getByTestId('snackbar')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
 
-    await user.click(screen.getByLabelText('snackbar-close'));
+    await user.click(screen.getByLabelText('close: sulu_admin.form_contains_invalid_values'));
 
-    expect(screen.queryByTestId('snackbar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 test('Should clear old errors if Overlay is opened a second time', async() => {
@@ -392,7 +435,7 @@ test('Should clear old errors if Overlay is opened a second time', async() => {
     });
 
     await user.click(screen.getByLabelText('form-error'));
-    expect(screen.getByTestId('snackbar')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
 
     rerender(
         <FormOverlay
@@ -422,5 +465,98 @@ test('Should clear old errors if Overlay is opened a second time', async() => {
         />
     );
 
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('Should display the error message of the caller in the body and not in the overlay snackbar', () => {
+    renderFormOverlay({errorMessage: 'The request data was refused.'});
+
+    expect(screen.getByRole('alert')).toHaveTextContent('The request data was refused.');
+    expect(screen.getByTestId('overlay')).toContainElement(screen.getByRole('alert'));
     expect(screen.queryByTestId('snackbar')).not.toBeInTheDocument();
+});
+
+test('Should not display an alert without an error message', () => {
+    renderFormOverlay();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('snackbar')).not.toBeInTheDocument();
+});
+
+test('Should tell the caller when the error message is closed', async() => {
+    const user = userEvent.setup();
+    const closeSpy = jest.fn();
+
+    renderFormOverlay({errorMessage: 'The request data was refused.', onErrorMessageClose: closeSpy});
+
+    await user.click(screen.getByLabelText('close: The request data was refused.'));
+
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+});
+
+test('Should display form errors in the body and not in the overlay snackbar', async() => {
+    const user = userEvent.setup();
+    renderFormOverlay();
+
+    await user.click(screen.getByLabelText('form-error'));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('sulu_admin.form_contains_invalid_values');
+    expect(screen.getByTestId('overlay')).toContainElement(screen.getByRole('alert'));
+    expect(screen.queryByTestId('snackbar')).not.toBeInTheDocument();
+    expect(mockOverlayProps.snackbarMessage).toBeUndefined();
+});
+
+test('Should show the latest form error and the previous one after closing it', async() => {
+    const user = userEvent.setup();
+    const formStore = new ResourceFormStore(new ResourceStore('test'), 'test');
+    formStore.save.mockImplementationOnce(() => Promise.reject({detail: 'first error'}));
+
+    renderFormOverlay({formStore});
+
+    await user.click(screen.getByLabelText('form-submit'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('first error');
+
+    await user.click(screen.getByLabelText('form-error'));
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole('alert')).toHaveTextContent('sulu_admin.form_contains_invalid_values');
+
+    await user.click(screen.getByLabelText('close: sulu_admin.form_contains_invalid_values'));
+    expect(screen.getByRole('alert')).toHaveTextContent('first error');
+});
+
+test('Should show only the error message of the caller once it arrives after a form error', async() => {
+    const user = userEvent.setup();
+    const {rerender, formStore} = renderFormOverlay();
+
+    await user.click(screen.getByLabelText('form-error'));
+    expect(screen.getByRole('alert')).toHaveTextContent('sulu_admin.form_contains_invalid_values');
+
+    rerender(
+        <FormOverlay
+            confirmDisabled={false}
+            confirmLoading={false}
+            confirmText="confirm-text"
+            errorMessage="The request data was refused."
+            formStore={formStore}
+            onClose={jest.fn()}
+            onConfirm={jest.fn()}
+            open={true}
+            size="small"
+            title="overlay-title"
+        />
+    );
+
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toHaveTextContent('The request data was refused.');
+});
+
+test('Should ask the caller to drop its error message when the form is invalid again', async() => {
+    const user = userEvent.setup();
+    const closeSpy = jest.fn();
+    renderFormOverlay({errorMessage: 'The request data was refused.', onErrorMessageClose: closeSpy});
+
+    await user.click(screen.getByLabelText('form-error'));
+
+    expect(closeSpy).toHaveBeenCalledTimes(1);
 });

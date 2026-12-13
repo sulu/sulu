@@ -54,7 +54,7 @@ final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
         ];
     }
 
-    public function onPostSerialize(ObjectEvent $event)
+    public function onPostSerialize(ObjectEvent $event): void
     {
         $webspace = $event->getObject();
         $visitor = $event->getVisitor();
@@ -91,7 +91,7 @@ final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
     /**
      * Extract portal-information and add them to serialization.
      */
-    private function appendPortalInformation(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor)
+    private function appendPortalInformation(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor): void
     {
         $portalInformation = $this->webspaceManager->getPortalInformationsByWebspaceKey(
             $this->environment,
@@ -109,7 +109,7 @@ final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
     /**
      * Extract urls and add them to serialization.
      */
-    private function appendUrls(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor)
+    private function appendUrls(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor): void
     {
         $urls = $this->webspaceUrlProvider->getUrls($webspace, $this->environment);
         $urls = $context->getNavigator()->accept($urls);
@@ -123,7 +123,7 @@ final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
     /**
      * Extract custom-url and add them to serialization.
      */
-    private function appendCustomUrls(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor)
+    private function appendCustomUrls(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor): void
     {
         $customUrls = [];
         foreach ($webspace->getPortals() as $portal) {
@@ -157,7 +157,7 @@ final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
         return $customUrls;
     }
 
-    private function appendNavigations(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor)
+    private function appendNavigations(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor): void
     {
         $navigations = [];
         foreach ($webspace->getNavigation()->getContexts() as $navigationContext) {
@@ -174,7 +174,7 @@ final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
         );
     }
 
-    private function appendSegments(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor)
+    private function appendSegments(Webspace $webspace, Context $context, SerializationVisitorInterface $visitor): void
     {
         $segments = [];
         foreach ($webspace->getSegments() as $segment) {
@@ -196,7 +196,7 @@ final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
         Webspace $webspace,
         Context $context,
         SerializationVisitorInterface $visitor
-    ) {
+    ): void {
         $serializedResourceLocatorStrategy = [
             'inputType' => match ($webspace->getResourceLocatorStrategy()) {
                 'tree_leaf_edit' => 'leaf',
@@ -216,7 +216,7 @@ final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
         Webspace $webspace,
         Context $context,
         SerializationVisitorInterface $visitor
-    ) {
+    ): void {
         $permissions = $this->accessControlManager->getUserPermissions(
             new SecurityCondition('sulu.webspaces.' . $webspace->getKey()),
             $this->tokenStorage->getToken()->getUser()

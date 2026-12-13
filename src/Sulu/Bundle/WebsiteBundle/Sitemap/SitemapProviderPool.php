@@ -67,7 +67,7 @@ class SitemapProviderPool implements SitemapProviderPoolInterface, ResetInterfac
         }
 
         $sitemapsPerHost = [];
-        foreach ($this->providers as $alias => $provider) {
+        foreach ($this->providers as $provider) {
             $sitemapsPerHost[] = $provider->createSitemap($scheme, $host);
         }
 

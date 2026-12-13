@@ -12,7 +12,19 @@ exports[`Display a field with a required label 1`] = `
         class="label"
       >
         Testlabel
-         *
+        <span
+          class="required"
+        >
+          <span
+            class="tooltipContainer"
+          >
+            <span
+              aria-label="sulu_admin.required_field"
+            >
+              *
+            </span>
+          </span>
+        </span>
       </label>
       <div>
         Test

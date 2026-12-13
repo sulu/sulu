@@ -16,7 +16,7 @@ use Sulu\Bundle\LocationBundle\Geolocator\Service\MapquestGeolocator;
 use Sulu\Bundle\LocationBundle\Geolocator\Service\NominatimGeolocator;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_location.geolocator.service.nominatim', NominatimGeolocator::class)

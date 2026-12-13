@@ -66,7 +66,6 @@ class ListXmlLoader
      */
     private function loadPropertyMetadata(\DOMXPath $xpath, \DOMNode $propertyNode)
     {
-        $propertyMetadata = null;
         $propertyMetadata = match ($propertyNode->nodeName) {
             'concatenation-property' => $this->loadConcatenationPropertyMetadata($xpath, $propertyNode),
             'identity-property' => $this->loadIdentityPropertyMetadata($xpath, $propertyNode),
@@ -298,7 +297,7 @@ class ListXmlLoader
         return $field;
     }
 
-    private function getJoinsMetadata(\DOMXPath $xpath, \DOMElement $joinsNode, FieldMetadata $field)
+    private function getJoinsMetadata(\DOMXPath $xpath, \DOMElement $joinsNode, FieldMetadata $field): void
     {
         if (null !== $reference = XmlUtil::getValueFromXPath('@ref', $xpath, $joinsNode)) {
             $nodeList = $xpath->query(\sprintf('/x:list/x:joins[@name="%s"]', $reference));

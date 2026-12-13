@@ -39,11 +39,6 @@ class MediaControllerTest extends SuluTestCase
     private $em;
 
     /**
-     * @var CollectionType
-     */
-    private $systemCollectionType;
-
-    /**
      * @var Collection
      */
     private $collection;
@@ -654,6 +649,58 @@ class MediaControllerTest extends SuluTestCase
         $this->assertEquals('audio.mp3', $response->_embedded->media[1]->name);
     }
 
+    public function testcGetClassifications(): void
+    {
+        /** @var Media $dataSheet */
+        $dataSheet = $this->createMedia('data-sheet', 'en-gb', 'document');
+        $this->setClassification($dataSheet, 'data_sheet');
+        /** @var Media $warranty */
+        $warranty = $this->createMedia('warranty', 'en-gb', 'document');
+        $this->setClassification($warranty, 'warranty_certificate');
+        $this->createMedia('unclassified', 'en-gb', 'document');
+        $this->em->flush();
+
+        $this->client->jsonRequest(
+            'GET',
+            '/api/media?locale=en-gb&collection=' . $this->collection->getId() . '&classifications=data_sheet'
+        );
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{total: int, _embedded: array{media: array<array{id: int}>}} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        $this->assertSame(1, $response['total']);
+        $this->assertSame($dataSheet->getId(), $response['_embedded']['media'][0]['id']);
+    }
+
+    public function testcGetClassificationsMultiple(): void
+    {
+        /** @var Media $dataSheet */
+        $dataSheet = $this->createMedia('data-sheet', 'en-gb', 'document');
+        $this->setClassification($dataSheet, 'data_sheet');
+        /** @var Media $warranty */
+        $warranty = $this->createMedia('warranty', 'en-gb', 'document');
+        $this->setClassification($warranty, 'warranty_certificate');
+        $this->createMedia('unclassified', 'en-gb', 'document');
+        $this->em->flush();
+
+        $this->client->jsonRequest(
+            'GET',
+            '/api/media?locale=en-gb&collection=' . $this->collection->getId()
+                . '&classifications=data_sheet,warranty_certificate&sortBy=id'
+        );
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{total: int, _embedded: array{media: array<array{id: int}>}} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        $this->assertSame(2, $response['total']);
+        $this->assertSame($dataSheet->getId(), $response['_embedded']['media'][0]['id']);
+        $this->assertSame($warranty->getId(), $response['_embedded']['media'][1]['id']);
+    }
+
     public function testcGetFallbacks(): void
     {
         $mediaEN = $this->createMedia('test-en', 'en');
@@ -876,7 +923,7 @@ class MediaControllerTest extends SuluTestCase
         $this->getEntityManager()->flush();
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -906,7 +953,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -939,7 +986,7 @@ class MediaControllerTest extends SuluTestCase
     public function testPostWithoutDetails(): void
     {
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -954,7 +1001,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -969,7 +1016,7 @@ class MediaControllerTest extends SuluTestCase
     public function testPostWithoutExtension(): void
     {
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo', 'image/jpeg');
 
         $this->client->request(
@@ -984,7 +1031,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -998,7 +1045,7 @@ class MediaControllerTest extends SuluTestCase
     public function testPostWithSmallFile(): void
     {
         $filePath = $this->getFilePath();
-        $this->assertTrue(\file_exists($filePath));
+        $this->assertFileExists($filePath);
         $photo = new UploadedFile($filePath, 'small.txt', 'text/plain');
 
         $this->client->request(
@@ -1013,7 +1060,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1029,7 +1076,7 @@ class MediaControllerTest extends SuluTestCase
         $media = $this->createMedia('photo');
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -1050,7 +1097,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1067,13 +1114,58 @@ class MediaControllerTest extends SuluTestCase
         $this->assertEquals('My credits', $response->credits);
     }
 
+    public function testFileVersionUpdateKeepsClassification(): void
+    {
+        /** @var Media $media */
+        $media = $this->createMedia('photo');
+        $this->setClassification($media, 'data_sheet');
+        $this->em->flush();
+
+        $photo = new UploadedFile($this->getImagePath(), 'photo.jpeg', 'image/jpeg');
+
+        $this->client->request(
+            'POST',
+            '/api/media/' . $media->getId() . '?' . \http_build_query([
+                'locale' => 'en-gb',
+                'action' => 'new-version',
+                'collection' => $this->collection->getId(),
+            ]),
+            ['title' => 'New Image Title'],
+            ['fileVersion' => $photo]
+        );
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{version: int, classification: string|null} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame(2, $response['version']);
+        $this->assertSame('data_sheet', $response['classification']);
+
+        $this->client->jsonRequest(
+            'PUT',
+            '/api/media/' . $media->getId() . '?locale=en-gb',
+            ['collection' => $this->collection->getId(), 'classification' => 'warranty_certificate']
+        );
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        $this->em->clear();
+        /** @var File $file */
+        $file = $this->em->getRepository(File::class)->findOneBy(['media' => $media->getId()]);
+        /** @var FileVersion $firstVersion */
+        $firstVersion = $file->getFileVersion(1);
+        /** @var FileVersion $secondVersion */
+        $secondVersion = $file->getFileVersion(2);
+        $this->assertSame('data_sheet', $firstVersion->getClassification());
+        $this->assertSame('warranty_certificate', $secondVersion->getClassification());
+    }
+
     public function testFileVersionDelete(): void
     {
         $media = $this->createMedia('photo');
         $mediaId = $media->getId();
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -1146,7 +1238,7 @@ class MediaControllerTest extends SuluTestCase
         $media = $this->createMedia('photo');
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -1275,6 +1367,85 @@ class MediaControllerTest extends SuluTestCase
         $this->assertNotEmpty($response->thumbnails);
     }
 
+    private function setClassification(Media $media, ?string $classification): void
+    {
+        /** @var File $file */
+        $file = $media->getFiles()[0];
+        /** @var FileVersion $fileVersion */
+        $fileVersion = $file->getFileVersion(1);
+        $fileVersion->setClassification($classification);
+    }
+
+    public function testPutClassification(): void
+    {
+        /** @var Media $media */
+        $media = $this->createMedia('photo');
+
+        $this->client->jsonRequest(
+            'PUT',
+            '/api/media/' . $media->getId() . '?locale=en-gb',
+            ['collection' => $this->collection->getId(), 'classification' => 'data_sheet']
+        );
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{classification: string|null} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('data_sheet', $response['classification']);
+
+        $this->client->jsonRequest('GET', '/api/media/' . $media->getId() . '?locale=en-gb');
+
+        /** @var array{classification: string|null} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('data_sheet', $response['classification']);
+    }
+
+    public function testPutClassificationRemoved(): void
+    {
+        /** @var Media $media */
+        $media = $this->createMedia('photo');
+        $this->setClassification($media, 'data_sheet');
+        $this->em->flush();
+
+        $this->client->jsonRequest(
+            'PUT',
+            '/api/media/' . $media->getId() . '?locale=en-gb',
+            ['collection' => $this->collection->getId(), 'classification' => null]
+        );
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{classification: string|null} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertNull($response['classification']);
+    }
+
+    public function testPutClassificationTooLong(): void
+    {
+        /** @var Media $media */
+        $media = $this->createMedia('photo');
+        $this->setClassification($media, 'data_sheet');
+        $this->em->flush();
+
+        $this->client->jsonRequest(
+            'PUT',
+            '/api/media/' . $media->getId() . '?locale=en-gb',
+            ['collection' => $this->collection->getId(), 'classification' => \str_repeat('a', 192)]
+        );
+
+        $this->assertHttpStatusCode(400, $this->client->getResponse());
+
+        /** @var array{code: int} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame(5032, $response['code']);
+
+        $this->client->jsonRequest('GET', '/api/media/' . $media->getId() . '?locale=en-gb');
+
+        /** @var array{classification: string|null} $response */
+        $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('data_sheet', $response['classification']);
+    }
+
     public function testTagRemove(): void
     {
         $media = $this->createMedia('photo');
@@ -1302,7 +1473,7 @@ class MediaControllerTest extends SuluTestCase
         $media = $this->createMedia('photo');
 
         $imagePath = $this->getImagePath();
-        $this->assertTrue(\file_exists($imagePath));
+        $this->assertFileExists($imagePath);
         $photo = new UploadedFile($imagePath, 'photo.jpeg', 'image/jpeg');
 
         $this->client->request(
@@ -1318,7 +1489,7 @@ class MediaControllerTest extends SuluTestCase
             ]
         );
 
-        $this->assertEquals(1, \count($this->client->getRequest()->files->all()));
+        $this->assertCount(1, $this->client->getRequest()->files->all());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1361,7 +1532,7 @@ class MediaControllerTest extends SuluTestCase
         $this->assertEquals(5015, $response->code);
         $this->assertObjectHasProperty('message', $response);
 
-        $this->assertFalse(\file_exists($this->getStoragePath() . '/1/photo.jpeg'));
+        $this->assertFileDoesNotExist($this->getStoragePath() . '/1/photo.jpeg');
     }
 
     public function testDeleteByIdWithReferences(): void
@@ -1440,7 +1611,7 @@ class MediaControllerTest extends SuluTestCase
 
         /** @var string $storagePath */
         $storagePath = $this->getStoragePath();
-        $this->assertFalse(\file_exists($storagePath . '/1/photo.jpeg'));
+        $this->assertFileDoesNotExist($storagePath . '/1/photo.jpeg');
     }
 
     public function testDeleteByIdWithReferencesInMultipleLocales(): void

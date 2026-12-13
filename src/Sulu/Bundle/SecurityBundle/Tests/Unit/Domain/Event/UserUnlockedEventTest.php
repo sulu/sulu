@@ -25,7 +25,7 @@ class UserUnlockedEventTest extends TestCase
         $user = $this->prophesize(UserInterface::class);
         $event = new UserUnlockedEvent($user->reveal());
 
-        $this->assertSame($event->getEventType(), 'unlocked');
+        $this->assertSame('unlocked', $event->getEventType());
     }
 
     public function testGetResourceKey(): void

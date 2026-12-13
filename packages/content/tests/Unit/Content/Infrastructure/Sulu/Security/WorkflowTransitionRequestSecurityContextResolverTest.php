@@ -13,13 +13,13 @@ declare(strict_types=1);
 
 namespace Sulu\Content\Tests\Unit\Content\Infrastructure\Sulu\Security;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
-use Sulu\Component\Security\Authorization\AccessControl\SecuredEntityInterface;
+use Sulu\Component\Security\Authorization\SecurityCondition;
+use Sulu\Content\Application\Security\SecurityConditionProviderInterface;
 use Sulu\Content\Infrastructure\Sulu\Security\WorkflowTransitionRequestSecurityContextResolver;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 
 #[CoversClass(WorkflowTransitionRequestSecurityContextResolver::class)]
 class WorkflowTransitionRequestSecurityContextResolverTest extends TestCase
@@ -28,12 +28,10 @@ class WorkflowTransitionRequestSecurityContextResolverTest extends TestCase
 
     public function testResolveTakesTheDeclaredContextOfTheResource(): void
     {
-        $entityManager = $this->prophesize(EntityManagerInterface::class);
-
-        $resolver = new WorkflowTransitionRequestSecurityContextResolver($entityManager->reveal(), [
+        $resolver = new WorkflowTransitionRequestSecurityContextResolver([
             'articles' => ['security_context' => 'sulu.article.articles'],
             'snippets' => ['security_context' => 'sulu.global.snippets'],
-        ]);
+        ], new ServiceLocator([]));
 
         $condition = $resolver->resolve('articles', 'article-id-1', 'en');
 
@@ -42,31 +40,36 @@ class WorkflowTransitionRequestSecurityContextResolverTest extends TestCase
         $this->assertSame('sulu.global.snippets', $resolver->resolve('snippets', 'snippet-id-1', 'de')->getSecurityContext());
     }
 
-    public function testResolveTakesTheContextOfTheEntityWhenTheResourceIsSecuredPerObject(): void
+    public function testResolveAsksTheProviderOfTheResource(): void
     {
-        $entity = new SecuredEntityStub();
+        $condition = new SecurityCondition('sulu.article.articles_blog', 'en');
+        $provider = $this->prophesize(SecurityConditionProviderInterface::class);
+        $provider->resolve('article-id-1', 'en')->willReturn($condition);
 
-        $entityManager = $this->prophesize(EntityManagerInterface::class);
-        $entityManager->find(SecuredEntityStub::class, 'page-id-1')->willReturn($entity);
+        $resolver = new WorkflowTransitionRequestSecurityContextResolver(
+            ['articles' => ['security_context' => 'sulu.article.articles']],
+            new ServiceLocator(['articles' => fn () => $provider->reveal()]),
+        );
 
-        $resolver = new WorkflowTransitionRequestSecurityContextResolver($entityManager->reveal(), [
-            'pages' => ['security_context' => 'sulu.webspaces.#webspace#', 'security_class' => SecuredEntityStub::class],
-        ]);
+        $this->assertSame($condition, $resolver->resolve('articles', 'article-id-1', 'en'));
+    }
 
-        $condition = $resolver->resolve('pages', 'page-id-1', 'en');
+    public function testAResourceWithAProviderIsSecured(): void
+    {
+        $resolver = new WorkflowTransitionRequestSecurityContextResolver(
+            [],
+            new ServiceLocator(['products' => fn () => $this->prophesize(SecurityConditionProviderInterface::class)->reveal()]),
+        );
 
-        $this->assertSame('sulu.webspaces.example', $condition->getSecurityContext());
-        $this->assertSame(SecuredEntityStub::class, $condition->getObjectType());
-        $this->assertSame('page-id-1', $condition->getObjectId());
+        $this->assertTrue($resolver->has('products'));
+        $this->assertFalse($resolver->has('events'));
     }
 
     public function testResolveThrowsWhenTheResourceDeclaresNoContext(): void
     {
-        $entityManager = $this->prophesize(EntityManagerInterface::class);
-
-        $resolver = new WorkflowTransitionRequestSecurityContextResolver($entityManager->reveal(), [
+        $resolver = new WorkflowTransitionRequestSecurityContextResolver([
             'products' => ['routes' => ['detail' => 'app.get_product']],
-        ]);
+        ], new ServiceLocator([]));
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Add it to "sulu_admin.resources.products"');
@@ -74,60 +77,41 @@ class WorkflowTransitionRequestSecurityContextResolverTest extends TestCase
         $resolver->resolve('products', 'anything', 'en');
     }
 
-    public function testResolveThrowsWhenTheSecuredEntityIsGone(): void
+    public function testResolveThrowsWhenAPlaceholderHasNoProviderToFillIt(): void
     {
-        $entityManager = $this->prophesize(EntityManagerInterface::class);
-        $entityManager->find(SecuredEntityStub::class, 'page-id-1')->willReturn(null);
-
-        $resolver = new WorkflowTransitionRequestSecurityContextResolver($entityManager->reveal(), [
-            'pages' => ['security_context' => 'sulu.webspaces.#webspace#', 'security_class' => SecuredEntityStub::class],
-        ]);
+        $resolver = new WorkflowTransitionRequestSecurityContextResolver([
+            'pages' => ['security_context' => 'sulu.webspaces.#webspace#'],
+        ], new ServiceLocator([]));
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('with id "page-id-1": it does not exist');
+        $this->expectExceptionMessage('has a placeholder, which only a');
 
         $resolver->resolve('pages', 'page-id-1', 'en');
     }
 
-    public function testResolveThrowsWhenAPlaceholderHasNoSecuredEntityToFillIt(): void
+    public function testAProviderFillsAPlaceholderOfTheDeclaredContext(): void
     {
-        $entityManager = $this->prophesize(EntityManagerInterface::class);
-        $entityManager->find(Argument::cetera())->shouldNotBeCalled();
+        $condition = new SecurityCondition('sulu.webspaces.example.webspace-setting', 'en');
+        $provider = $this->prophesize(SecurityConditionProviderInterface::class);
+        $provider->resolve('example', 'en')->willReturn($condition);
 
-        $resolver = new WorkflowTransitionRequestSecurityContextResolver($entityManager->reveal(), [
-            'pages' => ['security_context' => 'sulu.webspaces.#webspace#', 'security_class' => \stdClass::class],
-        ]);
+        $resolver = new WorkflowTransitionRequestSecurityContextResolver([
+            'webspace_setting' => ['security_context' => 'sulu.webspaces.#webspace#.webspace-setting'],
+        ], new ServiceLocator(['webspace_setting' => fn () => $provider->reveal()]));
 
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('has a placeholder');
-
-        $resolver->resolve('pages', 'page-id-1', 'en');
+        $this->assertTrue($resolver->has('webspace_setting'));
+        $this->assertSame($condition, $resolver->resolve('webspace_setting', 'example', 'en'));
     }
 
     public function testHasTellsWhetherTheResourceDeclaresAContext(): void
     {
-        $entityManager = $this->prophesize(EntityManagerInterface::class);
-
-        $resolver = new WorkflowTransitionRequestSecurityContextResolver($entityManager->reveal(), [
+        $resolver = new WorkflowTransitionRequestSecurityContextResolver([
             'articles' => ['security_context' => 'sulu.article.articles'],
             'products' => ['routes' => ['detail' => 'app.get_product']],
-        ]);
+        ], new ServiceLocator([]));
 
         $this->assertTrue($resolver->has('articles'));
         $this->assertFalse($resolver->has('products'));
         $this->assertFalse($resolver->has('unknown'));
-    }
-}
-
-class SecuredEntityStub implements SecuredEntityInterface
-{
-    public function getId(): string
-    {
-        return 'page-id-1';
-    }
-
-    public function getSecurityContext(): string
-    {
-        return 'sulu.webspaces.example';
     }
 }

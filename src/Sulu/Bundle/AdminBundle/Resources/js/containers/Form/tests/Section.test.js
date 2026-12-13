@@ -38,6 +38,7 @@ function renderSection(props: Object = {}) {
     return render(
         <Section
             data={data}
+            dataPath="/section"
             formInspector={formInspector}
             name="section"
             schema={{label: 'Section', type: 'section', ...props.schema}}
@@ -73,6 +74,12 @@ test('Render section with children', () => {
     expect(screen.getByText('Section')).toBeInTheDocument();
     expect(screen.getByText('label1')).toBeInTheDocument();
     expect(screen.getByTestId('field-type')).toBeInTheDocument();
+});
+
+test('Render section with description', () => {
+    renderSection({schema: {description: 'Section description'}});
+
+    expect(screen.getByText('Section description')).toBeInTheDocument();
 });
 
 test('Do not render anything if visibleCondition evaluates to false', () => {

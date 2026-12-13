@@ -55,9 +55,9 @@ final class UploadFileSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * @param array<string, mixed> $files
+     * @param array<mixed> $files
      *
-     * @return array<string, mixed>
+     * @return array<mixed>
      */
     private function inspectFiles(array $files): array
     {

@@ -16,7 +16,7 @@ use Sulu\Component\Serializer\ArraySerializerInterface;
 use Sulu\Component\Serializer\RepresentationSubscriber;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_core.array_serializer', ArraySerializer::class)

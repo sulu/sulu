@@ -11,7 +11,10 @@ jest.mock('../../../../utils/Translator', () => ({
 
 // The inner form inspector of the container: value, errors and modified state live in its store.
 jest.mock('../../../Form/FormInspector', () => jest.fn(function() {
-    this.getValueByPath = jest.fn((dataPath) => this.data[dataPath.substring(1)]);
+    this.getValueByPath = jest.fn((dataPath) => dataPath.substring(1).split('/').reduce(
+        (value, key) => value === undefined || value === null ? undefined : value[key],
+        this.data
+    ));
 }));
 
 // The container Field is the real form field renderer; stand in with an input that shows what it got.
@@ -22,8 +25,10 @@ jest.mock('../../../Form/Field', () => function Field(props) {
         'data-disabled-condition': props.schema.disabledCondition,
         'data-error': props.error ? props.error.keyword : undefined,
         'data-label': props.schema.label,
+        'data-multilingual': String(props.schema.multilingual !== false),
         'data-name': props.name,
         'data-path': props.dataPath,
+        'data-required': String(!!props.schema.required),
         'data-schema-path': props.schemaPath,
         'data-type': props.schema.type,
         disabled: props.schema.disabledCondition === 'true',
@@ -60,9 +65,11 @@ const filterVoltageOnly = (row) => row.name === 'attribute_9';
 // $FlowFixMe
 const formInspector: FormInspector = new FormInspector();
 
-function renderComponent(props: Object = {}) {
+function renderComponent({localeSwitchable, ...props}: Object = {}) {
     // $FlowFixMe
     formInspector.data = props.data || DATA;
+    // $FlowFixMe
+    formInspector.localeSwitchable = !!localeSwitchable;
 
     return render(
         <ProductAttributesRenderer
@@ -99,8 +106,10 @@ test('renders one row per field with the label, the required marker and the fiel
     renderComponent();
     await expandAllGroups();
 
-    expect(screen.getByText('Weight (kg) *')).toBeInTheDocument();
+    expect(screen.getByText('Weight (kg)')).toBeInTheDocument();
     expect(screen.getByText('Colour')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('sulu_admin.required_field')).toHaveLength(1);
+    expect(within(screen.getByText('Weight (kg)')).getByLabelText('sulu_admin.required_field')).toBeInTheDocument();
 
     const inputs = screen.getAllByRole('textbox');
     expect(inputs).toHaveLength(3);
@@ -144,7 +153,7 @@ test('keeps only the rows the filterItem callback accepts and drops the groups l
     await expandAllGroups();
 
     expect(screen.getByText('Voltage (V)')).toBeInTheDocument();
-    expect(screen.queryByText('Weight (kg) *')).not.toBeInTheDocument();
+    expect(screen.queryByText('Weight (kg)')).not.toBeInTheDocument();
     expect(screen.queryByText('Dimensions')).not.toBeInTheDocument();
 });
 
@@ -236,7 +245,7 @@ test('collapsing a card hides its rows', async() => {
 test('expands every card when allExpanded is set', () => {
     renderComponent({allExpanded: true});
 
-    expect(screen.getByText('Weight (kg) *')).toBeInTheDocument();
+    expect(screen.getByText('Weight (kg)')).toBeInTheDocument();
     expect(screen.getByText('Voltage (V)')).toBeInTheDocument();
 });
 
@@ -275,4 +284,170 @@ test('shows no placeholder while there are rows', () => {
     renderComponent();
 
     expect(screen.queryByLabelText('su-battery-low')).not.toBeInTheDocument();
+});
+
+const RANGE_SCHEMA = {
+    attribute_group_1: {
+        items: {
+            attribute_5: {
+                items: {
+                    from: {label: 'From', options: {}, required: false, type: 'number'},
+                    to: {options: {}, required: false, type: 'number'},
+                },
+                label: 'Length (mm)',
+                type: 'section',
+            },
+        },
+        label: 'Dimensions',
+        type: 'section',
+    },
+};
+
+test('renders a section row as one row with a field per item', async() => {
+    renderComponent({data: {attribute_5: {from: 1, to: 9}}, schema: RANGE_SCHEMA});
+    await expandAllGroups();
+
+    expect(screen.getByText('Length (mm)')).toBeInTheDocument();
+
+    const inputs = screen.getAllByRole('textbox');
+    expect(inputs).toHaveLength(2);
+    expect(inputs[0]).toHaveAttribute('data-name', 'from');
+    expect(inputs[0]).toHaveAttribute('data-path', '/attribute_5/from');
+    expect(inputs[0]).toHaveAttribute('data-schema-path', '/attribute_group_1/items/attribute_5/items/from');
+    expect(inputs[0]).toHaveAttribute('data-label', 'From');
+    expect(inputs[0]).toHaveValue('1');
+    expect(inputs[1]).toHaveAttribute('data-path', '/attribute_5/to');
+    expect(inputs[1]).toHaveValue('9');
+});
+
+test('marks a section row as required once when one of its items is', async() => {
+    renderComponent({
+        data: {},
+        schema: {
+            attribute_group_1: {
+                items: {
+                    attribute_5: {
+                        items: {
+                            from: {label: 'From', options: {}, required: true, type: 'number'},
+                            to: {label: 'To', options: {}, required: true, type: 'number'},
+                        },
+                        label: 'Length (mm)',
+                        type: 'section',
+                    },
+                },
+                label: 'Dimensions',
+                type: 'section',
+            },
+        },
+    });
+    await expandAllGroups();
+
+    expect(screen.getByText('Length (mm)')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('sulu_admin.required_field')).toHaveLength(1);
+    expect(screen.getAllByRole('textbox')[0]).toHaveAttribute('data-required', 'false');
+});
+
+test('renders the items of a section row empty when the row has no value', async() => {
+    renderComponent({data: {}, schema: RANGE_SCHEMA});
+    await expandAllGroups();
+
+    screen.getAllByRole('textbox').forEach((input) => {
+        expect(input).toHaveValue('');
+    });
+});
+
+test('emits the whole object of a section row when one of its items changes', async() => {
+    const onChange = jest.fn();
+    renderComponent({data: {attribute_5: {from: 1, to: 9}}, onChange, schema: RANGE_SCHEMA});
+    await expandAllGroups();
+
+    await userEvent.type(screen.getAllByRole('textbox')[1], '5');
+
+    expect(onChange).toHaveBeenLastCalledWith('attribute_5', {from: 1, to: '95'});
+});
+
+test('emits an object with the single item when a section row has no value yet', async() => {
+    const onChange = jest.fn();
+    renderComponent({data: {}, onChange, schema: RANGE_SCHEMA});
+    await expandAllGroups();
+
+    await userEvent.type(screen.getAllByRole('textbox')[0], '3');
+
+    expect(onChange).toHaveBeenLastCalledWith('attribute_5', {from: '3'});
+});
+
+test('finishes an item of a section row with its own paths', async() => {
+    const onFinish = jest.fn();
+    renderComponent({data: {}, onFinish, schema: RANGE_SCHEMA});
+    await expandAllGroups();
+
+    await userEvent.click(screen.getAllByRole('textbox')[1]);
+    await userEvent.tab();
+
+    expect(onFinish).toHaveBeenCalledWith(
+        '/attribute_5/to',
+        '/attribute_group_1/items/attribute_5/items/to'
+    );
+});
+
+test('shows the error of an item of a section row on that item only', async() => {
+    renderComponent({
+        data: {},
+        errors: {attribute_5: {to: {keyword: 'maximum', parameters: {}}}},
+        schema: RANGE_SCHEMA,
+    });
+    await expandAllGroups();
+
+    expect(screen.getAllByRole('textbox')[0]).not.toHaveAttribute('data-error');
+    expect(screen.getAllByRole('textbox')[1]).toHaveAttribute('data-error', 'maximum');
+});
+
+test('disables the items of a section row when disabled', async() => {
+    renderComponent({data: {}, disabled: true, schema: RANGE_SCHEMA});
+    await expandAllGroups();
+
+    screen.getAllByRole('textbox').forEach((input) => {
+        expect(input).toBeDisabled();
+    });
+});
+
+const MULTILINGUAL_SCHEMA = {
+    attribute_group_1: {
+        items: {
+            attribute_5: {
+                items: {
+                    from: {label: 'From', multilingual: false, options: {}, type: 'number'},
+                    to: {label: 'To', multilingual: false, options: {}, type: 'number'},
+                },
+                label: 'Length (mm)',
+                type: 'section',
+            },
+            attribute_7: {label: 'Weight (kg)', multilingual: false, options: {}, required: true, type: 'number'},
+            attribute_8: {label: 'Colour', multilingual: true, options: {}, type: 'text_line'},
+        },
+        label: 'Dimensions',
+        type: 'section',
+    },
+};
+
+test('marks the rows of non multilingual attributes with one globe each', async() => {
+    renderComponent({data: {}, localeSwitchable: true, schema: MULTILINGUAL_SCHEMA});
+    await expandAllGroups();
+
+    const label = 'sulu_admin.applies_to_all_locales';
+    expect(screen.getAllByLabelText(label)).toHaveLength(2);
+    expect(within(screen.getByText('Length (mm)')).getByLabelText(label)).toBeInTheDocument();
+    expect(within(screen.getByText('Weight (kg)')).getByLabelText(label)).toBeInTheDocument();
+    expect(within(screen.getByText('Colour')).queryByLabelText(label)).not.toBeInTheDocument();
+
+    // the items of a section do not repeat the marker of their row
+    expect(screen.getAllByRole('textbox')[0]).toHaveAttribute('data-multilingual', 'true');
+    expect(screen.getAllByRole('textbox')[1]).toHaveAttribute('data-multilingual', 'true');
+});
+
+test('shows no globe when the form has no language switcher', async() => {
+    renderComponent({data: {}, localeSwitchable: false, schema: MULTILINGUAL_SCHEMA});
+    await expandAllGroups();
+
+    expect(screen.queryByLabelText('sulu_admin.applies_to_all_locales')).not.toBeInTheDocument();
 });

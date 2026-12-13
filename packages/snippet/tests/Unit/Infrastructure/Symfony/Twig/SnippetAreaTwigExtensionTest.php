@@ -138,8 +138,8 @@ class SnippetAreaTwigExtensionTest extends TestCase
 
         $this->assertSame(
             [
-                SnippetInterface::RESOURCE_KEY . '-test-snippet-uuid' => SnippetInterface::RESOURCE_KEY . '-test-snippet-uuid',
                 SnippetAreaInterface::RESOURCE_KEY . '-header' => SnippetAreaInterface::RESOURCE_KEY . '-header',
+                SnippetInterface::RESOURCE_KEY . '-test-snippet-uuid' => SnippetInterface::RESOURCE_KEY . '-test-snippet-uuid',
             ],
             $this->referenceStore->getAll()
         );
@@ -206,8 +206,8 @@ class SnippetAreaTwigExtensionTest extends TestCase
 
         $this->assertSame(
             [
-                SnippetInterface::RESOURCE_KEY . '-footer-snippet-uuid' => SnippetInterface::RESOURCE_KEY . '-footer-snippet-uuid',
                 SnippetAreaInterface::RESOURCE_KEY . '-footer' => SnippetAreaInterface::RESOURCE_KEY . '-footer',
+                SnippetInterface::RESOURCE_KEY . '-footer-snippet-uuid' => SnippetInterface::RESOURCE_KEY . '-footer-snippet-uuid',
             ],
             $this->referenceStore->getAll()
         );
@@ -254,6 +254,10 @@ class SnippetAreaTwigExtensionTest extends TestCase
         $result = $this->extension->loadSnippetByArea($areaKey, [], $webspaceKey, $locale);
 
         $this->assertNull($result);
+        $this->assertSame(
+            [SnippetAreaInterface::RESOURCE_KEY . '-header'],
+            \array_values($this->referenceStore->getAll())
+        );
     }
 
     public function testLoadSnippetByAreaWithSnippetAreaButNoSnippet(): void
@@ -272,6 +276,10 @@ class SnippetAreaTwigExtensionTest extends TestCase
         $result = $this->extension->loadSnippetByArea($areaKey, [], $webspaceKey, $locale);
 
         $this->assertNull($result);
+        $this->assertSame(
+            [SnippetAreaInterface::RESOURCE_KEY . '-header'],
+            \array_values($this->referenceStore->getAll())
+        );
     }
 
     public function testLoadSnippetByAreaWithNotFoundException(): void

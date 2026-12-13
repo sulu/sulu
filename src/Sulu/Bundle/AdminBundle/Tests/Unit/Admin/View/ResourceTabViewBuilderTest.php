@@ -30,7 +30,7 @@ class ResourceTabViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('/"setResourceKey"/');
 
-        $view = (new ResourceTabViewBuilder('sulu_category.list', '/category'))
+        (new ResourceTabViewBuilder('sulu_category.list', '/category'))
             ->getView();
     }
 
@@ -169,7 +169,7 @@ class ResourceTabViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('":locale"');
 
-        $view = (new ResourceTabViewBuilder('sulu_role.list', '/roles'))
+        (new ResourceTabViewBuilder('sulu_role.list', '/roles'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->addLocales(['de', 'en'])
             ->addLocales(['nl', 'fr'])
@@ -181,7 +181,7 @@ class ResourceTabViewBuilderTest extends TestCase
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessageMatches('":locale"');
 
-        $view = (new ResourceTabViewBuilder('sulu_role.list', '/roles/:locale'))
+        (new ResourceTabViewBuilder('sulu_role.list', '/roles/:locale'))
             ->setResourceKey(RoleInterface::RESOURCE_KEY)
             ->getView();
     }

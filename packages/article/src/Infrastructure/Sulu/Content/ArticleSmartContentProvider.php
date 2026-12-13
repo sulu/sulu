@@ -24,6 +24,7 @@ use Sulu\Bundle\AdminBundle\SmartContent\Configuration\BuilderInterface;
 use Sulu\Bundle\AdminBundle\SmartContent\Configuration\ProviderConfigurationInterface;
 use Sulu\Bundle\AdminBundle\SmartContent\SmartContentProviderInterface;
 use Sulu\Bundle\AdminBundle\SmartContent\SmartContentQueryEnhancer;
+use Sulu\Content\Application\DeduplicationStore\DeduplicationStoreInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 
@@ -46,6 +47,7 @@ use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
  *       offset: int,
  *       includeSubFolders: bool,
  *       excludeDuplicates: bool,
+ *       excluded?: (int|string)[],
  *       audienceTargeting?: bool,
  *       audienceTargeting?: bool,
  *       targetGroupId?: int,
@@ -69,6 +71,7 @@ use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
  *        limit: int|null,
  *        includeSubFolders: bool,
  *        excludeDuplicates: bool,
+ *        excluded?: (int|string)[],
  *        audienceTargeting?: bool,
  *        audienceTargeting?: bool,
  *        targetGroupId?: int,
@@ -78,6 +81,11 @@ use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
  */
 readonly class ArticleSmartContentProvider implements SmartContentProviderInterface
 {
+    /**
+     * Default of the `sulu_article.smart_content.default_limit` config, applied when neither a limit nor a page size is set.
+     */
+    public const DEFAULT_LIMIT = 100;
+
     /**
      * @var EntityRepository<ArticleInterface>
      */
@@ -98,7 +106,13 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
         private SmartContentQueryEnhancer $smartContentQueryEnhancer,
         EntityManagerInterface $entityManager,
         private GroupProviderInterface $groupProvider,
+        private ?DeduplicationStoreInterface $deduplicationStore = null,
+        private int $defaultLimit = self::DEFAULT_LIMIT,
     ) {
+        if (null === $this->deduplicationStore) {
+            @trigger_deprecation('sulu/sulu', '3.0.12', \sprintf('Instantiating %s without the $deduplicationStore argument is deprecated.', static::class));
+        }
+
         $this->entityRepository = $entityManager->getRepository(ArticleInterface::class);
         $this->entityDimensionContentRepository = $entityManager->getRepository(ArticleDimensionContentInterface::class);
         $this->articleDimensionContentClassName = $this->entityDimensionContentRepository->getClassName();
@@ -179,8 +193,9 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
         $this->addInternalFilters($queryBuilder, $filters, $alias);
 
         $queryBuilder->select('COUNT(DISTINCT article.uuid)');
+        $count = (int) $queryBuilder->getQuery()->getSingleScalarResult();
 
-        return (int) $queryBuilder->getQuery()->getSingleScalarResult();
+        return null === ($filters['limit'] ?? null) ? \min($count, $this->defaultLimit) : $count;
     }
 
     /**
@@ -225,7 +240,11 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
         $queryBuilder->addSelect('filterDimensionContent.title');
         $queryBuilder->addSelect('filterDimensionContent.templateKey');
         $this->smartContentQueryEnhancer->addOrderBySelects($queryBuilder);
-        $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'] ?? 0, $filters['limit']);
+        if ([] !== $sortBys) {
+            // the unique id last keeps rows with equal sort values in the same order on every page
+            $queryBuilder->addOrderBy($alias . '.uuid', $sortBys[\array_key_last($sortBys)]);
+        }
+        $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'] ?? 0, $filters['limit'] ?? $this->defaultLimit);
 
         /** @var array{id: string, title: string, templateKey: string|null}[] $result */
         $result = $queryBuilder->getQuery()->getArrayResult();
@@ -246,6 +265,8 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
             unset($item['templateKey']);
         }
         unset($item);
+
+        $this->deduplicationStore?->add(ArticleInterface::RESOURCE_KEY, ...\array_column($result, 'id'));
 
         /** @var array{id: string, title: string, group: string, locale: string}[] $result */
         return $result;
@@ -287,6 +308,7 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
      *         offset?: int,
      *         includeSubFolders: bool,
      *         excludeDuplicates: bool,
+     *         excluded?: (int|string)[],
      *         audienceTargeting?: bool,
      *         webspaceKey?: string
      *     }
@@ -418,10 +440,21 @@ readonly class ArticleSmartContentProvider implements SmartContentProviderInterf
      *     websiteTags: string[],
      *     websiteTagOperator: 'AND'|'OR',
      *     webspaceKey?: string,
+     *     excludeDuplicates?: bool,
+     *     excluded?: (int|string)[],
      *  } $filters
      */
     protected function addInternalFilters(QueryBuilder $queryBuilder, array $filters, string $alias): void
     {
+        $excluded = $filters['excluded'] ?? [];
+        if ($filters['excludeDuplicates'] ?? false) {
+            $excluded = [...$excluded, ...($this->deduplicationStore?->getIds(ArticleInterface::RESOURCE_KEY) ?? [])];
+        }
+        if ([] !== $excluded) {
+            $queryBuilder->andWhere($alias . '.uuid NOT IN (:excluded)')
+                ->setParameter('excluded', $excluded);
+        }
+
         $websiteCategoryIds = $filters['websiteCategories'];
         if ([] !== $websiteCategoryIds) {
             $this->smartContentQueryEnhancer->addJoinFilter(

@@ -10,7 +10,7 @@ includes:
     - vendor/spaze/phpstan-disallowed-calls/extension.neon
 
 parameters:
-    phpVersion: 80200
+    phpVersion: 80400
     paths:
         - .
     level: max

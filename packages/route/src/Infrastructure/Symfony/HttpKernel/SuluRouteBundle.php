@@ -35,6 +35,7 @@ use Sulu\Route\Infrastructure\Symfony\DependencyInjection\RouteDefaultsOptionsCo
 use Sulu\Route\Infrastructure\SymfonyCmf\Routing\CmfRouteProvider;
 use Sulu\Route\Userinterface\Controller\Admin\ResourceLocatorGenerateController;
 use Sulu\Route\Userinterface\Controller\Admin\RouteHistoryController;
+use Sulu\Route\Userinterface\Controller\Admin\RouteUrlController;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -105,14 +106,15 @@ final class SuluRouteBundle extends AbstractBundle
                 new Reference('translation.locale_switcher'),
             ]);
 
-        $sluggerService = $services->set('sulu_route.slugger')
+        $services->set('sulu_route.slugger')
             ->class(AsciiSlugger::class);
 
         if (
             !\method_exists(\Symfony\Component\String\AbstractUnicodeString::class, 'localeUpper') // BC Layer <= Symfony 7.0 // @phpstan-ignore-line function.alreadyNarrowedType
             || \class_exists(\Symfony\Component\Emoji\EmojiTransliterator::class) // Symfony >= 7.1 requires symfony/emoji
         ) {
-            $sluggerService->call('withEmoji');
+            $builder->getDefinition('sulu_route.slugger')
+                ->addMethodCall('withEmoji');
         }
 
         $services->set('sulu_route.path_cleanup')
@@ -174,6 +176,14 @@ final class SuluRouteBundle extends AbstractBundle
             ->class(ResourceLocatorGenerateController::class)
             ->args([
                 new Reference('sulu_route.resource_locator_generator'),
+            ])
+            ->tag('controller.service_arguments');
+
+        $services->set('sulu_route.route_url_controller')
+            ->class(RouteUrlController::class)
+            ->args([
+                new Reference('sulu_route.route_repository'),
+                new Reference('sulu_route.route_generator'),
             ])
             ->tag('controller.service_arguments');
 

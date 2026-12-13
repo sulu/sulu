@@ -351,7 +351,7 @@ class UpdateBuildCommand extends Command
             $suluVendorAssetFolder,
         ];
 
-        foreach ($packageJson['dependencies'] as $dependency => $path) {
+        foreach ($packageJson['dependencies'] as $path) {
             if (0 !== \strpos($path, 'file:')) {
                 continue;
             }
@@ -377,7 +377,7 @@ class UpdateBuildCommand extends Command
     {
         $process = Process::fromShellCommandline($command, $this->projectDir . static::ASSETS_DIR);
         $process->setTimeout(3600);
-        $process->run(function($type, $buffer) use ($ui) {
+        $process->run(function($type, $buffer) use ($ui): void {
             $ui->write($buffer, false, OutputInterface::OUTPUT_RAW);
         });
 

@@ -131,9 +131,8 @@ class AccountRecoverCommand extends Command
             ->select('count(c2.id) as results')
             ->join('c2.parent', 'c1')
             ->where('(c2.depth - 1) <> c1.depth');
-        $depthGapResult = $qb->getQuery()->getSingleScalarResult();
 
-        return $depthGapResult;
+        return $qb->getQuery()->getSingleScalarResult();
     }
 
     /**
@@ -174,7 +173,7 @@ class AccountRecoverCommand extends Command
     /**
      * Set every node where depth > 0 and has no parents to depth 0.
      */
-    private function fixNodesWithoutParents()
+    private function fixNodesWithoutParents(): void
     {
         // fix nodes that have no parent but depth > 0
         $qb = $this->accountRepository->createQueryBuilder('c2')

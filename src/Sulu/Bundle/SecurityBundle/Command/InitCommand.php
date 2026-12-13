@@ -65,7 +65,7 @@ final class InitCommand extends Command
 
             $securityContexts = $this->adminPool->getSecurityContexts();
             $securityContextsFlat = [];
-            foreach ($securityContexts[$system] as $section => $contexts) {
+            foreach ($securityContexts[$system] as $contexts) {
                 foreach ($contexts as $context => $permissionTypes) {
                     if (\is_array($permissionTypes)) {
                         $securityContextsFlat[] = $context;

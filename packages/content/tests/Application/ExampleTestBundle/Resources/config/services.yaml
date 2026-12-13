@@ -22,6 +22,7 @@ services:
             - '@sulu_content.content_manager'
             - '@doctrine.orm.entity_manager'
             - '@example_test.example_repository'
+            - '@sulu_content.workflow_transition_request_creator'
         tags:
             - { name: sulu.context, context: admin }
 
@@ -88,8 +89,17 @@ services:
 
     example_test.example_selection_property_resolver:
         class: Sulu\Content\Tests\Application\ExampleTestBundle\PropertyResolver\ExampleSelectionPropertyResolver
+        arguments:
+            - '@sulu_content.deduplication_store'
         tags:
             - { name: 'sulu_content.property_resolver', alias: 'example_selection' }
+
+    example_test.single_example_selection_property_resolver:
+        class: Sulu\Content\Tests\Application\ExampleTestBundle\PropertyResolver\ExampleSingleSelectionPropertyResolver
+        arguments:
+            - '@sulu_content.deduplication_store'
+        tags:
+            - { name: 'sulu_content.property_resolver', alias: 'single_example_selection' }
 
     example_test.example_resource_loader:
         class: Sulu\Content\Tests\Application\ExampleTestBundle\ResourceLoader\ExampleResourceLoader
@@ -104,6 +114,7 @@ services:
             - '@sulu_content.dimension_content_query_enhancer'
             - '@sulu_admin.smart_content_query_enhancer'
             - '@doctrine.orm.entity_manager'
+            - '@sulu_content.deduplication_store'
         tags:
             - { name: 'sulu_content.smart_content_provider', type: 'examples' }
 
@@ -138,6 +149,24 @@ services:
     example_test.request_workflow_validator.configured_result:
         class: Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ConfiguredResultValidator
         autoconfigure: true
+
+    example_test.workflow_transition_request_action:
+        class: Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleWorkflowTransitionRequestAction
+        autoconfigure: true
+
+    example_test.workflow_transition_request_submitting_subscriber:
+        class: Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleSubmittingSubscriber
+        tags:
+            - { name: 'kernel.event_subscriber' }
+
+    example_test.workflow_transition_request_submit_transition_subscriber:
+        class: Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleSubmitTransitionSubscriber
+        arguments:
+            - '@sulu_content.content_workflow'
+            - '@sulu_content.content_metadata_inspector'
+            - '@example_test.example_repository'
+        tags:
+            - { name: 'kernel.event_subscriber' }
 
     example_test.workflow_transition_request_subscriber:
         class: Sulu\Content\Tests\Application\ExampleTestBundle\Activity\ExampleWorkflowTransitionRequestSubscriber

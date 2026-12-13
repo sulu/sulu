@@ -6,3 +6,9 @@
      * see also: https://github.com/sulu/sulu/pull/5129/files#r913270661 */
     padding: $viewPaddingVertical $viewPaddingHorizontal;
 }
+
+.errors {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}

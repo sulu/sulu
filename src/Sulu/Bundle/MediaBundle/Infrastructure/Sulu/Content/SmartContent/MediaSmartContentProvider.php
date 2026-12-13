@@ -24,11 +24,12 @@ use Sulu\Bundle\MediaBundle\Entity\CollectionInterface;
 use Sulu\Bundle\MediaBundle\Entity\Media;
 use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
 use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Content\ResourceLoader\MediaResourceLoader;
-use Sulu\Bundle\SecurityBundle\AccessControl\AccessControlQueryEnhancer;
+use Sulu\Bundle\SecurityBundle\AccessControl\AccessControlQueryEnhancerInterface;
 use Sulu\Component\Content\Compat\PropertyParameter;
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
+use Sulu\Content\Application\DeduplicationStore\DeduplicationStoreInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -50,6 +51,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *       offset: int,
  *       includeSubFolders: bool,
  *       excludeDuplicates: bool,
+ *       excluded?: (int|string)[],
  *       audienceTargeting?: bool,
  *       targetGroupId?: int,
  *       segmentKey?: string,
@@ -73,6 +75,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *       limit: int|null,
  *       includeSubFolders: bool,
  *       excludeDuplicates: bool,
+ *       excluded?: (int|string)[],
  *       audienceTargeting?: bool,
  *       targetGroupId?: int,
  *       segmentKey?: string,
@@ -91,11 +94,15 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
         private SmartContentQueryEnhancer $smartContentQueryEnhancer,
         private TranslatorInterface $translator,
         private WebspaceManagerInterface $webspaceManager,
-        private AccessControlQueryEnhancer $accessControlQueryEnhancer,
+        private AccessControlQueryEnhancerInterface $accessControlQueryEnhancer,
         private ?Security $security,
         private bool $hasAudienceTargeting = false,
         private ?array $permissions = null,
+        private ?DeduplicationStoreInterface $deduplicationStore = null,
     ) {
+        if (null === $this->deduplicationStore) {
+            @trigger_deprecation('sulu/sulu', '3.0.12', \sprintf('Instantiating %s without the $deduplicationStore argument is deprecated.', static::class));
+        }
     }
 
     public function getConfiguration(): ProviderConfigurationInterface
@@ -150,6 +157,10 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
      */
     public function countBy(array $filters, array $params = []): int
     {
+        if (!$this->hasDataSource($filters)) {
+            return 0;
+        }
+
         $alias = 'media';
         $queryBuilder = $this->createQueryBuilder($alias);
         $queryBuilder->select(\sprintf('COUNT(DISTINCT %s.id)', $alias));
@@ -172,12 +183,16 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
      */
     public function findFlatBy(array $filters, array $sortBys, array $params = []): array
     {
+        if (!$this->hasDataSource($filters)) {
+            return [];
+        }
+
         $locale = $filters['locale'];
 
         $alias = 'media';
         $queryBuilder = $this->createQueryBuilder($alias);
         $queryBuilder->select($alias . '.id as id');
-        $queryBuilder->addSelect('fileVersionMeta.title as title');
+        $queryBuilder->addSelect('COALESCE(fileVersionMeta.title, fileVersionDefaultMeta.title) as title');
         $queryBuilder->distinct();
 
         $this->enhanceQueryBuilder(
@@ -189,10 +204,16 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
             MediaInterface::class,
         );
 
+        if ([] !== $sortBys) {
+            // the unique id last keeps rows with equal sort values in the same order on every page
+            $queryBuilder->addOrderBy($alias . '.id', $sortBys[\array_key_last($sortBys)]);
+        }
         $this->smartContentQueryEnhancer->addPagination($queryBuilder, $filters['offset'], $filters['limit']);
 
         /** @var array<array{id: string, title: string}> $queryResult */
         $queryResult = $queryBuilder->getQuery()->getArrayResult();
+
+        $this->deduplicationStore?->add(MediaInterface::RESOURCE_KEY, ...\array_column($queryResult, 'id'));
 
         return \array_map(
             function(array $item) {
@@ -204,6 +225,16 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
             },
             $queryResult,
         );
+    }
+
+    /**
+     * Without a selected collection no media is returned, like in Sulu 2.
+     *
+     * @param MediaSmartContentFilters|MediaSmartContentCountFilters $filters
+     */
+    private function hasDataSource(array $filters): bool
+    {
+        return null !== $filters['dataSource'] && '' !== $filters['dataSource'];
     }
 
     /**
@@ -238,18 +269,36 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
                 'fileVersion.version = file.version',
             );
 
+        // A media without meta in the locale is listed with its default meta.
         $queryBuilder
-            ->innerJoin(
+            ->leftJoin(
                 'fileVersion.meta',
                 'fileVersionMeta',
                 Join::WITH,
                 'fileVersionMeta.locale = :locale',
             )
+            ->leftJoin('fileVersion.defaultMeta', 'fileVersionDefaultMeta')
             ->setParameter('locale', $locale);
 
         foreach ($sortBys as $sortBy => $sortMethod) {
+            if ('fileVersionMeta.title' === $sortBy) {
+                // sorts by the selected title, which falls back to the default meta
+                $queryBuilder->orderBy('title', $sortMethod);
+
+                continue;
+            }
+
             $queryBuilder->orderBy($sortBy, $sortMethod);
             $queryBuilder->addSelect($sortBy);
+        }
+
+        $excluded = $filters['excluded'] ?? [];
+        if ($filters['excludeDuplicates']) {
+            $excluded = [...$excluded, ...($this->deduplicationStore?->getIds(MediaInterface::RESOURCE_KEY) ?? [])];
+        }
+        if ([] !== $excluded) {
+            $queryBuilder->andWhere($alias . '.id NOT IN (:excluded)')
+                ->setParameter('excluded', $excluded);
         }
 
         if ($filters['mimetype'] ?? null) {
@@ -305,6 +354,32 @@ readonly class MediaSmartContentProvider implements SmartContentProviderInterfac
                 'categoryIds',
                 $categoryIds,
                 $filters['categoryOperator'],
+            );
+        }
+
+        $websiteCategoryIds = $filters['websiteCategories'];
+        if ([] !== $websiteCategoryIds) {
+            $this->smartContentQueryEnhancer->addJoinFilter(
+                $queryBuilder,
+                'fileVersion.categories',
+                'websiteFilterCategoryId',
+                'id',
+                'websiteCategoryIds',
+                $websiteCategoryIds,
+                $filters['websiteCategoryOperator'],
+            );
+        }
+
+        $websiteTagNames = $filters['websiteTags'];
+        if ([] !== $websiteTagNames) {
+            $this->smartContentQueryEnhancer->addJoinFilter(
+                $queryBuilder,
+                'fileVersion.tags',
+                'websiteFilterTagName',
+                'name',
+                'websiteTagNames',
+                $websiteTagNames,
+                $filters['websiteTagOperator'],
             );
         }
 

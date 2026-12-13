@@ -31,6 +31,7 @@ interface SnippetAreaRepositoryInterface
      *     uuids?: string[],
      *     webspaceKey?: string,
      *     areaKey?: string,
+     *     snippetUuid?: string,
      * } $filters
      *
      * @throws SnippetAreaNotFoundException
@@ -43,6 +44,7 @@ interface SnippetAreaRepositoryInterface
      *     uuids?: string[],
      *     webspaceKey?: string,
      *     areaKey?: string,
+     *     snippetUuid?: string,
      * } $filters
      */
     public function findOneBy(array $filters): ?SnippetAreaInterface;
@@ -53,6 +55,7 @@ interface SnippetAreaRepositoryInterface
      *     uuids?: string[],
      *     webspaceKey?: string,
      *     areaKey?: string,
+     *     snippetUuid?: string,
      * } $filters
      */
     public function findOneUuidBy(array $filters): ?string;
@@ -63,6 +66,7 @@ interface SnippetAreaRepositoryInterface
      *     uuids?: string[],
      *     webspaceKey?: string,
      *     areaKey?: string,
+     *     snippetUuid?: string,
      *     page?: int,
      *     limit?: int,
      * } $filters
@@ -82,6 +86,7 @@ interface SnippetAreaRepositoryInterface
      *     uuids?: string[],
      *     webspaceKey?: string,
      *     areaKey?: string,
+     *     snippetUuid?: string,
      * } $filters
      */
     public function countBy(array $filters = []): int;

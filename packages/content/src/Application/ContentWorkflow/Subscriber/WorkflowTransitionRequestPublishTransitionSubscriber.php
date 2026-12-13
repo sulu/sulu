@@ -14,8 +14,14 @@ declare(strict_types=1);
 namespace Sulu\Content\Application\ContentWorkflow\Subscriber;
 
 use Sulu\Content\Application\WorkflowTransitionRequest\ActiveWorkflowTransitionRequestProviderInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\Event\WorkflowTransitionRequestSettledEvent;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestReviewBypassCheckerInterface;
+use Sulu\Content\Domain\Exception\DuplicateActiveWorkflowTransitionRequestException;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Workflow\Event\TransitionEvent;
 
@@ -28,6 +34,9 @@ class WorkflowTransitionRequestPublishTransitionSubscriber implements EventSubsc
 {
     public function __construct(
         private readonly ActiveWorkflowTransitionRequestProviderInterface $activeWorkflowTransitionRequestProvider,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly WorkflowTransitionRequestReviewBypassCheckerInterface $workflowTransitionRequestReviewBypassChecker,
+        private readonly WorkflowTransitionRequestRepositoryInterface $workflowTransitionRequestRepository,
     ) {
     }
 
@@ -46,7 +55,31 @@ class WorkflowTransitionRequestPublishTransitionSubscriber implements EventSubsc
 
         $workflowTransitionRequest = $this->activeWorkflowTransitionRequestProvider->findForContent($dimensionContent);
 
-        $workflowTransitionRequest?->publish();
+        if (null === $workflowTransitionRequest) {
+            return;
+        }
+
+        // A created request is no review that a publish skips, so it is only deleted. A submit may have opened
+        // it since it was read, then the publish fails and the next try settles it.
+        if (WorkflowTransitionRequestPlaceEnum::CREATED === $workflowTransitionRequest->getPlace()) {
+            if (!$this->workflowTransitionRequestRepository->removeCreated($workflowTransitionRequest)) {
+                throw new DuplicateActiveWorkflowTransitionRequestException(
+                    $workflowTransitionRequest->getResourceKey(),
+                    $workflowTransitionRequest->getResourceId(),
+                    $workflowTransitionRequest->getLocale(),
+                );
+            }
+
+            return;
+        }
+
+        if ($this->workflowTransitionRequestReviewBypassChecker->isBypassingReview($workflowTransitionRequest)) {
+            $workflowTransitionRequest->bypass();
+        } else {
+            $workflowTransitionRequest->publish();
+        }
+
+        $this->eventDispatcher->dispatch(new WorkflowTransitionRequestSettledEvent($workflowTransitionRequest));
     }
 
     public static function getSubscribedEvents(): array

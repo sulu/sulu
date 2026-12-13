@@ -18,6 +18,7 @@ use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\AdminPool;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
+use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationRegistry;
 use Sulu\Bundle\AdminBundle\Admin\View\View;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewRegistry;
@@ -256,5 +257,27 @@ class NavigationRegistryTest extends TestCase
 
         $this->assertEquals([], $navigationItems[0]->getChildViews());
         $this->assertEquals(['view2'], $navigationItems[1]->getChildViews());
+    }
+
+    public function testReset(): void
+    {
+        $this->admin1->configureNavigationItems(
+            Argument::that(function(NavigationItemCollection $navigationItemCollection): bool {
+                $navigationItem = new NavigationItem('sulu_admin.settings');
+                $navigationItem->addChild(new NavigationItem('sulu_tag.tags'));
+                $navigationItemCollection->add($navigationItem);
+
+                return true;
+            })
+        )->shouldBeCalledTimes(2);
+        $this->admin2->configureNavigationItems(Argument::any())->shouldBeCalledTimes(2);
+
+        $this->translator->trans(Argument::cetera())->willReturn('Einstellungen', 'Settings');
+
+        $this->assertSame('Einstellungen', $this->navigationRegistry->getNavigationItems()[0]->getLabel());
+
+        $this->navigationRegistry->reset();
+
+        $this->assertSame('Settings', $this->navigationRegistry->getNavigationItems()[0]->getLabel());
     }
 }

@@ -20,7 +20,7 @@ class UserRemovedEventTest extends TestCase
     {
         $event = new UserRemovedEvent(1, 'admin');
 
-        $this->assertSame($event->getEventType(), 'removed');
+        $this->assertSame('removed', $event->getEventType());
     }
 
     public function testGetResourceKey(): void

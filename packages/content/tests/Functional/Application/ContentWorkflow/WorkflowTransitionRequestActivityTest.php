@@ -16,10 +16,10 @@ namespace Sulu\Content\Tests\Functional\Application\ContentWorkflow;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Sulu\Bundle\ActivityBundle\Domain\Model\ActivityInterface;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
-use Sulu\Content\Application\ContentManager\ContentManagerInterface;
-use Sulu\Content\Domain\Model\DimensionContentInterface;
-use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Content\Application\WorkflowTransitionRequest\WorkflowTransitionRequestCreator;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
+use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestDecisionStatusEnum;
 use Sulu\Content\Tests\Application\ExampleTestBundle\Entity\Example;
 use Sulu\Content\Tests\Application\Kernel;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
@@ -38,13 +38,10 @@ class WorkflowTransitionRequestActivityTest extends SuluTestCase
 {
     use WorkflowTransitionRequestTrait;
 
-    private ContentManagerInterface $contentManager;
-
     protected function setUp(): void
     {
         self::purgeDatabase();
 
-        $this->contentManager = static::getContainer()->get(ContentManagerInterface::class);
         $this->authenticateAsRequestCreator('activity-author');
     }
 
@@ -60,21 +57,19 @@ class WorkflowTransitionRequestActivityTest extends SuluTestCase
         $this->assertNull($activity->getUser(), 'Nobody is signed in on a worker.');
     }
 
-    public function testSendingForReviewCommitsNothingBeforeTheCallersFlush(): void
+    public function testCreatingTheRequestCommitsNothingBeforeTheCallersFlush(): void
     {
         $example = $this->createExampleAtDraft('example-configured-workflow');
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        /** @var WorkflowTransitionRequestCreator $creator */
+        $creator = static::getContainer()->get('sulu_content.workflow_transition_request_creator');
+        $creator->create($example, 'en');
 
         $tableName = static::getEntityManager()->getClassMetadata(WorkflowTransitionRequest::class)->getTableName();
         $this->assertEquals(
             0,
             static::getEntityManager()->getConnection()->fetchOne(\sprintf('SELECT COUNT(*) FROM %s', $tableName)),
-            'The request row has to land with the caller\'s flush, in one transaction with the workflow marking.',
+            'The request row has to land with the caller\'s flush.',
         );
     }
 
@@ -89,6 +84,66 @@ class WorkflowTransitionRequestActivityTest extends SuluTestCase
         $activity = $this->findActivity('workflow_transition_request.validated');
         $this->assertSame(['approved' => 0, 'rejected' => 1], $activity->getContext());
         $this->assertNull($activity->getUser());
+    }
+
+    public function testSeveralValidatorsStoreOneValidatedActivityWithTheFinalCounts(): void
+    {
+        $this->sendForReview('example-multiple-validators-workflow');
+
+        $this->runWorker();
+
+        $activity = $this->findActivity('workflow_transition_request.validated');
+        $this->assertSame(['approved' => 1, 'rejected' => 1], $activity->getContext());
+    }
+
+    public function testAReviewersDecisionIsNotCountedAsACheck(): void
+    {
+        $example = $this->sendForReview('example-multiple-validators-workflow');
+
+        $request = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class)->getOneBy([
+            'resourceKey' => Example::RESOURCE_KEY,
+            'resourceId' => (string) $example->getId(),
+            'locale' => 'en',
+            'active' => true,
+        ]);
+        $request->addApproval($this->createRequestCreator('activity-reviewer'));
+        static::getEntityManager()->flush();
+
+        $this->runWorker();
+
+        $activity = $this->findActivity('workflow_transition_request.validated');
+        $this->assertSame(['approved' => 1, 'rejected' => 1], $activity->getContext());
+    }
+
+    /**
+     * The crashing validator keeps its row pending through the retries, so the request is validated only
+     * when the failure listener rejects it, with the answer of the healthy validator counted.
+     */
+    public function testACrashingValidatorAmongSeveralStoresOneValidatedActivityAfterTheLastRetry(): void
+    {
+        $example = $this->sendForReview('example-multiple-validators-throwing-workflow');
+
+        $this->runWorker();
+
+        $this->assertCount(1, $this->transport()->getRejected());
+
+        $activity = $this->findActivity('workflow_transition_request.validated');
+        $this->assertSame(['approved' => 1, 'rejected' => 1], $activity->getContext());
+
+        $request = static::getContainer()->get(WorkflowTransitionRequestRepositoryInterface::class)->getOneBy([
+            'resourceKey' => Example::RESOURCE_KEY,
+            'resourceId' => (string) $example->getId(),
+            'locale' => 'en',
+            'active' => true,
+        ]);
+        $this->assertSame(
+            WorkflowTransitionRequestDecisionStatusEnum::APPROVED,
+            $request->getValidatorDecision('unpublished_example_references')?->getStatus(),
+        );
+        $this->assertSame(
+            'sulu_content.workflow_transition_request.check_errored',
+            $request->getValidatorDecision('test_configured_result')?->getMessages()[0]->key,
+        );
     }
 
     private function transport(): InMemoryTransport
@@ -118,16 +173,15 @@ class WorkflowTransitionRequestActivityTest extends SuluTestCase
         $worker->run(['sleep' => 0]);
     }
 
-    private function sendForReview(string $template): void
+    private function sendForReview(string $template): Example
     {
         $example = $this->createExampleAtDraft($template);
 
-        $this->contentManager->applyTransition(
-            $example,
-            ['stage' => DimensionContentInterface::STAGE_DRAFT, 'locale' => 'en'],
-            WorkflowInterface::WORKFLOW_TRANSITION_REQUEST_FOR_REVIEW_DRAFT,
-        );
+        $this->requestForReview($example);
         static::getEntityManager()->flush();
+        $this->submitActiveRequest($example);
+
+        return $example;
     }
 
     private function findActivity(string $type): ActivityInterface

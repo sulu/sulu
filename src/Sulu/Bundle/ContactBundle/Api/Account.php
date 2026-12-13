@@ -45,7 +45,7 @@ class Account extends ApiWrapper
     /**
      * @var Media|null
      */
-    private $logo = null;
+    private $logo;
 
     /**
      * @param string $locale The locale of this product

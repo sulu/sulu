@@ -18,7 +18,9 @@ use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionRequest;
 use Sulu\Content\Domain\Repository\WorkflowTransitionRequestRepositoryInterface;
+use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestPlaceEnum;
 use Sulu\Content\Domain\Value\WorkflowTransitionRequest\WorkflowTransitionRequestStatusEnum;
+use Sulu\Content\Tests\Application\ExampleTestBundle\RequestWorkflow\ExampleWorkflowTransitionRequestAction;
 use Sulu\Content\Tests\Traits\WorkflowTransitionRequestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -68,6 +70,21 @@ class WorkflowTransitionRequestControllerTest extends SuluTestCase
         $this->assertSame(2, $content['total']);
         $this->assertSame(1, $content['page']);
         $this->assertSame(1, $content['pages']);
+    }
+
+    public function testCgetShowsARequestThatWasPublishedWithoutReviewAsBypassed(): void
+    {
+        $request = $this->persistWorkflowTransitionRequest('examples', '1', 'en', $this->createRequestCreator());
+        $request->bypass();
+        static::getEntityManager()->flush();
+
+        $this->client->request('GET', '/admin/api/workflow-transition-requests.json?resourceKey=examples&resourceId=1&locale=en');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{_embedded: array{workflow_transition_requests: array<int, array<string, mixed>>}} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        $this->assertSame(['bypassed'], \array_column($content['_embedded']['workflow_transition_requests'], 'status'));
     }
 
     public function testCgetReturnsNullRequesterWithoutCreator(): void
@@ -335,6 +352,28 @@ class WorkflowTransitionRequestControllerTest extends SuluTestCase
         );
     }
 
+    public function testApproveOnCreatedReturnsTheNotSubmittedDetail(): void
+    {
+        $created = new WorkflowTransitionRequest('examples', '1', 'en', 'review', WorkflowTransitionRequestPlaceEnum::CREATED);
+        static::getEntityManager()->persist($created);
+        static::getEntityManager()->flush();
+
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=approve', $created->getId()),
+        );
+
+        $response = $this->client->getResponse();
+        $this->assertSame(409, $response->getStatusCode());
+
+        /** @var array<string, mixed> $content */
+        $content = \json_decode((string) $response->getContent(), true);
+        $this->assertSame(
+            'This request has not been submitted yet and cannot be decided.',
+            $content['detail'] ?? null,
+        );
+    }
+
     public function testUnknownActionReturns400(): void
     {
         $workflowTransitionRequest = $this->persistWorkflowTransitionRequest('examples', '1', 'en');
@@ -345,6 +384,104 @@ class WorkflowTransitionRequestControllerTest extends SuluTestCase
         );
 
         $this->assertSame(400, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testActionOfABundleRunsOnTheRequest(): void
+    {
+        ExampleWorkflowTransitionRequestAction::$executed = [];
+        $workflowTransitionRequest = $this->persistWorkflowTransitionRequest('examples', '1', 'en');
+
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=example_note', $workflowTransitionRequest->getId()),
+        );
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->assertSame([$workflowTransitionRequest->getId()], ExampleWorkflowTransitionRequestAction::$executed);
+    }
+
+    /**
+     * Only approving and rejecting read the comment, so a body meant for nobody must not break an action of a bundle.
+     */
+    public function testActionOfABundleIgnoresACommentOfTheWrongType(): void
+    {
+        ExampleWorkflowTransitionRequestAction::$executed = [];
+        $workflowTransitionRequest = $this->persistWorkflowTransitionRequest('examples', '1', 'en');
+
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=example_note', $workflowTransitionRequest->getId()),
+            [],
+            [],
+            [],
+            (string) \json_encode(['comment' => 1]),
+        );
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->assertSame([$workflowTransitionRequest->getId()], ExampleWorkflowTransitionRequestAction::$executed);
+    }
+
+    public function testApproveWithACommentOfTheWrongTypeReturns400(): void
+    {
+        $workflowTransitionRequest = $this->persistWorkflowTransitionRequest('examples', '1', 'en');
+
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=approve', $workflowTransitionRequest->getId()),
+            [],
+            [],
+            [],
+            (string) \json_encode(['comment' => 1]),
+        );
+
+        $this->assertHttpStatusCode(400, $this->client->getResponse());
+    }
+
+    public function testActionOfABundleOnAClosedRequestReturns409(): void
+    {
+        ExampleWorkflowTransitionRequestAction::$executed = [];
+        $workflowTransitionRequest = $this->persistWorkflowTransitionRequest('examples', '1', 'en');
+        $workflowTransitionRequest->cancel();
+        static::getEntityManager()->flush();
+
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=example_note', $workflowTransitionRequest->getId()),
+        );
+
+        $this->assertHttpStatusCode(409, $this->client->getResponse());
+        $this->assertSame([], ExampleWorkflowTransitionRequestAction::$executed);
+    }
+
+    public function testActionOfABundleWithoutItsPermissionReturns403(): void
+    {
+        ExampleWorkflowTransitionRequestAction::$executed = [];
+        $workflowTransitionRequest = $this->persistWorkflowTransitionRequest('examples', '1', 'en');
+        $this->grantTestUserNoPermissions();
+        $this->renameTestUserTo('action_no_permission');
+        $this->client->setServerParameter('PHP_AUTH_USER', 'action_no_permission');
+        $this->client->setServerParameter('PHP_AUTH_PW', 'test');
+
+        $this->client->request(
+            'POST',
+            \sprintf('/admin/api/workflow-transition-requests/%s.json?action=example_note', $workflowTransitionRequest->getId()),
+        );
+
+        $this->assertHttpStatusCode(403, $this->client->getResponse());
+        $this->assertSame([], ExampleWorkflowTransitionRequestAction::$executed);
+    }
+
+    public function testGetListsTheActionsOfBundlesOfAnOpenRequest(): void
+    {
+        $workflowTransitionRequest = $this->persistWorkflowTransitionRequest('examples', '1', 'en');
+
+        $this->client->request('GET', \sprintf('/admin/api/workflow-transition-requests/%s.json', $workflowTransitionRequest->getId()));
+
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{actions: list<array{key: string, label: string}>} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame([['key' => 'example_note', 'label' => 'example_test.note']], $content['actions']);
     }
 
     public function testActionOnMissingIdReturns404(): void
@@ -359,7 +496,7 @@ class WorkflowTransitionRequestControllerTest extends SuluTestCase
 
     private function persistWorkflowTransitionRequest(string $resourceKey, string $resourceId, string $locale, ?User $creator = null): WorkflowTransitionRequest
     {
-        $workflowTransitionRequest = new WorkflowTransitionRequest($resourceKey, $resourceId, $locale, 'review');
+        $workflowTransitionRequest = new WorkflowTransitionRequest($resourceKey, $resourceId, $locale, 'review', WorkflowTransitionRequestPlaceEnum::OPEN);
         if (null !== $creator) {
             $workflowTransitionRequest->setCreator($creator);
         }

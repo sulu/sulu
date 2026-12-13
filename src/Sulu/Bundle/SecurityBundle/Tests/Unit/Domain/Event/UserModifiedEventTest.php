@@ -25,7 +25,7 @@ class UserModifiedEventTest extends TestCase
         $user = $this->prophesize(UserInterface::class);
         $event = new UserModifiedEvent($user->reveal(), []);
 
-        $this->assertSame($event->getEventType(), 'modified');
+        $this->assertSame('modified', $event->getEventType());
     }
 
     public function testGetPayload(): void

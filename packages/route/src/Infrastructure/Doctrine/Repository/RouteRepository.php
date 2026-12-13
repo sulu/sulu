@@ -171,35 +171,40 @@ class RouteRepository implements RouteRepositoryInterface
         if (null !== $excludeResource) {
             $expr = $queryBuilder->expr();
 
+            // the history of the excluded resource is excluded as well, it never blocks a slug for its own resource
             $queryBuilder
                 ->andWhere($expr->not($expr->andX(
                     $expr->eq('route.resourceKey', ':excludeResourceKey'),
                     $expr->eq('route.resourceId', ':excludeResourceId'),
                 )))
+                ->andWhere($expr->not($expr->andX(
+                    $expr->eq('route.resourceKey', ':excludeHistoryKey'),
+                    $expr->eq('route.resourceId', ':excludeHistoryResourceId'),
+                )))
                 ->setParameter('excludeResourceKey', $excludeResource['resourceKey'])
-                ->setParameter('excludeResourceId', $excludeResource['resourceId']);
+                ->setParameter('excludeResourceId', $excludeResource['resourceId'])
+                ->setParameter('excludeHistoryKey', Route::HISTORY_RESOURCE_KEY)
+                ->setParameter('excludeHistoryResourceId', $excludeResource['resourceKey'] . '::' . $excludeResource['resourceId']);
         }
 
-        if ([] !== $sortBys) {
-            foreach ($sortBys as $field => $order) {
-                $order = match (true) {
-                    // if we filter by webspaceOrNull and order by webspace we need invert the order for specific platforms
-                    // TODO if possible in future use something like ASC NULLS FIRST / DESC NULLS LAST directly
-                    ('webspace' === $field // @phpstan-ignore-line identical.alwaysTrue
-                        && (
-                            $this->entityManager->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform
-                            || $this->entityManager->getConnection()->getDatabasePlatform() instanceof OraclePlatform
-                        )
-                        && \array_key_exists('webspaceOrNull', $filters)
-                    ) => match ($order) {
-                        'asc' => 'desc',
-                        'desc' => 'asc',
-                    },
-                    default => $order,
-                };
+        foreach ($sortBys as $field => $order) {
+            $order = match (true) {
+                // if we filter by webspaceOrNull and order by webspace we need invert the order for specific platforms
+                // TODO if possible in future use something like ASC NULLS FIRST / DESC NULLS LAST directly
+                ('webspace' === $field // @phpstan-ignore-line identical.alwaysTrue
+                    && (
+                        $this->entityManager->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform
+                        || $this->entityManager->getConnection()->getDatabasePlatform() instanceof OraclePlatform
+                    )
+                    && \array_key_exists('webspaceOrNull', $filters)
+                ) => match ($order) {
+                    'asc' => 'desc',
+                    'desc' => 'asc',
+                },
+                default => $order,
+            };
 
-                $queryBuilder->addOrderBy(\sprintf('route.%s', $field), $order);
-            }
+            $queryBuilder->addOrderBy(\sprintf('route.%s', $field), $order);
         }
 
         return $queryBuilder;

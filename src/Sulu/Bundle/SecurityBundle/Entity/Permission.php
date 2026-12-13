@@ -77,6 +77,6 @@ class Permission implements \Stringable
 
     public function __toString(): string
     {
-        return (string) $this->context;
+        return $this->context;
     }
 }

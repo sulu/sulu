@@ -16,6 +16,7 @@ namespace Sulu\Content\Tests\Unit\Content\Application\PropertyResolver\Resolver;
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Teaser\Teaser;
 use Sulu\Content\Application\ContentResolver\Value\ResolvableResource;
+use Sulu\Content\Application\DeduplicationStore\DeduplicationStore;
 use Sulu\Content\Application\PropertyResolver\Resolver\TeaserSelectionPropertyResolver;
 
 class TeaserSelectionPropertyResolverTest extends TestCase
@@ -174,8 +175,78 @@ class TeaserSelectionPropertyResolverTest extends TestCase
         $this->assertSame(11, $mergedTeaser->getMediaId());
     }
 
+    public function testResolveWithResourceCallbackDoesNotModifySharedTeaser(): void
+    {
+        $data = [
+            'items' => [
+                ['id' => '123', 'type' => 'pages'],
+                ['id' => '123', 'type' => 'pages', 'title' => 'Overridden Title', 'description' => ''],
+            ],
+        ];
+
+        $contentView = $this->resolver->resolve($data, 'en');
+
+        $content = $contentView->getContent();
+        $this->assertIsArray($content);
+        $this->assertCount(2, $content);
+
+        [$resolvable1, $resolvable2] = $content;
+        $this->assertInstanceOf(ResolvableResource::class, $resolvable1);
+        $this->assertInstanceOf(ResolvableResource::class, $resolvable2);
+
+        $teaser = new Teaser('123', 'pages', 'en', 'Page Title', 'Page Description', '', 'http://example.com', 1);
+        $mergedTeaser1 = $resolvable1->executeResourceCallback($teaser);
+        $mergedTeaser2 = $resolvable2->executeResourceCallback($teaser);
+
+        $this->assertInstanceOf(Teaser::class, $mergedTeaser1);
+        $this->assertSame('Page Title', $mergedTeaser1->getTitle());
+        $this->assertSame('Page Description', $mergedTeaser1->getDescription());
+
+        $this->assertInstanceOf(Teaser::class, $mergedTeaser2);
+        $this->assertSame('Overridden Title', $mergedTeaser2->getTitle());
+        $this->assertSame('', $mergedTeaser2->getDescription());
+
+        $this->assertSame('Page Title', $teaser->getTitle());
+        $this->assertSame('Page Description', $teaser->getDescription());
+    }
+
+    public function testResolveRegistersTheTeasersForDeduplication(): void
+    {
+        $deduplicationStore = new DeduplicationStore();
+        $resolver = new TeaserSelectionPropertyResolver($deduplicationStore);
+
+        $resolver->resolve([
+            'items' => [
+                ['id' => 'page-1', 'type' => 'pages'],
+                ['id' => 'article-1', 'type' => 'articles'],
+                ['id' => '', 'type' => 'pages'],
+            ],
+        ], 'en');
+
+        self::assertSame(['page-1'], $deduplicationStore->getIds('pages'));
+        self::assertSame(['article-1'], $deduplicationStore->getIds('articles'));
+    }
+
     public function testGetType(): void
     {
         $this->assertSame('teaser_selection', TeaserSelectionPropertyResolver::getType());
+    }
+
+    public function testInstantiatingWithoutDeduplicationStoreIsDeprecated(): void
+    {
+        $deprecations = [];
+        \set_error_handler(static function(int $errorNumber, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, \E_USER_DEPRECATED);
+
+        try {
+            new TeaserSelectionPropertyResolver();
+        } finally {
+            \restore_error_handler();
+        }
+
+        $this->assertSame(['Since sulu/sulu 3.0.12: Instantiating ' . TeaserSelectionPropertyResolver::class . ' without the $deduplicationStore argument is deprecated.'], $deprecations);
     }
 }

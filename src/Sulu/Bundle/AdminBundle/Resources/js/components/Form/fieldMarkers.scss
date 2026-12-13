@@ -1,0 +1,16 @@
+@import '../../containers/Application/colors.scss';
+
+.required {
+    margin-left: 2px;
+}
+
+.multilingual {
+    color: $silverChalice;
+    margin-left: 6px;
+}
+
+.multilingual-icon {
+    display: inline-block;
+    font-size: 13px;
+    line-height: 1;
+}

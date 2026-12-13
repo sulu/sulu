@@ -6,6 +6,8 @@ import Router from '../../../services/Router';
 import ResourceStore from '../../../stores/ResourceStore';
 import Renderer from '../Renderer';
 import FormInspector from '../FormInspector';
+import parentConditionDataProvider from '../conditionDataProviders/parentConditionDataProvider';
+import conditionDataProviderRegistry from '../registries/conditionDataProviderRegistry';
 import ResourceFormStore from '../stores/ResourceFormStore';
 
 let mockFieldTypeProps: Array<Object> = [];
@@ -89,6 +91,7 @@ function getField(label: string): HTMLElement {
 beforeEach(() => {
     jest.clearAllMocks();
     mockFieldTypeProps = [];
+    conditionDataProviderRegistry.clear();
 });
 
 test('Should call onFieldFinish callback when editing a field has finished', async() => {
@@ -466,6 +469,39 @@ test('Should render nested sections', () => {
     expect(screen.getByText('Section 2')).toBeInTheDocument();
     expect(screen.getByLabelText('Item 1.1')).toBeInTheDocument();
     expect(screen.getByLabelText('Item 2.1')).toBeInTheDocument();
+});
+
+test.each([
+    ['root', '', {show: true}, true],
+    ['root', '', {show: false}, false],
+    ['block', '/blocks/0', {show: false, blocks: [{show: true}]}, true],
+    ['block', '/blocks/0', {show: true, blocks: [{show: false}]}, false],
+])('Should evaluate __parent in visibleCondition of sections relative to the %s', (name, dataPath, data, visible) => {
+    conditionDataProviderRegistry.add(parentConditionDataProvider);
+
+    renderRenderer({
+        data,
+        dataPath,
+        schema: {
+            section: {
+                label: 'Section',
+                type: 'section',
+                visibleCondition: '__parent.show == true',
+            },
+            outerSection: {
+                type: 'section',
+                items: {
+                    innerSection: {
+                        label: 'Inner Section',
+                        type: 'section',
+                        visibleCondition: '__parent.show == true',
+                    },
+                },
+            },
+        },
+    });
+
+    expect(screen.queryAllByText(/Section$/)).toHaveLength(visible ? 2 : 0);
 });
 
 test('Should render sections with colSpan', () => {

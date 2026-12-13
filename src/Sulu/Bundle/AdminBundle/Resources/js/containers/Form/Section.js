@@ -13,6 +13,7 @@ import type {SchemaEntry} from './types';
 type Props = {|
     children: false | ChildrenArray<?Element<typeof Field | typeof Section>>,
     data: Object,
+    dataPath: string,
     formInspector: FormInspector,
     name: string,
     schema: SchemaEntry,
@@ -21,11 +22,11 @@ type Props = {|
 @observer
 class Section extends React.Component<Props> {
     @computed get conditionData() {
-        const {data, formInspector} = this.props;
+        const {data, dataPath, formInspector} = this.props;
 
         return conditionDataProviderRegistry.getAll().reduce(
             function(data, conditionDataProvider) {
-                return {...data, ...conditionDataProvider(data, undefined, formInspector)};
+                return {...data, ...conditionDataProvider(data, dataPath, formInspector)};
             },
             {...data}
         );
@@ -47,10 +48,10 @@ class Section extends React.Component<Props> {
         }
 
         const {children, name, schema} = this.props;
-        const {colSpan, label} = schema;
+        const {colSpan, description, label} = schema;
 
         return (
-            <Form.Section colSpan={colSpan} key={name} label={label}>
+            <Form.Section colSpan={colSpan} description={description} key={name} label={label}>
                 {children}
             </Form.Section>
         );

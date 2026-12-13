@@ -194,24 +194,17 @@ test('Should login', () => {
     });
 });
 
-test('Should login after the password was reset', () => {
-    const resetPromise = Promise.resolve({});
-    const initializePromise = Promise.resolve({});
+test('Should not login after the password was reset', async() => {
+    Requester.post.mockResolvedValueOnce({loginRequired: true});
 
-    Requester.post.mockReturnValue(resetPromise);
-    initializer.initialize.mockReturnValue(initializePromise);
-
-    userStore.resetPassword({password: 'test', token: 'some-uuid'});
+    const reset = userStore.resetPassword({password: 'test', token: 'some-uuid'});
     expect(userStore.loading).toBe(true);
 
-    return resetPromise.then(() => {
-        expect(Requester.post).toHaveBeenCalledWith('reset_password_url', {password: 'test', token: 'some-uuid'});
-        expect(initializer.initialize).toHaveBeenCalledWith(true);
-
-        return initializePromise.then(() => {
-            expect(userStore.loading).toBe(false);
-        });
-    });
+    await expect(reset).resolves.toBe(true);
+    expect(Requester.post).toHaveBeenCalledWith('reset_password_url', {password: 'test', token: 'some-uuid'});
+    expect(initializer.initialize).not.toHaveBeenCalled();
+    expect(userStore.loggedIn).toBe(false);
+    expect(userStore.loading).toBe(false);
 });
 
 test('Should login without initializing when it`s the same user', () => {

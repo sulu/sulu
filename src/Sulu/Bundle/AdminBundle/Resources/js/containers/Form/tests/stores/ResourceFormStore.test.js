@@ -160,6 +160,18 @@ test('Read locked flag from the _locked field of the ResourceStore data', () => 
     expect(resourceFormStore.locked).toEqual(true);
 });
 
+test('Keep the form unlocked for a request in created and lock it for an open one', () => {
+    const resourceStore = new ResourceStore('snippets', '1', {locale: observable.box('en')});
+    const resourceFormStore = new ResourceFormStore(resourceStore, 'snippets');
+    resourceStore.data._locked = true;
+
+    resourceStore.data.activeWorkflowTransitionRequest = {id: '1', place: 'created'};
+    expect(resourceFormStore.locked).toEqual(false);
+
+    resourceStore.data.activeWorkflowTransitionRequest = {id: '1', place: 'open'};
+    expect(resourceFormStore.locked).toEqual(true);
+});
+
 test('Create data object for schema with sections', () => {
     const metadata = {
         section1: {

@@ -103,6 +103,64 @@
                     "tags": [],
                     "label": "Content languages"
                 },
+                "classification": {
+                    "disabledCondition": null,
+                    "visibleCondition": "false",
+                    "type": "single_select",
+                    "colSpan": 6,
+                    "options": {
+                        "values": {
+                            "name": "values",
+                            "type": "expression",
+                            "value": []
+                        }
+                    },
+                    "types": [],
+                    "defaultType": null,
+                    "required": false,
+                    "multilingual": true,
+                    "spaceAfter": null,
+                    "minOccurs": null,
+                    "maxOccurs": null,
+                    "onInvalid": null,
+                    "tags": [],
+                    "label": "Classification"
+                },
+                "validFrom": {
+                    "disabledCondition": null,
+                    "visibleCondition": "false",
+                    "type": "date",
+                    "colSpan": 6,
+                    "options": [],
+                    "types": [],
+                    "defaultType": null,
+                    "required": false,
+                    "multilingual": true,
+                    "spaceAfter": null,
+                    "minOccurs": null,
+                    "maxOccurs": null,
+                    "onInvalid": null,
+                    "tags": [],
+                    "label": "Validity From",
+                    "description": "For information only, does not affect availability."
+                },
+                "validTo": {
+                    "disabledCondition": null,
+                    "visibleCondition": "false",
+                    "type": "date",
+                    "colSpan": 6,
+                    "options": [],
+                    "types": [],
+                    "defaultType": null,
+                    "required": false,
+                    "multilingual": true,
+                    "spaceAfter": null,
+                    "minOccurs": null,
+                    "maxOccurs": null,
+                    "onInvalid": null,
+                    "tags": [],
+                    "label": "Validity To"
+                },
                 "origin": {
                     "disabledCondition": null,
                     "visibleCondition": null,

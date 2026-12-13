@@ -619,7 +619,7 @@ class WebspaceManagerTest extends WebspaceTestCase
             $this->metadataProviderRegistry,
         );
 
-        $webspaces = $this->webspaceManager->getWebspaceCollection();
+        $this->webspaceManager->getWebspaceCollection();
     }
 
     public function testLoadExcludedDefaultTemplate(): void
@@ -640,7 +640,7 @@ class WebspaceManagerTest extends WebspaceTestCase
             $this->metadataProviderRegistry,
         );
 
-        $webspaces = $this->webspaceManager->getWebspaceCollection();
+        $this->webspaceManager->getWebspaceCollection();
     }
 
     public function testRedirectUrl(): void
@@ -680,9 +680,11 @@ class WebspaceManagerTest extends WebspaceTestCase
         $this->assertEquals('en', $localizations[0]->getChildren()[0]->getLanguage());
         $this->assertEquals('ca', $localizations[0]->getChildren()[0]->getCountry());
         $this->assertEquals(null, $localizations[0]->getChildren()[0]->getShadow());
-        $this->assertEquals('en', $localizations[0]->getChildren()[0]->getParent()->getLanguage());
-        $this->assertEquals('us', $localizations[0]->getChildren()[0]->getParent()->getCountry());
-        $this->assertEquals('auto', $localizations[0]->getChildren()[0]->getParent()->getShadow());
+        $parent = $localizations[0]->getChildren()[0]->getParent();
+        $this->assertNotNull($parent);
+        $this->assertEquals('en', $parent->getLanguage());
+        $this->assertEquals('us', $parent->getCountry());
+        $this->assertEquals('auto', $parent->getShadow());
 
         $this->assertEquals('fr', $localizations[1]->getLanguage());
         $this->assertEquals('ca', $localizations[1]->getCountry());
@@ -1068,5 +1070,24 @@ class WebspaceManagerTest extends WebspaceTestCase
         $this->assertEquals('sulu.io', $portalInformations[1]->getUrl());
         $this->assertEquals('sulu.io/{localization}', $portalInformations[1]->getUrlExpression());
         $this->assertEquals('sulu.io/{localization}', $portalInformations[1]->getRedirect());
+    }
+
+    public function testResetReplacesHostOfNextRequest(): void
+    {
+        $this->requestStack->getCurrentRequest()->willReturn(
+            Request::create('http://first.io/'),
+            Request::create('http://second.io/')
+        );
+
+        $getUrl = fn (): string => \array_values(
+            $this->webspaceManager->getPortalInformationsByWebspaceKey('test', 'sulu_io_host_replacement')
+        )[1]->getUrl();
+
+        $this->assertSame('first.io', $getUrl());
+        $this->assertSame('first.io', $getUrl());
+
+        $this->webspaceManager->reset();
+
+        $this->assertSame('second.io', $getUrl());
     }
 }

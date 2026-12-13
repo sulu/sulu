@@ -71,7 +71,7 @@ class WorkflowTransitionRequestNormalizer implements NormalizerInterface
 
         // Frontend uses this to put the form into a readonly state and render the snackbar.
         // `_locked` is a generic channel, future lock sources (mandatory translations, …) reuse the key.
-        $normalizedData['_locked'] = null !== $request;
+        $normalizedData['_locked'] = true === $request?->isReviewable();
 
         return $normalizedData;
     }

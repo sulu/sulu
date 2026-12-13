@@ -51,7 +51,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
     $parameters = $container->parameters();
     $parameters->set('sulu_contact.contact_title.entity', ContactTitle::class);
@@ -108,7 +108,8 @@ return static function(ContainerConfigurator $container) {
 
     $services->set('sulu_contact.twig.cache_adapter', ArrayAdapter::class)
         // second argument is $storeSerialized before Symfony 8 and $deepClone since, so it is set positionally
-        ->args([0, false]);
+        ->args([0, false])
+        ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_contact.twig', ContactTwigExtension::class)
         ->args([
@@ -125,6 +126,7 @@ return static function(ContainerConfigurator $container) {
         ->args([
             new Reference('doctrine.orm.entity_manager'),
             new Reference('sulu_admin.smart_content_query_enhancer'),
+            new Reference('sulu_content.deduplication_store', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ])
         ->tag('sulu_content.smart_content_provider', ['type' => 'contacts']);
 
@@ -132,6 +134,7 @@ return static function(ContainerConfigurator $container) {
         ->args([
             new Reference('doctrine.orm.entity_manager'),
             new Reference('sulu_admin.smart_content_query_enhancer'),
+            new Reference('sulu_content.deduplication_store', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ])
         ->tag('sulu_content.smart_content_provider', ['type' => 'accounts']);
 

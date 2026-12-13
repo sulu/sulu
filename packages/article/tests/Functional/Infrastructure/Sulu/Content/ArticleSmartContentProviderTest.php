@@ -17,10 +17,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Article\Application\Message\ApplyWorkflowTransitionArticleMessage;
 use Sulu\Article\Application\Message\CreateArticleMessage;
 use Sulu\Article\Domain\Model\ArticleInterface;
+use Sulu\Article\Infrastructure\Sulu\Content\ArticleSmartContentProvider;
 use Sulu\Bundle\AdminBundle\SmartContent\Configuration\ProviderConfiguration;
 use Sulu\Bundle\AdminBundle\SmartContent\SmartContentProviderInterface;
 use Sulu\Bundle\CategoryBundle\Entity\CategoryInterface;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
+use Sulu\Content\Application\DeduplicationStore\DeduplicationStore;
 use Sulu\Content\Domain\Model\WorkflowInterface;
 use Sulu\Content\Tests\Traits\CreateCategoryTrait;
 use Sulu\Content\Tests\Traits\CreateTagTrait;
@@ -605,6 +607,32 @@ class ArticleSmartContentProviderTest extends SuluTestCase
         $this->assertSame('Cloud Computing', $result[0]['title']);
     }
 
+    public function testDefaultLimitIsConfigured(): void
+    {
+        $this->assertSame(
+            ArticleSmartContentProvider::DEFAULT_LIMIT,
+            $this->getContainer()->getParameter('sulu_article.smart_content.default_limit'),
+        );
+    }
+
+    public function testFindFlatByWithoutLimitUsesDefaultLimit(): void
+    {
+        $smartContentProvider = $this->createSmartContentProvider(5);
+        $filters = [...$this->getDefaultFilters(), ...['locale' => 'en']];
+
+        $this->assertCount(5, $smartContentProvider->findFlatBy($filters, []));
+        $this->assertSame(5, $smartContentProvider->countBy($filters));
+    }
+
+    public function testFindFlatByLimitOverridesDefaultLimit(): void
+    {
+        $smartContentProvider = $this->createSmartContentProvider(5);
+        $filters = [...$this->getDefaultFilters(), ...['locale' => 'en', 'limit' => 10]];
+
+        $this->assertCount(10, $smartContentProvider->findFlatBy($filters, []));
+        $this->assertSame(15, $smartContentProvider->countBy($filters));
+    }
+
     public function testFindFlatByMaxPerPageAndPageSecond(): void
     {
         $page = 2;
@@ -626,6 +654,27 @@ class ArticleSmartContentProviderTest extends SuluTestCase
                 ...['locale' => 'en'],
             ]),
         );
+    }
+
+    public function testFindFlatByPaginatesEqualSortValuesWithoutGapsOrDuplicates(): void
+    {
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en', 'templateKeys' => ['article', 'blog', 'news']];
+        // the fixtures are created within a second or two, so several share their "created" value
+        $sortBys = ['created' => 'asc'];
+
+        $ids = [];
+        for ($offset = 0; $offset < 15; $offset += 4) {
+            $result = $this->smartContentProvider->findFlatBy([...$filters, 'limit' => 4, 'offset' => $offset], $sortBys);
+            $ids = [...$ids, ...\array_column($result, 'id')];
+        }
+
+        $allIds = \array_column($this->smartContentProvider->findFlatBy([...$filters, 'limit' => 15], $sortBys), 'id');
+        $this->assertSame($allIds, $ids);
+
+        $expectedIds = \array_map(fn (ArticleInterface $article) => $article->getUuid(), \array_values(self::$articles));
+        \sort($expectedIds);
+        \sort($ids);
+        $this->assertSame($expectedIds, $ids);
     }
 
     /**
@@ -906,6 +955,18 @@ class ArticleSmartContentProviderTest extends SuluTestCase
         ];
     }
 
+    private function createSmartContentProvider(int $defaultLimit): SmartContentProviderInterface
+    {
+        return new ArticleSmartContentProvider(
+            $this->getContainer()->get('sulu_content.dimension_content_query_enhancer'),
+            $this->getContainer()->get('sulu_admin.smart_content_query_enhancer'),
+            $this->getContainer()->get('doctrine.orm.entity_manager'),
+            $this->getContainer()->get('sulu_admin.metadata_group_provider'),
+            $this->getContainer()->get('sulu_content.deduplication_store'),
+            $defaultLimit,
+        );
+    }
+
     /**
      * @return SmartContentBaseFilters
      */
@@ -930,5 +991,99 @@ class ArticleSmartContentProviderTest extends SuluTestCase
             'includeSubFolders' => false,
             'excludeDuplicates' => false,
         ];
+    }
+
+    public function testFindFlatByExcludesTheExcludedIds(): void
+    {
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en'];
+
+        $allIds = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+        $this->assertNotEmpty($allIds);
+
+        $filters['excluded'] = [$allIds[0]];
+        $ids = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+
+        $this->assertNotContains($allIds[0], $ids);
+        $this->assertCount(\count($allIds) - 1, $ids);
+        $this->assertSame(\count($allIds) - 1, $this->smartContentProvider->countBy($filters));
+    }
+
+    public function testFindFlatByExcludesTheStoredIdsWithExcludeDuplicates(): void
+    {
+        $store = $this->createDeduplicationStore();
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en'];
+
+        $allIds = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+        $this->assertNotEmpty($allIds);
+
+        $store->reset();
+        $store->add(ArticleInterface::RESOURCE_KEY, $allIds[0]);
+
+        $filters['excludeDuplicates'] = true;
+        $this->assertSame(\count($allIds) - 1, $this->smartContentProvider->countBy($filters));
+        $ids = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+
+        $this->assertNotContains($allIds[0], $ids);
+        $this->assertCount(\count($allIds) - 1, $ids);
+    }
+
+    public function testFindFlatByKeepsTheStoredIdsWithoutExcludeDuplicates(): void
+    {
+        $store = $this->createDeduplicationStore();
+        $filters = [...$this->getDefaultFilters(), 'locale' => 'en', 'excludeDuplicates' => false];
+
+        $allIds = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+
+        $store->reset();
+        $store->add(ArticleInterface::RESOURCE_KEY, $allIds[0]);
+
+        $ids = \array_map(fn (array $item) => (string) $item['id'], $this->smartContentProvider->findFlatBy($filters, []));
+
+        $this->assertContains($allIds[0], $ids);
+        $this->assertCount(\count($allIds), $ids);
+        $this->assertSame(\count($allIds), $this->smartContentProvider->countBy($filters));
+    }
+
+    public function testFindFlatByAddsTheResultsToTheDeduplicationStore(): void
+    {
+        $store = $this->createDeduplicationStore();
+
+        $result = $this->smartContentProvider->findFlatBy([...$this->getDefaultFilters(), 'locale' => 'en'], []);
+
+        $ids = \array_map(fn (array $item) => (string) $item['id'], $result);
+        $this->assertNotEmpty($ids);
+        $this->assertEqualsCanonicalizing($ids, $store->getIds(ArticleInterface::RESOURCE_KEY));
+    }
+
+    private function createDeduplicationStore(): DeduplicationStore
+    {
+        $store = self::getContainer()->get('sulu_content.deduplication_store');
+        $store->reset();
+
+        return $store;
+    }
+
+    public function testInstantiatingWithoutDeduplicationStoreIsDeprecated(): void
+    {
+        $container = self::getContainer();
+        $deprecations = [];
+        \set_error_handler(static function(int $errorNumber, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, \E_USER_DEPRECATED);
+
+        try {
+            new ArticleSmartContentProvider(
+                $container->get('sulu_content.dimension_content_query_enhancer'),
+                $container->get('sulu_admin.smart_content_query_enhancer'),
+                $container->get('doctrine.orm.entity_manager'),
+                $container->get('sulu_admin.metadata_group_provider'),
+            );
+        } finally {
+            \restore_error_handler();
+        }
+
+        $this->assertSame(['Since sulu/sulu 3.0.12: Instantiating ' . ArticleSmartContentProvider::class . ' without the $deduplicationStore argument is deprecated.'], $deprecations);
     }
 }

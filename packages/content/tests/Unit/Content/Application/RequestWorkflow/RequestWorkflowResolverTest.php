@@ -72,10 +72,13 @@ class RequestWorkflowResolverTest extends TestCase
     /**
      * @param array<string, string|null> $workflowNamesByTemplateKey a `null` name leaves the template untagged
      */
-    private function makeMetadataProviderWithTypedForms(string $templateType, array $workflowNamesByTemplateKey): MetadataProviderInterface
+    private function makeMetadataProviderWithTypedForms(string $templateType, array $workflowNamesByTemplateKey, ?string $defaultTemplateKey = null): MetadataProviderInterface
     {
         $provider = $this->prophesize(MetadataProviderInterface::class);
         $typed = new TypedFormMetadata();
+        if (null !== $defaultTemplateKey) {
+            $typed->setDefaultType($defaultTemplateKey);
+        }
 
         foreach ($workflowNamesByTemplateKey as $templateKey => $workflowName) {
             $form = new FormMetadata();
@@ -99,7 +102,7 @@ class RequestWorkflowResolverTest extends TestCase
     public function testResolveTemplateKeysWithWorkflowSkipsOnlyTheOptedOutTemplate(): void
     {
         $resolver = $this->makeResolver(
-            ['blog' => [], RequestWorkflow::DEFAULT_NAME => []],
+            ['blog' => [], RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]],
             $this->makeMetadataProviderWithTypedForms(Example::TEMPLATE_TYPE, [
                 'tagged' => 'blog',
                 'untagged' => null,
@@ -126,9 +129,42 @@ class RequestWorkflowResolverTest extends TestCase
         );
     }
 
+    public function testHasDefaultTemplateWorkflowWhenTheWorkflowCoversTheDefaultTemplate(): void
+    {
+        $resolver = $this->makeResolver(
+            [RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]],
+            $this->makeMetadataProviderWithTypedForms(Example::TEMPLATE_TYPE, ['default' => null], 'default'),
+        );
+
+        $this->assertTrue($resolver->hasDefaultTemplateWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
+    }
+
+    public function testHasNoDefaultTemplateWorkflowWhenTheDefaultTemplateOptsOut(): void
+    {
+        $resolver = $this->makeResolver(
+            [RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]],
+            $this->makeMetadataProviderWithTypedForms(Example::TEMPLATE_TYPE, [
+                'default' => RequestWorkflow::NONE_NAME,
+                'other' => null,
+            ], 'default'),
+        );
+
+        $this->assertFalse($resolver->hasDefaultTemplateWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
+    }
+
+    public function testHasNoDefaultTemplateWorkflowWithoutFormMetadata(): void
+    {
+        $provider = $this->prophesize(MetadataProviderInterface::class);
+        $provider->getMetadata(Example::TEMPLATE_TYPE, 'en', [])->willThrow(new MetadataNotFoundException('form', Example::TEMPLATE_TYPE));
+
+        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]], $provider->reveal());
+
+        $this->assertFalse($resolver->hasDefaultTemplateWorkflow(Example::RESOURCE_KEY, Example::TEMPLATE_TYPE));
+    }
+
     public function testResolveForContentWithNonTemplateInterfaceReturnsDefaultWorkflow(): void
     {
-        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => []]);
+        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]]);
 
         $result = $resolver->resolveForContent(new NonTemplateDimensionContent(new Example()));
 
@@ -144,7 +180,7 @@ class RequestWorkflowResolverTest extends TestCase
 
     public function testResolveForContentWithNullTemplateKeyFallsBackToDefault(): void
     {
-        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => []]);
+        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]]);
 
         // A fresh ExampleDimensionContent implements TemplateInterface but never had a template set.
         $result = $resolver->resolveForContent(new ExampleDimensionContent(new Example()));
@@ -167,7 +203,7 @@ class RequestWorkflowResolverTest extends TestCase
     public function testResolveForContentWithNoneTagReturnsNullDespiteADefaultWorkflow(): void
     {
         $resolver = $this->makeResolver(
-            [RequestWorkflow::DEFAULT_NAME => []],
+            [RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]],
             $this->makeMetadataProviderWithTypedForm(Example::TEMPLATE_TYPE, 'no_review', RequestWorkflow::NONE_NAME),
         );
 
@@ -188,7 +224,7 @@ class RequestWorkflowResolverTest extends TestCase
     public function testResolveForContentWithNoTagFallsBackToDefault(): void
     {
         $resolver = $this->makeResolver(
-            [RequestWorkflow::DEFAULT_NAME => []],
+            [RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]],
             $this->makeMetadataProviderWithTypedForm(Example::TEMPLATE_TYPE, 'simple', null),
         );
 
@@ -202,7 +238,7 @@ class RequestWorkflowResolverTest extends TestCase
         $provider = $this->prophesize(MetadataProviderInterface::class);
         $provider->getMetadata(Example::TEMPLATE_TYPE, 'en', [])->willThrow(new MetadataNotFoundException('form', Example::TEMPLATE_TYPE));
 
-        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => []], $provider->reveal());
+        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]], $provider->reveal());
 
         $result = $resolver->resolveForContent($this->makeDimensionContent('some_template'));
 
@@ -214,9 +250,31 @@ class RequestWorkflowResolverTest extends TestCase
         $provider = $this->prophesize(MetadataProviderInterface::class);
         $provider->getMetadata(Example::TEMPLATE_TYPE, 'en', [])->willReturn(new FormMetadata());
 
-        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => []], $provider->reveal());
+        $resolver = $this->makeResolver([RequestWorkflow::DEFAULT_NAME => ['resources' => [Example::RESOURCE_KEY]]], $provider->reveal());
 
         $result = $resolver->resolveForContent($this->makeDimensionContent('simple'));
+
+        $this->assertSame(RequestWorkflow::DEFAULT_NAME, $result?->name);
+    }
+
+    public function testResolveForContentReturnsNullForUntaggedTemplateWhenDefaultWorkflowListsNoResources(): void
+    {
+        $resolver = $this->makeResolver(
+            [RequestWorkflow::DEFAULT_NAME => []],
+            $this->makeMetadataProviderWithTypedForm(Example::TEMPLATE_TYPE, 'simple', null),
+        );
+
+        $this->assertNull($resolver->resolveForContent($this->makeDimensionContent('simple')));
+    }
+
+    public function testResolveForContentWithTagNamingTheDefaultWorkflowReturnsItWithoutResources(): void
+    {
+        $resolver = $this->makeResolver(
+            [RequestWorkflow::DEFAULT_NAME => []],
+            $this->makeMetadataProviderWithTypedForm(Example::TEMPLATE_TYPE, 'tagged', RequestWorkflow::DEFAULT_NAME),
+        );
+
+        $result = $resolver->resolveForContent($this->makeDimensionContent('tagged'));
 
         $this->assertSame(RequestWorkflow::DEFAULT_NAME, $result?->name);
     }

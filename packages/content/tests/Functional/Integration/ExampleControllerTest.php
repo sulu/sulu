@@ -73,9 +73,7 @@ class ExampleControllerTest extends SuluTestCase
         $kernel = new CacheTagsKernel('test', true, SuluKernel::CONTEXT_WEBSITE);
         $kernel->boot();
 
-        $client = new KernelBrowser($kernel);
-
-        return $client;
+        return new KernelBrowser($kernel);
     }
 
     public function testPostPublish(): int
@@ -137,7 +135,7 @@ class ExampleControllerTest extends SuluTestCase
         $this->assertStringContainsString('EXAMPLE 2 TEMPLATE', $content);
 
         $urls = [];
-        $crawler->filter('nav[aria-label="Language switcher"] a')->each(function(Crawler $node) use (&$urls) {
+        $crawler->filter('nav[aria-label="Language switcher"] a')->each(function(Crawler $node) use (&$urls): void {
             $urls[$node->text()] = $node->attr('href');
         });
 

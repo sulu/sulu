@@ -144,9 +144,7 @@ class MediaStreamController
                 $this->mediaManager->increaseDownloadCounter($fileVersion->getId());
             }
 
-            $response = $this->getFileResponse($fileVersion, $request->getLocale(), $dispositionType);
-
-            return $response;
+            return $this->getFileResponse($fileVersion, $request->getLocale(), $dispositionType);
         } catch (MediaException $e) {
             throw new NotFoundHttpException('File not found: ' . $e->getCode() . ' ' . $e->getMessage(), $e);
         }

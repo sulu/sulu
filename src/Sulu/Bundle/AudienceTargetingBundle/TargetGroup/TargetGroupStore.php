@@ -11,13 +11,15 @@
 
 namespace Sulu\Bundle\AudienceTargetingBundle\TargetGroup;
 
+use Symfony\Contracts\Service\ResetInterface;
+
 /**
  * This class stores the current target group. Also allows updating it, in which case it is marked as changed.
  */
-class TargetGroupStore implements TargetGroupStoreInterface
+class TargetGroupStore implements TargetGroupStoreInterface, ResetInterface
 {
     /**
-     * @var string
+     * @var string|null
      */
     private $targetGroupId;
 
@@ -30,6 +32,13 @@ class TargetGroupStore implements TargetGroupStoreInterface
      * @var bool
      */
     private $influencedContent = false;
+
+    public function reset(): void
+    {
+        $this->targetGroupId = null;
+        $this->changedTargetGroup = false;
+        $this->influencedContent = false;
+    }
 
     public function setTargetGroupId($targetGroupId)
     {

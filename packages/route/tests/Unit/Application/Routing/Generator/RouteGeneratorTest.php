@@ -154,7 +154,7 @@ class RouteGeneratorTest extends TestCase
     {
         $this->requestContext->setParameter('webspace', 'the_site');
 
-        $result = $this->routeGenerator->generate('/test', 'en', null);
+        $result = $this->routeGenerator->generate('/test', 'en');
         $this->assertSame('/en/test', $result);
     }
 
@@ -194,6 +194,6 @@ class RouteGeneratorTest extends TestCase
         $this->expectException(MissingRequestContextParameterException::class);
         $this->expectExceptionMessage('Missing request context parameter "webspace".');
 
-        $this->routeGenerator->generate('/test', 'en', null);
+        $this->routeGenerator->generate('/test', 'en');
     }
 }

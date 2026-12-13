@@ -20,13 +20,11 @@ use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineFieldDescri
 use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
 use Sulu\Component\Rest\RestHelperInterface;
-use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Sulu\Component\Security\Authorization\SecurityCondition;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Content\Application\ContentManager\ContentManagerInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
+use Sulu\Content\Infrastructure\Sulu\Security\TemplateGroupPermissionChecker;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Sulu\Snippet\Application\Message\ApplyWorkflowTransitionSnippetMessage;
 use Sulu\Snippet\Application\Message\CopyLocaleSnippetMessage;
@@ -39,7 +37,6 @@ use Sulu\Snippet\Application\Message\RestoreSnippetVersionMessage;
 use Sulu\Snippet\Domain\Exception\SnippetNotFoundException;
 use Sulu\Snippet\Domain\Model\SnippetInterface;
 use Sulu\Snippet\Domain\Repository\SnippetRepositoryInterface;
-use Sulu\Snippet\Infrastructure\Sulu\Admin\SnippetAdmin;
 use Sulu\Snippet\Infrastructure\Symfony\CompilerPass\SnippetAreaCompilerPass;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -61,17 +58,6 @@ final class SnippetController implements SecuredControllerInterface
     use HandleTrait;
 
     /**
-     * Permissions the request method based check of the SuluSecurityListener does not cover:
-     * the live actions change the live content, copying creates a snippet. Publishing is left to the
-     * content workflow, which also lets an approved transition request through.
-     */
-    private const ACTION_PERMISSIONS = [
-        WorkflowInterface::WORKFLOW_TRANSITION_UNPUBLISH => PermissionTypes::LIVE,
-        WorkflowInterface::WORKFLOW_TRANSITION_REMOVE_DRAFT => PermissionTypes::LIVE,
-        'copy' => PermissionTypes::ADD,
-    ];
-
-    /**
      * @param SnippetAreaConfig $snippetAreas
      */
     public function __construct(
@@ -83,7 +69,7 @@ final class SnippetController implements SecuredControllerInterface
         private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private RestHelperInterface $restHelper,
-        private SecurityCheckerInterface $securityChecker,
+        private TemplateGroupPermissionChecker $permissionChecker,
         private array $snippetAreas = [],
         private bool $isSingleLocale = false,
     ) {
@@ -128,6 +114,7 @@ final class SnippetController implements SecuredControllerInterface
         $groupIdentifiers = \array_filter(\explode(',', $groupsParam));
 
         $groups = $this->groupProvider->getGroups(SnippetInterface::TEMPLATE_TYPE);
+        $this->permissionChecker->restrictToViewableGroups($listBuilder, $fieldDescriptors['templateKey'], $groups, $this->getLocale($request));
 
         $groupTemplateKeys = [];
         foreach ($groups as $group) {
@@ -199,6 +186,7 @@ final class SnippetController implements SecuredControllerInterface
     public function getVersionsAction(Request $request, string $id): JsonResponse
     {
         $locale = $this->getLocale($request);
+        $this->permissionChecker->checkView($id, $locale);
 
         /** @var DoctrineFieldDescriptorInterface[] $fieldDescriptors */
         $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('snippets_versions');
@@ -228,6 +216,11 @@ final class SnippetController implements SecuredControllerInterface
     }
 
     public function getAction(Request $request, string $id): Response // TODO route should be a uuid?
+    {
+        return $this->createSnippetResponse($request, $id, true);
+    }
+
+    private function createSnippetResponse(Request $request, string $id, bool $checkViewPermission = false): Response
     {
         $dimensionAttributes = [
             'locale' => $request->query->getString('locale', $request->getLocale()),
@@ -259,7 +252,6 @@ final class SnippetController implements SecuredControllerInterface
         // TODO the `$snippet` should just be serialized
         //      Instead of calling the content resolver service which triggers an additional query.
         $dimensionContent = $this->contentManager->resolve($snippet, $dimensionAttributes);
-        $normalizedContent = $this->contentManager->normalize($dimensionContent);
 
         $templateKey = $dimensionContent->getTemplateKey();
         $ghostLocale = $dimensionContent->getGhostLocale();
@@ -282,6 +274,12 @@ final class SnippetController implements SecuredControllerInterface
             $templateKey = $ghostResult[0]['templateKey'] ?? null;
         }
 
+        if ($checkViewPermission) {
+            $this->permissionChecker->checkViewOfTemplate($templateKey, $this->getLocale($request));
+        }
+
+        $normalizedContent = $this->contentManager->normalize($dimensionContent);
+
         // prefixed to avoid colliding with a template property of the same name
         $normalizedContent['_group'] = $this->resolveGroup(
             $this->groupProvider->getGroups(SnippetInterface::TEMPLATE_TYPE),
@@ -297,9 +295,10 @@ final class SnippetController implements SecuredControllerInterface
 
     public function postAction(Request $request): Response
     {
-        $this->checkActionPermission($request);
+        $data = $this->getData($request);
+        $this->permissionChecker->checkCreate($request, $this->getLocale($request), $this->getTemplateKey($data));
 
-        $message = new CreateSnippetMessage($this->getData($request));
+        $message = new CreateSnippetMessage($data);
 
         /** @see \Sulu\Snippet\Application\MessageHandler\CreateSnippetMessageHandler */
         /** @var SnippetInterface $snippet */
@@ -308,37 +307,46 @@ final class SnippetController implements SecuredControllerInterface
 
         $this->handleAction($request, $uuid);
 
-        $response = $this->getAction($request, $uuid);
+        $response = $this->createSnippetResponse($request, $uuid);
 
         return $response->setStatusCode(201);
     }
 
     public function putAction(Request $request, string $id): Response // TODO route should be a uuid?
     {
-        $this->checkActionPermission($request);
+        $data = $this->getData($request);
+        $this->permissionChecker->checkModify(
+            $request,
+            $id,
+            $this->getLocale($request),
+            $this->getTemplateKey($data),
+            true === ($data['shadowOn'] ?? false),
+        );
 
-        $message = new ModifySnippetMessage(['uuid' => $id], $this->getData($request));
+        $message = new ModifySnippetMessage(['uuid' => $id], $data);
         /** @see \Sulu\Snippet\Application\MessageHandler\ModifySnippetMessageHandler */
         $this->handle(new Envelope($message, [new EnableFlushStamp()]));
 
         $this->handleAction($request, $id);
 
-        return $this->getAction($request, $id);
+        return $this->createSnippetResponse($request, $id);
     }
 
     public function postTriggerAction(Request $request, string $id): Response
     {
-        $this->checkActionPermission($request);
+        $this->permissionChecker->checkTrigger($request, $id, $this->getLocale($request));
 
         $result = $this->handleAction($request, $id);
 
-        return $this->getAction($request, $result?->getUuid() ?? $id);
+        return $this->createSnippetResponse($request, $result?->getUuid() ?? $id);
     }
 
     public function deleteAction(Request $request, string $id): Response // TODO route should be a uuid
     {
         $deleteLocale = $request->query->getBoolean('deleteLocale', false);
         $locale = $this->getLocale($request);
+
+        $this->permissionChecker->checkDelete($id, $locale, $deleteLocale);
 
         if ($deleteLocale) {
             $message = new RemoveSnippetTranslationMessage(['uuid' => $id], $locale);
@@ -404,15 +412,23 @@ final class SnippetController implements SecuredControllerInterface
         }
 
         if ('copy_locale' === $action) {
-            $message = new CopyLocaleSnippetMessage(
-                ['uuid' => $uuid],
-                (string) ($request->query->get('src') ?: $request->query->get('locale')),
-                (string) $request->query->get('dest')
-            );
+            $srcLocale = (string) ($request->query->get('src') ?: $request->query->get('locale'));
+            $destLocales = \array_filter(\array_map('trim', \explode(',', (string) $request->query->get('dest'))));
 
-            /** @see \Sulu\Snippet\Application\MessageHandler\CopyLocaleSnippetMessageHandler */
-            /** @var SnippetInterface|null */
-            return $this->handle(new Envelope($message, [new EnableFlushStamp()]));
+            $result = null;
+            foreach ($destLocales as $destLocale) {
+                $message = new CopyLocaleSnippetMessage(
+                    ['uuid' => $uuid],
+                    $srcLocale,
+                    $destLocale,
+                );
+
+                /** @see \Sulu\Snippet\Application\MessageHandler\CopyLocaleSnippetMessageHandler */
+                /** @var SnippetInterface|null */
+                $result = $this->handle(new Envelope($message, [new EnableFlushStamp()]));
+            }
+
+            return $result;
         } elseif ('copy' === $action) {
             $message = new CopySnippetMessage(
                 ['uuid' => $uuid],
@@ -439,7 +455,11 @@ final class SnippetController implements SecuredControllerInterface
             /** @var SnippetInterface|null */
             return $this->handle(new Envelope($message, [new EnableFlushStamp()]));
         } else {
-            $message = new ApplyWorkflowTransitionSnippetMessage(['uuid' => $uuid], $this->getLocale($request), $action);
+            $message = new ApplyWorkflowTransitionSnippetMessage(
+                ['uuid' => $uuid],
+                $this->getLocale($request),
+                $action,
+            );
 
             /** @see \Sulu\Snippet\Application\MessageHandler\ApplyWorkflowTransitionSnippetMessageHandler */
             /** @var null */
@@ -447,22 +467,24 @@ final class SnippetController implements SecuredControllerInterface
         }
     }
 
+    /**
+     * @return string|null
+     *
+     * @phpstan-ignore return.type
+     */
     public function getSecurityContext()
     {
-        return SnippetAdmin::SECURITY_CONTEXT;
+        // the context depends on the group of the snippet, so every action checks it itself
+        return null;
     }
 
-    private function checkActionPermission(Request $request): void
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function getTemplateKey(array $data): ?string
     {
-        $permission = self::ACTION_PERMISSIONS[$request->query->getString('action')] ?? null;
+        $templateKey = $data['template'] ?? null;
 
-        if (null === $permission) {
-            return;
-        }
-
-        $this->securityChecker->checkPermission(
-            new SecurityCondition($this->getSecurityContext(), $this->getLocale($request)),
-            $permission,
-        );
+        return \is_string($templateKey) ? $templateKey : null;
     }
 }

@@ -31,7 +31,7 @@ use Sulu\Component\Rest\RestHelper;
 use Sulu\Component\Rest\RestHelperInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
-return static function(ContainerConfigurator $container) {
+return static function(ContainerConfigurator $container): void {
     $services = $container->services();
 
     $services->set('sulu_core.rest_helper', RestHelper::class)

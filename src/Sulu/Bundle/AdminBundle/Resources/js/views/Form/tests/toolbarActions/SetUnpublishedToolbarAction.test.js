@@ -183,6 +183,20 @@ test('Return no dialog if no id is set', () => {
     expect(setUnpublishedToolbarAction.getNode()).toEqual(null);
 });
 
+test('Show the default warning text in the dialog', () => {
+    const setUnpublishedToolbarAction = createSetUnpublishedToolbarAction();
+    setUnpublishedToolbarAction.resourceFormStore.resourceStore.id = 3;
+
+    expect(getDialogProps(setUnpublishedToolbarAction).children).toEqual('sulu_page.unpublish_warning_text');
+});
+
+test('Show the warning text passed as option in the dialog', () => {
+    const setUnpublishedToolbarAction = createSetUnpublishedToolbarAction({warning_text: 'app.unpublish_warning'});
+    setUnpublishedToolbarAction.resourceFormStore.resourceStore.id = 3;
+
+    expect(getDialogProps(setUnpublishedToolbarAction).children).toEqual('app.unpublish_warning');
+});
+
 test('Close dialog when onClose from unpublish dialog is called', () => {
     const setUnpublishedToolbarAction = createSetUnpublishedToolbarAction();
     setUnpublishedToolbarAction.resourceFormStore.resourceStore.id = 3;
@@ -267,4 +281,28 @@ test('Unpublish page when dialog is confirmed', () => {
         );
         expect(setUnpublishedToolbarAction.resourceFormStore.dirty).toEqual(false);
     });
+});
+
+test('Unpublish with the options of the form store', () => {
+    ResourceRequester.post.mockReturnValue(Promise.resolve({}));
+
+    const setUnpublishedToolbarAction = createSetUnpublishedToolbarAction();
+    setUnpublishedToolbarAction.resourceFormStore.resourceStore.id = 3;
+    // $FlowFixMe
+    setUnpublishedToolbarAction.resourceFormStore.resourceKey = 'product_variants';
+    setUnpublishedToolbarAction.resourceFormStore.options.parentId = 7;
+
+    const toolbarItemConfig = setUnpublishedToolbarAction.getToolbarItemConfig();
+    if (!toolbarItemConfig || !toolbarItemConfig.onClick) {
+        throw new Error('A onClick callback should be registered on the unpublish option');
+    }
+
+    toolbarItemConfig.onClick();
+    getDialogProps(setUnpublishedToolbarAction).onConfirm();
+
+    expect(ResourceRequester.post).toHaveBeenCalledWith(
+        'product_variants',
+        undefined,
+        {action: 'unpublish', id: 3, locale: setUnpublishedToolbarAction.resourceFormStore.locale, parentId: 7}
+    );
 });

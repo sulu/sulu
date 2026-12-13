@@ -397,17 +397,15 @@ class DoctrineListBuilder extends AbstractListBuilder
             return [];
         }
 
-        $ids = \array_map(
+        return \array_map(
             function($array) {
                 return $array[$this->idField->getName()];
             },
             $ids
         );
-
-        return $ids;
     }
 
-    private function assignParameters(QueryBuilder $queryBuilder)
+    private function assignParameters(QueryBuilder $queryBuilder): void
     {
         $dql = $queryBuilder->getDQL();
 
@@ -616,7 +614,7 @@ class DoctrineListBuilder extends AbstractListBuilder
         $addJoins = [];
 
         // iterate through all field descriptors to find necessary joins
-        foreach ($this->getAllFields() as $key => $field) {
+        foreach ($this->getAllFields() as $field) {
             // if field is in any conditional clause -> add join
             if (($field instanceof DoctrineFieldDescriptor || $field instanceof DoctrineJoinDescriptor)
                 && false !== \array_search($field->getEntityName(), $necessaryEntityNames)

@@ -81,7 +81,7 @@ class UserController extends AbstractRestController implements SecuredController
         return $this->fieldDescriptors;
     }
 
-    private function initFieldDescriptors()
+    private function initFieldDescriptors(): void
     {
         $this->fieldDescriptors = [];
         $this->fieldDescriptors['id'] = new DoctrineFieldDescriptor(
@@ -320,7 +320,7 @@ class UserController extends AbstractRestController implements SecuredController
     /**
      * Adds the necessary serialization groups to the given view.
      */
-    private function addSerializationGroups($view)
+    private function addSerializationGroups($view): void
     {
         $context = new Context();
 

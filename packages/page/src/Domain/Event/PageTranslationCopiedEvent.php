@@ -62,7 +62,7 @@ class PageTranslationCopiedEvent extends DomainEvent
 
     public function getResourceId(): string
     {
-        return (string) $this->page->getUuid();
+        return $this->page->getUuid();
     }
 
     public function getResourceLocale(): ?string

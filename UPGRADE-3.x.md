@@ -2,6 +2,15 @@
 
 ## 3.1.0
 
+### PHP 8.4 upgrade
+
+Before upgrading to Sulu 3.1, ensure that your project's code and dependencies
+are already compatible with PHP 8.4. Support for PHP 8.2 and PHP 8.3 was dropped.
+
+We recommend performing the PHP upgrade as a separate step before updating to
+Sulu 3.1. This will make it easier for you to identify any bugs that may occur
+in the project code with PHP 8.4.
+
 ### Content resolvers declare their type and output path on the interface
 
 `ResolverInterface` gained two methods that every implementation must now provide:
@@ -39,6 +48,23 @@ and `extension` are seeded before any resolver runs, so a `[root]` resolver cann
 any priority. Two resolvers returning the same `type` are not rejected; the later one replaces the
 earlier, as before this release.
 
+### Template metadata in the website view
+
+The new `sulu_content.content_resolver.template_metadata` option resolves `template` to an array
+with the `key`, `group` and `tags` of the template instead of its key:
+
+```yaml
+# config/packages/sulu_content.yaml
+sulu_content:
+    content_resolver:
+        template_metadata: true
+```
+
+With the option enabled, Twig templates have to read the key from `template.key`, so
+`template == 'default'` becomes `template.key == 'default'` and `{{ template }}` becomes
+`{{ template.key }}`. Leaving the option disabled is deprecated, it will be enabled by default in
+a future version.
+
 ### Content admin API routes
 
 The review overlay needs them. Add to `config/routes/sulu_admin.yaml`:
@@ -47,6 +73,16 @@ The review overlay needs them. Add to `config/routes/sulu_admin.yaml`:
 sulu_content_api:
     resource: "@SuluContentBundle/config/routing_admin_api.yaml"
     prefix: /admin/api
+```
+
+### Route admin routes
+
+The "Open URL" button of the URL field needs the redirect route. Add to `config/routes/sulu_admin.yaml`:
+
+```yaml
+sulu_route_admin:
+    resource: "@SuluRouteBundle/config/routing_admin.yaml"
+    prefix: /admin
 ```
 
 ### Snippets support shadow locales
@@ -66,6 +102,13 @@ a new shadow locale the template and content of its source locale. Omitting it i
 integrators registering their own mapper service should pass the `sulu_content.dimension_content_repository`
 service now to remain compatible with a future version where it is required.
 
+### Additional Optional Parameter globalBlockMetadataProvider for BlockPropertyResolver
+
+The `BlockPropertyResolver` gained an optional `$globalBlockMetadataProvider` argument, which it uses to look up
+the metadata of a global block. Omitting it is deprecated, so integrators registering their own resolver service
+should pass the `sulu_admin.global_block_metadata_provider` service now to remain compatible with a future
+version where it is required.
+
 ### New workflow transition request tables
 
 The review flow stores its requests in `ct_workflow_transition_requests` and every verdict on them,
@@ -76,11 +119,48 @@ migration to apply the schema change:
 bin/console doctrine:migrations:migrate
 ```
 
+### Additional Optional Parameter workflowTransitionRequest for the workflow transition events
+
+`PageWorkflowTransitionAppliedEvent`, `ArticleWorkflowTransitionAppliedEvent` and
+`SnippetWorkflowTransitionAppliedEvent` gained an optional `?WorkflowTransitionRequest $workflowTransitionRequest`
+argument. Code that creates one of these events for a publish should pass the request for publishing which was open
+before the publish, so that a skipped review is recorded.
+
+A publish which skips a pending review is recorded as `workflow_transition.publish_without_review` instead of
+`workflow_transition.publish`, and its request is closed with the status `bypassed` instead of `published`.
+
+Projects with custom entities based on the content bundle have to adjust these too. Their requests are closed as
+`bypassed` as well, but their activity stays a plain publish until their own transition event returns
+`workflow_transition.publish_without_review` for such a request, with the translation keys
+`sulu_activity.description.<resourceKey>.workflow_transition.publish_without_review` and, for notifications,
+`sulu_notifier.subject.<resourceKey>.workflow_transition.publish_without_review`.
+To get the request for the event, they can use `ActiveWorkflowTransitionRequestProviderInterface::find()` and
+`WorkflowTransitionRequest::getPlace()`.
+
 ### Media content locales table
 
 Media files can record the locales their content is in, which are stored in the
 `me_file_version_content_languages` table. A new migration creates the table when it does not exist yet, an
 existing table from 2.x and its rows are kept. Run the new migration to apply the schema change:
+
+```bash
+bin/console doctrine:migrations:migrate
+```
+
+### Media validity columns
+
+Media file versions gained the optional `validFrom` and `validTo` dates, which add two nullable date columns to
+`me_file_versions`. The fields only show in the admin with `sulu_media: validity: true`, the API accepts and returns
+them regardless. Run the new migration to apply the schema change:
+
+```bash
+bin/console doctrine:migrations:migrate
+```
+
+### Media classification column
+
+Media file versions gained an optional classification, which adds a nullable, indexed `classification` column to
+`me_file_versions`. Run the new migration to apply the schema change:
 
 ```bash
 bin/console doctrine:migrations:migrate
@@ -167,6 +247,45 @@ $services->set('acme_product.product_localizations_resolver', ProductLocalizatio
     ->tag('sulu_content.content_localizations_resolver', ['resource_key' => 'products']);
 ```
 
+### The media history tab is a list
+
+The `sulu_media.form.history` view is a `sulu_admin.list` view of the new `media_versions` list, loaded from
+`GET /admin/api/media/{id}/versions`, instead of the `sulu_media.history` view type. Its rows open and delete a version
+through the `sulu_media.show_version` and `sulu_media.delete_version` list item actions.
+
+A project that added columns by registering its own `sulu_media.history` view should drop that view and add the columns
+with a `config/lists/media_versions.xml` of its own, which is merged into the core list:
+
+```xml
+<?xml version="1.0" ?>
+<list xmlns="http://schemas.sulu.io/list-builder/list">
+    <key>media_versions</key>
+
+    <properties>
+        <property name="mimeType" translation="sulu_media.mime_type" visibility="yes">
+            <field-name>mimeType</field-name>
+            <entity-name>Sulu\Bundle\MediaBundle\Entity\FileVersion</entity-name>
+        </property>
+    </properties>
+</list>
+```
+
+The `sulu_media.history` view type and its `MediaHistory` component are deprecated and will be removed.
+
+### The prefix param of the translation field transformer is deprecated
+
+The `translation` list field transformer takes a `key` param instead of `prefix`. A `{value}` placeholder in the key
+is replaced with the value, and the value is passed to the translation as `{value}`. A key without a placeholder is
+used as it is, the value is not appended:
+
+```xml
+<transformer type="translation">
+    <params>
+        <param name="key" value="app.state_{value}"/>
+    </params>
+</transformer>
+```
+
 ### BC breaks
 
 - `SnippetDimensionContentInterface` now also extends `Sulu\Content\Domain\Model\ShadowInterface`. A
@@ -214,6 +333,71 @@ $services->set('acme_product.product_localizations_resolver', ProductLocalizatio
   delivers no `_permissions` of its own.
 - The `RoleController` and the `RoleSettingController` now no longer extend the `AbstractRestController`.
 
+
+## 3.0.12
+
+### Article smart content is limited to 100 items by default
+
+An article smart content that sets neither a limit nor `max_per_page` returned every matching article. Like in
+Sulu 2, it now returns at most 100, also in the admin preview. Raise the limit in the configuration if you need more:
+
+```yaml
+sulu_article:
+    smart_content:
+        default_limit: 500
+```
+
+### Route defaults providers throw a ResourceNotFoundException
+
+`PageRouteDefaultsProvider` and `ArticleRouteDefaultsProvider` throw a `ResourceNotFoundException` instead of a
+`NotFoundHttpException` when the content of a route cannot be served. The request still ends in a `404`.
+The `RedirectExceptionSubscriber` matches the target of a trailing slash or partial match redirect with the router
+and expects the exceptions of the `RequestMatcherInterface`. A `NotFoundHttpException` thrown while matching
+escaped from the exception listener and turned the `404` into a `500`.
+
+Projects with their own `RouteDefaultsProviderInterface` should throw a `ResourceNotFoundException` as well.
+
+### New constructor argument for the ArticleTwigExtension
+
+`ArticleTwigExtension` takes the `request_stack` as its last argument, which `sulu_article_load_recent` uses to
+leave out the article of the current request. Projects that extend this class or define their own service for it
+need to pass it. Leaving it out triggers a deprecation.
+
+### Changed signature of sulu_article_load_recent
+
+The Twig function `sulu_article_load_recent` of the 2.x `SuluArticleBundle` was
+`sulu_article_load_recent(limit, types, locale, ignoreWebspaces)`. It is now
+`sulu_article_load_recent(limit, properties, templateKeys, locale, ignoreWebspaces)`: `properties` selects the
+returned fields, as in `sulu_article_load`, and `templateKeys` filters by article template instead of article
+type. `limit` and `properties` are now required. Templates ported from 2.x need to pass both, and template keys where
+they passed types:
+
+```twig
+{# Before #}
+{% set articles = sulu_article_load_recent(5, ['blog']) %}
+
+{# After #}
+{% set articles = sulu_article_load_recent(5, {title: 'title'}, ['blog']) %}
+```
+
+### Smart content providers exclude the rendered resource
+
+Custom smart content providers need to exclude the ids in the `excluded` filter. The rendered id reaches only
+providers whose `getType()` is the resource key or starts with `<resourceKey>_`.
+
+### Custom smart content providers and selection property resolvers and `exclude_duplicates`
+
+Custom smart content providers need to exclude the `getIds()` of the `sulu_content.deduplication_store` for their
+resource key when the `excludeDuplicates` filter is set, and `add()` the ids that `findFlatBy()` returns. Custom
+selection property resolvers need to `add()` the ids they show.
+
+### New constructor argument for the selection property resolvers and smart content providers
+
+The selection property resolvers, `TeaserSelectionPropertyResolver`, `ImageMapPropertyResolver` and the smart content
+providers take the `sulu_content.deduplication_store` as their last argument. Projects that extend one of these classes
+or define their own service for it need to pass it, otherwise `exclude_duplicates` has no effect for them. Leaving it
+out triggers a deprecation.
+
 ## 3.0.10
 
 ### The target group select of the preview follows the audience targeting permission
@@ -260,6 +444,26 @@ The admin API now checks these permissions:
 
 Before, users without these permissions could still create, publish and copy through the API and parts of
 the admin. Check your roles and grant `add` and `live` where users need them, otherwise they get a `403`.
+
+### Article endpoints check the permissions of the article group
+
+The article REST endpoints check the permissions of the group the template of the article belongs to (with the same
+fallback to the umbrella permission as the admin), no longer the umbrella `sulu.article.articles` permission alone. A role
+holding only `sulu.article.articles` therefore gets a `403` on the articles of a custom group. Grant the permissions
+(including `live` and `review`) on `sulu.article.articles_<group>` to every role that works on those articles.
+
+The reverse also applies: a role holding only `sulu.article.articles_<group>` no longer works on the articles of the
+default group, and the list contains the articles of the viewable groups only (a `403` if there are none).
+
+### Snippet endpoints check the permissions of the snippet group
+
+The snippet REST endpoints check the permissions of the group the template of the snippet belongs to (with the same
+fallback to `sulu.snippet.snippets` as the admin), no longer `sulu.snippet.snippets` alone. A role holding only
+`sulu.snippet.snippets` therefore gets a `403` on the snippets of a custom group. Grant the permissions (including `live`
+and `review`) on `sulu.snippet.snippets_<group>` to every role that works on those snippets.
+
+The reverse also applies: a role holding only `sulu.snippet.snippets_<group>` no longer works on the snippets of the
+default group, and the list contains the snippets of the viewable groups only (a `403` if there are none).
 
 ### Additional Optional Parameter contentNormalizer for ContentObjectProvider
 
