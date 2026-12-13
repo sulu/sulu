@@ -27,8 +27,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu.repository.role'),
             new Reference('sulu_admin.admin_pool'),
         ])
-        ->tag('console.command')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('console.command');
 
     $services->set('sulu_security.command.init', InitCommand::class)
         ->args([
@@ -36,8 +35,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu.repository.role'),
             new Reference('sulu_admin.admin_pool'),
         ])
-        ->tag('console.command')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('console.command');
 
     $services->set('sulu_security.command.create_user', CreateUserCommand::class)
         ->args([
@@ -50,30 +48,26 @@ return static function(ContainerConfigurator $container): void {
             new Reference('security.password_hasher_factory'),
             '%sulu_core.locales%',
         ])
-        ->tag('console.command')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('console.command');
 
     $services->set('sulu_security.command.lock_user', LockUserCommand::class)
         ->args([
             new Reference('sulu.repository.user'),
             new Reference('sulu_security.user_manager'),
         ])
-        ->tag('console.command')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('console.command');
 
     $services->set('sulu_security.command.unlock_user', UnlockUserCommand::class)
         ->args([
             new Reference('sulu.repository.user'),
             new Reference('sulu_security.user_manager'),
         ])
-        ->tag('console.command')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('console.command');
 
     $services->set('sulu_security.command.reset_two_factor', \Sulu\Bundle\SecurityBundle\Command\ResetTwoFactorCommand::class)
         ->args([
             service('doctrine.orm.entity_manager'),
             service('sulu.repository.user'),
         ])
-        ->tag('console.command')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('console.command');
 };

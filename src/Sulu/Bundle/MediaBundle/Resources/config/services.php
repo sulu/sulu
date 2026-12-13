@@ -112,15 +112,13 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_security.security_checker'),
             '%sulu.model.media.class%',
             '%sulu.model.collection.class%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_media.media_list_representation_factory', MediaListRepresentationFactory::class)
         ->args([
             new Reference('sulu_media.media_manager'),
             new Reference('sulu_media.format_manager'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_media.media_controller', MediaController::class)
         ->public()
@@ -137,8 +135,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_media.media_list_representation_factory'),
             new Reference('sulu_reference.reference_repository', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference('request_stack'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_media.media_preview_controller', MediaPreviewController::class)
         ->public()
@@ -150,8 +147,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('doctrine.orm.entity_manager'),
             new Reference('sulu_activity.domain_event_collector'),
             new Reference('sulu_security.security_checker'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_media.media_format_controller', MediaFormatController::class)
         ->public()
@@ -161,8 +157,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('doctrine.orm.entity_manager'),
             new Reference('sulu_media.media_manager'),
             new Reference('sulu_security.security_checker'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_media.media_version_controller', MediaVersionController::class)
         ->public()
@@ -173,13 +168,11 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_core.list_builder.field_descriptor_factory'),
             new Reference('sulu_core.doctrine_list_builder_factory'),
             new Reference('sulu_core.doctrine_rest_helper'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_media.media_redirect_controller', MediaRedirectController::class)
         ->public()
-        ->args([new Reference('sulu_media.media_manager')])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->args([new Reference('sulu_media.media_manager')]);
 
     $services->set('sulu_media.collection_controller', CollectionController::class)
         ->public()
@@ -194,8 +187,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_media.collection.type.default%',
             '%sulu_security.permissions%',
             '%sulu.model.collection.class%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_media.media_stream_controller', MediaStreamController::class)
         ->public()
@@ -215,8 +207,7 @@ return static function(ContainerConfigurator $container): void {
         ->args([
             new Reference('fos_rest.view_handler'),
             new Reference('sulu_media.format_manager'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_media.admin', MediaAdmin::class)
         ->args([
@@ -228,8 +219,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_activity.activity_list_view_builder_factory'),
             new Reference('sulu_reference.reference_list_view_builder_factory'),
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_media.collection_repository', CollectionRepository::class)
         ->public()
@@ -508,8 +498,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_security.access_control_manager'),
             new Reference('security.token_storage'),
         ])
-        ->tag('jms_serializer.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('jms_serializer.event_subscriber');
 
     $services->set('sulu_media.file_inspector.sanitizer_factory', SvgSanitizerFactory::class);
 

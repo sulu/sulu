@@ -63,8 +63,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_security.security_checker'),
             new Reference('doctrine'),
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_contact.contact_title_repository', ContactTitleRepository::class)
         ->args(['%sulu_contact.contact_title.entity%'])
@@ -170,8 +169,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu.model.account.class%',
             '%sulu.model.contact.class%',
             new Reference('sulu_trash.trash_manager', ContainerInterface::NULL_ON_INVALID_REFERENCE),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_contact.account_media_controller', AccountMediaController::class)
         ->public()
@@ -190,8 +188,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_media.media_list_builder_factory'),
             new Reference('sulu_media.media_list_representation_factory'),
             new Reference('sulu_core.list_builder.field_descriptor_factory'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_contact.contact_controller', ContactController::class)
         ->public()
@@ -205,8 +202,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_media.media_manager'),
             new Reference('sulu_contact.util.index_comparator'),
             '%sulu.model.contact.class%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_contact.contact_media_controller', ContactMediaController::class)
         ->public()
@@ -225,8 +221,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_media.media_list_builder_factory'),
             new Reference('sulu_media.media_list_representation_factory'),
             new Reference('sulu_core.list_builder.field_descriptor_factory'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_contact.contact_title_controller', ContactTitleController::class)
         ->public()
@@ -235,8 +230,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_contact.contact_title_repository'),
             new Reference('doctrine.orm.entity_manager'),
             new Reference('sulu_activity.domain_event_collector'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_contact.position_controller', PositionController::class)
         ->public()
@@ -245,8 +239,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_contact.position_repository'),
             new Reference('doctrine.orm.entity_manager'),
             new Reference('sulu_activity.domain_event_collector'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_contact.country_filter_type', SelectFilterType::class)
         ->tag('sulu_core.list_builder_filter_type', ['alias' => 'country']);

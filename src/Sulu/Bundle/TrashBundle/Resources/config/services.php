@@ -56,8 +56,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu.core.localization_manager'),
             tagged_iterator('sulu_trash.restore_configuration_provider', indexAttribute: 'resourceKey', defaultIndexMethod: 'getResourceKey'),
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_trash.trash_item_controller', TrashItemController::class)
         ->public()
@@ -75,6 +74,5 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_security.permissions%',
             new Reference('fos_rest.view_handler'),
             new Reference('security.token_storage'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 };

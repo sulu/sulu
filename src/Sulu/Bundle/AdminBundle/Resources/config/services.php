@@ -130,8 +130,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_security.password_policy_pattern%',
             '%sulu_security.password_policy_info_translation_key%',
             '%sulu_security.has_single_sign_on_providers%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_admin.sulu_admin', SuluAdmin::class)
         ->args([
@@ -150,14 +149,12 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_admin.text_editor_configs%',
         ])
         ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin'])
     ;
 
     $services->set('sulu_admin.admin_pool', AdminPool::class)
         ->public()
         ->lazy()
-        ->args([tagged_iterator('sulu.admin', defaultPriorityMethod: 'getPriority')])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->args([tagged_iterator('sulu.admin', defaultPriorityMethod: 'getPriority')]);
 
     $services->set('sulu_admin.metadata_provider_registry', MetadataProviderRegistry::class)
         ->args([tagged_locator('sulu_admin.metadata_provider', indexAttribute: 'type')]);
@@ -333,7 +330,6 @@ return static function(ContainerConfigurator $container): void {
 
     $services->set('sulu_admin.view_registry', ViewRegistry::class)
         ->args([new Reference('sulu_admin.admin_pool')])
-        ->tag('sulu.context', ['context' => 'admin'])
         ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_admin.view_url_generator', ViewUrlGenerator::class)
@@ -341,8 +337,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('router'),
             new Reference('sulu_admin.view_registry'),
             new Reference('request_stack'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(ViewUrlGeneratorInterface::class, 'sulu_admin.view_url_generator');
 
@@ -351,8 +346,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_admin.view_url_generator'),
             '%sulu_admin.resources%',
             tagged_iterator('sulu_admin.resource_view_parameter_provider'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->alias(ResourceViewUrlGeneratorInterface::class, 'sulu_admin.resource_view_url_generator');
 
@@ -362,7 +356,6 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_admin.admin_pool'),
             new Reference('sulu_admin.view_registry'),
         ])
-        ->tag('sulu.context', ['context' => 'admin'])
         ->tag('kernel.reset', ['method' => 'reset']);
 
     $services->set('sulu_admin.field_type_option_registry', FieldTypeOptionRegistry::class);
@@ -374,8 +367,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_admin.collaboration_repository'),
             new Reference('fos_rest.view_handler'),
             '%kernel.secret%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_admin.collaboration_repository', CollaborationRepository::class)
         ->args([
@@ -435,12 +427,10 @@ return static function(ContainerConfigurator $container): void {
             '%kernel.project_dir%',
             '%sulu.version%',
         ])
-        ->tag('sulu.context', ['context' => 'admin'])
         ->tag('console.command');
 
     $services->set('sulu_admin.debug_view_command', ViewDebugCommand::class)
         ->args([new Reference('sulu_admin.view_registry')])
-        ->tag('sulu.context', ['context' => 'admin'])
         ->tag('console.command');
 
     $services->set('sulu_admin.field_metadata_validator.chain', ChainFieldMetadataValidator::class)
@@ -470,8 +460,7 @@ return static function(ContainerConfigurator $container): void {
         ->args([
             '%sulu_admin.icon_sets%',
             tagged_iterator('sulu_admin.icon_provider', indexAttribute: 'type'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_admin.icon_provider.icomoon', IcomoonProvider::class)
         ->tag('sulu_admin.icon_provider', ['type' => 'icomoon']);
@@ -486,8 +475,7 @@ return static function(ContainerConfigurator $container): void {
             tagged_locator('sulu_content.smart_content_provider', indexAttribute: 'type', defaultIndexMethod: 'getType'),
             new Reference('fos_rest.view_handler'),
             new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_admin.smart_content_query_enhancer', SmartContentQueryEnhancer::class);
 
@@ -496,8 +484,7 @@ return static function(ContainerConfigurator $container): void {
         ->args([
             new Reference('fos_rest.view_handler'),
             new Reference('sulu_admin.teaser_manager'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_admin.teaser_provider_pool', TeaserProviderPool::class)
         ->args([tagged_iterator('sulu.teaser.provider', indexAttribute: 'alias')]);
@@ -514,8 +501,7 @@ return static function(ContainerConfigurator $container): void {
 
     $services->set('sulu_admin.block_id_controller', BlockIdController::class)
         ->public()
-        ->args([new Reference(BlockIdGeneratorInterface::class)])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->args([new Reference(BlockIdGeneratorInterface::class)]);
 
     $services->set('sulu_admin.admin_resource_view_url_redirect_controller', AdminResourceViewUrlRedirectController::class)
         ->public()
@@ -524,13 +510,11 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_route.route_repository'),
             new Reference('sulu_admin.resource_view_url_generator'),
             new Reference('router'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_admin.website_edit_button_controller', WebsiteEditButtonController::class)
         ->public()
-        ->args([new Reference('twig')])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->args([new Reference('twig')]);
 
     $services->set('sulu_admin.website_edit_cookie_subscriber', WebsiteEditCookieSubscriber::class)
         ->args(['%session.storage.options%'])

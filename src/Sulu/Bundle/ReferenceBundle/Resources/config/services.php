@@ -30,8 +30,7 @@ return static function(ContainerConfigurator $container): void {
     $services->alias(ReferenceRepositoryInterface::class, 'sulu_reference.reference_repository');
 
     $services->set('sulu_reference.reference_admin', ReferenceAdmin::class)
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_reference.reference_list_view_builder_factory', ReferenceViewBuilderFactory::class)
         ->args([
@@ -48,8 +47,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_security.security_checker'),
             new Reference('fos_rest.view_handler'),
             new Reference('security.token_storage'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_reference.refresh_reference_message_handler', RefreshReferenceMessageHandler::class)
         ->args([

@@ -39,8 +39,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_security.security_checker'),
             new Reference('sulu.core.localization_manager'),
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_category.category_manager', CategoryManager::class)
         ->public()
@@ -89,8 +88,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_core.list_builder.field_descriptor_factory'),
             new Reference('sulu_category.category_manager'),
             '%sulu.model.category.class%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_category.keyword_controller', KeywordController::class)
         ->public()
@@ -104,8 +102,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu.repository.category'),
             new Reference('doctrine.orm.entity_manager'),
             '%sulu.model.keyword.class%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_category.admin_category_index_listener', AdminCategoryIndexListener::class)
         ->args([new Reference('sulu_message_bus')])

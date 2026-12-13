@@ -52,8 +52,7 @@ return static function(ContainerConfigurator $container): void {
         ->tag('kernel.event_listener', ['event' => 'kernel.response', 'method' => 'onResponse', 'priority' => -5]);
 
     $services->set('sulu_website.analytics.event_subscriber', AnalyticsSerializeEventSubscriber::class)
-        ->tag('jms_serializer.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('jms_serializer.event_subscriber');
 
     $services->set('sulu_website.analytics_controller', AnalyticsController::class)
         ->public()
@@ -63,6 +62,5 @@ return static function(ContainerConfigurator $container): void {
             new Reference('doctrine.orm.entity_manager'),
             new Reference('sulu_website.http_cache.clearer'),
             new Reference('request_stack'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 };
