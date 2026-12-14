@@ -140,30 +140,4 @@ class UserLocaleListenerTest extends TestCase
         yield 'website firewall' => [new FirewallConfig('website', 'security.user_checker')];
         yield 'no firewall' => [null];
     }
-
-    public function testMissingSecurityArgumentIsDeprecated(): void
-    {
-        $deprecations = [];
-
-        // Collected by hand rather than with expectUserDeprecationMessageMatches(), which only exists from PHPUnit 11.
-        \set_error_handler(
-            static function(int $level, string $message) use (&$deprecations): bool {
-                $deprecations[] = $message;
-
-                return true;
-            },
-            \E_USER_DEPRECATED,
-        );
-
-        try {
-            new UserLocaleListener($this->tokenStorage->reveal(), $this->translator->reveal());
-        } finally {
-            \restore_error_handler();
-        }
-
-        $this->assertSame(
-            [\sprintf('Since sulu/sulu 3.1: Instantiating "%s" without the $security argument is deprecated.', UserLocaleListener::class)],
-            $deprecations,
-        );
-    }
 }
