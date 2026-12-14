@@ -6,7 +6,7 @@ fos_js_routing:
 # Sulu
 sulu_tag_api:
     resource: "@SuluTagBundle/Resources/config/routing_api.yaml"
-    prefix:   /admin/api
+    prefix: /admin/api
 
 sulu_admin:
     resource: "@SuluAdminBundle/Resources/config/routing.yaml"
