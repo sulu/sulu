@@ -122,7 +122,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contacts/' . $contact->getId());
+        $this->client->jsonRequest('GET', '/admin/api/contacts/' . $contact->getId());
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
@@ -172,7 +172,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Erika',
                 'lastName' => 'Mustermann',
@@ -261,7 +261,7 @@ class ContactControllerTest extends SuluTestCase
         $this->assertEquals('6850', $response->addresses[0]->postboxPostcode);
         $this->assertEquals('4711', $response->addresses[0]->postboxNumber);
 
-        $this->client->jsonRequest('GET', '/api/contacts/' . $response->id);
+        $this->client->jsonRequest('GET', '/admin/api/contacts/' . $response->id);
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertNotNull($response->id);
@@ -296,7 +296,7 @@ class ContactControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Erika',
                 'lastName' => 'Mustermann',
@@ -331,7 +331,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Erika',
                 'lastName' => 'Mustermann',
@@ -472,7 +472,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Erika',
                 'lastName' => 'Mustermann',
@@ -498,7 +498,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Max',
                 'lastName' => 'Mustermann',
@@ -525,7 +525,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Max',
                 'lastName' => 'Mustermann',
@@ -555,7 +555,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Erika',
                 'lastName' => 'Mustermann',
@@ -603,7 +603,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Erika',
                 'lastName' => 'Mustermann',
@@ -629,7 +629,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Erika',
                 'lastName' => 'Mustermann',
@@ -656,7 +656,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Erika',
                 'lastName' => 'Mustermann',
@@ -680,7 +680,7 @@ class ContactControllerTest extends SuluTestCase
         $this->assertEquals(0, $response->formOfAddress);
         $this->assertEquals('Sehr geehrte Frau Dr Mustermann', $response->salutation);
 
-        $this->client->jsonRequest('GET', '/api/contacts/' . $response->id);
+        $this->client->jsonRequest('GET', '/admin/api/contacts/' . $response->id);
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertNotNull($response->id);
@@ -694,7 +694,7 @@ class ContactControllerTest extends SuluTestCase
 
     public function testGetListSearchEmpty(): void
     {
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&search=Nothing&searchFields=fullName');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&search=Nothing&searchFields=fullName');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -713,7 +713,7 @@ class ContactControllerTest extends SuluTestCase
 
         // dont use max here because the user for tests also is called max
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&search=Erika&searchFields=fullName&fields=fullName');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&search=Erika&searchFields=fullName&fields=fullName');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -738,7 +738,7 @@ class ContactControllerTest extends SuluTestCase
         $this->em->persist($contact2);
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&fields=fullName&filter[salutation][eq]=Mann');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&fields=fullName&filter[salutation][eq]=Mann');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -771,7 +771,7 @@ class ContactControllerTest extends SuluTestCase
         $this->em->persist($contact2);
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&fields=fullName,categoryNames');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&fields=fullName,categoryNames');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -820,17 +820,17 @@ class ContactControllerTest extends SuluTestCase
 
         // dont use max here because the user for tests also is called max
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&search=Erika&excludedAccountId=' . $account1->getId());
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&search=Erika&excludedAccountId=' . $account1->getId());
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(0, \count($response->_embedded->contacts));
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&search=Erika&excludedAccountId=' . $account2->getId());
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&search=Erika&excludedAccountId=' . $account2->getId());
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(0, \count($response->_embedded->contacts));
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&search=Erika&excludedAccountId=' . $account3->getId());
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&search=Erika&excludedAccountId=' . $account3->getId());
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(1, \count($response->_embedded->contacts));
@@ -872,7 +872,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&accountId=' . $account1->getId());
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&accountId=' . $account1->getId());
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -1033,7 +1033,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             $putData,
         );
 
@@ -1089,7 +1089,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'John',
                 'lastName' => 'Doe',
@@ -1171,7 +1171,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'John',
                 'lastName' => 'Doe',
@@ -1276,7 +1276,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'John',
                 'lastName' => 'Doe',
@@ -1408,7 +1408,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'John',
                 'lastName' => 'Doe',
@@ -1521,7 +1521,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'John',
                 'lastName' => 'Doe',
@@ -1621,7 +1621,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'John',
                 'lastName' => 'Doe',
@@ -1694,7 +1694,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'Max',
                 'lastName' => 'Mustermann',
@@ -1711,7 +1711,7 @@ class ContactControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/10113',
+            '/admin/api/contacts/10113',
             [
                 'firstName' => 'John',
             ]
@@ -1725,14 +1725,14 @@ class ContactControllerTest extends SuluTestCase
         $contact = $this->createContact('Max', 'Mustermann');
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&fields=id,fullName');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&fields=id,fullName');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(2, $response->total);
         $this->assertEquals($contact->getId(), $response->_embedded->contacts[0]->id);
         $this->assertEquals('Max Mustermann', $response->_embedded->contacts[0]->fullName);
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&fields=id,fullName');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&fields=id,fullName');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(2, $response->total);
@@ -1760,7 +1760,7 @@ class ContactControllerTest extends SuluTestCase
 
         $ids = \sprintf('%s,%s,%s', $contact1->getId(), $contact2->getId(), $contact3->getId());
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&ids=' . $ids . '&fields=id');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&ids=' . $ids . '&fields=id');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(3, $response->total);
@@ -1772,7 +1772,7 @@ class ContactControllerTest extends SuluTestCase
 
     public function testGetListIdsEmpty(): void
     {
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&ids=');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&ids=');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertCount(0, $response->_embedded->contacts);
@@ -1798,7 +1798,7 @@ class ContactControllerTest extends SuluTestCase
 
         $ids = \sprintf('%s,%s,%s', $contact3->getId(), $contact1->getId(), $contact2->getId());
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true&ids=' . $ids . '&fields=id');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true&ids=' . $ids . '&fields=id');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(3, $response->total);
@@ -1816,7 +1816,7 @@ class ContactControllerTest extends SuluTestCase
         $contact2 = $this->createContact('Anne', 'Test', categories: [$category1, $category2]);
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contacts?sortBy=categoryNames&sortOrder=asc&flat=true&fields=id,categoryNames');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?sortBy=categoryNames&sortOrder=asc&flat=true&fields=id,categoryNames');
 
         /**
          * @var array{
@@ -1838,7 +1838,7 @@ class ContactControllerTest extends SuluTestCase
         $this->assertStringContainsString('Category 1', $response['_embedded']['contacts'][2]['categoryNames']);
         $this->assertStringContainsString('Category 2', $response['_embedded']['contacts'][2]['categoryNames']);
 
-        $this->client->jsonRequest('GET', '/api/contacts?sortBy=categoryNames&sortOrder=desc&flat=true&fields=id,categoryNames');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?sortBy=categoryNames&sortOrder=desc&flat=true&fields=id,categoryNames');
 
         /**
          * @var array{
@@ -1868,11 +1868,11 @@ class ContactControllerTest extends SuluTestCase
 
         $contactId = $contact->getId();
 
-        $this->client->jsonRequest('DELETE', '/api/contacts/' . $contactId);
+        $this->client->jsonRequest('DELETE', '/admin/api/contacts/' . $contactId);
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/contacts/' . $contactId);
+        $this->client->jsonRequest('GET', '/admin/api/contacts/' . $contactId);
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
@@ -1884,11 +1884,11 @@ class ContactControllerTest extends SuluTestCase
 
     public function testDeleteNotExisting(): void
     {
-        $this->client->jsonRequest('DELETE', '/api/contacts/4711');
+        $this->client->jsonRequest('DELETE', '/admin/api/contacts/4711');
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         // Only the test user should be there
@@ -1943,7 +1943,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'John',
                 'lastName' => 'Doe',
@@ -2012,7 +2012,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'John',
                 'lastName' => 'Doe',
@@ -2077,7 +2077,7 @@ class ContactControllerTest extends SuluTestCase
         $this->assertEquals(0, $response->formOfAddress);
         $this->assertNull($response->salutation);
 
-        $this->client->jsonRequest('GET', '/api/contacts/' . $response->id);
+        $this->client->jsonRequest('GET', '/admin/api/contacts/' . $response->id);
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals('John', $response->firstName);
@@ -2102,7 +2102,7 @@ class ContactControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PATCH',
-            '/api/contacts/101',
+            '/admin/api/contacts/101',
             [
                 'medias' => [],
             ]
@@ -2120,14 +2120,14 @@ class ContactControllerTest extends SuluTestCase
         $contact = $this->createContact('Max', 'Mustermann');
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contacts/' . $contact->getId());
+        $this->client->jsonRequest('GET', '/admin/api/contacts/' . $contact->getId());
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(0, \count($response->medias));
 
         // add two medias
         $this->client->jsonRequest(
             'PATCH',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'medias' => [
                     $media1->getId(),
@@ -2142,7 +2142,7 @@ class ContactControllerTest extends SuluTestCase
         // remove medias
         $this->client->jsonRequest(
             'PATCH',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'medias' => [],
             ]
@@ -2154,7 +2154,7 @@ class ContactControllerTest extends SuluTestCase
         // missing media
         $this->client->jsonRequest(
             'PATCH',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'medias' => [
                     $media1->getId(),
@@ -2165,7 +2165,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/contacts/' . $contact->getId());
+        $this->client->jsonRequest('GET', '/admin/api/contacts/' . $contact->getId());
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(0, \count($response->medias));
     }
@@ -2195,7 +2195,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'medias' => [
                     $addedMedia1->getId(),
@@ -2222,7 +2222,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts',
+            '/admin/api/contacts',
             [
                 'firstName' => 'Erika',
                 'lastName' => 'Mustermann',
@@ -2357,7 +2357,7 @@ class ContactControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/contacts/' . $contact->getId(),
+            '/admin/api/contacts/' . $contact->getId(),
             [
                 'firstName' => 'John',
                 'lastName' => 'Doe',
@@ -2439,7 +2439,7 @@ class ContactControllerTest extends SuluTestCase
         $contact = $this->createContact('Max', 'Mustermann', null, new \DateTime());
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contacts/' . $contact->getId());
+        $this->client->jsonRequest('GET', '/admin/api/contacts/' . $contact->getId());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertNotNull($response['birthday']);
 
@@ -2449,7 +2449,7 @@ class ContactControllerTest extends SuluTestCase
             'birthday' => '',
         ];
 
-        $this->client->jsonRequest('PUT', '/api/contacts/' . $contact->getId(), $data);
+        $this->client->jsonRequest('PUT', '/admin/api/contacts/' . $contact->getId(), $data);
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertNull($response['birthday']);
     }

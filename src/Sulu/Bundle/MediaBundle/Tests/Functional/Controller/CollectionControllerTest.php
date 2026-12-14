@@ -282,7 +282,7 @@ class CollectionControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
+            '/admin/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
                 'locale' => 'en-gb',
             ])
         );
@@ -329,7 +329,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
                 'limit' => 100,
             ])
@@ -358,7 +358,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
             ])
         );
@@ -388,7 +388,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
                 'flat' => true,
             ])
@@ -419,7 +419,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'page' => 3,
                 'limit' => 3,
                 'flat' => 'true',
@@ -457,7 +457,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?page=1&limit=4&flat=true&locale=de'
+            '/admin/api/collections?page=1&limit=4&flat=true&locale=de'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -493,7 +493,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'page' => 1,
                 'limit' => 4,
                 'flat' => 'true',
@@ -525,7 +525,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
                 'parentId' => 'root',
                 'flat' => 'true',
@@ -546,7 +546,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
                 'parentId' => 'root',
                 'flat' => 'true',
@@ -576,7 +576,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
                 'parentId' => $collection->getId(),
                 'flat' => 'true',
@@ -608,7 +608,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'sortBy' => 'title',
                 'page' => 1,
                 'limit' => 2,
@@ -633,7 +633,7 @@ class CollectionControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'sortBy' => 'title',
                 'page' => 1,
                 'limit' => 2,
@@ -660,7 +660,7 @@ class CollectionControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'sortBy' => 'title',
                 'page' => 1,
                 'limit' => 2,
@@ -700,7 +700,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'sortBy' => 'title',
                 'page' => 1,
                 'limit' => 2,
@@ -725,7 +725,7 @@ class CollectionControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/10?locale=en'
+            '/admin/api/collections/10?locale=en'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -744,7 +744,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
             [
@@ -784,7 +784,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'flat' => 'true',
                 'locale' => 'en-gb',
             ])
@@ -842,7 +842,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
             [
@@ -885,7 +885,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
+            '/admin/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
                 'depth' => 1,
                 'children' => 'true',
                 'locale' => 'en-gb',
@@ -917,7 +917,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'flat' => 'true',
                 'depth' => 2,
                 'locale' => 'en-gb',
@@ -959,7 +959,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
             [
@@ -991,7 +991,7 @@ class CollectionControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en',
             ]),
             [
@@ -1017,7 +1017,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?locale=en-gb',
+            '/admin/api/collections?locale=en-gb',
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1060,7 +1060,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en',
             ])
         );
@@ -1111,7 +1111,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
             [
@@ -1140,7 +1140,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
+            '/admin/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
             [
@@ -1160,7 +1160,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
+            '/admin/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
                 'locale' => 'en-gb',
             ])
         );
@@ -1185,7 +1185,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?locale=en-gb'
+            '/admin/api/collections?locale=en-gb'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1224,7 +1224,7 @@ class CollectionControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/collections/' . $this->collection1->getId(),
+            '/admin/api/collections/' . $this->collection1->getId(),
             [
                 'style' => [
                     'type' => 'circle',
@@ -1253,7 +1253,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/collections/' . $childCollection->getId() . '?' . \http_build_query([
+            '/admin/api/collections/' . $childCollection->getId() . '?' . \http_build_query([
                 'locale' => 'en-gb',
                 'breadcrumb' => 'true',
             ]),
@@ -1290,7 +1290,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/collections/' . $childCollection->getId() . '?' . \http_build_query([
+            '/admin/api/collections/' . $childCollection->getId() . '?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
             [
@@ -1326,7 +1326,7 @@ class CollectionControllerTest extends SuluTestCase
         // Test put with only details
         $this->client->jsonRequest(
             'PUT',
-            '/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
+            '/admin/api/collections/' . $this->collection1->getId() . '?' . \http_build_query([
                 'locale' => 'en',
             ]),
             [
@@ -1344,7 +1344,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $this->collection1->getId() . '?locale=en-gb'
+            '/admin/api/collections/' . $this->collection1->getId() . '?locale=en-gb'
         );
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1362,7 +1362,7 @@ class CollectionControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/collections/404?' . \http_build_query([
+            '/admin/api/collections/404?' . \http_build_query([
                 'locale' => 'en',
             ]),
             [
@@ -1384,12 +1384,12 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->em->clear();
 
-        $this->client->jsonRequest('DELETE', '/api/collections/' . $collectionId);
+        $this->client->jsonRequest('DELETE', '/admin/api/collections/' . $collectionId);
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $collectionId . '?locale=en'
+            '/admin/api/collections/' . $collectionId . '?locale=en'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -1420,7 +1420,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->em->clear();
 
-        $this->client->jsonRequest('DELETE', '/api/collections/' . $collectionId);
+        $this->client->jsonRequest('DELETE', '/admin/api/collections/' . $collectionId);
 
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(409, $response);
@@ -1541,7 +1541,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->em->clear();
 
-        $this->client->jsonRequest('DELETE', '/api/collections/' . $collectionId);
+        $this->client->jsonRequest('DELETE', '/admin/api/collections/' . $collectionId);
 
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(403, $response);
@@ -1560,10 +1560,10 @@ class CollectionControllerTest extends SuluTestCase
 
     public function testDeleteByIdNotExisting(): void
     {
-        $this->client->jsonRequest('DELETE', '/api/collections/404');
+        $this->client->jsonRequest('DELETE', '/admin/api/collections/404');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/collections?locale=en&flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/collections?locale=en&flat=true');
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(2, $response->total);
     }
@@ -1641,7 +1641,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'flat' => 'true',
                 'locale' => 'en-gb',
             ])
@@ -1660,7 +1660,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'flat' => 'true',
                 'depth' => 1,
                 'locale' => 'en-gb',
@@ -1684,7 +1684,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'flat' => 'true',
                 'depth' => 2,
                 'locale' => 'en-gb',
@@ -1714,7 +1714,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
             ])
         );
@@ -1731,7 +1731,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'depth' => 1,
                 'locale' => 'en-gb',
             ])
@@ -1769,7 +1769,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'depth' => 2,
                 'locale' => 'en-gb',
             ])
@@ -1818,7 +1818,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $ids[6] . '?' . \http_build_query([
+            '/admin/api/collections/' . $ids[6] . '?' . \http_build_query([
                 'locale' => 'en-gb',
                 'breadcrumb' => 'true',
             ])
@@ -1841,7 +1841,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $ids[3] . '?' . \http_build_query([
+            '/admin/api/collections/' . $ids[3] . '?' . \http_build_query([
                 'locale' => 'en-gb',
             ])
         );
@@ -1855,7 +1855,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $ids[3] . '?' . \http_build_query([
+            '/admin/api/collections/' . $ids[3] . '?' . \http_build_query([
                 'depth' => 1,
                 'children' => 'true',
                 'locale' => 'en-gb',
@@ -1876,7 +1876,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $ids[3] . '?' . \http_build_query([
+            '/admin/api/collections/' . $ids[3] . '?' . \http_build_query([
                 'depth' => 2,
                 'children' => 'true',
                 'locale' => 'en-gb',
@@ -1912,7 +1912,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/collections/' . $ids[3] . '?' . \http_build_query([
+            '/admin/api/collections/' . $ids[3] . '?' . \http_build_query([
                 'action' => 'move',
                 'destination' => $ids[0],
                 'locale' => 'en-gb',
@@ -1926,7 +1926,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'depth' => 3,
                 'locale' => 'en-gb',
             ])
@@ -1961,7 +1961,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/collections?' . \http_build_query([
+            '/admin/api/collections?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
             [
@@ -1985,7 +1985,7 @@ class CollectionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/collections/' . $collectionId . '?' . \http_build_query([
+            '/admin/api/collections/' . $collectionId . '?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
             [
@@ -2006,12 +2006,12 @@ class CollectionControllerTest extends SuluTestCase
             'sulu_media'
         );
 
-        $this->client->jsonRequest('DELETE', '/api/collections/' . $collectionId);
+        $this->client->jsonRequest('DELETE', '/admin/api/collections/' . $collectionId);
         $this->assertHttpStatusCode(403, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/collections/' . $collectionId . '?locale=en'
+            '/admin/api/collections/' . $collectionId . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());

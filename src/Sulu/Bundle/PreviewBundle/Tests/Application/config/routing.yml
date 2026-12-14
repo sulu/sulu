@@ -1,11 +1,11 @@
 sulu_preview:
     resource: "@SuluPreviewBundle/Resources/config/routing.yaml"
-    prefix: /
+    prefix: /admin/preview
 
 sulu_preview_api:
     resource: "@SuluPreviewBundle/Resources/config/routing_api.yaml"
-    prefix: /api
+    prefix: /admin/api
 
 sulu_preview_public:
     resource: "@SuluPreviewBundle/Resources/config/routing_public.yaml"
-    prefix: /p
+    prefix: /admin/p

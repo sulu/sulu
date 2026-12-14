@@ -77,7 +77,7 @@ class ContactMediaControllerTest extends SuluTestCase
 
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contacts/' . $this->contact->getId() . '/medias?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/contacts/' . $this->contact->getId() . '/medias?flat=true');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(1, $response->total);
@@ -98,7 +98,7 @@ class ContactMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/contacts/' . $this->contact->getId()
+            '/admin/api/contacts/' . $this->contact->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -106,7 +106,7 @@ class ContactMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts/' . $this->contact->getId() . '/medias',
+            '/admin/api/contacts/' . $this->contact->getId() . '/medias',
             [
                 'mediaId' => $media2->getId(),
             ]
@@ -117,7 +117,7 @@ class ContactMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/contacts/' . $this->contact->getId()
+            '/admin/api/contacts/' . $this->contact->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -136,7 +136,7 @@ class ContactMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/contacts/' . $this->contact->getId()
+            '/admin/api/contacts/' . $this->contact->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -144,7 +144,7 @@ class ContactMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/contacts/' . $this->contact->getId() . '/medias',
+            '/admin/api/contacts/' . $this->contact->getId() . '/medias',
             [
                 'mediaId' => 99,
             ]
@@ -154,7 +154,7 @@ class ContactMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/contacts/' . $this->contact->getId()
+            '/admin/api/contacts/' . $this->contact->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -170,14 +170,14 @@ class ContactMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/contacts/' . $this->contact->getId() . '/medias/' . $media1->getId()
+            '/admin/api/contacts/' . $this->contact->getId() . '/medias/' . $media1->getId()
         );
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/contacts/' . $this->contact->getId()
+            '/admin/api/contacts/' . $this->contact->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -193,14 +193,14 @@ class ContactMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/contacts/' . $this->contact->getId() . '/medias/99'
+            '/admin/api/contacts/' . $this->contact->getId() . '/medias/99'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/contacts/' . $this->contact->getId()
+            '/admin/api/contacts/' . $this->contact->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());

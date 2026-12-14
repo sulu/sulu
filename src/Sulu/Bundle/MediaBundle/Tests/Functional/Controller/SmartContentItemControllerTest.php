@@ -61,7 +61,7 @@ class SmartContentItemControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/items?provider=media&locale=en&dataSource=' . $collection->getId()
+            '/admin/api/items?provider=media&locale=en&dataSource=' . $collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -91,7 +91,7 @@ class SmartContentItemControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/items?provider=media&sortBy=fileVersionMeta.title&locale=en&dataSource=' . $collection->getId()
+            '/admin/api/items?provider=media&sortBy=fileVersionMeta.title&locale=en&dataSource=' . $collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -164,7 +164,7 @@ class SmartContentItemControllerTest extends SuluTestCase
         // But explicitly request English locale via query parameter
         $this->client->jsonRequest(
             'GET',
-            '/api/items?provider=media&locale=en&dataSource=' . $collection->getId()
+            '/admin/api/items?provider=media&locale=en&dataSource=' . $collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -204,7 +204,7 @@ class SmartContentItemControllerTest extends SuluTestCase
         // The default locale is typically 'en' unless explicitly changed
         $this->client->jsonRequest(
             'GET',
-            '/api/items?provider=media&dataSource=' . $collection->getId()
+            '/admin/api/items?provider=media&dataSource=' . $collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -242,7 +242,7 @@ class SmartContentItemControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/items?provider=media&locale=en&tags=' . $tagMobile->getId() . '&tagOperator=OR&dataSource=' . $collection->getId()
+            '/admin/api/items?provider=media&locale=en&tags=' . $tagMobile->getId() . '&tagOperator=OR&dataSource=' . $collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -273,7 +273,7 @@ class SmartContentItemControllerTest extends SuluTestCase
         $this->em->flush();
         $this->client->jsonRequest(
             'GET',
-            '/api/items?provider=media&locale=en&tags=' . $tagMobile->getId() . ',' . $tagCloud->getId() . '&tagOperator=OR&dataSource=' . $collection->getId()
+            '/admin/api/items?provider=media&locale=en&tags=' . $tagMobile->getId() . ',' . $tagCloud->getId() . '&tagOperator=OR&dataSource=' . $collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -304,7 +304,7 @@ class SmartContentItemControllerTest extends SuluTestCase
         $this->em->flush();
         $this->client->jsonRequest(
             'GET',
-            '/api/items?provider=media&locale=en&tags=' . $tagMobile->getId() . ',' . $tagWeb->getId() . '&tagOperator=AND&dataSource=' . $collection->getId()
+            '/admin/api/items?provider=media&locale=en&tags=' . $tagMobile->getId() . ',' . $tagWeb->getId() . '&tagOperator=AND&dataSource=' . $collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());

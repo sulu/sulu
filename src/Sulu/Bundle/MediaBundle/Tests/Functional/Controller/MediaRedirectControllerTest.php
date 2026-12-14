@@ -262,7 +262,7 @@ class MediaRedirectControllerTest extends SuluTestCase
 
     public function test404NotFound(): void
     {
-        $this->client->jsonRequest('GET', '/redirect/media/1?locale=en-gb');
+        $this->client->jsonRequest('GET', '/admin/media/redirect/media/1?locale=en-gb');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
@@ -274,7 +274,7 @@ class MediaRedirectControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('photo');
 
-        $this->client->jsonRequest('GET', '/redirect/media/' . $media->getId() . '?locale=en-gb');
+        $this->client->jsonRequest('GET', '/admin/media/redirect/media/' . $media->getId() . '?locale=en-gb');
 
         $this->assertEquals(
             '/media/' . $media->getId() . '/download/photo.jpeg?v=1',
@@ -289,7 +289,7 @@ class MediaRedirectControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('photo');
 
-        $this->client->jsonRequest('GET', '/redirect/media/' . $media->getId() . '?locale=en-gb&format=sulu-50x50');
+        $this->client->jsonRequest('GET', '/admin/media/redirect/media/' . $media->getId() . '?locale=en-gb&format=sulu-50x50');
         $location = $this->client->getResponse()->headers->get('location');
         $this->assertNotNull($location);
 

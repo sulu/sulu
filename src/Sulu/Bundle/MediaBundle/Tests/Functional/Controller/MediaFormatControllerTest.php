@@ -111,7 +111,7 @@ class MediaFormatControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/media/%d/formats', $this->media->getId()),
+            \sprintf('/admin/api/media/%d/formats', $this->media->getId()),
             [
                 'locale' => 'en',
             ]
@@ -134,7 +134,7 @@ class MediaFormatControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/media/%d/formats?locale=en', $this->media->getId())
+            \sprintf('/admin/api/media/%d/formats?locale=en', $this->media->getId())
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -151,7 +151,7 @@ class MediaFormatControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            \sprintf('/api/media/%d/formats', $this->media->getId()),
+            \sprintf('/admin/api/media/%d/formats', $this->media->getId()),
             [
                 'big-squared' => [],
                 'small-inset' => [
@@ -165,7 +165,7 @@ class MediaFormatControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/media/%d/formats?locale=en', $this->media->getId())
+            \sprintf('/admin/api/media/%d/formats?locale=en', $this->media->getId())
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -186,7 +186,7 @@ class MediaFormatControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            \sprintf('/api/media/%d/formats/small-inset?locale=de', $this->media->getId()),
+            \sprintf('/admin/api/media/%d/formats/small-inset?locale=de', $this->media->getId()),
             [
                 'cropX' => 10,
                 'cropY' => 15,
@@ -207,7 +207,7 @@ class MediaFormatControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/media/%d/formats?locale=de', $this->media->getId())
+            \sprintf('/admin/api/media/%d/formats?locale=de', $this->media->getId())
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -224,7 +224,7 @@ class MediaFormatControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            \sprintf('/api/media/%d/formats/big-squared?locale=en', $this->media->getId()),
+            \sprintf('/admin/api/media/%d/formats/big-squared?locale=en', $this->media->getId()),
             []
         );
 
@@ -237,7 +237,7 @@ class MediaFormatControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/media/%d/formats?locale=en', $this->media->getId()),
+            \sprintf('/admin/api/media/%d/formats?locale=en', $this->media->getId()),
             []
         );
 
@@ -251,7 +251,7 @@ class MediaFormatControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            \sprintf('/api/media/%d/formats/format-not-existing', $this->media->getId()),
+            \sprintf('/admin/api/media/%d/formats/format-not-existing', $this->media->getId()),
             [
                 'locale' => 'en',
                 'options' => [],
@@ -265,7 +265,7 @@ class MediaFormatControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            \sprintf('/api/media/%d/formats/format-not-existing', 12345),
+            \sprintf('/admin/api/media/%d/formats/format-not-existing', 12345),
             [
                 'locale' => 'en',
                 'options' => [],

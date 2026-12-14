@@ -100,7 +100,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts?' . \http_build_query([
+            '/admin/api/accounts?' . \http_build_query([
                 'flat' => 'true',
                 'ids' => \implode(',', $ids),
             ])
@@ -133,7 +133,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts?' . \http_build_query(
+            '/admin/api/accounts?' . \http_build_query(
                 [
                     'flat' => 'true',
                     'ids' => \implode(',', $ids),
@@ -200,7 +200,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $account->getId()
+            '/admin/api/accounts/' . $account->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -247,7 +247,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/11230'
+            '/admin/api/accounts/11230'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -266,7 +266,7 @@ class AccountControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $account->getId() . '/contacts?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $account->getId() . '/contacts?flat=true');
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -323,7 +323,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $account->getId() . '/contacts?flat=true&fields=firstName&sortBy=firstName'
+            '/admin/api/accounts/' . $account->getId() . '/contacts?flat=true&fields=firstName&sortBy=firstName'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -373,7 +373,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $account->getId() . '/contacts?search=Max&searchFields=fullName&flat=true&fields=fullName'
+            '/admin/api/accounts/' . $account->getId() . '/contacts?search=Max&searchFields=fullName&flat=true&fields=fullName'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -406,7 +406,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'note' => 'A small notice',
@@ -531,7 +531,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'contactDetails' => null,
@@ -547,7 +547,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'logo' => null,
@@ -573,7 +573,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'contactDetails' => [
@@ -594,7 +594,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'contactDetails' => [
@@ -619,7 +619,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'contactDetails' => [
@@ -644,7 +644,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'addresses' => [
@@ -668,7 +668,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'notes' => [
@@ -689,7 +689,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'contactDetails' => [
@@ -712,7 +712,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'contactDetails' => [
@@ -743,7 +743,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'contactDetails' => [
@@ -770,7 +770,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'addresses' => [
@@ -796,7 +796,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'contactDetails' => [
@@ -819,7 +819,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'addresses' => [
@@ -850,7 +850,7 @@ class AccountControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/api/accounts?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/accounts?flat=true');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(3, $response->total);
@@ -865,13 +865,13 @@ class AccountControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/api/accounts?flat=true&search=Nothing&searchFields=name');
+        $this->client->jsonRequest('GET', '/admin/api/accounts?flat=true&search=Nothing&searchFields=name');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(0, $response->total);
         $this->assertEquals(0, \count($response->_embedded->accounts));
 
-        $this->client->jsonRequest('GET', '/api/accounts?flat=true&search=Comp&searchFields=name');
+        $this->client->jsonRequest('GET', '/admin/api/accounts?flat=true&search=Comp&searchFields=name');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(1, $response->total);
@@ -919,7 +919,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'name' => 'ExampleCompany',
                 'note' => 'A small notice',
@@ -1153,7 +1153,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'name' => 'ExampleCompany',
                 'contactDetails' => [
@@ -1218,7 +1218,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'name' => 'ExampleCompany',
                 'logo' => null,
@@ -1242,7 +1242,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/accounts/' . $account->getId() . '/contacts/' . $contact->getId(),
+            '/admin/api/accounts/' . $account->getId() . '/contacts/' . $contact->getId(),
             [
                 'position' => $position->getId(),
             ]
@@ -1255,7 +1255,7 @@ class AccountControllerTest extends SuluTestCase
         $this->assertSame((string) $account->getId(), $activity->getResourceId());
         $this->assertSame('accounts', $activity->getResourceKey());
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $account->getId() . '/contacts?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $account->getId() . '/contacts?flat=true');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1289,7 +1289,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'name' => 'ExampleCompany',
                 'mainContact' => null,
@@ -1306,7 +1306,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/accounts/4711',
+            '/admin/api/accounts/4711',
             [
                 'name' => 'TestCompany',
             ]
@@ -1319,7 +1319,7 @@ class AccountControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PATCH',
-            '/api/accounts/101',
+            '/admin/api/accounts/101',
             [
                 'medias' => [],
             ]
@@ -1341,14 +1341,14 @@ class AccountControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $account->getId());
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $account->getId());
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(0, \count($response->medias));
 
         // add two medias
         $this->client->jsonRequest(
             'PATCH',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'medias' => [
                     $media1->getId(),
@@ -1363,7 +1363,7 @@ class AccountControllerTest extends SuluTestCase
         // remove medias
         $this->client->jsonRequest(
             'PATCH',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'medias' => [],
             ]
@@ -1375,7 +1375,7 @@ class AccountControllerTest extends SuluTestCase
         // missing media
         $this->client->jsonRequest(
             'PATCH',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'medias' => [
                     'id' => $media1->getId(),
@@ -1386,7 +1386,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $account->getId());
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $account->getId());
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(0, \count($response->medias));
     }
@@ -1418,7 +1418,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'medias' => [
                     $addedMedia1->getId(),
@@ -1441,7 +1441,7 @@ class AccountControllerTest extends SuluTestCase
         $this->em->clear();
 
         $accountId = $account->getId();
-        $this->client->jsonRequest('DELETE', '/api/accounts/' . $accountId);
+        $this->client->jsonRequest('DELETE', '/admin/api/accounts/' . $accountId);
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         /** @var ActivityInterface $activity */
@@ -1459,7 +1459,7 @@ class AccountControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('DELETE', '/api/accounts/' . $parentAccount->getId());
+        $this->client->jsonRequest('DELETE', '/admin/api/accounts/' . $parentAccount->getId());
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -1477,7 +1477,7 @@ class AccountControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $account->getId() . '/addresses');
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $account->getId() . '/addresses');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1485,7 +1485,7 @@ class AccountControllerTest extends SuluTestCase
         $this->assertEquals('Musterstraße', $address->street);
         $this->assertEquals('1', $address->number);
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $account->getId() . '/addresses?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $account->getId() . '/addresses?flat=true');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1505,7 +1505,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'removeContacts' => 'false',
             ]
@@ -1513,7 +1513,7 @@ class AccountControllerTest extends SuluTestCase
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         // check if contacts are still there
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true');
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $this->assertEquals(2, $response->total);
@@ -1541,7 +1541,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'removeContacts' => 'true',
             ]
@@ -1554,14 +1554,14 @@ class AccountControllerTest extends SuluTestCase
         $activity = $this->activityRepository->findOneBy(['type' => 'removed']);
         $this->assertSame((string) $account->getId(), $activity->getResourceId());
 
-        $this->client->jsonRequest('GET', '/api/contacts?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/contacts?flat=true');
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(1, $response->total);
     }
 
     public function testDeleteByIdNotExisting(): void
     {
-        $this->client->jsonRequest('DELETE', '/api/accounts/4711');
+        $this->client->jsonRequest('DELETE', '/admin/api/accounts/4711');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
@@ -1609,7 +1609,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/multipledeleteinfo?' . \http_build_query([
+            '/admin/api/accounts/multipledeleteinfo?' . \http_build_query([
                 'ids' => [$account->getId(), $acc->getId()],
             ]
             )
@@ -1655,7 +1655,7 @@ class AccountControllerTest extends SuluTestCase
 
         $numContacts = $account->getAccountContacts()->count();
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $account->getId() . '/deleteinfo');
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $account->getId() . '/deleteinfo');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -1691,7 +1691,7 @@ class AccountControllerTest extends SuluTestCase
 
         $accountId = $account->getId();
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $accountId . '/deleteinfo');
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $accountId . '/deleteinfo');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1704,7 +1704,7 @@ class AccountControllerTest extends SuluTestCase
 
     public function testGetDeleteInfoByIdNotExisting(): void
     {
-        $this->client->jsonRequest('GET', '/api/accounts/4711/deleteinfo');
+        $this->client->jsonRequest('GET', '/admin/api/accounts/4711/deleteinfo');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
@@ -1721,7 +1721,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'parent' => $account->getId(),
@@ -1800,7 +1800,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/accounts/' . $account2Id,
+            '/admin/api/accounts/' . $account2Id,
             [
                 'id' => $account2Id,
                 'name' => 'ExampleCompany 222',
@@ -1892,7 +1892,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts',
+            '/admin/api/accounts',
             [
                 'name' => 'ExampleCompany',
                 'parent' => $account->getId(),
@@ -1955,7 +1955,7 @@ class AccountControllerTest extends SuluTestCase
         $this->assertEquals(false, $response->addresses[0]->primaryAddress);
         $this->assertEquals(true, $response->addresses[1]->primaryAddress);
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $response->id);
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $response->id);
         $response = \json_decode($this->client->getResponse()->getContent());
 
         if (1 == $response->addresses[0]->number) {
@@ -1980,7 +1980,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'name' => 'ExampleCompany',
                 'urls' => [
@@ -2063,7 +2063,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $account->getId()
+            '/admin/api/accounts/' . $account->getId()
         );
 
         $response = \json_decode((string) $this->client->getResponse()->getContent());
@@ -2086,7 +2086,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/accounts/' . $account->getId(),
+            '/admin/api/accounts/' . $account->getId(),
             [
                 'name' => 'ExampleCompany',
                 'urls' => [],
@@ -2144,7 +2144,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $account->getId()
+            '/admin/api/accounts/' . $account->getId()
         );
 
         $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
@@ -2173,7 +2173,7 @@ class AccountControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts?flat=true&hasNoParent=true'
+            '/admin/api/accounts?flat=true&hasNoParent=true'
         );
 
         $response = \json_decode((string) $this->client->getResponse()->getContent());

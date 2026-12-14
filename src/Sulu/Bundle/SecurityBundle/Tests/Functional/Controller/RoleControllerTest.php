@@ -109,7 +109,7 @@ class RoleControllerTest extends SuluTestCase
 
     public function testList(): void
     {
-        $this->client->jsonRequest('GET', '/api/roles?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/roles?flat=true');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(2, \count($response->_embedded->roles));
@@ -120,7 +120,7 @@ class RoleControllerTest extends SuluTestCase
 
     public function testListWithAnonymous(): void
     {
-        $this->client->request('GET', '/api/roles?flat=true&include-anonymous=true');
+        $this->client->request('GET', '/admin/api/roles?flat=true&include-anonymous=true');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(3, \count($response->_embedded->roles));
@@ -128,7 +128,7 @@ class RoleControllerTest extends SuluTestCase
 
     public function testGetById(): void
     {
-        $this->client->jsonRequest('GET', '/api/roles/' . $this->role1->getId());
+        $this->client->jsonRequest('GET', '/admin/api/roles/' . $this->role1->getId());
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals('Sulu Administrator', $response->name);
@@ -157,7 +157,7 @@ class RoleControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/roles',
+            '/admin/api/roles',
             [
                 'name' => 'Portal Manager',
                 'key' => 'portal_manager',
@@ -218,7 +218,7 @@ class RoleControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/roles/' . $response->id
+            '/admin/api/roles/' . $response->id
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -295,7 +295,7 @@ class RoleControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/roles/' . $this->role1->getId(),
+            '/admin/api/roles/' . $this->role1->getId(),
             $putData
         );
 
@@ -319,7 +319,7 @@ class RoleControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/roles/' . $this->role1->getId()
+            '/admin/api/roles/' . $this->role1->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
@@ -339,7 +339,7 @@ class RoleControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/roles/11230',
+            '/admin/api/roles/11230',
             [
                 'name' => 'Portal Manager',
                 'system' => 'Sulu',
@@ -356,7 +356,7 @@ class RoleControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/roles',
+            '/admin/api/roles',
             [
                 'name' => 'Sulu Administrator',
                 'key' => 'another_key',
@@ -376,7 +376,7 @@ class RoleControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/roles',
+            '/admin/api/roles',
             [
                 'name' => 'Another Name',
                 'key' => 'sulu_administrator',
@@ -396,7 +396,7 @@ class RoleControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/roles/' . $this->role2->getId(),
+            '/admin/api/roles/' . $this->role2->getId(),
             [
                 'name' => 'Sulu Administrator',
                 'system' => 'Sulu',
@@ -418,7 +418,7 @@ class RoleControllerTest extends SuluTestCase
         // setting key to 'sulu_administrator' should return a conflict
         $this->client->jsonRequest(
             'PUT',
-            '/api/roles/' . $this->role2->getId(),
+            '/admin/api/roles/' . $this->role2->getId(),
             [
                 'name' => 'Sulu Administrator 2',
                 'key' => 'sulu_administrator',
@@ -438,7 +438,7 @@ class RoleControllerTest extends SuluTestCase
         // setting key to 'null' should work although there is another role with the key 'null'
         $this->client->jsonRequest(
             'PUT',
-            '/api/roles/' . $this->role1->getId(),
+            '/admin/api/roles/' . $this->role1->getId(),
             [
                 'name' => 'Sulu Editor 2',
                 'key' => null,
@@ -456,7 +456,7 @@ class RoleControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/roles'
+            '/admin/api/roles'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -465,7 +465,7 @@ class RoleControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/roles/' . $this->role1->getId()
+            '/admin/api/roles/' . $this->role1->getId()
         );
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
@@ -475,7 +475,7 @@ class RoleControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/roles'
+            '/admin/api/roles'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -487,7 +487,7 @@ class RoleControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'DELETE',
-            '/api/roles/11230'
+            '/admin/api/roles/11230'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -498,7 +498,7 @@ class RoleControllerTest extends SuluTestCase
 
     public function testGetAllRoles(): void
     {
-        $this->client->jsonRequest('GET', '/api/roles');
+        $this->client->jsonRequest('GET', '/admin/api/roles');
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertHttpStatusCode(200, $this->client->getResponse());

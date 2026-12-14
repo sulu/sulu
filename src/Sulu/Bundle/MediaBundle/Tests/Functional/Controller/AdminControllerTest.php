@@ -28,7 +28,7 @@ class AdminControllerTest extends SuluTestCase
 
         $mediaConfig = $response->sulu_media;
 
-        $this->assertEquals('/redirect/media/:id', $mediaConfig->endpoints->image_format);
+        $this->assertEquals('/admin/media/redirect/media/:id', $mediaConfig->endpoints->image_format);
     }
 
     public function testCollectionMetadataAction(): void

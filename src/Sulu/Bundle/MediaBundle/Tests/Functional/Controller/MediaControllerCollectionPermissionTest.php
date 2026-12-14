@@ -88,7 +88,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            \sprintf('/api/media/%s?locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s?locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
             ['title' => 'changed'],
             self::AUTH
         );
@@ -106,7 +106,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            \sprintf('/api/media/%s?action=new-version&locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s?action=new-version&locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
             [],
             ['fileVersion' => $this->createUploadedFile()],
             self::AUTH
@@ -125,7 +125,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            \sprintf('/api/media/%s?locale=en', $media->getId()),
+            \sprintf('/admin/api/media/%s?locale=en', $media->getId()),
             ['title' => 'own', 'collection' => $this->forbiddenCollectionId],
             self::AUTH
         );
@@ -140,7 +140,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            \sprintf('/api/media/%s?locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s?locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
             ['title' => 'changed'],
             self::AUTH
         );
@@ -156,7 +156,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            \sprintf('/api/media/%s/versions/1?collection=%s', $media->getId(), $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s/versions/1?collection=%s', $media->getId(), $this->allowedCollectionId),
             [],
             self::AUTH
         );
@@ -172,7 +172,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            \sprintf('/api/media/%s/versions/1?collection=%s', $media->getId(), $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s/versions/1?collection=%s', $media->getId(), $this->allowedCollectionId),
             [],
             self::AUTH
         );
@@ -187,7 +187,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            \sprintf('/api/media/%s?locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s?locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
             ['title' => 'changed'],
             self::AUTH
         );
@@ -202,7 +202,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            \sprintf('/api/media/%s?action=new-version&locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s?action=new-version&locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
             [],
             ['fileVersion' => $this->createUploadedFile()],
             self::AUTH
@@ -219,7 +219,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            \sprintf('/api/media/%s/versions/1?collection=%s', $media->getId(), $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s/versions/1?collection=%s', $media->getId(), $this->allowedCollectionId),
             [],
             self::AUTH
         );
@@ -233,19 +233,19 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
         $media = $this->createMedia('secret', $this->forbiddenCollectionId);
         $this->addVersion($media);
 
-        $this->client->jsonRequest('PUT', \sprintf('/api/media/%s?locale=en', $media->getId()), ['title' => 'changed'], self::AUTH);
+        $this->client->jsonRequest('PUT', \sprintf('/admin/api/media/%s?locale=en', $media->getId()), ['title' => 'changed'], self::AUTH);
         $this->assertHttpStatusCode(403, $this->client->getResponse());
 
         $this->client->request(
             'POST',
-            \sprintf('/api/media/%s?action=new-version&locale=en', $media->getId()),
+            \sprintf('/admin/api/media/%s?action=new-version&locale=en', $media->getId()),
             [],
             ['fileVersion' => $this->createUploadedFile()],
             self::AUTH
         );
         $this->assertHttpStatusCode(403, $this->client->getResponse());
 
-        $this->client->jsonRequest('DELETE', \sprintf('/api/media/%s/versions/1', $media->getId()), [], self::AUTH);
+        $this->client->jsonRequest('DELETE', \sprintf('/admin/api/media/%s/versions/1', $media->getId()), [], self::AUTH);
         $this->assertHttpStatusCode(403, $this->client->getResponse());
 
         $this->assertSame('secret', $this->getTitle($media->getId()));
@@ -258,12 +258,12 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
         $media = $this->createMedia('edit only', $this->editOnlyCollectionId);
         $this->addVersion($media);
 
-        $this->client->jsonRequest('DELETE', \sprintf('/api/media/%s/versions/1', $media->getId()), [], self::AUTH);
+        $this->client->jsonRequest('DELETE', \sprintf('/admin/api/media/%s/versions/1', $media->getId()), [], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
         $this->assertCount(2, $this->getFile($media->getId())->getFileVersions());
 
-        $this->client->jsonRequest('PUT', \sprintf('/api/media/%s?locale=en', $media->getId()), ['title' => 'changed'], self::AUTH);
+        $this->client->jsonRequest('PUT', \sprintf('/admin/api/media/%s?locale=en', $media->getId()), ['title' => 'changed'], self::AUTH);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $this->assertSame('changed', $this->getTitle($media->getId()));
     }
@@ -275,7 +275,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            \sprintf('/api/media/%s?locale=en', $previewImageId),
+            \sprintf('/admin/api/media/%s?locale=en', $previewImageId),
             ['title' => 'moved', 'collection' => $this->allowedCollectionId],
             self::AUTH
         );
@@ -283,7 +283,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            \sprintf('/api/media/%s?action=new-version&locale=en', $previewImageId),
+            \sprintf('/admin/api/media/%s?action=new-version&locale=en', $previewImageId),
             [],
             ['fileVersion' => $this->createUploadedFile()],
             self::AUTH
@@ -298,7 +298,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
     {
         $previewImageId = $this->createPreviewImage($this->createMedia('own', $this->allowedCollectionId));
 
-        $this->client->jsonRequest('PUT', \sprintf('/api/media/%s?locale=en', $previewImageId), ['title' => 'changed'], self::AUTH);
+        $this->client->jsonRequest('PUT', \sprintf('/admin/api/media/%s?locale=en', $previewImageId), ['title' => 'changed'], self::AUTH);
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $this->assertSame('changed', $this->getTitle($previewImageId));
@@ -309,7 +309,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
         $media = $this->createMedia('view and add', $this->viewAddCollectionId);
         $this->addVersion($media);
 
-        $this->client->jsonRequest('DELETE', \sprintf('/api/media/%s/versions/1', $media->getId()), [], self::AUTH);
+        $this->client->jsonRequest('DELETE', \sprintf('/admin/api/media/%s/versions/1', $media->getId()), [], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
         $this->assertCount(2, $this->getFile($media->getId())->getFileVersions());
@@ -319,7 +319,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
     {
         $media = $this->createMedia('secret', $this->forbiddenCollectionId);
 
-        $this->client->jsonRequest('DELETE', \sprintf('/api/media/%s', $media->getId()), [], self::AUTH);
+        $this->client->jsonRequest('DELETE', \sprintf('/admin/api/media/%s', $media->getId()), [], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
         $this->assertNotNull($this->getEntityManager()->find(MediaEntity::class, $media->getId()));
@@ -329,7 +329,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
     {
         $previewImageId = $this->createPreviewImage($this->createMedia('read only', $this->viewOnlyCollectionId));
 
-        $this->client->jsonRequest('PUT', \sprintf('/api/media/%s?locale=en', $previewImageId), ['title' => 'changed'], self::AUTH);
+        $this->client->jsonRequest('PUT', \sprintf('/admin/api/media/%s?locale=en', $previewImageId), ['title' => 'changed'], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
     }
@@ -341,7 +341,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            \sprintf('/api/media/%s?action=move&locale=en&destination=%s', $previewImageId, $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s?action=move&locale=en&destination=%s', $previewImageId, $this->allowedCollectionId),
             [],
             self::AUTH
         );
@@ -352,7 +352,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
     public function testDeleteMissingMediaAnswersNotFound(): void
     {
-        $this->client->jsonRequest('DELETE', '/api/media/999999', [], self::AUTH);
+        $this->client->jsonRequest('DELETE', '/admin/api/media/999999', [], self::AUTH);
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
@@ -366,7 +366,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
     {
         $previewImageId = $this->createPreviewImage($this->createMedia('secret', $this->forbiddenCollectionId));
 
-        $this->client->jsonRequest('DELETE', \sprintf('/api/media/%s', $previewImageId), [], self::AUTH);
+        $this->client->jsonRequest('DELETE', \sprintf('/admin/api/media/%s', $previewImageId), [], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
         $this->assertNotNull($this->getEntityManager()->find(MediaEntity::class, $previewImageId));
@@ -377,7 +377,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
         $media = $this->createMedia('secret', $this->forbiddenCollectionId);
         $this->createMediaReference((int) $media->getId(), 'Hidden page');
 
-        $this->client->jsonRequest('DELETE', \sprintf('/api/media/%s?locale=en', $media->getId()), [], self::AUTH);
+        $this->client->jsonRequest('DELETE', \sprintf('/admin/api/media/%s?locale=en', $media->getId()), [], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
         $this->assertStringNotContainsString('Hidden page', (string) $this->client->getResponse()->getContent());
@@ -389,7 +389,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
         $media = $this->createMedia('photo', $this->allowedCollectionId);
         $this->createMediaReference((int) $media->getId(), 'Referencing page');
 
-        $this->client->jsonRequest('DELETE', \sprintf('/api/media/%s?locale=en', $media->getId()), [], self::AUTH);
+        $this->client->jsonRequest('DELETE', \sprintf('/admin/api/media/%s?locale=en', $media->getId()), [], self::AUTH);
 
         $this->assertHttpStatusCode(409, $this->client->getResponse());
         $this->assertStringContainsString('Referencing page', (string) $this->client->getResponse()->getContent());
@@ -402,7 +402,7 @@ class MediaControllerCollectionPermissionTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            \sprintf('/api/media/%s/preview?locale=en', $owner->getId()),
+            \sprintf('/admin/api/media/%s/preview?locale=en', $owner->getId()),
             [],
             ['previewImage' => $this->createUploadedFile()]
         );

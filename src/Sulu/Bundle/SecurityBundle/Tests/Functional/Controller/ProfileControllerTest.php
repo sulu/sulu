@@ -33,7 +33,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PATCH',
-            '/api/profile/settings',
+            '/admin/api/profile/settings',
             ['setting-key' => 'setting-value']
         );
 
@@ -50,7 +50,7 @@ class ProfileControllerTest extends SuluTestCase
 
     public function testGet(): void
     {
-        $this->client->jsonRequest('GET', '/api/profile');
+        $this->client->jsonRequest('GET', '/admin/api/profile');
 
         /** @var array<string, mixed> $response */
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -70,7 +70,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'firstName' => 'Hans',
                 'lastName' => 'Mustermann',
@@ -106,7 +106,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'firstName' => 'Hans',
                 'lastName' => 'Mustermann',
@@ -155,7 +155,7 @@ class ProfileControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'firstName' => 'Hans',
                 'lastName' => 'Mustermann',
@@ -200,7 +200,7 @@ class ProfileControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'firstName' => 'Hans',
                 'lastName' => 'Mustermann',
@@ -226,7 +226,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'lastName' => 'Mustermann',
                 'username' => 'hansi',
@@ -253,7 +253,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'firstName' => 'Hans',
                 'username' => 'hansi',
@@ -280,7 +280,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'firstName' => 'Hans',
                 'lastName' => 'Mustermann',
@@ -307,7 +307,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'firstName' => 'Hans',
                 'lastName' => 'Mustermann',
@@ -334,7 +334,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'firstName' => 'Hans',
                 'lastName' => 'Mustermann',
@@ -361,7 +361,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/profile',
+            '/admin/api/profile',
             [
                 'firstName' => 'Hans',
                 'lastName' => 'Mustermann',
@@ -392,7 +392,7 @@ class ProfileControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PATCH',
-            '/api/profile/settings',
+            '/admin/api/profile/settings',
             ['setting-key' => 'setting-value']
         );
 
@@ -408,7 +408,7 @@ class ProfileControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/profile/settings',
+            '/admin/api/profile/settings',
             ['key' => 'setting-key']
         );
 
@@ -424,7 +424,7 @@ class ProfileControllerTest extends SuluTestCase
 
     public function testDeleteSettingsWithoutKey(): void
     {
-        $this->client->jsonRequest('DELETE', '/api/profile/settings');
+        $this->client->jsonRequest('DELETE', '/admin/api/profile/settings');
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
     }

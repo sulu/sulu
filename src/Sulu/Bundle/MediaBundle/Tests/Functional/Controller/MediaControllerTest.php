@@ -404,7 +404,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media/' . $media->getId() . '?locale=en-gb'
+            '/admin/api/media/' . $media->getId() . '?locale=en-gb'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -437,7 +437,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media/' . $media->getId()
+            '/admin/api/media/' . $media->getId()
         );
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
@@ -447,7 +447,7 @@ class MediaControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('photo');
 
-        $this->client->jsonRequest('GET', '/api/media/' . $media->getId() . '?locale=de');
+        $this->client->jsonRequest('GET', '/admin/api/media/' . $media->getId() . '?locale=de');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
@@ -465,7 +465,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb'
+            '/admin/api/media?locale=en-gb'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -481,7 +481,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb'
+            '/admin/api/media?locale=en-gb'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -502,7 +502,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&sortBy=name'
+            '/admin/api/media?locale=en-gb&sortBy=name'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -547,7 +547,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&excludedIds=' . $excludedIds
+            '/admin/api/media?locale=en-gb&excludedIds=' . $excludedIds
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -561,7 +561,7 @@ class MediaControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/media'
+            '/admin/api/media'
         );
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
@@ -573,7 +573,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&collection=' . $this->collection->getId()
+            '/admin/api/media?locale=en-gb&collection=' . $this->collection->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -594,7 +594,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&collection=' . $this->collection->getId() . '&types=image'
+            '/admin/api/media?locale=en-gb&collection=' . $this->collection->getId() . '&types=image'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -612,7 +612,7 @@ class MediaControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&collection=' . $this->collection->getId() . '&types=audio'
+            '/admin/api/media?locale=en-gb&collection=' . $this->collection->getId() . '&types=audio'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -632,7 +632,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&collection=' . $this->collection->getId() . '&types=image,audio&sortBy=id'
+            '/admin/api/media?locale=en-gb&collection=' . $this->collection->getId() . '&types=image,audio&sortBy=id'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -656,7 +656,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=de'
+            '/admin/api/media?locale=de'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -706,7 +706,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&ids=' . $media->getId()
+            '/admin/api/media?locale=en-gb&ids=' . $media->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -728,7 +728,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&ids=' . $media2->getId() . ',' . $media1->getId()
+            '/admin/api/media?locale=en-gb&ids=' . $media2->getId() . ',' . $media1->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -757,7 +757,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&searchFields=title&search=photo%2A'
+            '/admin/api/media?locale=en-gb&searchFields=title&search=photo%2A'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -801,7 +801,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&filter[tagId]=' . $this->tag1->getId()
+            '/admin/api/media?locale=en-gb&filter[tagId]=' . $this->tag1->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -826,7 +826,7 @@ class MediaControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/media?locale=en-gb&ids=1232,3123,1234'
+            '/admin/api/media?locale=en-gb&ids=1232,3123,1234'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -842,7 +842,7 @@ class MediaControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/media/11230?locale=en-gb'
+            '/admin/api/media/11230?locale=en-gb'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -876,7 +876,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media?' . \http_build_query([
+            '/admin/api/media?' . \http_build_query([
                 'locale' => 'en-gb',
                 'collection' => $this->collection->getId(),
             ]),
@@ -939,7 +939,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media?' . \http_build_query([
+            '/admin/api/media?' . \http_build_query([
                 'locale' => 'en',
                 'collection' => $this->collection->getId(),
             ]),
@@ -969,7 +969,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media?' . \http_build_query([
+            '/admin/api/media?' . \http_build_query([
                 'locale' => 'en',
                 'collection' => $this->collection->getId(),
             ]),
@@ -998,7 +998,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media?' . \http_build_query([
+            '/admin/api/media?' . \http_build_query([
                 'locale' => 'en',
                 'collection' => $this->collection->getId(),
             ]),
@@ -1029,7 +1029,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '?' . \http_build_query([
                 'locale' => 'en-gb',
                 'action' => 'new-version',
                 'collection' => $this->collection->getId(),
@@ -1073,7 +1073,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '?' . \http_build_query([
                 'locale' => 'en',
                 'action' => 'new-version',
             ]),
@@ -1088,7 +1088,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/media/' . $mediaId . '/versions/1?' . \http_build_query([
+            '/admin/api/media/' . $mediaId . '/versions/1?' . \http_build_query([
                 'locale' => 'en',
             ]),
         );
@@ -1097,7 +1097,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media/' . $mediaId . '?' . \http_build_query([
+            '/admin/api/media/' . $mediaId . '?' . \http_build_query([
                 'locale' => 'en',
             ]),
         );
@@ -1114,7 +1114,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/media/' . $media->getId() . '/versions/1?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '/versions/1?' . \http_build_query([
                 'locale' => 'en',
             ]),
         );
@@ -1128,7 +1128,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/media/' . $media->getId() . '/versions/2?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '/versions/2?' . \http_build_query([
                 'locale' => 'en',
             ]),
         );
@@ -1146,7 +1146,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '?' . \http_build_query([
                 'locale' => 'en',
                 'action' => 'new-version',
             ]),
@@ -1161,7 +1161,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/media/' . $media->getId() . '/versions/2?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '/versions/2?' . \http_build_query([
                 'locale' => 'en',
             ]),
         );
@@ -1175,7 +1175,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/media/' . $media->getId() . '?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '?' . \http_build_query([
                 'locale' => 'de',
             ]),
             [
@@ -1212,7 +1212,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/media/' . $media->getId() . '?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '?' . \http_build_query([
                 'locale' => 'en',
             ]),
             [
@@ -1235,7 +1235,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/media/' . $media->getId() . '?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
             [
@@ -1282,7 +1282,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media/' . $mediaId . '?' . \http_build_query([
+            '/admin/api/media/' . $mediaId . '?' . \http_build_query([
                 'locale' => 'en',
             ]),
         );
@@ -1302,7 +1302,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '?' . \http_build_query([
+            '/admin/api/media/' . $media->getId() . '?' . \http_build_query([
                 'locale' => 'en',
                 'action' => 'new-version',
                 'collection' => $this->collection->getId(),
@@ -1337,7 +1337,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/media/' . $mediaId . '?' . \http_build_query([
+            '/admin/api/media/' . $mediaId . '?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
         );
@@ -1345,7 +1345,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media/' . $mediaId . '?' . \http_build_query([
+            '/admin/api/media/' . $mediaId . '?' . \http_build_query([
                 'locale' => 'en-gb',
             ]),
         );
@@ -1366,7 +1366,7 @@ class MediaControllerTest extends SuluTestCase
         $mediaId = (int) $media->getId();
         $this->createMediaReference($mediaId, 'Referencing page');
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId);
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $mediaId);
 
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
@@ -1379,7 +1379,7 @@ class MediaControllerTest extends SuluTestCase
         $this->assertSame('pages', $response['referencingResources'][0]['resourceKey']);
         $this->assertSame('Referencing page', $response['referencingResources'][0]['title']);
 
-        $this->client->jsonRequest('GET', '/api/media/' . $mediaId . '?locale=en-gb');
+        $this->client->jsonRequest('GET', '/admin/api/media/' . $mediaId . '?locale=en-gb');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         /** @var string $storagePath */
@@ -1394,7 +1394,7 @@ class MediaControllerTest extends SuluTestCase
         $mediaId = (int) $media->getId();
         $this->createMediaReference($mediaId, 'Referencing page');
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId . '?locale=en-gb');
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $mediaId . '?locale=en-gb');
 
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
@@ -1411,7 +1411,7 @@ class MediaControllerTest extends SuluTestCase
         $mediaId = (int) $media->getId();
         $this->createMediaReference($mediaId, 'Referencing page');
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId);
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $mediaId);
 
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
@@ -1427,10 +1427,10 @@ class MediaControllerTest extends SuluTestCase
         $mediaId = (int) $media->getId();
         $this->createMediaReference($mediaId, 'Referencing page');
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId . '?force=true');
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $mediaId . '?force=true');
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/media/' . $mediaId . '?locale=en-gb');
+        $this->client->jsonRequest('GET', '/admin/api/media/' . $mediaId . '?locale=en-gb');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
         /** @var string $storagePath */
@@ -1447,7 +1447,7 @@ class MediaControllerTest extends SuluTestCase
         $this->createMediaReference($mediaId, 'Team (Deutsch)', 'page-uuid-1', 'de');
         $this->createMediaReference($mediaId, 'About us', 'page-uuid-2', 'en');
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId);
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $mediaId);
 
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
@@ -1486,10 +1486,10 @@ class MediaControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('photo');
 
-        $this->client->jsonRequest('DELETE', '/api/media/404');
+        $this->client->jsonRequest('DELETE', '/admin/api/media/404');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/media?locale=en-gb');
+        $this->client->jsonRequest('GET', '/admin/api/media?locale=en-gb');
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertEquals(1, $response->total);
     }
@@ -1509,7 +1509,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/media/' . $media->getId() . '?locale=en-gb'
+            '/admin/api/media/' . $media->getId() . '?locale=en-gb'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1543,7 +1543,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/media/' . $media->getId() . '?locale=en-gb&action=move&destination=' . $destCollection->getId()
+            '/admin/api/media/' . $media->getId() . '?locale=en-gb&action=move&destination=' . $destCollection->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -1571,7 +1571,7 @@ class MediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/media/' . $media->getId() . '?action=move&destination=' . $destCollection->getId()
+            '/admin/api/media/' . $media->getId() . '?action=move&destination=' . $destCollection->getId()
         );
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
@@ -1581,14 +1581,14 @@ class MediaControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('photo');
 
-        $this->client->jsonRequest('POST', '/api/media/' . $media->getId() . '?action=move&destination=404');
+        $this->client->jsonRequest('POST', '/admin/api/media/' . $media->getId() . '?action=move&destination=404');
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
     }
 
     public function testMoveNonExistingMedia(): void
     {
-        $this->client->jsonRequest('POST', '/api/media/404?locale=en-gb&action=move&destination=' . $this->collection->getId());
+        $this->client->jsonRequest('POST', '/admin/api/media/404?locale=en-gb&action=move&destination=' . $this->collection->getId());
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -1597,7 +1597,7 @@ class MediaControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('photo');
 
-        $this->client->jsonRequest('POST', '/api/media/' . $media->getId() . '?action=test');
+        $this->client->jsonRequest('POST', '/admin/api/media/' . $media->getId() . '?action=test');
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
     }

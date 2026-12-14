@@ -7291,7 +7291,7 @@ parameters:
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/categories/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/CategoryControllerTest.php
@@ -7501,7 +7501,7 @@ parameters:
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/CategoryControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/categories/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/KeywordControllerTest.php
@@ -13813,15 +13813,15 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/EventListener/AccountListener.php
 
 		-
-			message: '#^Array has 2 duplicate keys with value ''id'' \(''id'', ''id''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
+			message: '#^Binary operation "\." between ''/admin/api/accounts/'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/AccountControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/accounts/'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
+			message: '#^Array has 2 duplicate keys with value ''id'' \(''id'', ''id''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/AccountControllerTest.php
 
 		-
@@ -14671,7 +14671,7 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/contacts/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/contacts/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 24
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/ContactControllerTest.php
@@ -15505,7 +15505,7 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/ContactMediaControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/contact\-titles…'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/contact…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/ContactTitleControllerTest.php
@@ -15583,7 +15583,7 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/ContactTitleControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/contact…'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/contact…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/PositionControllerTest.php
@@ -22021,6 +22021,12 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
+			message: '#^Binary operation "\." between ''/admin/api…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 11
+			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
+
+		-
 			message: '#^Access to an undefined property object\:\:\$_hasPermissions\.$#'
 			identifier: property.notFound
 			count: 1
@@ -22048,12 +22054,6 @@ parameters:
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 4
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
-			message: '#^Binary operation "\." between ''/api/collections/'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 11
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
 
 		-
@@ -22543,6 +22543,18 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/FormatControllerTest.php
 
 		-
+			message: '#^Binary operation "\." between ''/admin/api/media/'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 23
+			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/admin/api/media…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
+
+		-
 			message: '#^Access to an undefined property object\:\:\$categories\.$#'
 			identifier: property.notFound
 			count: 1
@@ -22582,18 +22594,6 @@ parameters:
 			message: '#^Binary operation "\." between ''/admin/media/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
-
-		-
-			message: '#^Binary operation "\." between ''/api/media/'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 23
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
-
-		-
-			message: '#^Binary operation "\." between ''/api/media\?locale…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
 
 		-
@@ -23243,6 +23243,12 @@ parameters:
 			identifier: argument.type
 			count: 3
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaPreviewControllerTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/admin/media…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
+			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaRedirectControllerTest.php
 
 		-
 			message: '#^Argument of an invalid type list\<string\>\|false supplied for foreach, only iterables are supported\.$#'
@@ -26953,7 +26959,7 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/ResettingControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/roles/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/roles/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/RoleControllerTest.php
@@ -27115,15 +27121,15 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/RoleSettingControllerTest.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
+			message: '#^Binary operation "\." between ''/admin/api/users/'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 2
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/UserControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/users/'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/UserControllerTest.php
 
 		-
@@ -28633,13 +28639,13 @@ parameters:
 			path: src/Sulu/Bundle/TagBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/tags/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/tags/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 12
 			path: src/Sulu/Bundle/TagBundle/Tests/Functional/Controller/TagControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/tags\?flat\=true…'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/tags…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/TagBundle/Tests/Functional/Controller/TagControllerTest.php

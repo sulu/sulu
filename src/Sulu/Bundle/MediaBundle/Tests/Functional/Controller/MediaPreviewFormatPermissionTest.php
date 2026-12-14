@@ -66,7 +66,7 @@ class MediaPreviewFormatPermissionTest extends SuluTestCase
     {
         $media = $this->createForbiddenMedia($hasMediaPermission);
 
-        $this->client->jsonRequest('GET', '/api/media/' . $media->getId() . '?locale=en', [], self::AUTH);
+        $this->client->jsonRequest('GET', '/admin/api/media/' . $media->getId() . '?locale=en', [], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
     }
@@ -76,7 +76,7 @@ class MediaPreviewFormatPermissionTest extends SuluTestCase
     {
         $media = $this->createForbiddenMedia($hasMediaPermission);
 
-        $this->client->jsonRequest('GET', '/api/media/' . $media->getId() . '/formats?locale=en', [], self::AUTH);
+        $this->client->jsonRequest('GET', '/admin/api/media/' . $media->getId() . '/formats?locale=en', [], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
     }
@@ -88,7 +88,7 @@ class MediaPreviewFormatPermissionTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '/preview?locale=en',
+            '/admin/api/media/' . $media->getId() . '/preview?locale=en',
             [],
             ['previewImage' => $this->createUploadedFile()],
             self::AUTH
@@ -105,13 +105,13 @@ class MediaPreviewFormatPermissionTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '/preview?locale=en',
+            '/admin/api/media/' . $media->getId() . '/preview?locale=en',
             [],
             ['previewImage' => $this->createUploadedFile()]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $media->getId() . '/preview?locale=en', [], self::AUTH);
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $media->getId() . '/preview?locale=en', [], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
         $this->assertNotNull($this->reloadMedia($media)->getPreviewImage());
@@ -124,7 +124,7 @@ class MediaPreviewFormatPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/media/' . $media->getId() . '/formats/big-squared?locale=en',
+            '/admin/api/media/' . $media->getId() . '/formats/big-squared?locale=en',
             self::CROP,
             self::AUTH
         );
@@ -140,7 +140,7 @@ class MediaPreviewFormatPermissionTest extends SuluTestCase
         $this->getContainer()->get('sulu_media.format_options_manager')->save($media->getId(), 'big-squared', self::CROP);
         $this->getEntityManager()->flush();
 
-        $this->client->jsonRequest('PUT', '/api/media/' . $media->getId() . '/formats/big-squared?locale=en', [], self::AUTH);
+        $this->client->jsonRequest('PUT', '/admin/api/media/' . $media->getId() . '/formats/big-squared?locale=en', [], self::AUTH);
 
         $this->assertHttpStatusCode(403, $this->client->getResponse());
         $this->assertSame(self::CROP, $this->getFormatOptions($media));
@@ -153,7 +153,7 @@ class MediaPreviewFormatPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/media/' . $media->getId() . '/formats?locale=en',
+            '/admin/api/media/' . $media->getId() . '/formats?locale=en',
             ['big-squared' => self::CROP],
             self::AUTH
         );
@@ -173,25 +173,25 @@ class MediaPreviewFormatPermissionTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '/preview?locale=en',
+            '/admin/api/media/' . $media->getId() . '/preview?locale=en',
             [],
             ['previewImage' => $this->createUploadedFile()],
             self::AUTH
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $media->getId() . '/preview?locale=en', [], self::AUTH);
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $media->getId() . '/preview?locale=en', [], self::AUTH);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/media/' . $media->getId() . '/formats/big-squared?locale=en',
+            '/admin/api/media/' . $media->getId() . '/formats/big-squared?locale=en',
             self::CROP,
             self::AUTH
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('PATCH', '/api/media/' . $media->getId() . '/formats?locale=en', ['big-squared' => []], self::AUTH);
+        $this->client->jsonRequest('PATCH', '/admin/api/media/' . $media->getId() . '/formats?locale=en', ['big-squared' => []], self::AUTH);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
     }
 

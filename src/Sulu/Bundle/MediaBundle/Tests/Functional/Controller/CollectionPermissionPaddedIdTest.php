@@ -63,14 +63,14 @@ class CollectionPermissionPaddedIdTest extends SuluTestCase
         foreach (['', '0', '00'] as $padding) {
             $id = $padding . $this->forbiddenCollectionId;
 
-            $this->assertSame(403, $this->send('GET', '/api/collections/' . $id . '?locale=en'), 'get ' . $id);
+            $this->assertSame(403, $this->send('GET', '/admin/api/collections/' . $id . '?locale=en'), 'get ' . $id);
             $this->assertSame(
                 403,
-                $this->send('PUT', '/api/collections/' . $id . '?locale=en', ['title' => 'changed', 'type' => ['id' => 1]]),
+                $this->send('PUT', '/admin/api/collections/' . $id . '?locale=en', ['title' => 'changed', 'type' => ['id' => 1]]),
                 'put ' . $id
             );
-            $this->assertSame(403, $this->send('DELETE', '/api/collections/' . $id), 'delete ' . $id);
-            $this->assertSame(403, $this->send('GET', '/api/media?locale=en&collection=' . $id), 'list ' . $id);
+            $this->assertSame(403, $this->send('DELETE', '/admin/api/collections/' . $id), 'delete ' . $id);
+            $this->assertSame(403, $this->send('GET', '/admin/api/media?locale=en&collection=' . $id), 'list ' . $id);
         }
 
         $collection = $this->getEntityManager()->find(Collection::class, $this->forbiddenCollectionId);
@@ -90,7 +90,7 @@ class CollectionPermissionPaddedIdTest extends SuluTestCase
                 403,
                 $this->send(
                     'PUT',
-                    '/api/media/' . $mediaId . '?locale=en',
+                    '/admin/api/media/' . $mediaId . '?locale=en',
                     ['title' => 'moved', 'collection' => $padding . $this->forbiddenCollectionId]
                 ),
                 'put collection ' . $padding . $this->forbiddenCollectionId
@@ -99,7 +99,7 @@ class CollectionPermissionPaddedIdTest extends SuluTestCase
                 '' === $padding ? 403 : 400, // a padded destination is not a valid integer
                 $this->send(
                     'POST',
-                    '/api/media/' . $mediaId . '?action=move&locale=en&destination=' . $padding . $this->forbiddenCollectionId
+                    '/admin/api/media/' . $mediaId . '?action=move&locale=en&destination=' . $padding . $this->forbiddenCollectionId
                 ),
                 'move to ' . $padding . $this->forbiddenCollectionId
             );
@@ -115,7 +115,7 @@ class CollectionPermissionPaddedIdTest extends SuluTestCase
         foreach (['', '0', '00'] as $padding) {
             $this->client->request(
                 'POST',
-                '/api/media?locale=en&collection=' . $padding . $this->forbiddenCollectionId,
+                '/admin/api/media?locale=en&collection=' . $padding . $this->forbiddenCollectionId,
                 [],
                 ['fileVersion' => $this->createUploadedFile()],
                 ['PHP_AUTH_USER' => 'attacker', 'PHP_AUTH_PW' => 'attacker']
@@ -130,11 +130,11 @@ class CollectionPermissionPaddedIdTest extends SuluTestCase
     {
         $mediaId = $this->createMedia($this->allowedCollectionId);
 
-        $this->assertSame(200, $this->send('GET', '/api/collections/' . $this->allowedCollectionId . '?locale=en'));
-        $this->assertSame(200, $this->send('GET', '/api/collections/0' . $this->allowedCollectionId . '?locale=en'));
+        $this->assertSame(200, $this->send('GET', '/admin/api/collections/' . $this->allowedCollectionId . '?locale=en'));
+        $this->assertSame(200, $this->send('GET', '/admin/api/collections/0' . $this->allowedCollectionId . '?locale=en'));
         $this->assertSame(
             200,
-            $this->send('PUT', '/api/media/' . $mediaId . '?locale=en', ['title' => 'own', 'collection' => '0' . $this->allowedCollectionId])
+            $this->send('PUT', '/admin/api/media/' . $mediaId . '?locale=en', ['title' => 'own', 'collection' => '0' . $this->allowedCollectionId])
         );
     }
 
