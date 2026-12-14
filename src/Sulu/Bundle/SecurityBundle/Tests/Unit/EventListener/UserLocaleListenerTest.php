@@ -12,8 +12,6 @@
 namespace Sulu\Bundle\SecurityBundle\Tests\Unit\EventListener;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -143,12 +141,29 @@ class UserLocaleListenerTest extends TestCase
         yield 'no firewall' => [null];
     }
 
-    #[IgnoreDeprecations]
-    #[Group('legacy')]
     public function testMissingSecurityArgumentIsDeprecated(): void
     {
-        $this->expectUserDeprecationMessageMatches('/without the \$security argument is deprecated/');
+        $deprecations = [];
 
-        new UserLocaleListener($this->tokenStorage->reveal(), $this->translator->reveal());
+        // Collected by hand rather than with expectUserDeprecationMessageMatches(), which only exists from PHPUnit 11.
+        \set_error_handler(
+            static function(int $level, string $message) use (&$deprecations): bool {
+                $deprecations[] = $message;
+
+                return true;
+            },
+            \E_USER_DEPRECATED,
+        );
+
+        try {
+            new UserLocaleListener($this->tokenStorage->reveal(), $this->translator->reveal());
+        } finally {
+            \restore_error_handler();
+        }
+
+        $this->assertSame(
+            [\sprintf('Since sulu/sulu 3.1: Instantiating "%s" without the $security argument is deprecated.', UserLocaleListener::class)],
+            $deprecations,
+        );
     }
 }
