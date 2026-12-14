@@ -68,7 +68,7 @@ class SnippetControllerCopyPermissionTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/snippets/' . $snippet->getUuid() . '?locale=de&action=copy',
+            '/admin/api/snippets/' . $snippet->getUuid() . '?locale=de&action=copy',
             [],
             ['PHP_AUTH_USER' => $username, 'PHP_AUTH_PW' => $username]
         );

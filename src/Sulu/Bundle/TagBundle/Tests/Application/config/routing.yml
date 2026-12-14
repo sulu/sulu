@@ -4,4 +4,4 @@ sulu_admin:
 
 sulu_tag_api:
     resource: "@SuluTagBundle/Resources/config/routing_api.yaml"
-    prefix: /api
+    prefix: /admin/api

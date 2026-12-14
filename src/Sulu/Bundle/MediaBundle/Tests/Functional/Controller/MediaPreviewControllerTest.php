@@ -116,7 +116,7 @@ class MediaPreviewControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '/preview?locale=en',
+            '/admin/api/media/' . $media->getId() . '/preview?locale=en',
             [],
             ['previewImage' => $preview]
         );
@@ -130,7 +130,7 @@ class MediaPreviewControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '/preview?locale=en',
+            '/admin/api/media/' . $media->getId() . '/preview?locale=en',
             [],
             ['previewImage' => $preview]
         );
@@ -151,7 +151,7 @@ class MediaPreviewControllerTest extends SuluTestCase
 
         $this->assertEquals($preview, $media->getPreviewImage());
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId . '/preview?locale=en');
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $mediaId . '/preview?locale=en');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());

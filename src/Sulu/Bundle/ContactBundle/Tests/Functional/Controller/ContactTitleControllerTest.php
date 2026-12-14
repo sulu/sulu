@@ -42,7 +42,7 @@ class ContactTitleControllerTest extends SuluTestCase
 
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contact-titles');
+        $this->client->jsonRequest('GET', '/admin/api/contact-titles');
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $contactTitles = $response->_embedded->contact_titles;
@@ -64,10 +64,10 @@ class ContactTitleControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/contact-titles?ids=' . $contactTitle1->getId() . ',' . $contactTitle3->getId()
+            '/admin/api/contact-titles?ids=' . $contactTitle1->getId() . ',' . $contactTitle3->getId()
         );
 
-        $this->client->jsonRequest('GET', '/api/contact-titles');
+        $this->client->jsonRequest('GET', '/admin/api/contact-titles');
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $contactTitles = $response->_embedded->contact_titles;
@@ -84,12 +84,12 @@ class ContactTitleControllerTest extends SuluTestCase
 
         $this->em->flush();
 
-        $this->client->jsonRequest('PATCH', '/api/contact-titles', [
+        $this->client->jsonRequest('PATCH', '/admin/api/contact-titles', [
             ['id' => $contactTitle1->getId(), 'title' => 'BA'],
             ['title' => 'MA'],
         ]);
 
-        $this->client->jsonRequest('GET', '/api/contact-titles');
+        $this->client->jsonRequest('GET', '/admin/api/contact-titles');
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $contactTitles = $response->_embedded->contact_titles;

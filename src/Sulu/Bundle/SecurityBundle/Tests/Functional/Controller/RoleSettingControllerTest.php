@@ -45,7 +45,7 @@ class RoleSettingControllerTest extends SuluTestCase
 
     public function testGetNotExisting(): void
     {
-        $this->client->jsonRequest('GET', '/api/roles/' . $this->role->getId() . '/settings/test');
+        $this->client->jsonRequest('GET', '/admin/api/roles/' . $this->role->getId() . '/settings/test');
         $this->assertHttpStatusCode(204, $this->client->getResponse());
         $this->assertEmpty($this->client->getResponse()->getContent());
     }
@@ -54,7 +54,7 @@ class RoleSettingControllerTest extends SuluTestCase
     {
         $key = 'test-key';
 
-        $this->client->jsonRequest('PUT', '/api/roles/' . $this->role->getId() . '/settings/' . $key, ['value' => 'test-1']);
+        $this->client->jsonRequest('PUT', '/admin/api/roles/' . $this->role->getId() . '/settings/' . $key, ['value' => 'test-1']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $this->assertEquals('test-1', \json_decode($this->client->getResponse()->getContent()));
 
@@ -65,7 +65,7 @@ class RoleSettingControllerTest extends SuluTestCase
     {
         $key = $this->testPut();
 
-        $this->client->jsonRequest('GET', '/api/roles/' . $this->role->getId() . '/settings/' . $key);
+        $this->client->jsonRequest('GET', '/admin/api/roles/' . $this->role->getId() . '/settings/' . $key);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $this->assertEquals('test-1', \json_decode($this->client->getResponse()->getContent()));
     }
@@ -76,7 +76,7 @@ class RoleSettingControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/roles/' . $this->role->getId() . '/settings/' . $key,
+            '/admin/api/roles/' . $this->role->getId() . '/settings/' . $key,
             ['value' => ['sulu' => 'awesome']]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -89,7 +89,7 @@ class RoleSettingControllerTest extends SuluTestCase
     {
         $key = $this->testPutArray();
 
-        $this->client->jsonRequest('GET', '/api/roles/' . $this->role->getId() . '/settings/' . $key);
+        $this->client->jsonRequest('GET', '/admin/api/roles/' . $this->role->getId() . '/settings/' . $key);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $this->assertEquals(['sulu' => 'awesome'], \json_decode($this->client->getResponse()->getContent(), true));
     }

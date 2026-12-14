@@ -85,21 +85,21 @@ class CacheControllerTest extends SuluTestCase
 
     public function testClearWebspaceWithPermissions(): void
     {
-        $this->client->request('DELETE', '/sulu_website/cache?webspaceKey=sulu_io');
+        $this->client->request('DELETE', '/admin/website/cache?webspaceKey=sulu_io');
 
         static::assertHttpStatusCode(204, $this->client->getResponse());
     }
 
     public function testClearWebspaceWithoutPermissions(): void
     {
-        $this->client->request('DELETE', '/sulu_website/cache?webspaceKey=test_io');
+        $this->client->request('DELETE', '/admin/website/cache?webspaceKey=test_io');
 
         static::assertHttpStatusCode(403, $this->client->getResponse());
     }
 
     public function testClearAllWebspacseWithoutPermissions(): void
     {
-        $this->client->request('DELETE', '/sulu_website/cache');
+        $this->client->request('DELETE', '/admin/website/cache');
 
         static::assertHttpStatusCode(403, $this->client->getResponse());
     }

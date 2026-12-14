@@ -1,6 +1,6 @@
 sulu_website:
     resource: "@SuluWebsiteBundle/Resources/config/routing.yaml"
-    prefix: /sulu_website
+    prefix: /admin/website
 
 _portal_errors:
     resource: "@SuluWebsiteBundle/Resources/config/routing_error.yaml"

@@ -114,7 +114,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -141,7 +141,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/preview-links/%s?action=revoke&resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?action=revoke&resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -168,7 +168,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/preview-links/%s?resourceKey=%s&locale=%s',
+                '/admin/api/preview-links/%s?resourceKey=%s&locale=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale
@@ -194,7 +194,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/preview-links/%s?resourceKey=%s&locale=%s',
+                '/admin/api/preview-links/%s?resourceKey=%s&locale=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale
@@ -218,7 +218,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/preview-links/%s?resourceKey=%s&locale=%s', $resourceId, $this->resourceKey, $this->locale),
+            \sprintf('/admin/api/preview-links/%s?resourceKey=%s&locale=%s', $resourceId, $this->resourceKey, $this->locale),
             [],
             $this->viewerAuth
         );
@@ -238,7 +238,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/preview-links/%s?resourceKey=%s&locale=%s', $resourceId, $this->resourceKey, $this->locale),
+            \sprintf('/admin/api/preview-links/%s?resourceKey=%s&locale=%s', $resourceId, $this->resourceKey, $this->locale),
             [],
             $this->viewerAuth
         );
@@ -258,7 +258,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -284,7 +284,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/preview-links/%s?action=revoke&resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?action=revoke&resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -313,7 +313,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
             $this->client->jsonRequest(
                 'POST',
                 \sprintf(
-                    '/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
+                    '/admin/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
                     $resourceId,
                     $this->resourceKey,
                     $this->locale,
@@ -353,7 +353,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/preview-links/%s?resourceKey=unknown&locale=%s', $resourceId, $this->locale)
+            \sprintf('/admin/api/preview-links/%s?resourceKey=unknown&locale=%s', $resourceId, $this->locale)
         );
 
         static::assertHttpStatusCode(404, $this->client->getResponse());
@@ -367,7 +367,7 @@ class PreviewLinkControllerPermissionTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,

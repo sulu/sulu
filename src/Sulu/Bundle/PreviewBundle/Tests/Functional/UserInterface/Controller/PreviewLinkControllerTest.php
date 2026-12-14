@@ -77,7 +77,7 @@ class PreviewLinkControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/preview-links/%s?resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -105,7 +105,7 @@ class PreviewLinkControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/preview-links/%s?resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -124,7 +124,7 @@ class PreviewLinkControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -154,7 +154,7 @@ class PreviewLinkControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/preview-links/%s?action=revoke&resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?action=revoke&resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,

@@ -82,7 +82,7 @@ class PageControllerTest extends SuluTestCase
 
     public function testGetFlatResponseWithoutFieldsAndParent(): void
     {
-        $this->client->jsonRequest('GET', '/api/pages?locale=en&flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/pages?locale=en&flat=true');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -99,7 +99,7 @@ class PageControllerTest extends SuluTestCase
 
     public function testGetFlatResponseForWebspace(): void
     {
-        $this->client->jsonRequest('GET', '/api/pages?locale=en&flat=true&webspace=sulu_io');
+        $this->client->jsonRequest('GET', '/admin/api/pages?locale=en&flat=true&webspace=sulu_io');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -111,7 +111,7 @@ class PageControllerTest extends SuluTestCase
     {
         $webspaceUuid = $this->session->getNode('/cmf/sulu_io/contents')->getIdentifier();
 
-        $this->client->jsonRequest('GET', '/api/pages?locale=en&flat=true&parentId=' . $webspaceUuid);
+        $this->client->jsonRequest('GET', '/admin/api/pages?locale=en&flat=true&parentId=' . $webspaceUuid);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -125,7 +125,7 @@ class PageControllerTest extends SuluTestCase
             $this->session->getNode('/cmf/sulu_io/contents')->getIdentifier(),
         ];
 
-        $this->client->jsonRequest('GET', '/api/pages?locale=en&flat=true&ids=' . \implode(',', $webspaceUuids));
+        $this->client->jsonRequest('GET', '/admin/api/pages?locale=en&flat=true&ids=' . \implode(',', $webspaceUuids));
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $this->assertCount(2, $response->_embedded->pages);
@@ -187,7 +187,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages?locale=de&flat=true&ids=' . $ghostDocument->getUuid() . ',' . $shadowDocument->getUuid()
+            '/admin/api/pages?locale=de&flat=true&ids=' . $ghostDocument->getUuid() . ',' . $shadowDocument->getUuid()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -251,7 +251,7 @@ class PageControllerTest extends SuluTestCase
         $this->documentManager->persist($shadowDocument, 'de', ['parent_path' => '/cmf/sulu_io/contents']);
         $this->documentManager->flush();
 
-        $this->client->jsonRequest('GET', '/api/pages?locale=de&flat=true&webspace=sulu_io');
+        $this->client->jsonRequest('GET', '/admin/api/pages?locale=de&flat=true&webspace=sulu_io');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $childPages = $response->_embedded->pages[0]->_embedded->pages;
@@ -285,14 +285,14 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages?expandedIds=' . $securedPage->getUuid() . '&fields=title&webspace=sulu_io&language=en'
+            '/admin/api/pages?expandedIds=' . $securedPage->getUuid() . '&fields=title&webspace=sulu_io&language=en'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertArrayHasKey('_permissions', $response['_embedded']['pages'][0]);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $securedPage->getUuid() . '?language=en&webspace=sulu_io');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $securedPage->getUuid() . '?language=en&webspace=sulu_io');
 
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
@@ -326,7 +326,7 @@ class PageControllerTest extends SuluTestCase
 
         $data = $this->setUpContent($data);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&complete=false');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&complete=false');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -402,7 +402,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data1
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -416,7 +416,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $uuid . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $uuid . '&webspace=sulu_io&language=en',
             $data2
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -464,7 +464,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             $data
         );
 
@@ -517,14 +517,14 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             $data
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             $data
         );
         $this->assertHttpStatusCode(409, $this->client->getResponse());
@@ -557,7 +557,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             $data
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -565,7 +565,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->request(
             'GET',
-            '/api/pages/' . $response->id . '?webspace=sulu_io&language=en'
+            '/admin/api/pages/' . $response->id . '?webspace=sulu_io&language=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -607,7 +607,7 @@ class PageControllerTest extends SuluTestCase
         $this->documentManager = $this->getContainer()->get('sulu_document_manager.document_manager');
         $this->documentManager->clear();
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $document->getUuid() . '?language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $document->getUuid() . '?language=en');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('test_en', $response['title']);
@@ -617,7 +617,7 @@ class PageControllerTest extends SuluTestCase
         $this->assertEquals('/test_en', $response['url']);
         $this->assertEquals('Test English', $response['article']);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $document->getUuid() . '?language=de');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $document->getUuid() . '?language=de');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('test_de', $response['title']);
@@ -664,12 +664,12 @@ class PageControllerTest extends SuluTestCase
         $this->documentManager->persist($document, 'de', ['parent_path' => '/cmf/sulu_io/contents']);
         $this->documentManager->flush();
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $document->getUuid() . '?language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $document->getUuid() . '?language=en');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertArrayNotHasKey('article', $response);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $document->getUuid() . '?language=en&template=default');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $document->getUuid() . '?language=en&template=default');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('Test English', $response['article']);
@@ -677,13 +677,13 @@ class PageControllerTest extends SuluTestCase
 
     public function testGetNotExisting(): void
     {
-        $this->client->jsonRequest('GET', '/api/pages/not-existing-id?language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/not-existing-id?language=en');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
     public function testGetNotExistingTree(): void
     {
-        $this->client->jsonRequest('GET', '/api/pages?expandedIds=not-existing-id&webspace=sulu_io&language=en&fields=title,order,published');
+        $this->client->jsonRequest('GET', '/admin/api/pages?expandedIds=not-existing-id&webspace=sulu_io&language=en&fields=title,order,published');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
@@ -704,14 +704,14 @@ class PageControllerTest extends SuluTestCase
         $this->documentManager->persist($document, 'en', ['parent_path' => '/cmf/sulu_io/contents']);
         $this->documentManager->flush();
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $document->getUuid() . '?language=de&ghost-content=true');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $document->getUuid() . '?language=de&ghost-content=true');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('test_en', $response['title']);
         $this->assertEquals(['name' => 'ghost', 'value' => 'en'], $response['type']);
         $this->assertEquals('en', $response['ghostLocale']);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $document->getUuid() . '?language=de');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $document->getUuid() . '?language=de');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('', $response['title']);
@@ -749,7 +749,7 @@ class PageControllerTest extends SuluTestCase
         $this->documentManager->persist($document, 'de', ['parent_path' => '/cmf/sulu_io/contents']);
         $this->documentManager->flush();
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $document->getUuid() . '?language=de');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $document->getUuid() . '?language=de');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('test_en', $response['title']);
@@ -786,7 +786,7 @@ class PageControllerTest extends SuluTestCase
         $this->documentManager->persist($internalLinkPage, 'en', ['parent_path' => '/cmf/sulu_io/contents']);
         $this->documentManager->flush();
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $internalLinkPage->getUuid() . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $internalLinkPage->getUuid() . '?webspace=sulu_io&language=en');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('internal', $response['linked']);
@@ -804,7 +804,7 @@ class PageControllerTest extends SuluTestCase
         $this->documentManager->persist($externalLinkPage, 'en', ['parent_path' => '/cmf/sulu_io/contents']);
         $this->documentManager->flush();
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $externalLinkPage->getUuid() . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $externalLinkPage->getUuid() . '?webspace=sulu_io&language=en');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('external', $response['linked']);
@@ -840,7 +840,7 @@ class PageControllerTest extends SuluTestCase
 
         static::assertCount(0, $this->em->getRepository(TrashItemInterface::class)->findAll());
 
-        $this->client->jsonRequest('DELETE', '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('DELETE', '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         /** @var TrashItemInterface[] $trashItems */
@@ -848,7 +848,7 @@ class PageControllerTest extends SuluTestCase
         static::assertCount(1, $trashItems);
         static::assertSame(BasePageDocument::RESOURCE_KEY, $trashItems[0]->getResourceKey());
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
@@ -889,7 +889,7 @@ class PageControllerTest extends SuluTestCase
             ],
         ])[0];
 
-        $this->client->jsonRequest('DELETE', '/api/pages/' . $page1['id'] . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('DELETE', '/admin/api/pages/' . $page1['id'] . '?webspace=sulu_io&language=en');
 
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(409, $response);
@@ -1008,7 +1008,7 @@ class PageControllerTest extends SuluTestCase
         $this->accessControlManager->setPermissions(SecurityBehavior::class, (string) $page1_2['id'], $fullPermissions);
         $this->accessControlManager->setPermissions(SecurityBehavior::class, (string) $page1_2_1['id'], $permissions);
 
-        $this->client->jsonRequest('DELETE', '/api/pages/' . $page1['id'] . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('DELETE', '/admin/api/pages/' . $page1['id'] . '?webspace=sulu_io&language=en');
 
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(403, $response);
@@ -1045,7 +1045,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=de',
+            '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=de',
             [
                 'title' => 'Testtitle DE',
                 'template' => 'default',
@@ -1055,13 +1055,13 @@ class PageControllerTest extends SuluTestCase
             ]
         );
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
         $this->assertCount(2, \json_decode($this->client->getResponse()->getContent(), true)['contentLocales']);
 
-        $this->client->jsonRequest('DELETE', '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&deleteLocale=true');
+        $this->client->jsonRequest('DELETE', '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&deleteLocale=true');
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
         $this->assertCount(1, \json_decode($this->client->getResponse()->getContent(), true)['contentLocales']);
     }
 
@@ -1078,14 +1078,14 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data
         );
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $response['id'] . '?webspace=sulu_io&language=de',
+            '/admin/api/pages/' . $response['id'] . '?webspace=sulu_io&language=de',
             [
                 'title' => 'Testtitle DE',
                 'template' => 'default',
@@ -1097,7 +1097,7 @@ class PageControllerTest extends SuluTestCase
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $response['id'] . '?webspace=sulu_io&language=en',
+            '/admin/api/pages/' . $response['id'] . '?webspace=sulu_io&language=en',
             [
                 'title' => 'Testtitle EN',
                 'template' => 'default',
@@ -1108,7 +1108,7 @@ class PageControllerTest extends SuluTestCase
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $response['id'] . '?language=de');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $response['id'] . '?language=de');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('Testtitle DE', $response['title']);
@@ -1120,7 +1120,7 @@ class PageControllerTest extends SuluTestCase
         $this->assertEquals('2017-11-20T13:15:00', $response['authored']);
         $this->assertEquals(1, $response['author']);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $response['id'] . '?language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $response['id'] . '?language=en');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('Testtitle EN', $response['title']);
@@ -1160,7 +1160,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&action=publish',
             $data[0]
         );
 
@@ -1175,7 +1175,7 @@ class PageControllerTest extends SuluTestCase
         $this->assertEquals($this->getTestUserId(), $response->creator);
         $this->assertEquals($this->getTestUserId(), $response->creator);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $data[0]['id'] . '?language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $data[0]['id'] . '?language=en');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -1215,7 +1215,7 @@ class PageControllerTest extends SuluTestCase
         /** @var BasePageDocument $homeDocument */
         $homeDocument = $this->documentManager->find('/cmf/sulu_io/contents');
 
-        $this->client->jsonRequest('POST', '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en', $data);
+        $this->client->jsonRequest('POST', '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en', $data);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $data = [
@@ -1223,13 +1223,13 @@ class PageControllerTest extends SuluTestCase
             'title' => 'Test',
         ];
 
-        $this->client->jsonRequest('GET', '/api/pages?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages?webspace=sulu_io&language=en');
         $response = \json_decode($this->client->getResponse()->getContent());
         $homepage = $response->_embedded->pages[0];
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $homepage->id . '?webspace=sulu_io&language=en',
+            '/admin/api/pages/' . $homepage->id . '?webspace=sulu_io&language=en',
             $data
         );
 
@@ -1238,7 +1238,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->assertEquals($data['title'], $response->title);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $homepage->id . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $homepage->id . '?webspace=sulu_io&language=en');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -1248,7 +1248,7 @@ class PageControllerTest extends SuluTestCase
 
     public function testPutNotExisting(): void
     {
-        $this->client->jsonRequest('PUT', '/api/pages/not-existing-id?language=de', []);
+        $this->client->jsonRequest('PUT', '/admin/api/pages/not-existing-id?language=de', []);
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
@@ -1269,7 +1269,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en',
+            '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en',
             $data[0]
         );
 
@@ -1279,7 +1279,7 @@ class PageControllerTest extends SuluTestCase
         $this->assertEquals('default', $response->template);
         $this->assertEquals('article test', $response->article);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -1307,7 +1307,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en',
+            '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en',
             $data[0]
         );
 
@@ -1329,18 +1329,18 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data
         );
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
-        $this->client->jsonRequest('PUT', '/api/pages/' . $response['id'] . '?webspace=sulu_io&language=de', $data);
+        $this->client->jsonRequest('PUT', '/admin/api/pages/' . $response['id'] . '?webspace=sulu_io&language=de', $data);
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $response['id'] . '?webspace=sulu_io&language=de',
+            '/admin/api/pages/' . $response['id'] . '?webspace=sulu_io&language=de',
             \array_merge($data, ['shadowOn' => true, 'shadowBaseLanguage' => 'en'])
         );
-        $this->client->jsonRequest('GET', '/api/pages/' . $response['id'] . '?language=de');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $response['id'] . '?language=de');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertEquals(true, $response['shadowOn']);
         $this->assertEquals('en', $response['shadowBaseLanguage']);
@@ -1349,10 +1349,10 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $response['id'] . '?webspace=sulu_io&language=de',
+            '/admin/api/pages/' . $response['id'] . '?webspace=sulu_io&language=de',
             \array_merge($data, ['shadowOn' => false, 'shadowBaseLanguage' => null])
         );
-        $this->client->jsonRequest('GET', '/api/pages/' . $response['id'] . '?language=de');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $response['id'] . '?language=de');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertEquals(false, $response['shadowOn']);
         $this->assertEquals(null, $response['shadowBaseLanguage']);
@@ -1371,15 +1371,15 @@ class PageControllerTest extends SuluTestCase
         /** @var BasePageDocument $homeDocument */
         $homeDocument = $this->documentManager->find('/cmf/sulu_io/contents');
 
-        $this->client->jsonRequest('POST', '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en', $data);
+        $this->client->jsonRequest('POST', '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en', $data);
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $response['id'] . '?language=en', $data);
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $response['id'] . '?language=en', $data);
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $response['id'] . '?webspace=sulu_io&language=en&state=2',
+            '/admin/api/pages/' . $response['id'] . '?webspace=sulu_io&language=en&state=2',
             \array_merge(['_hash' => $response['_hash']], $data)
         );
 
@@ -1399,7 +1399,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data
         );
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -1407,7 +1407,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $id . '?webspace=sulu_io&language=en&state=2',
+            '/admin/api/pages/' . $id . '?webspace=sulu_io&language=en&state=2',
             \array_merge(['_hash' => \md5('wrong-hash')], $data)
         );
 
@@ -1417,7 +1417,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $id . '?webspace=sulu_io&language=en&state=2&force=true',
+            '/admin/api/pages/' . $id . '?webspace=sulu_io&language=en&state=2&force=true',
             \array_merge(['_hash' => \md5('wrong-hash')], $data)
         );
 
@@ -1437,7 +1437,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             $data
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1449,7 +1449,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             $data
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1458,7 +1458,7 @@ class PageControllerTest extends SuluTestCase
         $data['url'] = '/test';
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $response['id'] . '?webspace=sulu_io&language=en&state=2&action=publish',
+            '/admin/api/pages/' . $response['id'] . '?webspace=sulu_io&language=en&state=2&action=publish',
             $data
         );
         $this->assertHttpStatusCode(409, $this->client->getResponse());
@@ -1484,7 +1484,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             $data
         );
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -1502,7 +1502,7 @@ class PageControllerTest extends SuluTestCase
 
         \sleep(1);
 
-        $this->client->jsonRequest('PUT', '/api/pages/' . $uuid . '?webspace=sulu_io&language=en&action=publish', $data);
+        $this->client->jsonRequest('PUT', '/admin/api/pages/' . $uuid . '?webspace=sulu_io&language=en&action=publish', $data);
         $data = [
             'title' => 'news',
             'template' => 'default',
@@ -1513,11 +1513,11 @@ class PageControllerTest extends SuluTestCase
             'url' => '/a3',
             'article' => 'Test',
         ];
-        $this->client->jsonRequest('PUT', '/api/pages/' . $uuid . '?webspace=sulu_io&language=en&action=publish', $data);
+        $this->client->jsonRequest('PUT', '/admin/api/pages/' . $uuid . '?webspace=sulu_io&language=en&action=publish', $data);
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $uuid . '/resourcelocators?webspace=sulu_io&locale=en'
+            '/admin/api/pages/' . $uuid . '/resourcelocators?webspace=sulu_io&locale=en'
         );
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
@@ -1531,7 +1531,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages?expandedIds=' . $data[2]['id'] . '&fields=title&webspace=sulu_io&language=en&exclude-ghosts=false'
+            '/admin/api/pages?expandedIds=' . $data[2]['id'] . '&fields=title&webspace=sulu_io&language=en&exclude-ghosts=false'
         );
 
         $response = $this->client->getResponse()->getContent();
@@ -1568,7 +1568,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages?selectedIds=' . $data[2]['id'] . '&fields=title&webspace=sulu_io&language=en&exclude-ghosts=false'
+            '/admin/api/pages?selectedIds=' . $data[2]['id'] . '&fields=title&webspace=sulu_io&language=en&exclude-ghosts=false'
         );
 
         $response = $this->client->getResponse()->getContent();
@@ -1605,7 +1605,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages?selectedIds=' . $data[2]['id'] . '&fields=title&language=en&exclude-ghosts=false'
+            '/admin/api/pages?selectedIds=' . $data[2]['id'] . '&fields=title&language=en&exclude-ghosts=false'
         );
 
         $response = $this->client->getResponse()->getContent();
@@ -1663,7 +1663,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages?expandedIds=' . $externalLinkPage->getUuid() . '&fields=title&webspace=sulu_io&language=en&exclude-ghosts=false'
+            '/admin/api/pages?expandedIds=' . $externalLinkPage->getUuid() . '&fields=title&webspace=sulu_io&language=en&exclude-ghosts=false'
         );
 
         $response = $this->client->getResponse()->getContent();
@@ -1686,7 +1686,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data[4]['id'] . '?webspace=sulu_io&language=en&action=move&destination=' . $data[2]['id']
+            '/admin/api/pages/' . $data[4]['id'] . '?webspace=sulu_io&language=en&action=move&destination=' . $data[2]['id']
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -1741,7 +1741,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/123-123?webspace=sulu_io&language=en&action=move&destination=' . $data[1]['id']
+            '/admin/api/pages/123-123?webspace=sulu_io&language=en&action=move&destination=' . $data[1]['id']
         );
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -1752,7 +1752,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&action=move&destination=123-123'
+            '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&action=move&destination=123-123'
         );
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -1763,7 +1763,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data[4]['id'] . '?language=en&action=copy&destination=' . $data[2]['id']
+            '/admin/api/pages/' . $data[4]['id'] . '?language=en&action=copy&destination=' . $data[2]['id']
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -1779,7 +1779,7 @@ class PageControllerTest extends SuluTestCase
         // check old node
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $data[4]['id'] . '?webspace=sulu_io&language=en'
+            '/admin/api/pages/' . $data[4]['id'] . '?webspace=sulu_io&language=en'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -1811,7 +1811,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/pages/' . $page->getUuid() . '?language=en&action=copy&destination=' . $destinationUuid
+            '/admin/api/pages/' . $page->getUuid() . '?language=en&action=copy&destination=' . $destinationUuid
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -1827,7 +1827,7 @@ class PageControllerTest extends SuluTestCase
         // check old node
         $this->client->request(
             'GET',
-            '/api/pages/' . $page->getUuid() . '?webspace=sulu_io&language=en'
+            '/admin/api/pages/' . $page->getUuid() . '?webspace=sulu_io&language=en'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
@@ -1880,7 +1880,7 @@ class PageControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/pages/%s?webspace=sulu_io&language=en&action=copy&destination=%s',
+                '/admin/api/pages/%s?webspace=sulu_io&language=en&action=copy&destination=%s',
                 $document->getUuid(),
                 $document->getUuid()
             )
@@ -1903,7 +1903,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/123-123?webspace=sulu_io&language=en&action=copy&destination=' . $data[1]['id']
+            '/admin/api/pages/123-123?webspace=sulu_io&language=en&action=copy&destination=' . $data[1]['id']
         );
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -1914,7 +1914,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&action=copy&destination=123-123'
+            '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&action=copy&destination=123-123'
         );
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -1931,7 +1931,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $document->getUuid() . '?action=unpublish&language=de'
+            '/admin/api/pages/' . $document->getUuid() . '?action=unpublish&language=de'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1966,7 +1966,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $document->getUuid() . '?action=remove-draft&webspace=sulu_io&language=de'
+            '/admin/api/pages/' . $document->getUuid() . '?action=remove-draft&webspace=sulu_io&language=de'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -2004,7 +2004,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $document->getUuid() . '?action=remove-draft&language=de'
+            '/admin/api/pages/' . $document->getUuid() . '?action=remove-draft&language=de'
         );
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
@@ -2016,7 +2016,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data[1]['id'] . '?webspace=sulu_io&language=en&action=order',
+            '/admin/api/pages/' . $data[1]['id'] . '?webspace=sulu_io&language=en&action=order',
             [
                 'position' => 3,
             ]
@@ -2033,7 +2033,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data[3]['id'] . '?webspace=sulu_io&language=en&action=order',
+            '/admin/api/pages/' . $data[3]['id'] . '?webspace=sulu_io&language=en&action=order',
             [
                 'position' => 1,
             ]
@@ -2048,7 +2048,7 @@ class PageControllerTest extends SuluTestCase
         $this->assertEquals('/test4', $response['url']);
         $this->assertEquals(10, $response['order']);
 
-        $this->client->jsonRequest('GET', '/api/pages?fields=title,order&webspace=sulu_io&language=de');
+        $this->client->jsonRequest('GET', '/admin/api/pages?fields=title,order&webspace=sulu_io&language=de');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $homepage = $response['_embedded']['pages'][0];
@@ -2071,7 +2071,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data[1]['id'] . '?webspace=sulu_io&language=de&action=order',
+            '/admin/api/pages/' . $data[1]['id'] . '?webspace=sulu_io&language=de&action=order',
             [
                 'position' => 3,
             ]
@@ -2086,7 +2086,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data[3]['id'] . '?webspace=sulu_io&language=de&action=order',
+            '/admin/api/pages/' . $data[3]['id'] . '?webspace=sulu_io&language=de&action=order',
             [
                 'position' => 1,
             ]
@@ -2099,7 +2099,7 @@ class PageControllerTest extends SuluTestCase
         $this->assertEquals('test4', $response['title']);
         $this->assertEquals(10, $response['order']);
 
-        $this->client->jsonRequest('GET', '/api/pages?fields=title,order&webspace=sulu_io&language=de');
+        $this->client->jsonRequest('GET', '/admin/api/pages?fields=title,order&webspace=sulu_io&language=de');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
         $homepage = $response['_embedded']['pages'][0];
@@ -2120,7 +2120,7 @@ class PageControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/123-123-123?webspace=sulu_io&language=en&action=order',
+            '/admin/api/pages/123-123-123?webspace=sulu_io&language=en&action=order',
             [
                 'position' => 1,
             ]
@@ -2143,14 +2143,14 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data[0]
         );
         $data[0] = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&action=order',
+            '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en&action=order',
             [
                 'position' => 42,
             ]
@@ -2176,7 +2176,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data
         );
         $data = \json_decode($this->client->getResponse()->getContent(), true);
@@ -2189,7 +2189,7 @@ class PageControllerTest extends SuluTestCase
         $this->assertEquals(['main', 'footer'], $data['navContexts']);
         $this->assertFalse($data['hasSub']);
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $data['id'] . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $data['id'] . '?webspace=sulu_io&language=en');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
@@ -2225,7 +2225,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data
         );
         $data = \json_decode($this->client->getResponse()->getContent(), true);
@@ -2234,7 +2234,7 @@ class PageControllerTest extends SuluTestCase
         $this->assertEquals('test1', $data['title']);
         $this->assertEquals('s', $data['ext']['excerpt']['segments']['sulu_io']);
 
-        $this->client->request('GET', '/api/pages/' . $data['id'] . '?webspace=sulu_io&language=en');
+        $this->client->request('GET', '/admin/api/pages/' . $data['id'] . '?webspace=sulu_io&language=en');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
@@ -2249,7 +2249,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $webspaceUuid . '?webspace=sulu_io&action=copy-locale&locale=en&dest=de'
+            '/admin/api/pages/' . $webspaceUuid . '?webspace=sulu_io&action=copy-locale&locale=en&dest=de'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
     }
@@ -2268,14 +2268,14 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data
         );
         $data = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data['id'] . '?action=copy-locale&webspace=sulu_io&language=en&dest=de'
+            '/admin/api/pages/' . $data['id'] . '?action=copy-locale&webspace=sulu_io&language=en&dest=de'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $result = \json_decode($this->client->getResponse()->getContent(), true);
@@ -2288,7 +2288,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $data['id'] . '?webspace=sulu_io&language=de'
+            '/admin/api/pages/' . $data['id'] . '?webspace=sulu_io&language=de'
         );
         $result = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertEquals($data['id'], $result['id']);
@@ -2317,14 +2317,14 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             $data
         );
         $data = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data['id'] . '?action=copy-locale&webspace=sulu_io&language=de&src=en&dest=de'
+            '/admin/api/pages/' . $data['id'] . '?action=copy-locale&webspace=sulu_io&language=de&src=en&dest=de'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $result = \json_decode($this->client->getResponse()->getContent(), true);
@@ -2338,7 +2338,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $data['id'] . '?webspace=sulu_io&language=de'
+            '/admin/api/pages/' . $data['id'] . '?webspace=sulu_io&language=de'
         );
         $result = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertEquals($data['id'], $result['id']);
@@ -2364,7 +2364,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en&action=publish',
             $data
         );
         /** @var array<string, mixed> $data */
@@ -2372,7 +2372,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data['id'] . '?action=copy-locale&webspace=sulu_io&locale=en&dest='
+            '/admin/api/pages/' . $data['id'] . '?action=copy-locale&webspace=sulu_io&locale=en&dest='
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         /** @var array<string, mixed> $result */
@@ -2400,20 +2400,20 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data
         );
         $data = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages/' . $data['id'] . '?action=copy-locale&webspace=sulu_io&language=en&dest=de,de_at'
+            '/admin/api/pages/' . $data['id'] . '?action=copy-locale&webspace=sulu_io&language=en&dest=de,de_at'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $data['id'] . '?webspace=sulu_io&language=de'
+            '/admin/api/pages/' . $data['id'] . '?webspace=sulu_io&language=de'
         );
         /** @var array<string, mixed> $result */
         $result = \json_decode($this->client->getResponse()->getContent(), true);
@@ -2425,7 +2425,7 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/pages/' . $data['id'] . '?webspace=sulu_io&language=de_at'
+            '/admin/api/pages/' . $data['id'] . '?webspace=sulu_io&language=de_at'
         );
         $result = \json_decode($this->client->getResponse()->getContent(), true);
         $this->assertEquals($data['id'], $result['id']);
@@ -2456,19 +2456,19 @@ class PageControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
+            '/admin/api/pages?parentId=' . $homeDocument->getUuid() . '&webspace=sulu_io&language=en',
             $data[0]
         );
         $data[0] = \json_decode($this->client->getResponse()->getContent(), true);
-        $this->client->jsonRequest('POST', '/api/pages?webspace=sulu_io&language=en&parentId=' . $data[0]['id'], $data[1]);
+        $this->client->jsonRequest('POST', '/admin/api/pages?webspace=sulu_io&language=en&parentId=' . $data[0]['id'], $data[1]);
         $data[1] = \json_decode($this->client->getResponse()->getContent(), true);
 
         $data[0]['internalLinks'][] = $data[1]['id'];
-        $this->client->jsonRequest('PUT', '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en', $data[0]);
+        $this->client->jsonRequest('PUT', '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en', $data[0]);
         $data[0] = \json_decode($this->client->getResponse()->getContent(), true);
 
         $data[0]['title'] = 'Dornbirn';
-        $this->client->jsonRequest('PUT', '/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en', $data[0]);
+        $this->client->jsonRequest('PUT', '/admin/api/pages/' . $data[0]['id'] . '?webspace=sulu_io&language=en', $data[0]);
         $result = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals('/dornbirn', $result['path']);
@@ -2494,13 +2494,13 @@ class PageControllerTest extends SuluTestCase
         $this->documentManager->flush();
         $this->documentManager->clear();
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $document->getUuid() . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $document->getUuid() . '?webspace=sulu_io&language=en');
         $data = \json_decode($this->client->getResponse()->getContent(), true);
         $data['title'] = 'Sulu is awesome';
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pages/' . $document->getUuid() . '?webspace=sulu_io&language=en&action=publish',
+            '/admin/api/pages/' . $document->getUuid() . '?webspace=sulu_io&language=en&action=publish',
             $data
         );
 
@@ -2544,7 +2544,7 @@ class PageControllerTest extends SuluTestCase
         $this->documentManager->publish($document, 'en');
         $this->documentManager->flush();
 
-        $this->client->jsonRequest('DELETE', '/api/pages/' . $linkedDocument->getUuid() . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('DELETE', '/admin/api/pages/' . $linkedDocument->getUuid() . '?webspace=sulu_io&language=en');
 
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(409, $response);
@@ -2571,10 +2571,10 @@ class PageControllerTest extends SuluTestCase
             ],
         ], $content);
 
-        $this->client->jsonRequest('DELETE', '/api/pages/' . $linkedDocument->getUuid() . '?webspace=sulu_io&language=en&force=true');
+        $this->client->jsonRequest('DELETE', '/admin/api/pages/' . $linkedDocument->getUuid() . '?webspace=sulu_io&language=en&force=true');
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/pages/' . $linkedDocument->getUuid() . '?webspace=sulu_io&language=en');
+        $this->client->jsonRequest('GET', '/admin/api/pages/' . $linkedDocument->getUuid() . '?webspace=sulu_io&language=en');
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
@@ -2612,7 +2612,7 @@ class PageControllerTest extends SuluTestCase
 
             $this->client->jsonRequest(
                 'POST',
-                '/api/pages?parentId=' . ($pageData['parentUuid'] ?? $homeDocument->getUuid()) . '&webspace=sulu_io&language=en',
+                '/admin/api/pages?parentId=' . ($pageData['parentUuid'] ?? $homeDocument->getUuid()) . '&webspace=sulu_io&language=en',
                 $pageData
             );
 

@@ -115,7 +115,7 @@ class CustomUrlRouteControllerTest extends SuluTestCase
     ): void {
         foreach ($before as $beforeData) {
             $beforeData['targetDocument'] = $this->contentDocument->getUuid();
-            $this->client->jsonRequest('POST', '/api/webspaces/sulu_io/custom-urls', $beforeData);
+            $this->client->jsonRequest('POST', '/admin/api/webspaces/sulu_io/custom-urls', $beforeData);
         }
 
         $data['targetDocument'] = $this->contentDocument->getUuid();
@@ -124,13 +124,13 @@ class CustomUrlRouteControllerTest extends SuluTestCase
         $responseData = \json_decode($response->getContent(), true);
         $uuid = $responseData['id'];
 
-        $this->client->jsonRequest('PUT', '/api/webspaces/sulu_io/custom-urls/' . $uuid, $data);
+        $this->client->jsonRequest('PUT', '/admin/api/webspaces/sulu_io/custom-urls/' . $uuid, $data);
 
         $response = $this->client->getResponse();
         $responseData = \json_decode($response->getContent(), true);
         $uuid = $responseData['id'];
 
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/custom-urls/' . $uuid . '/routes');
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/custom-urls/' . $uuid . '/routes');
         $response = \json_decode($this->client->getResponse()->getContent(), true);
 
         $customUrlRoutes = $response['_embedded']['custom_url_routes'];
@@ -148,7 +148,7 @@ class CustomUrlRouteControllerTest extends SuluTestCase
         /** @var array<string> $uuids */
         $this->client->jsonRequest(
             'DELETE',
-            '/api/webspaces/sulu_io/custom-urls/' . $uuid . '/routes?ids=' . \implode(',', $uuids)
+            '/admin/api/webspaces/sulu_io/custom-urls/' . $uuid . '/routes?ids=' . \implode(',', $uuids)
         );
 
         $response = $this->client->getResponse();
@@ -161,12 +161,12 @@ class CustomUrlRouteControllerTest extends SuluTestCase
             return;
         }
 
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/custom-urls/' . $uuid);
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/custom-urls/' . $uuid);
         $customUrl = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals($url, $customUrl['customUrl']);
 
-        $this->client->jsonRequest('GET', '/api/webspaces/sulu_io/custom-urls/' . $uuid . '/routes');
+        $this->client->jsonRequest('GET', '/admin/api/webspaces/sulu_io/custom-urls/' . $uuid . '/routes');
         $customUrlRoutes = \json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEquals(

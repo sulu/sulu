@@ -58,7 +58,7 @@ class RouteControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/routes?action=generate',
+            '/admin/api/routes?action=generate',
             [
                 'locale' => self::TEST_LOCALE,
                 'resourceKey' => self::TEST_RESOURCE_KEY,
@@ -79,7 +79,7 @@ class RouteControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/routes?action=generate',
+            '/admin/api/routes?action=generate',
             [
                 'locale' => self::TEST_LOCALE,
                 'resourceKey' => 'resource-key-without-route-bundle-config',
@@ -103,7 +103,7 @@ class RouteControllerTest extends SuluTestCase
         // test english translation
         $this->client->jsonRequest(
             'POST',
-            '/api/routes?action=generate',
+            '/admin/api/routes?action=generate',
             [
                 'locale' => 'en',
                 'resourceKey' => 'event-resource-key',
@@ -122,7 +122,7 @@ class RouteControllerTest extends SuluTestCase
         // test german translation
         $this->client->jsonRequest(
             'POST',
-            '/api/routes?action=generate',
+            '/admin/api/routes?action=generate',
             [
                 'locale' => 'de',
                 'resourceKey' => 'event-resource-key',
@@ -147,7 +147,7 @@ class RouteControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/routes?action=generate',
+            '/admin/api/routes?action=generate',
             [
                 'locale' => self::TEST_LOCALE,
                 'resourceKey' => self::TEST_RESOURCE_KEY,
@@ -172,7 +172,7 @@ class RouteControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/routes?action=generate',
+            '/admin/api/routes?action=generate',
             [
                 'locale' => self::TEST_LOCALE,
                 'resourceKey' => self::TEST_RESOURCE_KEY,
@@ -194,7 +194,7 @@ class RouteControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/routes?action=generate',
+            '/admin/api/routes?action=generate',
             [
                 'locale' => 'de',
                 'resourceKey' => 'event-resource-key',
@@ -219,7 +219,7 @@ class RouteControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/routes?action=generate',
+            '/admin/api/routes?action=generate',
             [
                 'locale' => 'de',
                 'resourceKey' => 'event-resource-key',
@@ -256,7 +256,7 @@ class RouteControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/routes?resourceKey=%s&id=%s&locale=%s',
+                '/admin/api/routes?resourceKey=%s&id=%s&locale=%s',
                 self::TEST_RESOURCE_KEY,
                 self::TEST_ID,
                 self::TEST_LOCALE
@@ -287,7 +287,7 @@ class RouteControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/routes?resourceKey=%s&entityClass=%s&id=%s&locale=%s',
+                '/admin/api/routes?resourceKey=%s&entityClass=%s&id=%s&locale=%s',
                 'resource-key-without-route-bundle-config',
                 'some-entity-class',
                 1,
@@ -310,7 +310,7 @@ class RouteControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/routes?resourceKey=%s&id=%s&locale=%s',
+                '/admin/api/routes?resourceKey=%s&id=%s&locale=%s',
                 'articles',
                 self::TEST_ID,
                 self::TEST_LOCALE
@@ -336,7 +336,7 @@ class RouteControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/routes?history=true&resourceKey=%s&id=%s&locale=%s',
+                '/admin/api/routes?history=true&resourceKey=%s&id=%s&locale=%s',
                 self::TEST_RESOURCE_KEY,
                 self::TEST_ID,
                 self::TEST_LOCALE
@@ -383,14 +383,14 @@ class RouteControllerTest extends SuluTestCase
 
         $targetRouteId = $targetRoute->getId();
 
-        $this->client->jsonRequest('DELETE', '/api/routes?ids=' . $targetRouteId);
+        $this->client->jsonRequest('DELETE', '/admin/api/routes?ids=' . $targetRouteId);
         $this->assertHttpStatusCode(204, $this->client->getResponse());
         self::assertNotNull($this->activityRepository->findOneBy(['resourceKey' => RouteInterface::RESOURCE_KEY, 'resourceId' => self::TEST_ID]));
 
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/routes?history=true&resourceKey=%s&id=%s&locale=%s',
+                '/admin/api/routes?history=true&resourceKey=%s&id=%s&locale=%s',
                 self::TEST_RESOURCE_KEY,
                 self::TEST_ID,
                 self::TEST_LOCALE
@@ -413,13 +413,13 @@ class RouteControllerTest extends SuluTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $this->client->jsonRequest('DELETE', '/api/routes?ids=' . $routes[0]->getId());
+        $this->client->jsonRequest('DELETE', '/admin/api/routes?ids=' . $routes[0]->getId());
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/routes?history=true&resourceKey=%s&id=%s&locale=%s',
+                '/admin/api/routes?history=true&resourceKey=%s&id=%s&locale=%s',
                 self::TEST_RESOURCE_KEY,
                 self::TEST_ID,
                 self::TEST_LOCALE

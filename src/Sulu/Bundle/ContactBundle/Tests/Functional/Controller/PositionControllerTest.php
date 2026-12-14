@@ -42,7 +42,7 @@ class PositionControllerTest extends SuluTestCase
 
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contact-positions');
+        $this->client->jsonRequest('GET', '/admin/api/contact-positions');
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $positions = $response->_embedded->contact_positions;
@@ -62,7 +62,7 @@ class PositionControllerTest extends SuluTestCase
 
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/contact-positions?ids=' . $position1->getId() . ',' . $position3->getId());
+        $this->client->jsonRequest('GET', '/admin/api/contact-positions?ids=' . $position1->getId() . ',' . $position3->getId());
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $positions = $response->_embedded->contact_positions;
@@ -84,10 +84,10 @@ class PositionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/contact-positions?ids=' . $position1->getId() . ',' . $position3->getId()
+            '/admin/api/contact-positions?ids=' . $position1->getId() . ',' . $position3->getId()
         );
 
-        $this->client->jsonRequest('GET', '/api/contact-positions');
+        $this->client->jsonRequest('GET', '/admin/api/contact-positions');
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $positions = $response->_embedded->contact_positions;
@@ -104,12 +104,12 @@ class PositionControllerTest extends SuluTestCase
 
         $this->em->flush();
 
-        $this->client->jsonRequest('PATCH', '/api/contact-positions', [
+        $this->client->jsonRequest('PATCH', '/admin/api/contact-positions', [
             ['id' => $position1->getId(), 'position' => 'CE'],
             ['position' => 'CIO'],
         ]);
 
-        $this->client->jsonRequest('GET', '/api/contact-positions');
+        $this->client->jsonRequest('GET', '/admin/api/contact-positions');
 
         $response = \json_decode($this->client->getResponse()->getContent());
         $positions = $response->_embedded->contact_positions;

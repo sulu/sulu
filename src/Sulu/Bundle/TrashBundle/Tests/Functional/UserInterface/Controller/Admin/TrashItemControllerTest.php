@@ -85,7 +85,7 @@ class TrashItemControllerTest extends SuluTestCase
             ['locale' => 'en']
         );
 
-        $this->client->jsonRequest('GET', '/api/trash-items', ['locale' => 'de']);
+        $this->client->jsonRequest('GET', '/admin/api/trash-items', ['locale' => 'de']);
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
 
         self::assertCount(2, $content['_embedded']['trash_items']);
@@ -94,7 +94,7 @@ class TrashItemControllerTest extends SuluTestCase
         self::assertSame('Page', $content['_embedded']['trash_items'][0]['resourceType']);
         self::assertSame('Page (Translation)', $content['_embedded']['trash_items'][1]['resourceType']);
 
-        $this->client->jsonRequest('GET', '/api/trash-items', ['locale' => 'en']);
+        $this->client->jsonRequest('GET', '/admin/api/trash-items', ['locale' => 'en']);
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
 
         self::assertCount(2, $content['_embedded']['trash_items']);
@@ -144,7 +144,7 @@ class TrashItemControllerTest extends SuluTestCase
             }
         }
 
-        $this->client->jsonRequest('GET', '/api/trash-items', ['limit' => 0]);
+        $this->client->jsonRequest('GET', '/admin/api/trash-items', ['limit' => 0]);
         $content = \json_decode((string) $this->client->getResponse()->getContent());
 
         self::assertSame(4, $content->total);
@@ -155,7 +155,7 @@ class TrashItemControllerTest extends SuluTestCase
         $trashItem = static::createTrashItem();
         $id = $trashItem->getId();
 
-        $this->client->jsonRequest('GET', '/api/trash-items/' . $id);
+        $this->client->jsonRequest('GET', '/admin/api/trash-items/' . $id);
         static::assertHttpStatusCode(200, $this->client->getResponse());
         $content = \json_decode((string) $this->client->getResponse()->getContent());
 
@@ -171,7 +171,7 @@ class TrashItemControllerTest extends SuluTestCase
         $trashItem = static::createTrashItem();
         $id = $trashItem->getId();
 
-        $this->client->jsonRequest('GET', '/api/trash-items/' . $id, [], [
+        $this->client->jsonRequest('GET', '/admin/api/trash-items/' . $id, [], [
             'PHP_AUTH_USER' => self::ALT_USER_USERNAME,
             'PHP_AUTH_PW' => 'test',
         ]);
@@ -183,10 +183,10 @@ class TrashItemControllerTest extends SuluTestCase
         $trashItem = static::createTrashItem();
         $id = $trashItem->getId();
 
-        $this->client->jsonRequest('DELETE', '/api/trash-items/' . $id);
+        $this->client->jsonRequest('DELETE', '/admin/api/trash-items/' . $id);
         static::assertHttpStatusCode(204, $this->client->getResponse());
 
-        $this->client->jsonRequest('GET', '/api/trash-items/' . $id);
+        $this->client->jsonRequest('GET', '/admin/api/trash-items/' . $id);
         static::assertHttpStatusCode(404, $this->client->getResponse());
     }
 
@@ -199,7 +199,7 @@ class TrashItemControllerTest extends SuluTestCase
         $trashItem = static::createTrashItem(resourceSecurityContext: self::GRANTED_CONTEXT);
         $id = $trashItem->getId();
 
-        $this->client->jsonRequest('DELETE', '/api/trash-items/' . $id, [], [
+        $this->client->jsonRequest('DELETE', '/admin/api/trash-items/' . $id, [], [
             'PHP_AUTH_USER' => self::ALT_USER_USERNAME,
             'PHP_AUTH_PW' => 'test',
         ]);
@@ -235,7 +235,7 @@ class TrashItemControllerTest extends SuluTestCase
             ]
         );
 
-        $this->client->jsonRequest('DELETE', '/api/trash-items/' . $id, [], [
+        $this->client->jsonRequest('DELETE', '/admin/api/trash-items/' . $id, [], [
             'PHP_AUTH_USER' => self::ALT_USER_USERNAME,
             'PHP_AUTH_PW' => 'test',
         ]);
@@ -254,7 +254,7 @@ class TrashItemControllerTest extends SuluTestCase
         $trashItem = static::createTrashItem(resourceSecurityContext: self::NOT_GRANTED_CONTEXT);
         $id = $trashItem->getId();
 
-        $this->client->jsonRequest('DELETE', '/api/trash-items/' . $id, [], [
+        $this->client->jsonRequest('DELETE', '/admin/api/trash-items/' . $id, [], [
             'PHP_AUTH_USER' => self::ALT_USER_USERNAME,
             'PHP_AUTH_PW' => 'test',
         ]);
@@ -273,7 +273,7 @@ class TrashItemControllerTest extends SuluTestCase
         $trashItem = static::createTrashItem(resourceSecurityContext: self::NO_DELETE_CONTEXT);
         $id = $trashItem->getId();
 
-        $this->client->jsonRequest('DELETE', '/api/trash-items/' . $id, [], [
+        $this->client->jsonRequest('DELETE', '/admin/api/trash-items/' . $id, [], [
             'PHP_AUTH_USER' => self::ALT_USER_USERNAME,
             'PHP_AUTH_PW' => 'test',
         ]);
@@ -292,7 +292,7 @@ class TrashItemControllerTest extends SuluTestCase
         $trashItem = static::createTrashItem();
         $id = $trashItem->getId();
 
-        $this->client->jsonRequest('DELETE', '/api/trash-items/' . $id, [], [
+        $this->client->jsonRequest('DELETE', '/admin/api/trash-items/' . $id, [], [
             'PHP_AUTH_USER' => self::ALT_USER_USERNAME,
             'PHP_AUTH_PW' => 'test',
         ]);
@@ -304,7 +304,7 @@ class TrashItemControllerTest extends SuluTestCase
 
     public function testDeleteActionNotExisting(): void
     {
-        $this->client->jsonRequest('DELETE', '/api/trash-items/12345');
+        $this->client->jsonRequest('DELETE', '/admin/api/trash-items/12345');
         static::assertHttpStatusCode(404, $this->client->getResponse());
     }
 
@@ -313,7 +313,7 @@ class TrashItemControllerTest extends SuluTestCase
         $trashItem = static::createTrashItem();
         $id = $trashItem->getId();
 
-        $this->client->jsonRequest('POST', '/api/trash-items/' . $id . '?action=restore');
+        $this->client->jsonRequest('POST', '/admin/api/trash-items/' . $id . '?action=restore');
         static::assertHttpStatusCode(200, $this->client->getResponse());
 
         $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
@@ -323,7 +323,7 @@ class TrashItemControllerTest extends SuluTestCase
         // only properties with "restoreSerializationGroup" should be included
         static::assertArrayNotHasKey('property2', $content);
 
-        $this->client->jsonRequest('GET', '/api/trash-items/' . $id);
+        $this->client->jsonRequest('GET', '/admin/api/trash-items/' . $id);
         static::assertHttpStatusCode(404, $this->client->getResponse());
     }
 
@@ -338,7 +338,7 @@ class TrashItemControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/trash-items/' . $id . '?action=restore',
+            '/admin/api/trash-items/' . $id . '?action=restore',
             [
                 'PHP_AUTH_USER' => self::ALT_USER_USERNAME,
                 'PHP_AUTH_PW' => 'test',

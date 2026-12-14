@@ -212,7 +212,7 @@ class SmartContentItemControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
+            '/admin/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
             '&provider=pages&excluded=' . $this->team->getUuid()
         );
 
@@ -263,7 +263,7 @@ class SmartContentItemControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
+            '/admin/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
             '&provider=pages&excluded=' . $this->johannes->getUuid()
         );
 
@@ -306,7 +306,7 @@ class SmartContentItemControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/items?webspace=sulu_io&locale=en&dataSource='
+            '/admin/api/items?webspace=sulu_io&locale=en&dataSource='
             . $this->team->getUuid()
             . '&provider=pages&excluded='
             . $this->johannes->getUuid()
@@ -345,7 +345,7 @@ class SmartContentItemControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
+            '/admin/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
             '&provider=pages&excluded=' . $this->johannes->getUuid() .
             '&params={"max_per_page":{"value":"5","type":"string"},' .
             '"properties":{"value":{"title":{"value":"title","type":"string"}},"type":"collection"}}'
@@ -390,7 +390,7 @@ class SmartContentItemControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
+            '/admin/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
             '&provider=pages&excluded=' . $this->johannes->getUuid() .
             '&params={"max_per_page":{"value":"5"},' .
             '"properties":{"value":{"title":{"value":"title","type":"string"}},"type":"collection"}}'
@@ -435,7 +435,7 @@ class SmartContentItemControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
+            '/admin/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
             '&provider=pages&excluded=' . $this->team->getUuid() . '&limitResult=2'
         );
 
@@ -478,7 +478,7 @@ class SmartContentItemControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
+            '/admin/api/items?webspace=sulu_io&locale=en&dataSource=' . $this->team->getUuid() .
             '&provider=pages&excluded=' . $this->team->getUuid() . '&limitResult=2&tags=' . $this->tag1->getName()
         );
 

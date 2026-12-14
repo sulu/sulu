@@ -88,7 +88,7 @@ class GroupControllerTest extends SuluTestCase
 
     public function testList(): void
     {
-        $this->client->jsonRequest('GET', '/api/groups?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/groups?flat=true');
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -99,7 +99,7 @@ class GroupControllerTest extends SuluTestCase
 
     public function testGetById(): void
     {
-        $this->client->jsonRequest('GET', '/api/groups/' . $this->group1->getId());
+        $this->client->jsonRequest('GET', '/admin/api/groups/' . $this->group1->getId());
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals('Group1', $response->name);
@@ -112,7 +112,7 @@ class GroupControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/groups',
+            '/admin/api/groups',
             [
                 'name' => 'Group3',
                 'parent' => ['id' => $this->group1->getId()],
@@ -137,7 +137,7 @@ class GroupControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/groups/' . $response->id
+            '/admin/api/groups/' . $response->id
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -153,7 +153,7 @@ class GroupControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/groups/' . $this->group1->getId(),
+            '/admin/api/groups/' . $this->group1->getId(),
             [
                 'name' => 'Updated Group1',
                 'parent' => ['id' => $this->group2->getId()],
@@ -172,7 +172,7 @@ class GroupControllerTest extends SuluTestCase
         $this->assertCount(1, $response->roles);
         $this->assertEquals('Sulu Administrator', $response->roles[0]->name);
 
-        $this->client->jsonRequest('GET', '/api/groups/' . $this->group1->getId());
+        $this->client->jsonRequest('GET', '/admin/api/groups/' . $this->group1->getId());
 
         $this->assertEquals('Updated Group1', $response->name);
         $this->assertEquals($this->group2->getId(), $response->parent->id);
@@ -184,7 +184,7 @@ class GroupControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/groups'
+            '/admin/api/groups'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -193,14 +193,14 @@ class GroupControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/groups/' . $this->group1->getId()
+            '/admin/api/groups/' . $this->group1->getId()
         );
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/groups'
+            '/admin/api/groups'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
