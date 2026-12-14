@@ -61,7 +61,7 @@ class SmartContentItemControllerTest extends TestCase
 
     public function testTypesFromQueryString(): void
     {
-        $request = Request::create('/api/items', 'GET', [
+        $request = Request::create('/admin/api/items', 'GET', [
             'provider' => 'articles', 'locale' => 'en', 'types' => 'news,press',
         ]);
 
@@ -76,7 +76,7 @@ class SmartContentItemControllerTest extends TestCase
     public function testIgnoreWebspacesNullsWebspaceKey(): void
     {
         $params = \json_encode(['ignoreWebspaces' => ['type' => 'string', 'value' => 'true']]);
-        $request = Request::create('/api/items', 'GET', [
+        $request = Request::create('/admin/api/items', 'GET', [
             'provider' => 'articles', 'locale' => 'en', 'webspace' => 'sulu-io', 'params' => $params,
         ]);
 
@@ -90,7 +90,7 @@ class SmartContentItemControllerTest extends TestCase
 
     public function testWebspaceKeyPreservedWithoutIgnoreWebspaces(): void
     {
-        $request = Request::create('/api/items', 'GET', [
+        $request = Request::create('/admin/api/items', 'GET', [
             'provider' => 'articles', 'locale' => 'en', 'webspace' => 'sulu-io',
         ]);
 
@@ -108,7 +108,7 @@ class SmartContentItemControllerTest extends TestCase
             'groups' => ['type' => 'string', 'value' => 'blog,rblog'],
             'template' => ['type' => 'string', 'value' => 'blog_article'],
         ]);
-        $request = Request::create('/api/items', 'GET', [
+        $request = Request::create('/admin/api/items', 'GET', [
             'provider' => 'articles', 'locale' => 'en', 'params' => $params,
         ]);
 
@@ -126,7 +126,7 @@ class SmartContentItemControllerTest extends TestCase
 
     public function testEmptyTypesWhenNotProvided(): void
     {
-        $request = Request::create('/api/items', 'GET', [
+        $request = Request::create('/admin/api/items', 'GET', [
             'provider' => 'articles', 'locale' => 'en',
         ]);
 
