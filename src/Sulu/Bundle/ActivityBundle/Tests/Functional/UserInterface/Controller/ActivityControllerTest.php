@@ -134,7 +134,7 @@ class ActivityControllerTest extends SuluTestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('provideCgetAction')]
     public function testCgetAction(array $parameters, int $expectedTotal): void
     {
-        $this->client->jsonRequest('GET', '/api/activities?' . \http_build_query(['limit' => 0, ...$parameters]));
+        $this->client->jsonRequest('GET', '/admin/api/activities?' . \http_build_query(['limit' => 0, ...$parameters]));
 
         $content = \json_decode((string) $this->client->getResponse()->getContent());
         $content = \json_decode((string) $this->client->getResponse()->getContent());
@@ -145,7 +145,7 @@ class ActivityControllerTest extends SuluTestCase
 
     public function testCgetActionWithResourceId(): void
     {
-        $this->client->jsonRequest('GET', '/api/activities?resourceKey=examples&resourceId=1');
+        $this->client->jsonRequest('GET', '/admin/api/activities?resourceKey=examples&resourceId=1');
 
         $content = \json_decode((string) $this->client->getResponse()->getContent());
 

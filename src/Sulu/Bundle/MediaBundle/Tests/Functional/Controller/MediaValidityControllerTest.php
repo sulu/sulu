@@ -52,7 +52,7 @@ class MediaValidityControllerTest extends SuluTestCase
     {
         $media = $this->createDocument();
 
-        $this->client->jsonRequest('GET', '/api/media/' . $media->getId() . '?locale=en');
+        $this->client->jsonRequest('GET', '/admin/api/media/' . $media->getId() . '?locale=en');
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $data = $this->getResponseData();
@@ -79,7 +79,7 @@ class MediaValidityControllerTest extends SuluTestCase
         self::assertSame('2026-02-01', $this->getDate($data['validFrom']));
         self::assertNull($data['validTo']);
 
-        $this->client->jsonRequest('GET', '/api/media/' . $media->getId() . '?locale=en');
+        $this->client->jsonRequest('GET', '/admin/api/media/' . $media->getId() . '?locale=en');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $data = $this->getResponseData();
         self::assertSame('2026-02-01', $this->getDate($data['validFrom']));
@@ -93,7 +93,7 @@ class MediaValidityControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/media/' . $media->getId() . '?locale=en',
+            '/admin/api/media/' . $media->getId() . '?locale=en',
             ['collection' => $this->collection->getId(), 'title' => 'datasheet', 'validTo' => '2026-04-30']
         );
 
@@ -124,7 +124,7 @@ class MediaValidityControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/media/' . $media->getId() . '?locale=en',
+            '/admin/api/media/' . $media->getId() . '?locale=en',
             ['collection' => $this->collection->getId(), 'title' => 'datasheet', 'validFrom' => $validFrom]
         );
 
@@ -148,7 +148,7 @@ class MediaValidityControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '?locale=en&action=new-version',
+            '/admin/api/media/' . $media->getId() . '?locale=en&action=new-version',
             [],
             ['fileVersion' => new UploadedFile(__DIR__ . '/../../Fixtures/files/small.txt', 'small.txt', 'text/plain')]
         );
@@ -204,7 +204,7 @@ class MediaValidityControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/media/' . $media->getId() . '?locale=en',
+            '/admin/api/media/' . $media->getId() . '?locale=en',
             ['collection' => $this->collection->getId(), 'title' => 'datasheet', ...$validity]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());

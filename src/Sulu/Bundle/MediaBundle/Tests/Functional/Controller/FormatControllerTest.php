@@ -20,7 +20,7 @@ class FormatControllerTest extends SuluTestCase
     {
         $client = $this->createAuthenticatedClient();
 
-        $client->jsonRequest('GET', '/api/formats?locale=de');
+        $client->jsonRequest('GET', '/admin/api/formats?locale=de');
 
         $response = \json_decode($client->getResponse()->getContent());
         $this->assertHttpStatusCode(200, $client->getResponse());
@@ -46,7 +46,7 @@ class FormatControllerTest extends SuluTestCase
     public function testCGetWithoutLocale(): void
     {
         $client = $this->createAuthenticatedClient();
-        $client->jsonRequest('GET', '/api/formats');
+        $client->jsonRequest('GET', '/admin/api/formats');
 
         $this->assertHttpStatusCode(400, $client->getResponse());
     }

@@ -56,7 +56,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags/' . $tag->getId()
+            '/admin/api/tags/' . $tag->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -76,7 +76,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags?flat=true'
+            '/admin/api/tags?flat=true'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -97,7 +97,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags?flat=true&excludedIds=' . $tag1->getId() . ',' . $tag2->getId()
+            '/admin/api/tags?flat=true&excludedIds=' . $tag1->getId() . ',' . $tag2->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -116,7 +116,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags?flat=true&names=tag1'
+            '/admin/api/tags?flat=true&names=tag1'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -145,7 +145,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags?flat=true&names=t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11,t12'
+            '/admin/api/tags?flat=true&names=t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11,t12'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -166,7 +166,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags?flat=true&search=tag2&searchFields=name'
+            '/admin/api/tags?flat=true&search=tag2&searchFields=name'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -180,7 +180,7 @@ class TagControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/tags/11230'
+            '/admin/api/tags/11230'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -194,7 +194,7 @@ class TagControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/tags',
+            '/admin/api/tags',
             ['name' => 'tag3']
         );
 
@@ -205,7 +205,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags/' . $response->id
+            '/admin/api/tags/' . $response->id
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -224,7 +224,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/tags',
+            '/admin/api/tags',
             ['name' => 'tag1']
         );
 
@@ -243,7 +243,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/tags/' . $tag->getId(),
+            '/admin/api/tags/' . $tag->getId(),
             ['name' => 'tag1_new']
         );
 
@@ -253,7 +253,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags/' . $tag->getId()
+            '/admin/api/tags/' . $tag->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -273,7 +273,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/tags/' . $tag2->getId(),
+            '/admin/api/tags/' . $tag2->getId(),
             ['name' => 'tag1']
         );
 
@@ -288,7 +288,7 @@ class TagControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/tags/4711',
+            '/admin/api/tags/4711',
             ['name' => 'tag1_new']
         );
 
@@ -309,13 +309,13 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/tags/' . $tag1Id
+            '/admin/api/tags/' . $tag1Id
         );
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags/' . $tag1Id
+            '/admin/api/tags/' . $tag1Id
         );
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -324,7 +324,7 @@ class TagControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'DELETE',
-            '/api/tags/4711'
+            '/admin/api/tags/4711'
         );
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -351,33 +351,33 @@ class TagControllerTest extends SuluTestCase
         $tagIds = [$tag2Id, $tag3Id, $tag4Id];
         $this->client->jsonRequest(
             'POST',
-            '/api/tags/merge?' . \http_build_query(['src' => \implode(',', $tagIds), 'dest' => $tag1Id]),
+            '/admin/api/tags/merge?' . \http_build_query(['src' => \implode(',', $tagIds), 'dest' => $tag1Id]),
             []
         );
         $this->assertHttpStatusCode(303, $this->client->getResponse());
-        $this->assertEquals('/api/tags/' . $tag1->getId(), $this->client->getResponse()->headers->get('location'));
+        $this->assertEquals('/admin/api/tags/' . $tag1->getId(), $this->client->getResponse()->headers->get('location'));
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags/' . $tag1Id
+            '/admin/api/tags/' . $tag1Id
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags/' . $tag2Id
+            '/admin/api/tags/' . $tag2Id
         );
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags/' . $tag3Id
+            '/admin/api/tags/' . $tag3Id
         );
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags/' . $tag4Id
+            '/admin/api/tags/' . $tag4Id
         );
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -390,7 +390,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/tags/merge?' . \http_build_query(['src' => 1233, 'dest' => $tag1->getId()]),
+            '/admin/api/tags/merge?' . \http_build_query(['src' => 1233, 'dest' => $tag1->getId()]),
             []
         );
 
@@ -405,7 +405,7 @@ class TagControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/tags/merge?' . \http_build_query(['dest' => 1]),
+            '/admin/api/tags/merge?' . \http_build_query(['dest' => 1]),
             []
         );
 
@@ -416,7 +416,7 @@ class TagControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/tags/merge?' . \http_build_query(['src' => 1]),
+            '/admin/api/tags/merge?' . \http_build_query(['src' => 1]),
             []
         );
 
@@ -432,7 +432,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/tags',
+            '/admin/api/tags',
             [
                 [
                     'name' => 'tag3',
@@ -459,7 +459,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags?flat=true'
+            '/admin/api/tags?flat=true'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -482,7 +482,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/tags',
+            '/admin/api/tags',
             [
                 [
                     'name' => 'tag1',
@@ -509,7 +509,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/tags',
+            '/admin/api/tags',
             [
                 [
                     'id' => $tag1->getId(),
@@ -529,7 +529,7 @@ class TagControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/tags?flat=true'
+            '/admin/api/tags?flat=true'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());

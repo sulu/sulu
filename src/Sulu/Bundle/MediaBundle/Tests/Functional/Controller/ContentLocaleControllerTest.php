@@ -57,7 +57,7 @@ class ContentLocaleControllerTest extends SuluTestCase
         $this->putContentLocales($media, ['fr']);
         self::assertSame(['fr'], $this->getResponseData()['contentLocales']);
 
-        $this->client->jsonRequest('GET', '/api/media/' . $media->getId() . '?locale=en');
+        $this->client->jsonRequest('GET', '/admin/api/media/' . $media->getId() . '?locale=en');
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         self::assertSame(['fr'], $this->getResponseData()['contentLocales']);
     }
@@ -68,7 +68,7 @@ class ContentLocaleControllerTest extends SuluTestCase
 
         $this->client->request(
             'POST',
-            '/api/media/' . $media->getId() . '?locale=en&action=new-version',
+            '/admin/api/media/' . $media->getId() . '?locale=en&action=new-version',
             ['contentLocales' => ['en']],
             ['fileVersion' => new UploadedFile(__DIR__ . '/../../Fixtures/files/small.txt', 'small.txt', 'text/plain')]
         );
@@ -139,7 +139,7 @@ class ContentLocaleControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/media/' . $media->getId() . '?locale=en',
+            '/admin/api/media/' . $media->getId() . '?locale=en',
             ['collection' => $this->collection->getId(), 'title' => 'datasheet', 'contentLocales' => $contentLocales]
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -150,7 +150,7 @@ class ContentLocaleControllerTest extends SuluTestCase
      */
     private function getFilteredNames(string $filter): array
     {
-        $this->client->jsonRequest('GET', '/api/media?locale=en&fields=id,name&filter[contentLocale]=' . $filter);
+        $this->client->jsonRequest('GET', '/admin/api/media?locale=en&fields=id,name&filter[contentLocale]=' . $filter);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
         /** @var array{_embedded: array{media: array<array{name: string}>}} $data */

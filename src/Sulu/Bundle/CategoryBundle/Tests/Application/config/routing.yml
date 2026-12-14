@@ -4,4 +4,4 @@ sulu_admin:
 
 sulu_category_api:
     resource: "@SuluCategoryBundle/Resources/config/routing_api.yaml"
-    prefix: /api
+    prefix: /admin/api
