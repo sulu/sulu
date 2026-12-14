@@ -338,17 +338,20 @@ class MediaControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('photo');
 
+        self::ensureKernelShutdown();
+        $websiteClient = $this->createWebsiteClient();
+
         \ob_start();
-        $this->client->request(
+        $websiteClient->request(
             'GET',
             '/media/' . $media->getId() . '/download/photo.jpeg'
         );
         \ob_end_clean();
 
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->assertHttpStatusCode(200, $websiteClient->getResponse());
         $this->assertEquals(
             'attachment; filename=photo.jpeg',
-            \str_replace('"', '', $this->client->getResponse()->headers->get('Content-Disposition'))
+            \str_replace('"', '', $websiteClient->getResponse()->headers->get('Content-Disposition'))
         );
     }
 
@@ -359,18 +362,21 @@ class MediaControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('photo');
 
+        self::ensureKernelShutdown();
+        $websiteClient = $this->createWebsiteClient();
+
         \ob_start();
-        $this->client->request(
+        $websiteClient->request(
             'GET',
             '/media/' . $media->getId() . '/download/photo.jpeg?inline=1'
         );
         \ob_end_clean();
 
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->assertHttpStatusCode(200, $websiteClient->getResponse());
 
         $this->assertEquals(
             'inline; filename=photo.jpeg',
-            \str_replace('"', '', $this->client->getResponse()->headers->get('Content-Disposition'))
+            \str_replace('"', '', $websiteClient->getResponse()->headers->get('Content-Disposition'))
         );
     }
 
@@ -381,17 +387,20 @@ class MediaControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('wöchentlich');
 
+        self::ensureKernelShutdown();
+        $websiteClient = $this->createWebsiteClient();
+
         \ob_start();
-        $this->client->request(
+        $websiteClient->request(
             'GET',
             '/media/' . $media->getId() . '/download/wöchentlich.jpeg?inline=1?locale=de'
         );
         \ob_end_clean();
 
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->assertHttpStatusCode(200, $websiteClient->getResponse());
         $this->assertEquals(
             'inline; filename=woechentlich.jpeg; filename*=utf-8\'\'w%C3%B6chentlich.jpeg',
-            \str_replace('"', '', $this->client->getResponse()->headers->get('Content-Disposition'))
+            \str_replace('"', '', $websiteClient->getResponse()->headers->get('Content-Disposition'))
         );
     }
 
@@ -1674,14 +1683,17 @@ class MediaControllerTest extends SuluTestCase
     {
         $media = $this->createMedia('photo');
 
+        self::ensureKernelShutdown();
+        $websiteClient = $this->createWebsiteClient();
+
         \ob_start();
-        $this->client->jsonRequest(
+        $websiteClient->jsonRequest(
             'GET',
             '/media/' . $media->getId() . '/download/photo.jpeg'
         );
         \ob_end_clean();
 
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->assertHttpStatusCode(200, $websiteClient->getResponse());
 
         $this->client->jsonRequest(
             'GET',

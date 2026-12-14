@@ -26,8 +26,18 @@ class SuluTestKernel extends SuluKernel
      */
     private $projectDir;
 
+    /**
+     * The variant of the test environment, e.g. "with_security" for the environment "test_with_security".
+     */
+    protected string $config = 'default';
+
     public function __construct(string $environment, bool $debug, string $suluContext = SuluKernel::CONTEXT_ADMIN)
     {
+        if (\str_starts_with($environment, 'test_')) {
+            $this->config = \substr($environment, 5);
+            $environment = 'test';
+        }
+
         parent::__construct($environment, $debug, $suluContext);
     }
 
@@ -46,6 +56,7 @@ class SuluTestKernel extends SuluKernel
             new \FOS\JsRoutingBundle\FOSJsRoutingBundle(),
             new \League\FlysystemBundle\FlysystemBundle(),
             new \CmsIg\Seal\Integration\Symfony\SealBundle(),
+            new \Symfony\Bundle\SecurityBundle\SecurityBundle(),
 
             // Sulu
             new \Sulu\Messenger\Infrastructure\Symfony\HttpKernel\SuluMessengerBundle(),
@@ -99,10 +110,6 @@ class SuluTestKernel extends SuluKernel
             $bundles[] = new \Symfony\Cmf\Bundle\RoutingBundle\CmfRoutingBundle();
         }
 
-        if (self::CONTEXT_ADMIN === $this->getContext()) {
-            $bundles[] = new \Symfony\Bundle\SecurityBundle\SecurityBundle();
-        }
-
         return $bundles;
     }
 
@@ -124,5 +131,24 @@ class SuluTestKernel extends SuluKernel
     public function registerContainerConfiguration(LoaderInterface $loader): void
     {
         $loader->load(SuluTestBundle::getConfigDir() . '/config.php');
+
+        if ('with_security' === $this->config) {
+            $loader->load(SuluTestBundle::getConfigDir() . '/security_website.yml');
+        }
+    }
+
+    public function getCacheDir(): string
+    {
+        return parent::getCacheDir() . $this->getConfigDirectorySuffix();
+    }
+
+    public function getShareDir(): string
+    {
+        return parent::getShareDir() . $this->getConfigDirectorySuffix();
+    }
+
+    private function getConfigDirectorySuffix(): string
+    {
+        return 'default' === $this->config ? '' : '/' . $this->config;
     }
 }

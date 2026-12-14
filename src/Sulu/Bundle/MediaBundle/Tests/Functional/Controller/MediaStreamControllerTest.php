@@ -34,7 +34,6 @@ class MediaStreamControllerTest extends WebsiteTestCase
     {
         $this->client = $this->createWebsiteClient();
         $this->purgeDatabase();
-
         $collectionTypes = new LoadCollectionTypes();
         $collectionTypes->load($this->getEntityManager());
     }

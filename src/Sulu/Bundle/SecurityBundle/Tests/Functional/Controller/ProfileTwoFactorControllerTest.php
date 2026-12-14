@@ -540,7 +540,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
     {
         static::ensureKernelShutdown();
         $client = static::createClient();
-        $client->loginUser($user, 'test');
+        $client->loginUser($user, 'admin');
 
         return $client;
     }
