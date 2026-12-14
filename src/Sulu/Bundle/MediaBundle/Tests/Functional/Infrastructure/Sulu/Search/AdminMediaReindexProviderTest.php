@@ -51,7 +51,7 @@ class AdminMediaReindexProviderTest extends SuluTestCase
 
     public function testGetIndex(): void
     {
-        $this->assertSame('admin', AdminMediaReindexProvider::getIndex());
+        $this->assertSame('admin', $this->provider->getIndexName());
     }
 
     public function testTotal(): void

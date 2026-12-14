@@ -14,7 +14,7 @@ namespace Sulu\Search\Tests\Unit\Application\MessageHandler;
 use CmsIg\Seal\Adapter\Memory\MemoryAdapter;
 use CmsIg\Seal\Engine;
 use CmsIg\Seal\Reindex\ReindexConfig;
-use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use CmsIg\Seal\Schema\Index;
 use CmsIg\Seal\Schema\Schema;
 use PHPUnit\Framework\TestCase;
@@ -26,7 +26,7 @@ class ReindexMessageHandlerTest extends TestCase
     private Engine $engine;
 
     /**
-     * @var \ArrayObject<int|string, ReindexProviderInterface>
+     * @var \ArrayObject<int|string, StaticReindexProviderInterface>
      */
     private \ArrayObject $reindexProviders;
 
@@ -76,9 +76,9 @@ class ReindexMessageHandlerTest extends TestCase
             ->withIdentifiers($identifiers);
     }
 
-    private function createMinimalReindexProviderInterface(): ReindexProviderInterface
+    private function createMinimalReindexProviderInterface(): StaticReindexProviderInterface
     {
-        return new class() implements ReindexProviderInterface {
+        return new class() implements StaticReindexProviderInterface {
             public function total(): ?int
             {
                 return null;
@@ -94,7 +94,7 @@ class ReindexMessageHandlerTest extends TestCase
                 }
             }
 
-            public static function getIndex(): string
+            public function getIndexName(): string
             {
                 return 'admin';
             }

@@ -57,7 +57,7 @@ class WebsiteArticleReindexProviderTest extends SuluTestCase
 
     public function testGetIndex(): void
     {
-        $this->assertSame('website', WebsiteArticleReindexProvider::getIndex());
+        $this->assertSame('website', $this->provider->getIndexName());
     }
 
     public function testTotal(): void

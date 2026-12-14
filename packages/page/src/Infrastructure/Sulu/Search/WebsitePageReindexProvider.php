@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Sulu\Page\Infrastructure\Sulu\Search;
 
 use CmsIg\Seal\Reindex\ReindexConfig;
-use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Sulu\Bundle\SecurityBundle\Entity\AccessControl;
@@ -40,7 +40,7 @@ use Sulu\Page\Infrastructure\Sulu\Search\Visitor\WebsitePageReindexProviderEnhan
  * @internal this class is internal no backwards compatibility promise is given for this class
  *            use Symfony Dependency Injection to override or create your own ReindexProvider instead
  */
-final class WebsitePageReindexProvider implements ReindexProviderInterface
+final class WebsitePageReindexProvider implements StaticReindexProviderInterface
 {
     private const BATCH_SIZE = 100;
 
@@ -182,7 +182,7 @@ final class WebsitePageReindexProvider implements ReindexProviderInterface
         return $queryBuilder->getQuery()->getResult();
     }
 
-    public static function getIndex(): string
+    public function getIndexName(): string
     {
         return 'website';
     }

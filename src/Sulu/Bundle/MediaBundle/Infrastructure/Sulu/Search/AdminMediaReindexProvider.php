@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Search;
 
 use CmsIg\Seal\Reindex\ReindexConfig;
-use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Sulu\Bundle\MediaBundle\Admin\MediaAdmin;
@@ -34,7 +34,7 @@ use Sulu\Bundle\MediaBundle\Infrastructure\Sulu\Search\Visitor\AdminMediaReindex
  * @internal this class is internal no backwards compatibility promise is given for this class
  *            use Symfony Dependency Injection to override or create your own ReindexProvider instead
  */
-final class AdminMediaReindexProvider implements ReindexProviderInterface
+final class AdminMediaReindexProvider implements StaticReindexProviderInterface
 {
     /**
      * @var EntityRepository<MediaInterface>
@@ -142,7 +142,7 @@ final class AdminMediaReindexProvider implements ReindexProviderInterface
         return $qb->getQuery()->toIterable();
     }
 
-    public static function getIndex(): string
+    public function getIndexName(): string
     {
         return 'admin';
     }
