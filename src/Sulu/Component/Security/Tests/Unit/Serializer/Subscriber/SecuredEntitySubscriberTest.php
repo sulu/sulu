@@ -135,4 +135,23 @@ class SecuredEntitySubscriberTest extends TestCase
 
         $this->securedEntitySubscriber->onPostSerialize($this->objectEvent->reveal());
     }
+
+    public function testOnPostSerializeWithoutToken(): void
+    {
+        $this->tokenStorage->getToken()->willReturn(null);
+
+        $entity = $this->prophesize(SecuredEntityInterface::class);
+        $entity->getId()->willReturn(7);
+        $entity->getSecurityContext()->willReturn('sulu.example');
+        $this->objectEvent->getObject()->willReturn($entity);
+
+        $this->accessControlManager->getPermissions(\get_class($entity->reveal()), 7)->willReturn([]);
+        $this->accessControlManager->getUserPermissionByArray(null, 'sulu.example', [], null)
+            ->willReturn(['view' => false])
+            ->shouldBeCalled();
+
+        $this->visitor->visitProperty(Argument::any(), Argument::any())->shouldBeCalledTimes(2);
+
+        $this->securedEntitySubscriber->onPostSerialize($this->objectEvent->reveal());
+    }
 }

@@ -61,7 +61,7 @@ class SecuredEntitySubscriber implements EventSubscriberInterface
             null,
             $object->getSecurityContext(),
             $allPermissions,
-            $this->tokenStorage->getToken()->getUser()
+            $this->tokenStorage->getToken()?->getUser()
         );
 
         $visitor->visitProperty(

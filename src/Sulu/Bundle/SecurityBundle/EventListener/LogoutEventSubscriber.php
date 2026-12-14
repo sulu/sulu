@@ -11,6 +11,8 @@
 
 namespace Sulu\Bundle\SecurityBundle\EventListener;
 
+use Sulu\Bundle\SecurityBundle\SuluSecurityBundle;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -24,20 +26,21 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  */
 final class LogoutEventSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private UrlGeneratorInterface $urlGenerator)
-    {
+    public function __construct(
+        private UrlGeneratorInterface $urlGenerator,
+        private Security $security,
+    ) {
     }
 
     public function onLogout(LogoutEvent $logoutEvent): void
     {
-        $adminUrl = $this->urlGenerator->generate('sulu_admin');
         $request = $logoutEvent->getRequest();
 
-        if (!\str_starts_with($request->getPathInfo(), $adminUrl)) {
-            // do nothing when not in admin context
-
+        if (SuluSecurityBundle::ADMIN_FIREWALL_NAME !== $this->security->getFirewallConfig($request)?->getName()) {
             return;
         }
+
+        $adminUrl = $this->urlGenerator->generate('sulu_admin');
 
         if ($request->isXmlHttpRequest()) {
             $response = new JsonResponse(null, Response::HTTP_OK);

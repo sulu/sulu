@@ -224,6 +224,7 @@ return static function(ContainerConfigurator $container): void {
         ->args([
             new Reference('security.token_storage'),
             new Reference('sulu_security.two_factor_force_checker'),
+            new Reference('security.helper'),
         ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
@@ -331,6 +332,7 @@ return static function(ContainerConfigurator $container): void {
         ->args([
             new Reference('security.token_storage'),
             new Reference('translator'),
+            new Reference('security.helper'),
         ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
@@ -351,7 +353,10 @@ return static function(ContainerConfigurator $container): void {
         ->tag('sulu.context', ['context' => 'admin']);
 
     $services->set('sulu_security.logout_event_subscriber', LogoutEventSubscriber::class)
-        ->args([new Reference('router')])
+        ->args([
+            new Reference('router'),
+            new Reference('security.helper'),
+        ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
 

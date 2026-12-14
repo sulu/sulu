@@ -2,6 +2,14 @@
 
 ## 3.1.0
 
+### Admin listeners only act inside the `admin` firewall
+
+The logout redirect, the user locale and the forced two factor setup are only applied to requests of
+the security firewall named `admin`. If your admin firewall has another name, rename it to `admin`,
+otherwise these three no longer apply.
+
+Instantiating `UserLocaleListener` without the `$security` argument is deprecated.
+
 ### `SuluTestKernel` registers `SecurityBundle` in all contexts
 
 This only affects test kernels which extend `SuluTestKernel`:
