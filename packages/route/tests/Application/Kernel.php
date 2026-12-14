@@ -12,7 +12,6 @@
 namespace Sulu\Route\Tests\Application;
 
 use Sulu\Bundle\TestBundle\Kernel\SuluTestKernel;
-use Sulu\Component\HttpKernel\SuluKernel;
 use Sulu\Route\Domain\Value\RequestAttributeEnum;
 use Symfony\Cmf\Bundle\RoutingBundle\CmfRoutingBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
@@ -27,20 +26,6 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  */
 class Kernel extends SuluTestKernel implements CompilerPassInterface
 {
-    /**
-     * @var string|null
-     */
-    private $config = 'default';
-
-    public function __construct(string $environment, bool $debug, string $suluContext = SuluKernel::CONTEXT_ADMIN)
-    {
-        $environmentParts = \explode('_', $environment, 2);
-        $environment = $environmentParts[0];
-        $this->config = $environmentParts[1] ?? $this->config;
-
-        parent::__construct($environment, $debug, $suluContext);
-    }
-
     public function process(ContainerBuilder $container): void
     {
         $container->getDefinition('sulu_route.route_admin')
@@ -85,15 +70,5 @@ class Kernel extends SuluTestKernel implements CompilerPassInterface
         }
 
         return parent::handle($request, $type, $catch);
-    }
-
-    public function getCacheDir(): string
-    {
-        return parent::getCacheDir() . '/' . $this->config;
-    }
-
-    public function getShareDir(): string
-    {
-        return parent::getShareDir() . '/' . $this->config;
     }
 }

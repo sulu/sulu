@@ -1,3 +1,10 @@
+sulu_security:
+    checker:
+        enabled: true
+
+sulu_test:
+    enable_test_user_provider: true
+
 framework:
     session:
         storage_factory_id: session.storage.factory.mock_file
@@ -17,5 +24,13 @@ security:
             id: test_user_provider
 
     firewalls:
-        test:
+        admin:
+            pattern: ^/admin(\/|$)
+            lazy: true
+            provider: testprovider
             http_basic: ~
+        # Not secured by default like in sulu/skeleton. Declared here because a test kernel can
+        # only override a firewall but not add one, set "security: true" to enable it.
+        website:
+            pattern: ^/
+            security: false

@@ -1,0 +1,4 @@
+# Loaded for the "test_with_security" environment, replaces the webspaces with the secured ones.
+sulu_core:
+    webspace:
+        config_dir: '%kernel.project_dir%/config/webspaces_with_security'

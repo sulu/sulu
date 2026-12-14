@@ -17,7 +17,6 @@ use Sulu\Bundle\MediaBundle\Collection\Manager\CollectionManager;
 use Sulu\Bundle\MediaBundle\DataFixtures\ORM\LoadCollectionTypes;
 use Sulu\Bundle\MediaBundle\Entity\Collection;
 use Sulu\Bundle\MediaBundle\Media\Manager\MediaManager;
-use Sulu\Bundle\MediaBundle\Tests\Application\SecuredKernel;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserRole;
 use Sulu\Bundle\TestBundle\Testing\WebsiteTestCase;
@@ -32,18 +31,9 @@ class MediaStreamControllerWebsiteSecuredTest extends WebsiteTestCase
      */
     private $client;
 
-    protected static function getKernelClass(): string
-    {
-        return SecuredKernel::class;
-    }
-
     public function setUp(): void
     {
-        if (\version_compare(SecuredKernel::VERSION, '5.4', '<')) { // @phpstan-ignore-line
-            $this->markTestSkipped('Test is written for Symfony 5.4 or newer.');
-        }
-
-        $this->client = $this->createWebsiteClient();
+        $this->client = $this->createWebsiteClient(['environment' => 'test_with_security']);
         $this->purgeDatabase();
 
         $collectionTypes = new LoadCollectionTypes();
@@ -60,7 +50,7 @@ class MediaStreamControllerWebsiteSecuredTest extends WebsiteTestCase
         $this->getContainer()->get('doctrine.orm.entity_manager')->persist($anonymousRole);
         $anonymousRole->setName('Anonymous');
         $anonymousRole->setAnonymous(true);
-        $anonymousRole->setSystem('sulu_io');
+        $anonymousRole->setSystem('security_io');
 
         $allowedContact = new Contact();
         $this->getContainer()->get('doctrine.orm.entity_manager')->persist($allowedContact);
@@ -84,7 +74,7 @@ class MediaStreamControllerWebsiteSecuredTest extends WebsiteTestCase
         $this->getContainer()->get('doctrine.orm.entity_manager')->persist($allowedRole);
         $allowedRole->setName('Allowed Role');
         $allowedRole->setAnonymous(false);
-        $allowedRole->setSystem('sulu_io');
+        $allowedRole->setSystem('security_io');
 
         $allowedUserRole = new UserRole();
         $this->getContainer()->get('doctrine.orm.entity_manager')->persist($allowedUserRole);
@@ -108,14 +98,13 @@ class MediaStreamControllerWebsiteSecuredTest extends WebsiteTestCase
             ]
         );
 
-        $this->client->jsonRequest('GET', 'http://sulu.lo' . $media->getUrl());
+        $this->client->jsonRequest('GET', 'http://security.lo' . $media->getUrl());
         $unauthenticatedResponse = $this->client->getResponse();
-        $this->assertHttpStatusCode(401, $unauthenticatedResponse);
+        $this->assertHttpStatusCode(302, $unauthenticatedResponse);
+        $this->assertSame('http://security.lo/login', $unauthenticatedResponse->headers->get('Location'));
 
-        $this->client->jsonRequest('GET', 'http://sulu.lo' . $media->getUrl(), [], [
-            'PHP_AUTH_USER' => 'allowed-user',
-            'PHP_AUTH_PW' => 'allowed-user',
-        ]);
+        $this->client->loginUser($allowedUser, 'website');
+        $this->client->jsonRequest('GET', 'http://security.lo' . $media->getUrl());
         $authenticatedResponse = $this->client->getResponse();
         $this->assertHttpStatusCode(200, $authenticatedResponse);
     }

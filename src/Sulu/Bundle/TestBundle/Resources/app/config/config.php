@@ -20,9 +20,7 @@ return static function(PhpFileLoader $loader, ContainerBuilder $container): void
     $context = $container->getParameter('sulu.context');
     $loader->import('context_' . $context . '.yml');
 
-    if ('admin' === $context) {
-        $loader->import('security-6.yml');
-    }
+    $loader->import('security-6.yml');
 
     if (\version_compare((string) InstalledVersions::getVersion('doctrine/doctrine-bundle'), '3.0.0', '<')) {
         $loader->import('doctrine_2.yml');
