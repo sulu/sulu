@@ -49,7 +49,7 @@ class WebsitePageReindexProviderTest extends SuluTestCase
 
     public function testGetIndex(): void
     {
-        $this->assertSame('website', WebsitePageReindexProvider::getIndex());
+        $this->assertSame('website', $this->provider->getIndexName());
     }
 
     public function testTotal(): void

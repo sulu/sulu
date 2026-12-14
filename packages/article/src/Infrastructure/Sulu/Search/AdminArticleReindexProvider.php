@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Sulu\Article\Infrastructure\Sulu\Search;
 
 use CmsIg\Seal\Reindex\ReindexConfig;
-use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Sulu\Article\Domain\Model\ArticleDimensionContentInterface;
@@ -38,7 +38,7 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
  * @internal this class is internal no backwards compatibility promise is given for this class
  *            use Symfony Dependency Injection to override or create your own ReindexProvider instead
  */
-final class AdminArticleReindexProvider implements ReindexProviderInterface
+final class AdminArticleReindexProvider implements StaticReindexProviderInterface
 {
     /**
      * @var EntityRepository<ArticleDimensionContentInterface>
@@ -167,7 +167,7 @@ final class AdminArticleReindexProvider implements ReindexProviderInterface
         return $qb->getQuery()->toIterable();
     }
 
-    public static function getIndex(): string
+    public function getIndexName(): string
     {
         return 'admin';
     }
