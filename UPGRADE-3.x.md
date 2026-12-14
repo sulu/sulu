@@ -2,6 +2,20 @@
 
 ## 3.1.0
 
+### `SuluTestKernel` registers `SecurityBundle` in all contexts
+
+This only affects test kernels which extend `SuluTestKernel`:
+
+- `SecurityBundle` is now always registered. Remove your own registration of it, otherwise the
+  kernel fails with `Trying to register two bundles with the same name "SecurityBundle"`.
+- The kernel has a `protected string $config` property and splits `test_<variant>` environments
+  itself. Remove your own `private $config` property and the matching constructor logic.
+- The firewall `test` was renamed to `admin`. Adjust `security.firewalls.test` overrides and
+  `loginUser($user, 'test')` calls.
+- The `admin` firewall only matches `^/admin`. Mount admin routes under `/admin`.
+- The security checker is also enabled on the website. A webspace with `<security>` therefore needs
+  an anonymous role with the matching permissions.
+
 ### PHP 8.4 upgrade
 
 Before upgrading to Sulu 3.1, ensure that your project's code and dependencies
