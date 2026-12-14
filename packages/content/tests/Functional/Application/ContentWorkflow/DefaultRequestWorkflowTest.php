@@ -109,43 +109,41 @@ class DefaultRequestWorkflowTest extends SuluTestCase
         $contentViewBuilderFactory = static::getContainer()->get('sulu_content.content_view_builder_factory');
 
         $conditions = [];
-        foreach ($this->getSaveDropdownEntries($contentViewBuilderFactory) as $action) {
+        foreach ($this->getSaveDropdownEntries($contentViewBuilderFactory) as $key => $action) {
             $options = $action->getOptions();
-            $label = $options['label'] ?? $action->getType();
-            $this->assertIsString($label);
             $this->assertIsString($options['visible_condition']);
 
-            $conditions[$label] = $options['visible_condition'];
+            $conditions[$key] = $options['visible_condition'];
         }
 
         $this->assertStringContainsString(
             '(workflowTransitionRequestEnabled',
-            $conditions['sulu_content.request_for_publish'],
+            $conditions['request_for_publish'],
             'Request for publish shows when a workflow covers the content.',
         );
         $this->assertStringContainsString(
             '!(workflowTransitionRequestEnabled',
-            $conditions['sulu_admin.publish'],
+            $conditions['publish'],
             'Publish gives way to the bypass entry when a workflow covers the content.',
         );
         $this->assertStringContainsString(
             '(workflowTransitionRequestEnabled',
-            $conditions['sulu_content.workflow_transition_request.bypass_review_publish'],
+            $conditions['bypass_review_publish'],
             'The bypass entry is the one publish entry when a workflow covers the content.',
         );
         $this->assertStringNotContainsString(
             '!(workflowTransitionRequestEnabled',
-            $conditions['sulu_content.workflow_transition_request.bypass_review_publish'],
+            $conditions['bypass_review_publish'],
         );
         $this->assertStringContainsString(
             '!activeWorkflowTransitionRequest',
-            $conditions['sulu_admin.publish'],
+            $conditions['publish'],
             'It gives way to the review button once a request is open.',
         );
     }
 
     /**
-     * @return list<ToolbarAction>
+     * @return array<string, ToolbarAction>
      */
     private function getSaveDropdownEntries(ContentViewBuilderFactoryInterface $contentViewBuilderFactory): array
     {
@@ -158,7 +156,7 @@ class DefaultRequestWorkflowTest extends SuluTestCase
             $this->assertInstanceOf(ToolbarAction::class, $entry);
         }
 
-        /** @var list<ToolbarAction> $entries */
+        /** @var array<string, ToolbarAction> $entries */
         return $entries;
     }
 }

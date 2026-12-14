@@ -237,21 +237,27 @@ class WorkflowTransitionRequestReviewOverlay extends React.Component<Props> {
 
     /**
      * An editor who may carry out an approved request has no publish entry in the toolbar dropdown.
+     * A reviewer who decided just publishes, only others are told that they bypass the review.
      */
     renderPublishButtons(): Array<Node> {
-        const {canPublish, onPublish, request} = this.props;
+        const {canAct, canPublish, onPublish, request} = this.props;
 
         if (isClosed(request) || !canPublish || !onPublish) {
             return [];
         }
 
-        if (request.status === 'approved') {
+        const approved = request.status === 'approved' || this.props.userDecision === 'approved';
+
+        if (approved || canAct) {
             return [
                 <Button
-                    className={workflowCheckCardStyles.confirmButton}
+                    className={approved
+                        ? workflowCheckCardStyles.confirmButton
+                        : workflowTransitionRequestReviewOverlayStyles.rejectButton
+                    }
                     key="publish"
                     onClick={onPublish}
-                    skin="primary"
+                    skin={approved ? 'primary' : 'secondary'}
                 >
                     {translate('sulu_admin.publish')}
                 </Button>,
@@ -274,7 +280,7 @@ class WorkflowTransitionRequestReviewOverlay extends React.Component<Props> {
      * The server lists only the actions that fit the request and that the user may take.
      */
     renderActionButtons(): Array<Node> {
-        const {onAction, request} = this.props;
+        const {canAct, onAction, request} = this.props;
 
         if (isClosed(request) || !onAction) {
             return [];
@@ -284,7 +290,8 @@ class WorkflowTransitionRequestReviewOverlay extends React.Component<Props> {
             <RequestActionButton
                 actionKey={action.key}
                 key={`action-${action.key}`}
-                label={translate(action.label, action.labelParameters)}
+                // Lets a bundle word its label for a reviewer, who is not told about bypassing the review.
+                label={translate(action.label, {...action.labelParameters, isReviewer: canAct ? 'yes' : 'no'})}
                 loading={this.submitting}
                 onClick={this.handleActionClick}
             />
@@ -324,31 +331,39 @@ class WorkflowTransitionRequestReviewOverlay extends React.Component<Props> {
         }
 
         const closed = isClosed(request);
-
-        return this.renderFooterButtons([
+        const rejectButton = (
             <Button
                 className={workflowTransitionRequestReviewOverlayStyles.rejectButton}
-                disabled={closed || userDecision === 'rejected'}
+                disabled={closed}
                 key="reject"
                 onClick={this.handleRejectClick}
                 skin="secondary"
             >
                 {translate('sulu_content.reject')}
-            </Button>,
+            </Button>
+        );
+        const approveButton = (
             <Button
                 className={workflowCheckCardStyles.confirmButton}
-                disabled={closed || userDecision === 'approved'}
+                disabled={closed}
                 key="approve"
                 onClick={this.handleApproveClick}
                 skin="primary"
             >
-                {userDecision === 'approved'
-                    ? translate('sulu_content.workflow_transition_request.you_approved')
-                    : translate('sulu_content.approve')}
-            </Button>,
-            ...publishButtons,
-            ...actionButtons,
-        ]);
+                {translate('sulu_content.approve')}
+            </Button>
+        );
+
+        // Publishing needs a decision first. After it, only the opposite one is left to take.
+        if (!closed && userDecision === 'rejected') {
+            return this.renderFooterButtons([approveButton, ...publishButtons, ...actionButtons]);
+        }
+
+        if (!closed && (userDecision === 'approved' || request.status === 'approved')) {
+            return this.renderFooterButtons([rejectButton, ...publishButtons, ...actionButtons]);
+        }
+
+        return this.renderFooterButtons([rejectButton, approveButton]);
     }
 
     renderComment() {
@@ -376,6 +391,7 @@ class WorkflowTransitionRequestReviewOverlay extends React.Component<Props> {
         const checkRows = buildCheckRows(request, canRetry && !!onRetry && !isClosed(request));
         const approvalRows = buildApprovalRows(request);
         const passedChecks = checkRows.filter((row) => row.status === 'approved').length;
+        const isCreator = String(request.createdBy?.id) === String(userStore.user?.id);
         const requestedByName = request.createdBy
             ? request.createdBy.fullName
             : translate('sulu_admin.unknown_user');
@@ -409,9 +425,9 @@ class WorkflowTransitionRequestReviewOverlay extends React.Component<Props> {
                     headerText={translate('sulu_content.workflow_transition_request.requested_a_review')}
                     rows={approvalRows}
                 />
-                {mode === 'review' && !canAct && (
+                {mode === 'review' && !canAct && !(isCreator && request.status === 'approved') && (
                     <p className={workflowTransitionRequestReviewOverlayStyles.notice}>
-                        {translate(String(request.createdBy?.id) === String(userStore.user?.id)
+                        {translate(isCreator
                             ? 'sulu_content.workflow_transition_request.self_review_not_allowed'
                             : 'sulu_content.workflow_transition_request.review_not_permitted')}
                     </p>

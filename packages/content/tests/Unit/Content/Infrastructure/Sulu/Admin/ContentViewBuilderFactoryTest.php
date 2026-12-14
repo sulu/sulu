@@ -551,7 +551,7 @@ class ContentViewBuilderFactoryTest extends TestCase
         $this->assertIsString($publishCondition);
         $this->assertIsString($bypassCondition);
         $this->assertSame('sulu_admin.publish', $entries['bypass_review_publish']->getType());
-        $this->assertSame('sulu_content.workflow_transition_request.bypass_review_publish', $entries['bypass_review_publish']->getOptions()['label']);
+        $this->assertArrayNotHasKey('label', $entries['bypass_review_publish']->getOptions(), 'It reads like the plain publish entry.');
         $this->assertStringContainsString('!(workflowTransitionRequestEnabled || template in ["default","news"])', $publishCondition);
         $this->assertStringContainsString('(workflowTransitionRequestEnabled || template in ["default","news"])', $bypassCondition);
         $this->assertStringNotContainsString('!(workflowTransitionRequestEnabled', $bypassCondition);

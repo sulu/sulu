@@ -154,24 +154,26 @@ test('shows the actions of bundles in the footer and runs one by its key', async
     const user = userEvent.setup();
     const onAction = jest.fn(() => Promise.resolve());
     renderOverlay({
+        canAct: false,
         onAction,
         request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}]}),
     });
 
-    await user.click(screen.getByText('acme.schedule'));
+    await user.click(screen.getByText(/acme\.schedule/));
 
     expect(onAction).toHaveBeenCalledWith('schedule');
 });
 
 test('translates the label of an action with its parameters', () => {
     renderOverlay({
+        canAct: false,
         onAction: jest.fn(),
         request: createRequest({
             actions: [{key: 'schedule', label: 'acme.schedule', labelParameters: {date: '25.11.2026 10:00'}}],
         }),
     });
 
-    expect(screen.getByText('acme.schedule:{"date":"25.11.2026 10:00"}')).toBeInTheDocument();
+    expect(screen.getByText('acme.schedule:{"date":"25.11.2026 10:00","isReviewer":"no"}')).toBeInTheDocument();
 });
 
 test('shows the actions of bundles to someone who cannot decide, too', () => {
@@ -181,22 +183,23 @@ test('shows the actions of bundles to someone who cannot decide, too', () => {
         request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}]}),
     });
 
-    expect(screen.getByText('acme.schedule')).toBeInTheDocument();
+    expect(screen.getByText(/acme\.schedule/)).toBeInTheDocument();
 });
 
 test('shows no actions of bundles on a closed request', () => {
     renderOverlay({
+        canAct: false,
         onAction: jest.fn(),
         request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}], status: 'published'}),
     });
 
-    expect(screen.queryByText('acme.schedule')).not.toBeInTheDocument();
+    expect(screen.queryByText(/acme\.schedule/)).not.toBeInTheDocument();
 });
 
 test('shows no actions of bundles without a handler for them', () => {
-    renderOverlay({request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}]})});
+    renderOverlay({canAct: false, request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}]})});
 
-    expect(screen.queryByText('acme.schedule')).not.toBeInTheDocument();
+    expect(screen.queryByText(/acme\.schedule/)).not.toBeInTheDocument();
 });
 
 test('omits the check card when the workflow configured no validators', () => {
@@ -275,20 +278,53 @@ test('enables both decisions for a reviewer who has not decided yet', () => {
     expect(screen.getByRole('button', {name: 'sulu_content.approve'})).toBeEnabled();
 });
 
-test('disables the approval and renames it after the reviewer approved, but keeps the rejection open', () => {
-    renderOverlay({userDecision: 'approved'});
+const APPROVE = 'sulu_content.approve';
+const REJECT = 'sulu_content.reject';
+const PUBLISH = 'sulu_admin.publish';
+const BYPASS = 'sulu_content.workflow_transition_request.publish_without_review';
+const ACTION = 'acme.schedule:{"isReviewer":"yes"}';
 
-    expect(screen.getByRole('button', {
-        name: 'sulu_content.workflow_transition_request.you_approved',
-    })).toBeDisabled();
-    expect(screen.getByRole('button', {name: 'sulu_content.reject'})).toBeEnabled();
+function getFooterButtonNames() {
+    return [APPROVE, REJECT, PUBLISH, BYPASS, ACTION].filter((name) => screen.queryByRole('button', {name}));
+}
+
+test.each([
+    ['an undecided reviewer', 'pending', undefined, [APPROVE, REJECT]],
+    ['a reviewer who approved', 'pending', 'approved', [REJECT, PUBLISH]],
+    ['a reviewer of an approved request', 'approved', undefined, [REJECT, PUBLISH]],
+    ['a reviewer who rejected', 'rejected', 'rejected', [APPROVE, PUBLISH]],
+])('offers %s two buttons with publish only after a decision', (description, status, userDecision, expected) => {
+    renderOverlay({canPublish: true, onPublish: jest.fn(), request: createRequest({status}), userDecision});
+
+    expect(getFooterButtonNames()).toEqual(expected);
 });
 
-test('disables the rejection after the reviewer rejected, but keeps the approval open', () => {
-    renderOverlay({userDecision: 'rejected'});
+// A bundle that replaces the publish, for example by scheduling it, gets the place of the publish button.
+test.each([
+    ['an undecided reviewer', 'pending', undefined, [APPROVE, REJECT]],
+    ['a reviewer who approved', 'pending', 'approved', [REJECT, ACTION]],
+    ['a reviewer of an approved request', 'approved', undefined, [REJECT, ACTION]],
+    ['a reviewer who rejected', 'rejected', 'rejected', [APPROVE, ACTION]],
+])('offers %s the action of a bundle only after a decision', (description, status, userDecision, expected) => {
+    renderOverlay({
+        canPublish: false,
+        onAction: jest.fn(),
+        onPublish: jest.fn(),
+        request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}], status}),
+        userDecision,
+    });
 
-    expect(screen.getByRole('button', {name: 'sulu_content.reject'})).toBeDisabled();
-    expect(screen.getByRole('button', {name: 'sulu_content.approve'})).toBeEnabled();
+    expect(getFooterButtonNames()).toEqual(expected);
+});
+
+test('tells a bundle that its action is not shown to a reviewer', () => {
+    renderOverlay({
+        canAct: false,
+        onAction: jest.fn(),
+        request: createRequest({actions: [{key: 'schedule', label: 'acme.schedule'}]}),
+    });
+
+    expect(screen.getByRole('button', {name: 'acme.schedule:{"isReviewer":"no"}'})).toBeInTheDocument();
 });
 
 test('disables both decisions once the request is closed', () => {
@@ -411,6 +447,14 @@ test('offers the retry to the author of the request, who may not review it', () 
     })).toHaveLength(1);
 });
 
+test('drops the self review notice once the request is approved', () => {
+    renderOverlay({canAct: false, request: createRequest({status: 'approved'})});
+
+    expect(
+        screen.queryByText('sulu_content.workflow_transition_request.self_review_not_allowed')
+    ).not.toBeInTheDocument();
+});
+
 test('renders no decision buttons and a notice when the viewer cannot act on their own request', () => {
     renderOverlay({canAct: false});
 
@@ -474,7 +518,7 @@ test('offers publishing without review to a live holder', async() => {
     const user = userEvent.setup();
     const publishSpy = jest.fn();
 
-    renderOverlay({canPublish: true, onPublish: publishSpy});
+    renderOverlay({canAct: false, canPublish: true, onPublish: publishSpy});
 
     await user.click(screen.getByRole('button', {
         name: 'sulu_content.workflow_transition_request.publish_without_review',
@@ -485,6 +529,7 @@ test('offers publishing without review to a live holder', async() => {
 
 test('offers no publishing without review once the request is approved', () => {
     renderOverlay({
+        canAct: false,
         canPublish: true,
         onPublish: jest.fn(),
         request: createRequest({status: 'approved'}),
@@ -496,7 +541,7 @@ test('offers no publishing without review once the request is approved', () => {
 });
 
 test('offers no publishing without review without the permission', () => {
-    renderOverlay({canPublish: false, onPublish: jest.fn()});
+    renderOverlay({canAct: false, canPublish: false, onPublish: jest.fn()});
 
     expect(screen.queryByRole('button', {
         name: 'sulu_content.workflow_transition_request.publish_without_review',
