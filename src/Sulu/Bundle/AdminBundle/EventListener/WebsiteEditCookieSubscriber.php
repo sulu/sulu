@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace Sulu\Bundle\AdminBundle\EventListener;
 
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
+use Sulu\Bundle\SecurityBundle\SuluSecurityBundle;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,8 +36,10 @@ final class WebsiteEditCookieSubscriber implements EventSubscriberInterface
     /**
      * @param array{cookie_lifetime?: int|string|null, cookie_domain?: string|null, cookie_secure?: bool|string|null} $sessionStorageOptions
      */
-    public function __construct(private array $sessionStorageOptions = [])
-    {
+    public function __construct(
+        private Security $security,
+        private array $sessionStorageOptions = [],
+    ) {
     }
 
     public static function getSubscribedEvents(): array
@@ -50,7 +54,9 @@ final class WebsiteEditCookieSubscriber implements EventSubscriberInterface
     public function onLoginSuccess(LoginSuccessEvent $event): void
     {
         $response = $event->getResponse();
-        if (null === $response || $this->isTwoFactorPending($event->getAuthenticatedToken())) {
+        if (null === $response
+            || !$this->isAdminFirewall($event->getRequest())
+            || $this->isTwoFactorPending($event->getAuthenticatedToken())) {
             return;
         }
 
@@ -73,7 +79,7 @@ final class WebsiteEditCookieSubscriber implements EventSubscriberInterface
     public function onLogout(LogoutEvent $event): void
     {
         $response = $event->getResponse();
-        if (null === $response) {
+        if (null === $response || !$this->isAdminFirewall($event->getRequest())) {
             return;
         }
 
@@ -85,6 +91,11 @@ final class WebsiteEditCookieSubscriber implements EventSubscriberInterface
             false,
             Cookie::SAMESITE_LAX,
         );
+    }
+
+    private function isAdminFirewall(Request $request): bool
+    {
+        return SuluSecurityBundle::ADMIN_FIREWALL_NAME === $this->security->getFirewallConfig($request)?->getName();
     }
 
     private function getDomain(): ?string
