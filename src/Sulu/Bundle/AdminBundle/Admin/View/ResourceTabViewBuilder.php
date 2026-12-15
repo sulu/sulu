@@ -62,6 +62,13 @@ class ResourceTabViewBuilder implements ResourceTabViewBuilderInterface
         return $this;
     }
 
+    public function addRouterAttributesToFormRequest(array $routerAttributesToFormRequest): ResourceTabViewBuilderInterface
+    {
+        $this->addRouterAttributesToFormRequestToView($this->view, $routerAttributesToFormRequest);
+
+        return $this;
+    }
+
     public function setTitleProperty(string $titleProperty): ResourceTabViewBuilderInterface
     {
         $this->view->setOption('titleProperty', $titleProperty);
