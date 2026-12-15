@@ -293,6 +293,12 @@ test('Pass itemDisabledCondition to MultiListOverlay', () => {
     expect(mockMultiListOverlayProps.itemDisabledCondition).toEqual('status == "inactive"');
 });
 
+test('Pass itemDisabledConditionData to MultiListOverlay', () => {
+    renderMultiSelection({itemDisabledConditionData: {mainCategory: 2}});
+
+    expect(mockMultiListOverlayProps.itemDisabledConditionData).toEqual({mainCategory: 2});
+});
+
 test('Construct MultiSelectionStore with correct parameters', () => {
     const locale = observable.box('en');
 
@@ -713,6 +719,26 @@ test('Should render selected item in disabled state if it fulfills passed itemDi
 
     expect(getLatestItemProps(1).disabled).toEqual(false);
     expect(getLatestItemProps(2).disabled).toEqual(true);
+});
+
+test('Should evaluate itemDisabledCondition against itemDisabledConditionData and the item', () => {
+    mockMultiSelectionStore([
+        {id: 1, status: 'active'},
+        {id: 2, status: 'active'},
+        {id: 3, status: 'active'},
+    ]);
+
+    // the item wins on a name clash: status of the data must not disable item 1 and 3
+    renderMultiSelection({
+        itemDisabledCondition: 'status == "inactive" || id == mainCategory',
+        itemDisabledConditionData: {mainCategory: 2, status: 'inactive'},
+        resourceKey: 'pages',
+        value: [1, 2, 3],
+    });
+
+    expect(getLatestItemProps(1).disabled).toEqual(false);
+    expect(getLatestItemProps(2).disabled).toEqual(true);
+    expect(getLatestItemProps(3).disabled).toEqual(false);
 });
 
 test('Should render selected item in disabled state if passed disabledIds contain id of item', () => {

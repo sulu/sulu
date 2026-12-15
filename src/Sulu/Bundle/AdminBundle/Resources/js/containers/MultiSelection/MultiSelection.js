@@ -35,6 +35,7 @@ type Props = {|
     displayProperties: Array<string>,
     icon: string,
     itemDisabledCondition?: ?string,
+    itemDisabledConditionData?: {[string]: mixed},
     label?: string,
     listKey: string,
     locale?: ?IObservableValue<string>,
@@ -158,6 +159,7 @@ class MultiSelection extends React.Component<Props> {
             displayProperties,
             icon,
             itemDisabledCondition,
+            itemDisabledConditionData,
             label,
             locale,
             onItemClick,
@@ -186,8 +188,12 @@ class MultiSelection extends React.Component<Props> {
                     sortable={sortable}
                 >
                     {items.map((item, index) => {
+                        // the item wins over the extra data, so a form value can never change what a property means
                         const itemDisabled = disabledIds.includes(item.id) ||
-                            (!!itemDisabledCondition && jexl.evalSync(itemDisabledCondition, item));
+                            (
+                                !!itemDisabledCondition
+                                && jexl.evalSync(itemDisabledCondition, {...itemDisabledConditionData, ...item})
+                            );
 
                         const itemColumnClass = classNames(
                             multiSelectionStyles.itemColumn,
@@ -238,6 +244,7 @@ class MultiSelection extends React.Component<Props> {
                     adapter={adapter}
                     disabledIds={disabledIds}
                     itemDisabledCondition={itemDisabledCondition}
+                    itemDisabledConditionData={itemDisabledConditionData}
                     listKey={listKey}
                     locale={locale}
                     onClose={this.handleOverlayClose}

@@ -20,6 +20,7 @@ type Props = {|
     emptyText: string,
     icon: string,
     itemDisabledCondition?: ?string,
+    itemDisabledConditionData?: {[string]: mixed},
     listKey: string,
     listOptions?: Object,
     locale?: ?IObservableValue<string>,
@@ -117,6 +118,7 @@ class SingleSelection extends React.Component<Props> {
             emptyText,
             icon,
             itemDisabledCondition,
+            itemDisabledConditionData,
             locale,
             listOptions,
             onItemClick,
@@ -126,8 +128,13 @@ class SingleSelection extends React.Component<Props> {
         const {item, loading} = this.singleSelectionStore;
         const columns = displayProperties.length;
 
+        // the item wins over the extra data, so a form value can never change what a property means
         const itemDisabled = (!!item && disabledIds.includes(item.id)) ||
-            (!!item && !!itemDisabledCondition && jexl.evalSync(itemDisabledCondition, item));
+            (
+                !!item
+                && !!itemDisabledCondition
+                && jexl.evalSync(itemDisabledCondition, {...itemDisabledConditionData, ...item})
+            );
 
         const published = item ? item.published : undefined;
         const publishedState = item ? item.publishedState : undefined;
@@ -180,6 +187,7 @@ class SingleSelection extends React.Component<Props> {
                         adapter={adapter}
                         disabledIds={disabledIds}
                         itemDisabledCondition={itemDisabledCondition}
+                        itemDisabledConditionData={itemDisabledConditionData}
                         listKey={listKey}
                         locale={locale}
                         onClose={this.handleOverlayClose}

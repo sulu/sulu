@@ -280,6 +280,18 @@ test('Pass itemDisabledCondition to SingleListOverlay', () => {
     expect(mockSingleListOverlayProps.itemDisabledCondition).toEqual('status == "inactive"');
 });
 
+test('Pass itemDisabledConditionData to SingleListOverlay', () => {
+    renderSingleSelection({
+        displayProperties: ['name', 'value'],
+        emptyText: 'Nothing',
+        icon: 'su-test',
+        itemDisabledConditionData: {mainCategory: 2},
+        value: 3,
+    });
+
+    expect(mockSingleListOverlayProps.itemDisabledConditionData).toEqual({mainCategory: 2});
+});
+
 test('Should open and close an overlay', async() => {
     const user = userEvent.setup();
     renderSingleSelection({
@@ -532,6 +544,36 @@ test(
         setStoreItem({
             id: 3,
             status: 'inactive',
+        });
+
+        await waitFor(() => expect(screen.getByLabelText('item')).toBeDisabled());
+    }
+);
+
+test(
+    'Evaluate itemDisabledCondition against itemDisabledConditionData and the item',
+    async() => {
+        renderSingleSelection({
+            emptyText: 'nothing',
+            itemDisabledCondition: 'status == "inactive" || id == mainCategory',
+            // the item wins on a name clash: status of the data must not disable an item with status active
+            itemDisabledConditionData: {mainCategory: 3, status: 'inactive'},
+            listKey: 'snippets',
+            overlayTitle: 'Selection',
+            resourceKey: 'snippets',
+            value: 4,
+        });
+
+        setStoreItem({
+            id: 4,
+            status: 'active',
+        });
+
+        await waitFor(() => expect(screen.getByLabelText('item')).toBeEnabled());
+
+        setStoreItem({
+            id: 3,
+            status: 'active',
         });
 
         await waitFor(() => expect(screen.getByLabelText('item')).toBeDisabled());

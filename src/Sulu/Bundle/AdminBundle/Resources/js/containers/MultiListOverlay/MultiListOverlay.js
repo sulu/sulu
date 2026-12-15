@@ -17,6 +17,7 @@ type Props = {|
     disabledIds: Array<string | number>,
     excludedIds: Array<string | number>,
     itemDisabledCondition?: ?string,
+    itemDisabledConditionData?: {[string]: mixed},
     listKey: string,
     locale?: ?IObservableValue<string>,
     onClose: () => void,
@@ -106,6 +107,7 @@ class MultiListOverlay extends React.Component<Props> {
             confirmLoading,
             disabledIds,
             itemDisabledCondition,
+            itemDisabledConditionData,
             onClose,
             open,
             overlayType,
@@ -122,6 +124,7 @@ class MultiListOverlay extends React.Component<Props> {
                 confirmLoading={confirmLoading}
                 disabledIds={disabledIds}
                 itemDisabledCondition={itemDisabledCondition}
+                itemDisabledConditionData={itemDisabledConditionData}
                 listStore={this.listStore}
                 onClose={onClose}
                 onConfirm={this.handleConfirm}

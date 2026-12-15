@@ -299,6 +299,14 @@ test('Should pass itemDisabledCondition to the ListOverlay', () => {
     expect(mockListOverlayProps.itemDisabledCondition).toBe('status == "inactive"');
 });
 
+test('Should pass itemDisabledConditionData to the ListOverlay', () => {
+    const itemDisabledConditionData = {mainCategory: 2};
+
+    renderMultiListOverlay({itemDisabledConditionData});
+
+    expect(mockListOverlayProps.itemDisabledConditionData).toBe(itemDisabledConditionData);
+});
+
 test('Should pass confirmLoading flag to the ListOverlay', () => {
     renderMultiListOverlay({
         confirmLoading: true,
