@@ -21,6 +21,7 @@ use Sulu\Bundle\WebsiteBundle\Controller\ErrorController;
 use Sulu\Bundle\WebsiteBundle\Controller\RedirectController;
 use Sulu\Bundle\WebsiteBundle\Controller\SegmentController;
 use Sulu\Bundle\WebsiteBundle\Controller\SitemapController;
+use Sulu\Bundle\WebsiteBundle\EventListener\DynamicRouteFormatListener;
 use Sulu\Bundle\WebsiteBundle\EventListener\RouterListener;
 use Sulu\Bundle\WebsiteBundle\EventListener\SecurityListener;
 use Sulu\Bundle\WebsiteBundle\EventListener\TranslatorListener;
@@ -315,6 +316,9 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_http_cache.cache_manager', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             '%sulu_http_cache.tags.enabled%',
         ]);
+
+    $services->set('sulu_website.dynamic_route_format_listener', DynamicRouteFormatListener::class)
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_website.router_listener', RouterListener::class)
         ->decorate('router_listener')
