@@ -1,5 +1,5 @@
 // @flow
-import {action, autorun, observable, set, toJS, when} from 'mobx';
+import {action, autorun, observable, remove, set, toJS, when} from 'mobx';
 import log from 'loglevel';
 import jsonpointer from 'json-pointer';
 import ResourceRequester from '../../services/ResourceRequester';
@@ -73,6 +73,8 @@ export default class ResourceStore {
 
         this.requestRemoteData()
             .then(action((response: Object) => {
+                this.removeDataMissingIn(response);
+
                 if (this.idQueryParameter) {
                     this.handleIdQueryParameterResponse(response);
                     this.setMultiple(response);
@@ -296,6 +298,12 @@ export default class ResourceStore {
         }
 
         jsonpointer.set(this.data, '/' + strippedPath, value);
+    }
+
+    @action removeDataMissingIn(response: Object) {
+        Object.keys(this.data)
+            .filter((key) => !(key in response))
+            .forEach((key) => remove(this.data, key));
     }
 
     @action setMultiple(data: Object) {

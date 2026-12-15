@@ -224,6 +224,29 @@ test('Should load the data with the ResourceRequester if a reload is requested',
     });
 });
 
+test('Should remove data missing in the response when loading another locale', () => {
+    const enPromise = Promise.resolve({title: 'Title', header: {title: 'Header'}, id: '3'});
+    ResourceRequester.get.mockReturnValue(enPromise);
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('snippets', '3', {locale});
+    const oldData = resourceStore.data;
+
+    return enPromise.then(() => {
+        expect(toJS(resourceStore.data)).toEqual({title: 'Title', header: {title: 'Header'}, id: '3'});
+
+        const dePromise = Promise.resolve({id: '3', title: 'Titel'});
+        ResourceRequester.get.mockReturnValue(dePromise);
+        locale.set('de');
+
+        return dePromise.then(() => {
+            expect(toJS(resourceStore.data)).toEqual({id: '3', title: 'Titel'});
+            expect(resourceStore.data.header).toBeUndefined();
+            expect('header' in resourceStore.data).toBe(false);
+            expect(resourceStore.data).toBe(oldData);
+        });
+    });
+});
+
 test('Loading flag should be set to true when loading', () => {
     ResourceRequester.get.mockReturnValue(Promise.resolve({}));
     const resourceStore = new ResourceStore('snippets', '1', {locale: observable.box('en')});
