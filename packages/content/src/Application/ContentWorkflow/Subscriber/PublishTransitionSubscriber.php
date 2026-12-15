@@ -15,6 +15,7 @@ namespace Sulu\Content\Application\ContentWorkflow\Subscriber;
 
 use Sulu\Content\Application\ContentAggregator\ContentAggregatorInterface;
 use Sulu\Content\Application\ContentCopier\ContentCopierInterface;
+use Sulu\Content\Application\ContentNormalizer\ContentNormalizerInterface;
 use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Domain\Exception\ContentNotFoundException;
 use Sulu\Content\Domain\Exception\ShadowSourceNotPublishedException;
@@ -25,7 +26,6 @@ use Sulu\Content\Domain\Model\RoutableInterface;
 use Sulu\Content\Domain\Model\ShadowInterface;
 use Sulu\Content\Domain\Model\TemplateInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
-use Sulu\Route\Domain\Model\Route;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Workflow\Event\TransitionEvent;
 
@@ -39,6 +39,7 @@ class PublishTransitionSubscriber implements EventSubscriberInterface
     public function __construct(
         private ContentCopierInterface $contentCopier,
         private ContentAggregatorInterface $contentAggregator,
+        private ContentNormalizerInterface $contentNormalizer,
     ) {
     }
 
@@ -145,10 +146,11 @@ class PublishTransitionSubscriber implements EventSubscriberInterface
 
         // Preserve the shadow locale's own route slug so the copy from the source locale
         // does not overwrite the shadow locale's Route entity with the source locale's url.
+        // The normalizer shapes the url like the data mapper expects it for the template's route field type.
         if ($dimensionContent instanceof RoutableInterface) {
-            $route = $dimensionContent->getRoute();
-            if ($route instanceof Route) {
-                $data['url'] = $route->getSlug();
+            $url = $this->contentNormalizer->normalize($dimensionContent)['url'] ?? null;
+            if (null !== $url) {
+                $data['url'] = $url;
             }
         }
 
