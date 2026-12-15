@@ -15,9 +15,9 @@ import './datePicker.scss';
 type Props = {|
     className?: string,
     disabled: boolean,
+    getMinDate?: ?() => Date,
     id?: string,
     inputRef?: (ref: ?ElementRef<'input'>) => void,
-    minDate?: ?() => Date,
     onChange: (value: ?Date) => void,
     options: {|
         dateFormat?: ?string | boolean,
@@ -139,19 +139,19 @@ class DatePicker extends React.Component<Props> {
     };
 
     isBeforeMinDate = (date: ?Date): boolean => {
-        const {minDate} = this.props;
+        const {getMinDate} = this.props;
 
-        if (!date || !minDate) {
+        if (!date || !getMinDate) {
             return false;
         }
 
-        return moment(date).isBefore(minDate(), this.getTimeFormat() ? 'minute' : 'day');
+        return moment(date).isBefore(getMinDate(), this.getTimeFormat() ? 'minute' : 'day');
     };
 
     isValidDate = (currentDate: Moment): boolean => {
-        const {minDate} = this.props;
+        const {getMinDate} = this.props;
 
-        return !minDate || !currentDate.isBefore(minDate(), 'day');
+        return !getMinDate || !currentDate.isBefore(getMinDate(), 'day');
     };
 
     getDateFormat = (): string => {
@@ -234,7 +234,7 @@ class DatePicker extends React.Component<Props> {
                                 <ReactDatetime
                                     {...fieldOptions}
                                     inputProps={inputProps}
-                                    isValidDate={this.props.minDate ? this.isValidDate : undefined}
+                                    isValidDate={this.isValidDate}
                                     onChange={this.handleDatepickerChange}
                                     onClose={this.handleCloseOverlay}
                                     open={this.open}

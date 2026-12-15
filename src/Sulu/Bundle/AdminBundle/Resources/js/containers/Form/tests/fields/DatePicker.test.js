@@ -117,9 +117,9 @@ test('Pass the minimum date "now" to component', () => {
     );
 
     const before = Date.now();
-    const minDate = mockDatePickerProps.minDate();
-    expect(minDate.getTime()).toBeGreaterThanOrEqual(before);
-    expect(minDate.getTime()).toBeLessThanOrEqual(Date.now());
+    const minimum = mockDatePickerProps.getMinDate();
+    expect(minimum.getTime()).toBeGreaterThanOrEqual(before);
+    expect(minimum.getTime()).toBeLessThanOrEqual(Date.now());
 });
 
 test('Pass no minimum date to component by default', () => {
@@ -137,7 +137,7 @@ test('Pass no minimum date to component by default', () => {
         />
     );
 
-    expect(mockDatePickerProps.minDate).toBeUndefined();
+    expect(mockDatePickerProps.getMinDate).toBeUndefined();
 });
 
 test('Throw an error if the min param has another value than now', () => {

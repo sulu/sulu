@@ -5,7 +5,7 @@ import moment from 'moment-timezone';
 import userEvent from '@testing-library/user-event';
 import DatePicker from '../DatePicker';
 
-const minDate = () => moment.tz('2017-04-15 08:00', 'Europe/Vienna').toDate();
+const getMinDate = () => moment.tz('2017-04-15 08:00', 'Europe/Vienna').toDate();
 
 beforeEach(() => {
     const constantDate = new Date(Date.UTC(2017, 3, 15, 6, 32, 20));
@@ -177,6 +177,21 @@ test('DatePicker should render error when invalid value is set', async() => {
     expect(input.parentElement).not.toHaveClass('error');
 });
 
+test('DatePicker should disable the days before the minimum date in the calendar', async() => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const {baseElement} = render(<DatePicker getMinDate={getMinDate} onChange={onChange} value={undefined} />);
+
+    await user.click(screen.queryByLabelText('su-calendar'));
+
+    const days = Array.from(baseElement.querySelectorAll('.rdtDay:not(.rdtOld):not(.rdtNew)'));
+    const dayElement = (day) => days.find((element) => element.textContent === String(day));
+
+    expect(dayElement(14)).toHaveClass('rdtDisabled');
+    expect(dayElement(15)).not.toHaveClass('rdtDisabled');
+    expect(dayElement(16)).not.toHaveClass('rdtDisabled');
+});
+
 test('DatePicker should render error when a date before the minimum date is typed', async() => {
     const user = userEvent.setup();
     const onChange = jest.fn();
@@ -185,7 +200,7 @@ test('DatePicker should render error when a date before the minimum date is type
     };
     render(
         <DatePicker
-            minDate={minDate}
+            getMinDate={getMinDate}
             onChange={onChange}
             options={options}
             placeholder="My placeholder"
@@ -215,7 +230,7 @@ test('DatePicker should compare the time with the minimum date when a time forma
     };
     render(
         <DatePicker
-            minDate={minDate}
+            getMinDate={getMinDate}
             onChange={onChange}
             options={options}
             placeholder="My placeholder"
