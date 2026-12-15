@@ -245,13 +245,32 @@ test('Destroy the store of the dialog form when being destroyed', () => {
     expect(saveAndCreateToolbarAction.dialogFormStore.destroy).toHaveBeenCalledWith();
 });
 
-test('Keep the entry that saves enabled on a saved form, so a failed creation can be retried', () => {
+test('Keep the entry that saves enabled on a saved draft, so a failed creation can be retried', () => {
     const saveAndCreateToolbarAction: any = createAction();
 
     expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: false}));
 
     saveAndCreateToolbarAction.resourceFormStore.dirty = false;
+    saveAndCreateToolbarAction.resourceFormStore.mockData = {publishedState: false};
     expect(saveAndCreateToolbarAction.getToolbarItemConfig()).toEqual(expect.objectContaining({disabled: false}));
+});
+
+test('Disable the entry that saves on published content without changes, like Publish', () => {
+    const saveAndCreateToolbarAction: any = createAction();
+    const store = saveAndCreateToolbarAction.resourceFormStore;
+    const isDisabled = () => saveAndCreateToolbarAction.getToolbarItemConfig().disabled;
+
+    store.dirty = false;
+    store.mockData = {publishedState: true};
+    expect(isDisabled()).toEqual(true);
+
+    store.dirty = true;
+    expect(isDisabled()).toEqual(false);
+
+    // Content without a publishing workflow has nothing to compare against.
+    store.dirty = false;
+    store.mockData = {};
+    expect(isDisabled()).toEqual(false);
 });
 
 test('Disable the entry that saves while the form is saving', () => {
