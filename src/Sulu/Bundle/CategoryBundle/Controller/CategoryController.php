@@ -67,7 +67,7 @@ class CategoryController extends AbstractRestController implements SecuredContro
         $view = $this->responseGetById($id, $findCallback);
 
         $context = new Context();
-        $context->setGroups(['fullCategory', CategoryBreadcrumbSubscriber::GROUP]);
+        $context->setGroups(['Default', 'fullCategory', CategoryBreadcrumbSubscriber::GROUP]);
         $view->setContext($context);
 
         return $this->handleView($view);

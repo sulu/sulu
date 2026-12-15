@@ -183,6 +183,42 @@ class CategoryControllerTest extends SuluTestCase
         $this->assertSame('Shop > Shirts > Polo', $this->getBreadcrumb($polo, 'en'));
     }
 
+    public function testGetByIdKeepsTheProperties(): void
+    {
+        $shop = $this->createCategory('shop', 'en');
+        $this->createCategoryTranslation($shop, 'en', 'Shop');
+        $shirts = $this->createCategory('shirts', 'en', $shop);
+        $this->createCategoryTranslation($shirts, 'en', 'Shirts');
+
+        $this->em->flush();
+        $this->em->clear();
+
+        $response = $this->getJson('/api/categories/' . $shop->getId() . '?locale=en');
+
+        $keys = \array_keys($response);
+        \sort($keys);
+        $this->assertSame(
+            [
+                'breadcrumb',
+                'changed',
+                'changer',
+                'children',
+                'created',
+                'creator',
+                'defaultLocale',
+                'description',
+                'ghostLocale',
+                'id',
+                'key',
+                'locale',
+                'medias',
+                'name',
+                'parentId',
+            ],
+            $keys
+        );
+    }
+
     public function testGetByIdBreadcrumbLocaleFallback(): void
     {
         $shop = $this->createCategory('shop', 'en');
