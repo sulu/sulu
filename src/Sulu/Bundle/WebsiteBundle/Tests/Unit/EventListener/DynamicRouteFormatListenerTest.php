@@ -31,9 +31,14 @@ class DynamicRouteFormatListenerTest extends TestCase
     #[DataProvider('provideRejectedPaths')]
     public function testRejectUnknownFormat(string $uri): void
     {
-        $this->expectException(ResourceNotFoundException::class);
+        $request = Request::create($uri);
 
-        (new DynamicRouteFormatListener())->onPreDynamicMatchRequest(new RouterMatchEvent(Request::create($uri)));
+        try {
+            (new DynamicRouteFormatListener())->onPreDynamicMatchRequest(new RouterMatchEvent($request));
+            $this->fail('Expected a ResourceNotFoundException.');
+        } catch (ResourceNotFoundException) {
+            $this->assertTrue($request->attributes->get(DynamicRouteFormatListener::REJECTED_FORMAT_ATTRIBUTE));
+        }
     }
 
     /**
@@ -55,9 +60,11 @@ class DynamicRouteFormatListenerTest extends TestCase
     #[DataProvider('providePassedPaths')]
     public function testPassKnownFormat(string $uri): void
     {
-        (new DynamicRouteFormatListener())->onPreDynamicMatchRequest(new RouterMatchEvent(Request::create($uri)));
+        $request = Request::create($uri);
 
-        $this->addToAssertionCount(1);
+        (new DynamicRouteFormatListener())->onPreDynamicMatchRequest(new RouterMatchEvent($request));
+
+        $this->assertFalse($request->attributes->has(DynamicRouteFormatListener::REJECTED_FORMAT_ATTRIBUTE));
     }
 
     /**

@@ -27,6 +27,8 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
  */
 class DynamicRouteFormatListener implements EventSubscriberInterface
 {
+    public const REJECTED_FORMAT_ATTRIBUTE = '_sulu_rejected_format';
+
     public static function getSubscribedEvents(): array
     {
         return [
@@ -55,6 +57,9 @@ class DynamicRouteFormatListener implements EventSubscriberInterface
             $format = \substr($segment, $dot + 1);
 
             if ('' !== $format && !$this->isKnownFormat($format)) {
+                // keeps RedirectExceptionSubscriber from canonicalizing the path to a page that exists
+                $request->attributes->set(self::REJECTED_FORMAT_ATTRIBUTE, true);
+
                 throw new ResourceNotFoundException('The requested path has an unknown format.');
             }
         }

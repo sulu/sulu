@@ -15,6 +15,7 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
+use Sulu\Bundle\WebsiteBundle\EventListener\DynamicRouteFormatListener;
 use Sulu\Bundle\WebsiteBundle\EventListener\RedirectExceptionSubscriber;
 use Sulu\Bundle\WebsiteBundle\Locale\DefaultLocaleProviderInterface;
 use Sulu\Component\Localization\Localization;
@@ -129,6 +130,24 @@ class RedirectExceptionSubscriberTest extends TestCase
         $redirectResponse = $this->event->getResponse();
         $this->assertInstanceOf(RedirectResponse::class, $redirectResponse);
         $this->assertSame('/de/test', $redirectResponse->getTargetUrl());
+    }
+
+    public function testNoRedirectForRejectedFormat(): void
+    {
+        $this->attributes->getAttribute('resourceLocator', null)->willReturn('/test');
+        $this->attributes->getAttribute('resourceLocatorPrefix', null)->willReturn('/de');
+
+        $this->request->getPathInfo()->willReturn('/de/test.env.html');
+        $this->request->getRequestFormat()->willReturn('html');
+        $this->request->reveal()->attributes->set(DynamicRouteFormatListener::REJECTED_FORMAT_ATTRIBUTE, true);
+
+        $this->router->matchRequest(Argument::type(Request::class))->willReturn([
+            $this->prophesize(Route::class)->reveal(),
+        ]);
+
+        $this->exceptionListener->redirectTrailingSlashOrHtml($this->event);
+
+        $this->assertNull($this->event->getResponse());
     }
 
     public function testRedirectSlashToHomepage(): void
