@@ -166,7 +166,7 @@ class CategoryControllerTest extends SuluTestCase
         $this->assertEquals('EN-US', $response->name);
     }
 
-    public function testGetByIdBreadcrumb(): void
+    public function testGetByIdPath(): void
     {
         $shop = $this->createCategory('shop', 'en');
         $this->createCategoryTranslation($shop, 'en', 'Shop');
@@ -178,9 +178,9 @@ class CategoryControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->assertSame('Shop', $this->getBreadcrumb($shop, 'en'));
-        $this->assertSame('Shop > Shirts', $this->getBreadcrumb($shirts, 'en'));
-        $this->assertSame('Shop > Shirts > Polo', $this->getBreadcrumb($polo, 'en'));
+        $this->assertSame('Shop', $this->getPath($shop, 'en'));
+        $this->assertSame('Shop > Shirts', $this->getPath($shirts, 'en'));
+        $this->assertSame('Shop > Shirts > Polo', $this->getPath($polo, 'en'));
     }
 
     public function testGetByIdKeepsTheProperties(): void
@@ -199,7 +199,6 @@ class CategoryControllerTest extends SuluTestCase
         \sort($keys);
         $this->assertSame(
             [
-                'breadcrumb',
                 'changed',
                 'changer',
                 'children',
@@ -214,12 +213,13 @@ class CategoryControllerTest extends SuluTestCase
                 'medias',
                 'name',
                 'parentId',
+                'path',
             ],
             $keys
         );
     }
 
-    public function testGetByIdBreadcrumbLocaleFallback(): void
+    public function testGetByIdPathLocaleFallback(): void
     {
         $shop = $this->createCategory('shop', 'en');
         $this->createCategoryTranslation($shop, 'en', 'Shop');
@@ -234,12 +234,30 @@ class CategoryControllerTest extends SuluTestCase
         $this->em->clear();
 
         // "Shirts" has no german translation and falls back on its own default locale
-        $this->assertSame('Laden > Shirts > Polohemd', $this->getBreadcrumb($polo, 'de'));
+        $this->assertSame('Laden > Shirts > Polohemd', $this->getPath($polo, 'de'));
         // no category has a french translation
-        $this->assertSame('Shop > Shirts > Polo', $this->getBreadcrumb($polo, 'fr'));
+        $this->assertSame('Shop > Shirts > Polo', $this->getPath($polo, 'fr'));
     }
 
-    public function testGetByIdBreadcrumbOnlyOnTheRequestedCategory(): void
+    public function testGetByIdPathOfUntranslatedCategory(): void
+    {
+        $shop = $this->createCategory('shop', 'en');
+        $this->createCategoryTranslation($shop, 'en', 'Shop');
+        $this->createCategoryTranslation($shop, 'de', 'Laden');
+        $shirts = $this->createCategory('shirts', 'en', $shop);
+        $this->createCategoryTranslation($shirts, 'en', 'Shirts');
+        $this->createCategoryTranslation($shirts, 'de', 'Hemden');
+        $polo = $this->createCategory('polo', 'en', $shirts);
+        $this->createCategoryTranslation($polo, 'en', 'Polo');
+
+        $this->em->flush();
+        $this->em->clear();
+
+        // "Polo" has no german translation, the ancestors still are in the requested locale
+        $this->assertSame('Laden > Hemden > Polo', $this->getPath($polo, 'de'));
+    }
+
+    public function testGetByIdPathOnlyForTheRequestedCategory(): void
     {
         $shop = $this->createCategory('shop', 'en');
         $this->createCategoryTranslation($shop, 'en', 'Shop');
@@ -250,12 +268,12 @@ class CategoryControllerTest extends SuluTestCase
         $this->em->clear();
 
         $response = $this->getJson('/api/categories/' . $shop->getId() . '?locale=en');
-        $this->assertSame('Shop', $response['breadcrumb']);
+        $this->assertSame('Shop', $response['path']);
         $this->assertIsArray($response['children']);
         $child = $response['children'][0];
         $this->assertIsArray($child);
         $this->assertSame('Shirts', $child['name']);
-        $this->assertArrayNotHasKey('breadcrumb', $child);
+        $this->assertNull($child['path']);
 
         $response = $this->getJson('/api/categories?locale=en&ids=' . $shirts->getId());
         $this->assertIsArray($response['_embedded']);
@@ -263,7 +281,7 @@ class CategoryControllerTest extends SuluTestCase
         $category = $response['_embedded']['categories'][0];
         $this->assertIsArray($category);
         $this->assertSame('Shirts', $category['name']);
-        $this->assertArrayNotHasKey('breadcrumb', $category);
+        $this->assertNull($category['path'] ?? null);
     }
 
     public function testCGet(): void
@@ -1751,11 +1769,11 @@ class CategoryControllerTest extends SuluTestCase
         return $response;
     }
 
-    private function getBreadcrumb(CategoryInterface $category, string $locale): mixed
+    private function getPath(CategoryInterface $category, string $locale): mixed
     {
         $this->em->clear();
 
-        return $this->getJson('/api/categories/' . $category->getId() . '?locale=' . $locale)['breadcrumb'];
+        return $this->getJson('/api/categories/' . $category->getId() . '?locale=' . $locale)['path'];
     }
 
     private function createCategory(

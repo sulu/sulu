@@ -298,6 +298,7 @@ final class Configuration implements ConfigurationInterface
                                                         ->end()
                                                     ->end()
                                                     ->scalarNode('icon')->isRequired()->end()
+                                                    ->booleanNode('truncate_start')->defaultFalse()->end()
                                                     ->scalarNode('empty_text')->isRequired()->end()
                                                     ->scalarNode('overlay_title')->isRequired()->end()
                                                 ->end()

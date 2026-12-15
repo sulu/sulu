@@ -2,6 +2,7 @@
 import React, {Fragment} from 'react';
 import {action, reaction, observable, toJS} from 'mobx';
 import {observer} from 'mobx-react';
+import classNames from 'classnames';
 import jexl from 'jexl';
 import SingleItemSelection from '../../components/SingleItemSelection';
 import PublishIndicator from '../../components/PublishIndicator';
@@ -28,6 +29,7 @@ type Props = {|
     onItemClick?: (id: ?number | string, item: ?Object) => void,
     overlayTitle: string,
     resourceKey: string,
+    truncateStart: boolean,
     value: ?string | number,
 |};
 
@@ -38,6 +40,7 @@ class SingleSelection extends React.Component<Props> {
         disabled: false,
         disabledIds: [],
         icon: 'su-plus',
+        truncateStart: false,
     };
 
     singleSelectionStore: SingleSelectionStore<string | number>;
@@ -124,6 +127,7 @@ class SingleSelection extends React.Component<Props> {
             onItemClick,
             overlayTitle,
             resourceKey,
+            truncateStart,
         } = this.props;
         const {item, loading} = this.singleSelectionStore;
         const columns = displayProperties.length;
@@ -135,6 +139,11 @@ class SingleSelection extends React.Component<Props> {
                 && !!itemDisabledCondition
                 && jexl.evalSync(itemDisabledCondition, {...itemDisabledConditionData, ...item})
             );
+
+        const columnListClass = classNames(
+            singleSelectionStyles.columnList,
+            {[singleSelectionStyles.truncateStart]: truncateStart}
+        );
 
         const published = item ? item.published : undefined;
         const publishedState = item ? item.publishedState : undefined;
@@ -168,12 +177,13 @@ class SingleSelection extends React.Component<Props> {
                                     </div>
                             }
 
-                            <div className={singleSelectionStyles.columnList}>
+                            <div className={columnListClass}>
                                 {displayProperties.map((displayProperty) => (
                                     <span
                                         className={singleSelectionStyles.itemColumn}
                                         key={displayProperty}
-                                        style={{width: 100 / columns + '%'}}
+                                        style={truncateStart ? undefined : {width: 100 / columns + '%'}}
+                                        title={truncateStart ? item[displayProperty] : undefined}
                                     >
                                         {item[displayProperty]}
                                     </span>

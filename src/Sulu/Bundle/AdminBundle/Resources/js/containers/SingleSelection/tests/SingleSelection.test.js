@@ -203,6 +203,45 @@ test('Render with selected item', async() => {
     expect(screen.queryByRole('dialog', {name: 'selection overlay'})).not.toBeInTheDocument();
 });
 
+test('Render with selected item and truncate the start of a long value', async() => {
+    renderSingleSelection({
+        displayProperties: ['path'],
+        emptyText: 'Nothing',
+        icon: 'su-test',
+        truncateStart: true,
+        value: 3,
+    });
+
+    setStoreItem({
+        id: 3,
+        path: 'Shop > Shirts > Polo',
+    });
+
+    const column = await screen.findByText('Shop > Shirts > Polo');
+    expect(column).toHaveAttribute('title', 'Shop > Shirts > Polo');
+    expect(column).not.toHaveAttribute('style');
+    expect(column.parentElement).toHaveClass('truncateStart');
+});
+
+test('Render with selected item without truncating by default', async() => {
+    renderSingleSelection({
+        displayProperties: ['path'],
+        emptyText: 'Nothing',
+        icon: 'su-test',
+        value: 3,
+    });
+
+    setStoreItem({
+        id: 3,
+        path: 'Shop > Shirts > Polo',
+    });
+
+    const column = await screen.findByText('Shop > Shirts > Polo');
+    expect(column).not.toHaveAttribute('title');
+    expect(column).toHaveStyle({width: '100%'});
+    expect(column.parentElement).not.toHaveClass('truncateStart');
+});
+
 test('Render with selected item in disabled state', async() => {
     renderSingleSelection({
         disabled: true,

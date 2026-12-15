@@ -22,6 +22,8 @@ use Sulu\Component\Security\Authentication\UserInterface;
 
 class Category extends ApiEntityWrapper
 {
+    private ?string $path = null;
+
     public function __construct(Entity $category, $locale)
     {
         $this->entity = $category;
@@ -81,6 +83,23 @@ class Category extends ApiEntityWrapper
         }
 
         return $translation->getTranslation();
+    }
+
+    /**
+     * Returns the names of all ancestors and of the category itself joined with " > ", e.g. "Shop > Shirts".
+     * It is only set where the path is asked for, because it needs a query for the ancestors, and null otherwise.
+     */
+    #[VirtualProperty]
+    #[SerializedName('path')]
+    #[Groups(['fullCategory'])]
+    public function getPath(): ?string
+    {
+        return $this->path;
+    }
+
+    public function setPath(?string $path): void
+    {
+        $this->path = $path;
     }
 
     /**

@@ -11,14 +11,13 @@
 
 namespace Sulu\Bundle\CategoryBundle\Controller;
 
-use FOS\RestBundle\Context\Context;
 use FOS\RestBundle\View\ViewHandlerInterface;
 use Sulu\Bundle\CategoryBundle\Admin\CategoryAdmin;
+use Sulu\Bundle\CategoryBundle\Api\Category;
 use Sulu\Bundle\CategoryBundle\Api\RootCategory;
 use Sulu\Bundle\CategoryBundle\Category\CategoryManagerInterface;
 use Sulu\Bundle\CategoryBundle\Entity\CategoryInterface;
 use Sulu\Bundle\CategoryBundle\Entity\CategoryRepositoryInterface;
-use Sulu\Bundle\CategoryBundle\Serializer\Subscriber\CategoryBreadcrumbSubscriber;
 use Sulu\Component\Rest\AbstractRestController;
 use Sulu\Component\Rest\Exception\MissingParameterException;
 use Sulu\Component\Rest\Exception\RestException;
@@ -61,14 +60,13 @@ class CategoryController extends AbstractRestController implements SecuredContro
         $findCallback = function($id) use ($locale) {
             $entity = $this->categoryManager->findById($id);
 
-            return $this->categoryManager->getApiObject($entity, $locale);
+            $category = $this->categoryManager->getApiObject($entity, $locale);
+            $category->setPath($this->getPath($entity, $category, $locale));
+
+            return $category;
         };
 
         $view = $this->responseGetById($id, $findCallback);
-
-        $context = new Context();
-        $context->setGroups(['Default', 'fullCategory', CategoryBreadcrumbSubscriber::GROUP]);
-        $view->setContext($context);
 
         return $this->handleView($view);
     }
@@ -126,6 +124,22 @@ class CategoryController extends AbstractRestController implements SecuredContro
 
             return $this->handleView($view);
         }
+    }
+
+    /**
+     * The names of the ancestors and of the category itself, e.g. "Shop > Shirts". Every name falls back to the
+     * default locale of its own category, like getName() does.
+     */
+    private function getPath(CategoryInterface $entity, Category $category, string $locale): string
+    {
+        $names = [];
+        foreach ($this->categoryRepository->findAncestorCategories($entity) as $ancestor) {
+            $names[] = (new Category($ancestor, $locale))->getName();
+        }
+        $names[] = $category->getName();
+
+        // a category without any translation has no name
+        return \implode(' > ', \array_filter($names, static fn (?string $name): bool => null !== $name));
     }
 
     private function move($id, Request $request)

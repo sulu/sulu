@@ -447,7 +447,41 @@ test('Pass correct props to SingleItemSelection', () => {
         listOptions: {},
         overlayTitle: 'sulu_contact.overlay_title',
         resourceKey: 'accounts',
+        truncateStart: false,
         value,
+    }));
+});
+
+test('Pass truncate_start of the type to SingleItemSelection', () => {
+    const formInspector = new FormInspector(new ResourceFormStore(new ResourceStore('test'), 'test'));
+
+    const fieldTypeOptions = {
+        default_type: 'list_overlay',
+        resource_key: 'categories',
+        types: {
+            list_overlay: {
+                adapter: 'tree_table_slim',
+                display_properties: ['path'],
+                empty_text: 'sulu_category.no_category_selected',
+                icon: 'su-tag',
+                overlay_title: 'sulu_category.single_category_selection_overlay_title',
+                truncate_start: true,
+            },
+        },
+    };
+
+    render(
+        <SingleSelection
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={fieldTypeOptions}
+            formInspector={formInspector}
+            value={3}
+        />
+    );
+
+    expect(mockSingleSelectionProps).toEqual(expect.objectContaining({
+        displayProperties: ['path'],
+        truncateStart: true,
     }));
 });
 
