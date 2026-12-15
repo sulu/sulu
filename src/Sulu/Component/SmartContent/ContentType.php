@@ -34,9 +34,9 @@ class ContentType extends ComplexContentType implements ContentTypeExportInterfa
     /**
      * Contains cached values.
      *
-     * @var array
+     * @var \WeakMap<PropertyInterface, mixed>
      */
-    private $cache = [];
+    private \WeakMap $cache;
 
     public function __construct(
         private DataProviderPoolInterface $dataProviderPool,
@@ -49,12 +49,12 @@ class ContentType extends ComplexContentType implements ContentTypeExportInterfa
         private ?TargetGroupStoreInterface $targetGroupStore,
         private RequestAnalyzerInterface $requestAnalyzer,
     ) {
+        $this->cache = new \WeakMap();
     }
 
     public function reset(): void
     {
-        // object hashes of properties are reused once the object has been destroyed
-        $this->cache = [];
+        $this->cache = new \WeakMap();
     }
 
     public function read(
@@ -167,10 +167,9 @@ class ContentType extends ComplexContentType implements ContentTypeExportInterfa
 
     public function getContentData(PropertyInterface $property)
     {
-        // check memoize
-        $hash = \spl_object_hash($property);
-        if (\array_key_exists($hash, $this->cache)) {
-            return $this->cache[$hash];
+        // check memoize, by the property itself as the object hash of a destroyed property is reused by a later one
+        if (isset($this->cache[$property])) {
+            return $this->cache[$property];
         }
 
         /** @var PropertyParameter[] $params */
@@ -270,7 +269,7 @@ class ContentType extends ComplexContentType implements ContentTypeExportInterfa
         $property->setValue($filters);
 
         // save result in cache
-        return $this->cache[$hash] = $data->getItems();
+        return $this->cache[$property] = $data->getItems();
     }
 
     public function getViewData(PropertyInterface $property)
