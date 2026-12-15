@@ -1755,12 +1755,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/api/categories/' . $category->getId() . '?locale=' . $locale);
-        $this->assertHttpStatusCode(200, $this->client->getResponse());
-        $response = \json_decode($this->client->getResponse()->getContent() ?: '', true);
-        $this->assertIsArray($response);
-
-        return $response['breadcrumb'];
+        return $this->getJson('/api/categories/' . $category->getId() . '?locale=' . $locale)['breadcrumb'];
     }
 
     private function createCategory(

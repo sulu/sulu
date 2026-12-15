@@ -23,7 +23,6 @@ use Sulu\Bundle\CategoryBundle\Entity\CategoryRepositoryInterface;
  * Adds the path of a category, e.g. "Shop > Shirts", to its serialization.
  *
  * It needs a query for the ancestors, so a controller has to ask for it with the serialization group.
- * Only the serialized root object gets it, not the children inside of it.
  *
  * @internal
  */
