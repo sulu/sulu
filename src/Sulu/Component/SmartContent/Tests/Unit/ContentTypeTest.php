@@ -21,9 +21,11 @@ use Sulu\Bundle\TagBundle\Tag\TagManagerInterface;
 use Sulu\Bundle\TestBundle\Testing\SetGetPrivatePropertyTrait;
 use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStoreInterface;
 use Sulu\Component\Category\Request\CategoryRequestHandlerInterface;
+use Sulu\Component\Content\Compat\Property;
 use Sulu\Component\Content\Compat\PropertyInterface;
 use Sulu\Component\Content\Compat\PropertyParameter;
 use Sulu\Component\Content\Compat\StructureInterface;
+use Sulu\Component\SmartContent\ArrayAccessItem;
 use Sulu\Component\SmartContent\Configuration\ProviderConfiguration;
 use Sulu\Component\SmartContent\ContentType as SmartContent;
 use Sulu\Component\SmartContent\DataProviderInterface;
@@ -893,6 +895,38 @@ class ContentTypeTest extends TestCase
 
         $this->smartContent->reset();
 
-        $this->assertSame([], static::getPrivateProperty($this->smartContent, 'cache'));
+        $cache = static::getPrivateProperty($this->smartContent, 'cache');
+        $this->assertInstanceOf(\WeakMap::class, $cache);
+        $this->assertCount(0, $cache);
+    }
+
+    public function testGetContentDataDoesNotReturnTheItemsOfADestroyedProperty(): void
+    {
+        $webspace = new Webspace();
+        $webspace->setKey('sulu_io');
+        $this->requestAnalyzer->getWebspace()->willReturn($webspace);
+        $this->requestAnalyzer->getSegment()->willReturn(null);
+
+        $structure = $this->prophesize(StructureInterface::class);
+        $structure->getUuid()->willReturn('123-123-123');
+        $structure->getLanguageCode()->willReturn('de');
+
+        $items = [new ArrayAccessItem('1', ['uuid' => 1], new \stdClass())];
+        $this->pageDataProvider->resolveResourceItems(Argument::cetera())
+            ->willReturn(new DataProviderResult($items, false));
+
+        // the object hash of a destroyed property is handed out again to the next one
+        for ($i = 0; $i < 10; ++$i) {
+            $property = new Property('pages', [], 'smart_content');
+            $property->setStructure($structure->reveal());
+            $property->setValue(['dataSource' => '123-123-123']);
+
+            $this->assertSame($items, $this->smartContent->getContentData($property));
+            $value = $property->getValue();
+            $this->assertIsArray($value);
+            $this->assertArrayHasKey('page', $value);
+
+            unset($property);
+        }
     }
 }
