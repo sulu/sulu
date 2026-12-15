@@ -39,6 +39,7 @@ use Sulu\Bundle\SecurityBundle\Metadata\TwoFactorFormMetadataVisitor;
 use Sulu\Bundle\SecurityBundle\Routing\Loader\TwoFactorRouteLoader;
 use Sulu\Bundle\SecurityBundle\Security\AuthenticationEntryPoint;
 use Sulu\Bundle\SecurityBundle\Security\AuthenticationHandler;
+use Sulu\Bundle\SecurityBundle\SuluSecurityBundle;
 use Sulu\Bundle\SecurityBundle\System\SystemStore;
 use Sulu\Bundle\SecurityBundle\System\SystemStoreInterface;
 use Sulu\Bundle\SecurityBundle\Twig\UserTwigExtension;
@@ -353,11 +354,8 @@ return static function(ContainerConfigurator $container): void {
         ->tag('sulu.context', ['context' => 'admin']);
 
     $services->set('sulu_security.logout_event_subscriber', LogoutEventSubscriber::class)
-        ->args([
-            new Reference('router'),
-            new Reference('security.helper'),
-        ])
-        ->tag('kernel.event_subscriber')
+        ->args([new Reference('router')])
+        ->tag('kernel.event_subscriber', ['dispatcher' => 'security.event_dispatcher.' . SuluSecurityBundle::ADMIN_FIREWALL_NAME])
         ->tag('sulu.context', ['context' => 'admin']);
 
     $services->set('sulu_security.access_control_query_enhancer', AccessControlQueryEnhancer::class)

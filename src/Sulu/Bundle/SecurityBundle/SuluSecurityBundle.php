@@ -26,8 +26,6 @@ final class SuluSecurityBundle extends Bundle
     use PersistenceBundleTrait;
 
     /**
-     * Name of the security firewall which protects the admin.
-     *
      * @internal
      */
     public const ADMIN_FIREWALL_NAME = 'admin';

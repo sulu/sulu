@@ -15,12 +15,9 @@ namespace Sulu\Bundle\AdminBundle\Tests\Unit\EventListener;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Sulu\Bundle\AdminBundle\EventListener\WebsiteEditCookieSubscriber;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -41,7 +38,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginSetsCookie(): void
     {
         $response = new Response();
-        $subscriber = $this->createSubscriber();
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent($this->createAuthenticatedToken(), $response));
 
@@ -58,7 +55,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginUsesSessionCookieLifetime(): void
     {
         $response = new Response();
-        $subscriber = $this->createSubscriber(['cookie_lifetime' => 3600]);
+        $subscriber = new WebsiteEditCookieSubscriber(['cookie_lifetime' => 3600]);
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent($this->createAuthenticatedToken(), $response));
 
@@ -74,7 +71,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
 
         try {
             $response = new Response();
-            $subscriber = $this->createSubscriber();
+            $subscriber = new WebsiteEditCookieSubscriber();
 
             $subscriber->onLoginSuccess($this->createLoginSuccessEvent($this->createAuthenticatedToken(), $response));
         } finally {
@@ -89,7 +86,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginOverHttpsSetsSecureCookie(): void
     {
         $response = new Response();
-        $subscriber = $this->createSubscriber();
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent(
             $this->createAuthenticatedToken(),
@@ -115,7 +112,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginUsesSessionCookieDomain(): void
     {
         $response = new Response();
-        $subscriber = $this->createSubscriber(['cookie_domain' => '.sulu.io']);
+        $subscriber = new WebsiteEditCookieSubscriber(['cookie_domain' => '.sulu.io']);
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent($this->createAuthenticatedToken(), $response));
 
@@ -138,7 +135,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginFollowsSessionCookieSecure(bool|string|null $cookieSecure, string $uri, bool $expected): void
     {
         $response = new Response();
-        $subscriber = $this->createSubscriber(['cookie_secure' => $cookieSecure]);
+        $subscriber = new WebsiteEditCookieSubscriber(['cookie_secure' => $cookieSecure]);
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent(
             $this->createAuthenticatedToken(),
@@ -152,7 +149,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginWithPendingTwoFactorSetsNoCookie(): void
     {
         $response = new Response();
-        $subscriber = $this->createSubscriber();
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLoginSuccess($this->createLoginSuccessEvent(
             $this->prophesize(TwoFactorTokenInterface::class)->reveal(),
@@ -165,7 +162,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLoginWithoutResponseSetsNoCookie(): void
     {
         $event = $this->createLoginSuccessEvent($this->createAuthenticatedToken(), null);
-        $subscriber = $this->createSubscriber();
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLoginSuccess($event);
 
@@ -177,7 +174,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
         $response = new Response();
         $event = new LogoutEvent(Request::create('/admin/logout'), new NullToken());
         $event->setResponse($response);
-        $subscriber = $this->createSubscriber();
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLogout($event);
 
@@ -192,7 +189,7 @@ class WebsiteEditCookieSubscriberTest extends TestCase
         $response = new Response();
         $event = new LogoutEvent(Request::create('https://sulu.io/admin/logout'), new NullToken());
         $event->setResponse($response);
-        $subscriber = $this->createSubscriber(['cookie_domain' => '.sulu.io', 'cookie_secure' => 'auto']);
+        $subscriber = new WebsiteEditCookieSubscriber(['cookie_domain' => '.sulu.io', 'cookie_secure' => 'auto']);
 
         $subscriber->onLogout($event);
 
@@ -206,56 +203,11 @@ class WebsiteEditCookieSubscriberTest extends TestCase
     public function testLogoutWithoutResponse(): void
     {
         $event = new LogoutEvent(Request::create('/admin/logout'), new NullToken());
-        $subscriber = $this->createSubscriber();
+        $subscriber = new WebsiteEditCookieSubscriber();
 
         $subscriber->onLogout($event);
 
         $this->assertNull($event->getResponse());
-    }
-
-    #[DataProvider('provideOtherFirewalls')]
-    public function testLoginOutsideOfAdminFirewallSetsNoCookie(?string $firewall): void
-    {
-        $response = new Response();
-        $subscriber = $this->createSubscriber(firewall: $firewall);
-
-        $subscriber->onLoginSuccess($this->createLoginSuccessEvent($this->createAuthenticatedToken(), $response));
-
-        $this->assertNull($this->findCookie($response));
-    }
-
-    #[DataProvider('provideOtherFirewalls')]
-    public function testLogoutOutsideOfAdminFirewallKeepsCookie(?string $firewall): void
-    {
-        $response = new Response();
-        $event = new LogoutEvent(Request::create('/logout'), new NullToken());
-        $event->setResponse($response);
-        $subscriber = $this->createSubscriber(firewall: $firewall);
-
-        $subscriber->onLogout($event);
-
-        $this->assertNull($this->findCookie($response));
-    }
-
-    /**
-     * @return iterable<string, array{string|null}>
-     */
-    public static function provideOtherFirewalls(): iterable
-    {
-        yield 'website firewall' => ['website'];
-        yield 'no firewall' => [null];
-    }
-
-    /**
-     * @param array{cookie_lifetime?: int|string|null, cookie_domain?: string|null, cookie_secure?: bool|string|null} $sessionStorageOptions
-     */
-    private function createSubscriber(array $sessionStorageOptions = [], ?string $firewall = 'admin'): WebsiteEditCookieSubscriber
-    {
-        $security = $this->prophesize(Security::class);
-        $security->getFirewallConfig(Argument::type(Request::class))
-            ->willReturn($firewall ? new FirewallConfig($firewall, 'security.user_checker') : null);
-
-        return new WebsiteEditCookieSubscriber($security->reveal(), $sessionStorageOptions);
     }
 
     private function createAuthenticatedToken(): TokenInterface

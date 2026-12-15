@@ -4,7 +4,8 @@
 
 ### The admin firewall must be named `admin`
 
-The admin security firewall must be named `admin`.
+Rename the admin firewall in `config/packages/security.yaml` to `admin`. With another name the admin container fails to build
+with `You have requested a non-existent service "security.event_dispatcher.admin"`.
 
 ### `UserLocaleListener` constructor changed
 

@@ -91,6 +91,7 @@ use Sulu\Bundle\AdminBundle\SmartContent\SmartContentQueryEnhancer;
 use Sulu\Bundle\AdminBundle\Teaser\Provider\TeaserProviderPool;
 use Sulu\Bundle\AdminBundle\Teaser\TeaserManager;
 use Sulu\Bundle\AdminBundle\Teaser\TeaserTagPropertyExtractor;
+use Sulu\Bundle\SecurityBundle\SuluSecurityBundle;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
@@ -533,10 +534,7 @@ return static function(ContainerConfigurator $container): void {
         ->tag('sulu.context', ['context' => 'admin']);
 
     $services->set('sulu_admin.website_edit_cookie_subscriber', WebsiteEditCookieSubscriber::class)
-        ->args([
-            new Reference('security.helper'),
-            '%session.storage.options%',
-        ])
-        ->tag('kernel.event_subscriber')
+        ->args(['%session.storage.options%'])
+        ->tag('kernel.event_subscriber', ['dispatcher' => 'security.event_dispatcher.' . SuluSecurityBundle::ADMIN_FIREWALL_NAME])
         ->tag('sulu.context', ['context' => 'admin']);
 };
