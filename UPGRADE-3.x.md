@@ -270,6 +270,18 @@ $services->set('acme_product.product_localizations_resolver', ProductLocalizatio
     ->tag('sulu_content.content_localizations_resolver', ['resource_key' => 'products']);
 ```
 
+### Category repositories need findAncestorCategories()
+
+`CategoryRepositoryInterface` gained a method:
+
+```php
+public function findAncestorCategories(CategoryInterface $category): array;
+```
+
+It returns the ancestors of a category with their translations, ordered from the root to the parent.
+A repository extending `Sulu\Bundle\CategoryBundle\Entity\CategoryRepository` already has it. A project
+with its own implementation of the interface has to add it.
+
 ### The media history tab is a list
 
 The `sulu_media.form.history` view is a `sulu_admin.list` view of the new `media_versions` list, loaded from

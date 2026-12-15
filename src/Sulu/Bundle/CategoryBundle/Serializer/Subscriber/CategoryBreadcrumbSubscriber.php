@@ -24,6 +24,8 @@ use Sulu\Bundle\CategoryBundle\Entity\CategoryRepositoryInterface;
  *
  * It needs a query for the ancestors, so a controller has to ask for it with the serialization group.
  * Only the serialized root object gets it, not the children inside of it.
+ *
+ * @internal
  */
 class CategoryBreadcrumbSubscriber implements EventSubscriberInterface
 {
