@@ -1,5 +1,10 @@
 # Upgrade
 
+## 3.1.1
+
+### Service Changes
+- The `RoleController` and the `RoleSettingController` now no longer extend the `AbstractRestController`.
+
 ## 3.1.0
 
 ### `SuluTestKernel` registers `SecurityBundle` in all contexts
