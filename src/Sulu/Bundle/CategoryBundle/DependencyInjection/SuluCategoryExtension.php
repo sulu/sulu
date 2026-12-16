@@ -187,7 +187,6 @@ class SuluCategoryExtension extends Extension implements PrependExtensionInterfa
                                         'adapter' => 'tree_table_slim',
                                         'list_key' => 'categories',
                                         'display_properties' => ['path'],
-                                        'truncate_start' => true,
                                         'empty_text' => 'sulu_category.no_category_selected',
                                         'icon' => 'su-tag',
                                         'overlay_title' => 'sulu_category.single_category_selection_overlay_title',

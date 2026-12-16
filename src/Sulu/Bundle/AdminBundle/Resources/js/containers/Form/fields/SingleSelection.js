@@ -323,7 +323,6 @@ class SingleSelection extends React.Component<Props>
                         empty_text: emptyText,
                         icon,
                         overlay_title: overlayTitle,
-                        truncate_start: truncateStart = false,
                     },
                 },
             },
@@ -429,7 +428,6 @@ class SingleSelection extends React.Component<Props>
                 onItemClick={this.viewName && this.resultToView && this.handleItemClick}
                 overlayTitle={translate(overlayTitle)}
                 resourceKey={resourceKey}
-                truncateStart={!!truncateStart}
                 value={this.value}
             />
         );

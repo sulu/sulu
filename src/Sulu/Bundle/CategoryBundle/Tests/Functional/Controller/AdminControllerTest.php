@@ -43,6 +43,5 @@ class AdminControllerTest extends SuluTestCase
         $this->assertIsArray($options['types']);
         $this->assertIsArray($options['types']['list_overlay']);
         $this->assertSame(['path'], $options['types']['list_overlay']['display_properties']);
-        $this->assertTrue($options['types']['list_overlay']['truncate_start']);
     }
 }

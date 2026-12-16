@@ -21,11 +21,13 @@ $singleItemSelectionDisabledColor: $gray;
         text-align: left;
         height: 100%;
         flex-grow: 1;
+        min-width: 0;
         padding-left: 10px;
         font-size: 12px;
 
         .item {
             flex-grow: 1;
+            min-width: 0;
         }
 
         .clickable {
