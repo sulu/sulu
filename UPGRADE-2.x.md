@@ -19,7 +19,8 @@ It updates the `assets/admin/package.json` of your project:
 - adds `minimizer-webpack-plugin`: `^5.16.0`
 - updates `webpack` to `^5.112.0`
 
-If you have custom admin JavaScript, apply these changes to your `assets/admin/package.json` yourself.
+If you have custom admin JavaScript, still run the command, let it overwrite `assets/admin/package.json` and add your
+own dependencies again afterwards.
 
 ## 2.6.29
 
