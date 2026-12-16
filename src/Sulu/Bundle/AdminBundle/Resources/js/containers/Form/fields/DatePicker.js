@@ -45,6 +45,21 @@ class DatePicker extends React.Component<FieldTypeProps<?string>> {
         return 'HH:mm:ss';
     }
 
+    @computed get getMinDate(): ?() => Date {
+        const {schemaOptions} = this.props;
+        const min = schemaOptions.min ? schemaOptions.min.value : undefined;
+
+        if (min === undefined) {
+            return undefined;
+        }
+
+        if (min !== 'now') {
+            throw new Error('The "min" param of a date field only supports the value "now"!');
+        }
+
+        return () => new Date();
+    }
+
     handleChange = (value: ?Date) => {
         const {onChange, onFinish} = this.props;
         const stringValue = createStringValue(value, this.format);
@@ -74,6 +89,7 @@ class DatePicker extends React.Component<FieldTypeProps<?string>> {
         return (
             <DatePickerComponent
                 disabled={!!disabled}
+                getMinDate={this.getMinDate}
                 id={dataPath}
                 onChange={this.handleChange}
                 options={options}
