@@ -1,5 +1,25 @@
 # Upgrade
 
+## 3.0.13
+
+### Replace css-minimizer-webpack-plugin with minimizer-webpack-plugin
+
+The admin build minifies its CSS with `minimizer-webpack-plugin` and webpack's own CSS minimizer instead of
+`css-minimizer-webpack-plugin`, to avoid installing insecure npm packages. As with every Sulu update, run:
+
+```bash
+bin/adminconsole sulu:admin:update-build
+```
+
+It updates the `assets/admin/package.json` of your project:
+
+- removes `css-minimizer-webpack-plugin`
+- adds `minimizer-webpack-plugin`: `^5.16.0`
+- updates `webpack` to `^5.112.0`
+
+If you have custom admin JavaScript, still run the command, let it overwrite `assets/admin/package.json` and add your
+own dependencies again afterwards.
+
 ## 3.0.12
 
 ### Article smart content is limited to 100 items by default
@@ -73,6 +93,45 @@ The selection property resolvers, `TeaserSelectionPropertyResolver`, `ImageMapPr
 providers take the `sulu_content.deduplication_store` as their last argument. Projects that extend one of these classes
 or define their own service for it need to pass it, otherwise `exclude_duplicates` has no effect for them. Leaving it
 out triggers a deprecation.
+
+### `__parent` in the visibleCondition of a section is relative to the block
+
+The `visibleCondition` of a `<section>` inside a block resolved `__parent` to the root of the form instead of the
+block. It now behaves like the condition of a property. Sections in a block that used `__parent` to access a value of
+the form need to access it without `__parent`:
+
+```xml
+<!-- before -->
+<section name="example" visibleCondition="__parent.show">
+
+<!-- after -->
+<section name="example" visibleCondition="show">
+```
+
+## 3.0.11
+
+### Deprecated instantiating `MediaController` without `$referenceRepository` and `$requestStack`
+
+Instantiating the `MediaController` without the `$referenceRepository` or `$requestStack` argument is
+deprecated. The `$referenceRepository` is used to look up the resources that reference a media before deleting
+it, the `$requestStack` to read the `force` parameter of the request. Without one of them a media is deleted
+without the warning, as before.
+
+### Deleting a trash item requires the delete permission on its resource
+
+Deleting (purging) a trash item now also needs the `delete` permission on the security context of the resource
+the trash item belongs to, in addition to the `delete` permission of the trash context. Roles that only have
+`view`, `add` or `edit` there get a `403` now, so grant `delete` on the resource's context to the roles that should still purge.
+A media also needs the `delete` permission in the permissions of its collection.
+
+### Preview links require the view permission on the resource
+
+Reading a preview link now needs the `view` permission on the security context of the resource, like generating
+and revoking one.
+
+If you replaced `sulu_preview.preview_link_controller`, pass the `sulu_preview.preview_object_provider_registry`
+and the `sulu_security.security_checker` as the last constructor arguments. Without the registry the controller
+triggers a deprecation, and without either of them reading a preview link is not checked for permissions.
 
 ## 3.0.10
 
@@ -195,6 +254,40 @@ Run the new migration to apply the schema change:
 bin/console doctrine:migrations:migrate
 ```
 
+### Deprecated persistence component repositories and traits
+
+The `RelationTrait` and the `OrderByTrait` have been deprecated. We recommend building your own
+relation and order-by handling logic instead of using these traits.
+
+The `EntityRepository` and the `RepositoryInterface` have been deprecated as well. We recommend
+building your own repositories instead of extending the class or implementing the interface.
+
+The doctrine event subscribers `MetadataSubscriber`, `TimestampableSubscriber` and
+`UserBlameSubscriber` have been marked as `@internal`, so no bc promise is given for them anymore.
+
+### Deprecated `AbstractRestController`, `RestControllerTrait` and `ApiWrapper`
+
+The `AbstractRestController` and the `RestControllerTrait` have been deprecated. We recommend building
+your own controllers instead of extending the class or using the trait, and injecting the services you
+require yourself.
+
+The `ApiWrapper` has been deprecated as well, as wrapping entities into API objects is no longer
+recommended. Use your own DTOs instead, or configure the serializer of your choice.
+
+### Changed `twoFactor/method` Property Type in `profile_details.xml`
+
+If you have overridden the `profile_details.xml` form in your project, update the `twoFactor/method`
+property from `type="single_select"` to `type="two_factor"` to get the guided setup flow. Without
+the new field type the `totp` and `google` methods can not be activated, because the profile
+endpoint rejects activating them without a confirmed setup.
+
+### Changed TOTP Configuration to the Standard Values
+
+The TOTP configuration was changed from a non-standard 20 seconds period with 8 digits to the
+standard 30 seconds period with 6 digits, because common authenticator apps only support the
+standard values. If you enabled the `totp` method before via a custom compiler pass, existing
+users have to set up their authenticator app again.
+
 ## 3.0.8
 
 ### Route value is required when saving routable content
@@ -252,6 +345,27 @@ The `types` parameter of `media_selection`/`single_media_selection` (mime-type f
 The article and snippet list endpoints now read these parameters with `Request::getString()`, so passing an 
 array-shaped value (e.g. `?templateKeys[]=a&templateKeys[]=b`) results in an HTTP 400 response instead of the previously 
 silent fallback to an unfiltered list. The admin UI always sends a comma-separated string, so this only affects custom/manual requests.
+
+### Deprecated `RequestParametersTrait`
+
+The `RequestParametersTrait` has been deprecated. Specifically, the `getRequestParameter` method should be replaced
+with direct access to the request object, such as:
+
+```php
+$request->query->get('param');
+$request->headers->get('param');
+$request->request->get('param');
+```
+
+For type-safe alternatives, use the appropriate methods on the `ParameterBag`:
+
+```php
+$request->query->getBoolean('param');
+$request->query->getString('param');
+$request->query->getInt('param');
+```
+
+This deprecation also includes the `Sulu\Component\Rest\Exception\MissingParameterException`.
 
 ## 3.0.7
 
@@ -334,6 +448,73 @@ view.bannerSnippet => [
     // plus 'id' and any params the resolver was already exposing
 ]
 ```
+
+### CKEditor upgrade to 48
+
+Due to the license changes and incompatibilities introduced with CKEditor `47.7`, Sulu now requires
+CKEditor `^48.1`.
+
+If you do not have custom admin JavaScript, it is enough to run:
+
+```bash
+bin/adminconsole sulu:admin:update-build
+```
+
+to update the admin build.
+
+### Custom CKEditor plugins
+
+If you have any custom CKEditor plugins, you might need to adjust them to be compatible with CKEditor 48.
+
+For example, if you previously added a plugin, you should migrate it like this:
+
+```diff
+// assets/admin/app.js
+ import {ckeditorPluginRegistry, ckeditorConfigRegistry} from 'sulu-admin-bundle/containers';
+-import Font from '@ckeditor/ckeditor5-font/src/font';
++import {Font} from '@ckeditor/ckeditor5-font';
+ 
+ ckeditorPluginRegistry.add(Font);
+ ckeditorConfigRegistry.add((config) => ({
+     toolbar: [...config.toolbar, 'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor'],
+ }));
+```
+
+With the new version, the deprecated `src/...` import paths need to be replaced with package root imports.
+The previously required `@ckeditor/ckeditor5-dev-utils` and `@ckeditor/ckeditor5-theme-lark` dependencies
+can be removed.
+
+Unlike the official CKEditor migration guide, Sulu continues to install the required CKEditor packages
+explicitly via the package manager instead of relying on the aggregate `ckeditor5` package. This keeps the
+dependency surface explicit and avoids pulling in unnecessary CKEditor packages.
+
+```diff
+{
+    "dependencies": {
+-        "@ckeditor/ckeditor5-dev-utils": "^39.6.3",
+-        "@ckeditor/ckeditor5-font": "47.6.*",
++        "@ckeditor/ckeditor5-font": "^48.1.0",
+-        "@ckeditor/ckeditor5-theme-lark": "^41.2.1"
+    }
+}
+```
+
+Please also review the official CKEditor upgrade guides:
+
+* [Update to CKEditor 5 v48.x](https://ckeditor.com/docs/ckeditor5/latest/updating/guides/update-to-48.html)
+* [Migrating from customized builds to new installation methods](https://ckeditor.com/docs/ckeditor5/latest/updating/nim-migration/customized-builds.html)
+* [Migrating from the legacy Online Builder to new installation methods](https://ckeditor.com/docs/ckeditor5/latest/updating/nim-migration/online-builder.html)
+
+Or have a look at [Sulu CKEditor 48 Upgrade Pull Request](https://github.com/sulu/sulu/pull/8833).
+
+Keep in mind that CKEditor also requires at least `Node 20` to create a custom admin build.
+
+### Disallow function calls in sort columns
+
+Sulu no longer allows arbitrary strings in the `sortBy` query parameters. The allowed pattern is word characters
+(letters, digits, and `_`) plus `.`. If you need to change this behavior, replace or decorate the
+`sulu_core.list_rest_helper` service (aliased to `Sulu\Component\Rest\ListBuilder\ListRestHelperInterface`) instead of
+overriding `Sulu\Component\Rest\ListBuilder\ListRestHelper::getSortColumn` directly.
 
 ## 3.0.6
 

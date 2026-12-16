@@ -14,6 +14,7 @@ namespace Sulu\Bundle\MediaBundle\Tests\Unit\Media\ImageConverter;
 use Imagine\Image\BoxInterface;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\ImagineInterface;
+use Imagine\Image\Metadata\MetadataBag;
 use Imagine\Image\Palette\PaletteInterface;
 use Imagine\Image\Palette\RGB;
 use PHPUnit\Framework\TestCase;
@@ -128,7 +129,7 @@ class ImagineImageConverterTest extends TestCase
         $imagineImage->palette()->willReturn($palette->reveal());
         $imagineImage->strip()->shouldBeCalled();
         $imagineImage->layers()->willReturn(['']);
-        $imagineImage->metadata()->willReturn(['']);
+        $imagineImage->metadata()->willReturn(new MetadataBag());
 
         $imagineImage->interlace(ImageInterface::INTERLACE_PLANE)->shouldBeCalled();
 
@@ -162,7 +163,7 @@ class ImagineImageConverterTest extends TestCase
         $this->imagine->read('image-resource')->willReturn($imagineImage->reveal());
 
         $imagineImage->palette()->willReturn($palette->reveal());
-        $imagineImage->metadata()->willReturn(['']);
+        $imagineImage->metadata()->willReturn(new MetadataBag());
         $imagineImage->getSize()->willReturn($imageSize->reveal());
         $imagineImage->layers()->willReturn(['']);
         $imagineImage->strip()->shouldBeCalled();
@@ -210,7 +211,7 @@ class ImagineImageConverterTest extends TestCase
         $imagineImage->palette()->willReturn($palette->reveal());
         $imagineImage->strip()->shouldBeCalled();
         $imagineImage->layers()->willReturn(['']);
-        $imagineImage->metadata()->willReturn(['']);
+        $imagineImage->metadata()->willReturn(new MetadataBag());
 
         $imagineImage->interlace(ImageInterface::INTERLACE_PLANE)->shouldBeCalled();
 
@@ -232,7 +233,7 @@ class ImagineImageConverterTest extends TestCase
         $this->mediaImageExtractor->extract('image-resource', 'image/jpeg')->willReturn('image-resource');
         $this->imagine->read('image-resource')->willReturn($imagineImage->reveal());
 
-        $imagineImage->metadata()->willReturn(['']);
+        $imagineImage->metadata()->willReturn(new MetadataBag());
         $imagineImage->palette()->willReturn($palette->reveal());
         $imagineImage->strip()->shouldBeCalled();
         $imagineImage->layers()->willReturn(['']);
@@ -256,7 +257,7 @@ class ImagineImageConverterTest extends TestCase
         $this->mediaImageExtractor->extract('image-resource', 'image/svg+xml')->willReturn('image-resource');
         $this->imagine->read('image-resource')->willReturn($imagineImage->reveal());
 
-        $imagineImage->metadata()->willReturn(['']);
+        $imagineImage->metadata()->willReturn(new MetadataBag());
         $imagineImage->palette()->willReturn($palette->reveal());
         $imagineImage->strip()->shouldBeCalled();
         $imagineImage->layers()->willReturn(['']);
@@ -279,7 +280,7 @@ class ImagineImageConverterTest extends TestCase
         $this->mediaImageExtractor->extract('image-resource', 'image/jpeg')->willReturn('image-resource');
         $this->imagine->read('image-resource')->willReturn($imagineImage->reveal());
 
-        $imagineImage->metadata()->willReturn(['']);
+        $imagineImage->metadata()->willReturn(new MetadataBag());
         $imagineImage->palette()->willReturn($palette->reveal());
         $imagineImage->strip()->shouldBeCalled();
         $imagineImage->layers()->willReturn(['']);
@@ -316,7 +317,7 @@ class ImagineImageConverterTest extends TestCase
         $imagineImage->palette()->willReturn($palette->reveal());
         $imagineImage->strip()->shouldBeCalled();
         $imagineImage->layers()->willReturn(['']);
-        $imagineImage->metadata()->willReturn(['ifd0.Orientation' => 3]);
+        $imagineImage->metadata()->willReturn(new MetadataBag(['ifd0.Orientation' => 3]));
 
         $imagineImage->rotate(180, Argument::any())->shouldBeCalled();
         $imagineImage->interlace(ImageInterface::INTERLACE_PLANE)->shouldBeCalled();
