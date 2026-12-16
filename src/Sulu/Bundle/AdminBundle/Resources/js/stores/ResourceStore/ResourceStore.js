@@ -77,8 +77,15 @@ export default class ResourceStore {
         this.setNotFound(false);
         this.setUnexpectedError(false);
 
+        const requestedLocale = locale ? locale.get() : undefined;
+        const isOutdated = () => !!locale && locale.get() !== requestedLocale;
+
         this.requestRemoteData()
             .then(action((response: Object) => {
+                if (isOutdated()) {
+                    return;
+                }
+
                 if (this.idQueryParameter) {
                     this.handleIdQueryParameterResponse(response);
                     this.setMultiple(response);
@@ -91,6 +98,10 @@ export default class ResourceStore {
                 this.dirty = false;
             }))
             .catch(action((response: Object) => {
+                if (isOutdated()) {
+                    return;
+                }
+
                 this.initialized = true;
                 this.setLoading(false);
 

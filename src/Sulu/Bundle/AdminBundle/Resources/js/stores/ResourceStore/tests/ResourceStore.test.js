@@ -247,6 +247,52 @@ test('Should not load the data with the ResourceRequester if no resource-id is p
     expect(ResourceRequester.get).not.toHaveBeenCalled();
 });
 
+test('Should ignore a response for a locale that is no longer the current one', () => {
+    let resolveEn;
+    const enPromise = new Promise((resolve) => {
+        resolveEn = resolve;
+    });
+    const dePromise = Promise.resolve({title: 'Titel'});
+    ResourceRequester.get.mockReturnValueOnce(enPromise).mockReturnValueOnce(dePromise);
+
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('snippets', '3', {locale});
+    locale.set('de');
+
+    return dePromise.then(() => {
+        expect(resourceStore.data.title).toEqual('Titel');
+
+        resolveEn({title: 'Title'});
+
+        return enPromise;
+    }).then(() => {
+        expect(resourceStore.data.title).toEqual('Titel');
+        expect(resourceStore.loading).toBe(false);
+    });
+});
+
+test('Should ignore an error for a locale that is no longer the current one', () => {
+    let rejectEn;
+    const enPromise = new Promise((resolve, reject) => {
+        rejectEn = reject;
+    });
+    const dePromise = Promise.resolve({title: 'Titel'});
+    ResourceRequester.get.mockReturnValueOnce(enPromise).mockReturnValueOnce(dePromise);
+
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('snippets', '3', {locale});
+    locale.set('de');
+
+    return dePromise.then(() => {
+        rejectEn({status: 404});
+
+        return enPromise.catch(() => {});
+    }).then(() => {
+        expect(resourceStore.notFound).toBe(false);
+        expect(resourceStore.data.title).toEqual('Titel');
+    });
+});
+
 test('Should not load the data with the ResourceRequester if locale should be provided but is not', () => {
     const promise = Promise.resolve({value: 'Value'});
     ResourceRequester.get.mockReturnValue(promise);
