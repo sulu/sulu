@@ -81,6 +81,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_preview.preview_object_provider_registry'),
             new Reference('sulu_preview.preview.cache'),
             new Reference('sulu_preview.preview.renderer'),
+            '%kernel.secret%',
         ]);
 
     $services->set('sulu_preview.preview_object_provider_registry', PreviewObjectProviderRegistry::class)

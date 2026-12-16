@@ -30,6 +30,7 @@ class PreviewCacheItem
         private int $userId,
         private string $providerKey,
         private array $object,
+        private string $secret,
     ) {
     }
 
@@ -81,6 +82,6 @@ class PreviewCacheItem
 
     public function getToken(): string
     {
-        return \md5(\sprintf('%s.%s.%s', $this->providerKey, $this->id, $this->userId));
+        return \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, $this->id, $this->userId), $this->secret);
     }
 }

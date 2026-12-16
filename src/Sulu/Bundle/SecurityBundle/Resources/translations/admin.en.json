@@ -16,6 +16,7 @@
     "sulu_security.email_assigned_to_other_user": "The email address \"{email}\" is already assigned to another contact.",
     "sulu_security.reset_mail_subject": "Reset your Sulu password",
     "sulu_security.reset_mail_message": "To reset your Sulu password please click on the following link or copy/paste it to your browser:",
+    "sulu_security.reset_mail_ignore_hint": "If you did not request a password reset, please ignore this email and delete it.",
     "sulu_security.view": "View",
     "sulu_security.add": "Add",
     "sulu_security.edit": "Edit",

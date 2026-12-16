@@ -55,7 +55,6 @@ class User extends ApiEntity implements UserInterface, EquatableInterface, Audit
 
     protected string $salt = '';
 
-    #[Expose]
     protected ?string $privateKey = null;
 
     protected ?string $apiKey = null;

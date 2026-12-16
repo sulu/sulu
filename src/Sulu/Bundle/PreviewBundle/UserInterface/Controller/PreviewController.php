@@ -11,6 +11,7 @@
 
 namespace Sulu\Bundle\PreviewBundle\UserInterface\Controller;
 
+use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotOwnedException;
 use Sulu\Bundle\PreviewBundle\Preview\Preview;
 use Sulu\Component\Rest\Exception\MissingParameterException;
 use Sulu\Component\Security\Authentication\UserInterface;
@@ -54,11 +55,16 @@ class PreviewController
 
         $options = $this->getOptionsFromRequest($request);
 
+        $userId = $this->getUserId();
         if (!$this->preview->exists($token)) {
-            $token = $this->preview->start($provider, $id, $this->getUserId(), [], $options);
+            $token = $this->preview->start($provider, $id, $userId, [], $options);
         }
 
-        $content = $this->preview->render($token, $options);
+        try {
+            $content = $this->preview->render($token, $userId, $options);
+        } catch (TokenNotOwnedException $e) {
+            throw new AccessDeniedHttpException($e->getMessage(), $e);
+        }
 
         $this->disableProfiler();
 
@@ -82,15 +88,16 @@ class PreviewController
 
         $options = $this->getOptionsFromRequest($request);
 
+        $userId = $this->getUserId();
         if (!$this->preview->exists($token)) {
-            $token = $this->preview->start($provider, $id, $this->getUserId(), [], $options);
+            $token = $this->preview->start($provider, $id, $userId, [], $options);
         }
 
-        $content = $this->preview->update(
-            $token,
-            $data,
-            $options
-        );
+        try {
+            $content = $this->preview->update($token, $userId, $data, $options);
+        } catch (TokenNotOwnedException $e) {
+            throw new AccessDeniedHttpException($e->getMessage(), $e);
+        }
 
         return new JsonResponse(['content' => $content]);
     }
@@ -119,16 +126,16 @@ class PreviewController
 
         $options = $this->getOptionsFromRequest($request);
 
+        $userId = $this->getUserId();
         if (!$this->preview->exists($token)) {
-            $token = $this->preview->start($provider, $id, $this->getUserId(), [], $options);
+            $token = $this->preview->start($provider, $id, $userId, [], $options);
         }
 
-        $content = $this->preview->updateContext(
-            $token,
-            $context,
-            $data,
-            $options
-        );
+        try {
+            $content = $this->preview->updateContext($token, $userId, $context, $data, $options);
+        } catch (TokenNotOwnedException $e) {
+            throw new AccessDeniedHttpException($e->getMessage(), $e);
+        }
 
         return new JsonResponse(['content' => $content]);
     }
@@ -137,7 +144,11 @@ class PreviewController
     {
         $token = $request->query->getString('token') ?: throw new MissingParameterException(self::class, 'token');
 
-        $this->preview->stop($token);
+        try {
+            $this->preview->stop($token, $this->getUserId());
+        } catch (TokenNotOwnedException $e) {
+            throw new AccessDeniedHttpException($e->getMessage(), $e);
+        }
 
         return new JsonResponse();
     }

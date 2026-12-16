@@ -33,6 +33,7 @@ use Sulu\Bundle\SecurityBundle\EventListener\ForceTwoFactorSetupSubscriber;
 use Sulu\Bundle\SecurityBundle\EventListener\LogoutEventSubscriber;
 use Sulu\Bundle\SecurityBundle\EventListener\PermissionInheritanceSubscriber;
 use Sulu\Bundle\SecurityBundle\EventListener\SystemListener;
+use Sulu\Bundle\SecurityBundle\EventListener\TrustedHostRequestListener;
 use Sulu\Bundle\SecurityBundle\EventListener\UserLocaleListener;
 use Sulu\Bundle\SecurityBundle\Metadata\PasswordPolicyFormMetadataVisitor;
 use Sulu\Bundle\SecurityBundle\Metadata\TwoFactorFormMetadataVisitor;
@@ -72,6 +73,12 @@ return static function(ContainerConfigurator $container): void {
         'security' => 1,
     ]);
     $parameters->set('sulu_security.entity.user_setting', UserSetting::class);
+
+    $services->set('sulu_security.trusted_host_request_listener', TrustedHostRequestListener::class)
+        ->args([
+            '%sulu_security.trusted_host_required_routes%',
+        ])
+        ->tag('kernel.event_listener', ['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => 10]);
 
     $services->set('sulu_security.resetting_controller', ResettingController::class)
         ->public()

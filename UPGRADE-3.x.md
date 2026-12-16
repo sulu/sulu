@@ -357,6 +357,37 @@ used as it is, the value is not appended:
 
 ## 3.0.13
 
+### Trusted hosts are required for the password reset
+
+The password reset of the admin answers with `501 Not Implemented` and the "Forgot password" link is hidden as long
+as no trusted hosts are configured, because the reset link is built from the `Host` header of the request. Configure
+every domain the admin is reached with in the `TRUSTED_HOSTS` environment variable, for example in `.env.local` or
+the environment of the server. It takes exactly one regular expression, not a comma-separated list, so multiple domains
+are combined with `|`:
+
+```dotenv
+TRUSTED_HOSTS='^(example\.localhost|stage\.example\.org|www\.example\.org)$'
+```
+
+The `public/index.php` of the skeleton passes this value to `Request::setTrustedHosts()`. If your `public/index.php`
+does not contain the following lines, add them before the kernel is created:
+
+```php
+if ($trustedHosts = $_SERVER['TRUSTED_HOSTS'] ?? false) {
+    Request::setTrustedHosts([$trustedHosts]);
+}
+```
+
+Alternatively, configure the hosts in `config/packages/framework.yaml`:
+
+```yaml
+framework:
+    trusted_hosts: '%env(TRUSTED_HOSTS)%'
+```
+
+Additional routes that need trusted hosts can be blocked the same way with
+`sulu_security.trusted_host_required_routes`.
+
 ### Replace css-minimizer-webpack-plugin with minimizer-webpack-plugin
 
 The admin build minifies its CSS with `minimizer-webpack-plugin` and webpack's own CSS minimizer instead of

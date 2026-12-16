@@ -130,6 +130,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_security.password_policy_pattern%',
             '%sulu_security.password_policy_info_translation_key%',
             '%sulu_security.has_single_sign_on_providers%',
+            '%sulu_security.trusted_host_required_routes%',
         ])
         ->tag('sulu.context', ['context' => 'admin']);
 
