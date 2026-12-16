@@ -1,5 +1,5 @@
 // @flow
-import {observable, toJS, when} from 'mobx';
+import {autorun, observable, toJS, when} from 'mobx';
 import ResourceStore from '../ResourceStore';
 import ResourceRequester from '../../../services/ResourceRequester';
 
@@ -224,7 +224,7 @@ test('Should load the data with the ResourceRequester if a reload is requested',
     });
 });
 
-test('Should remove data missing in the response when loading another locale', () => {
+test('Should clear data missing in the response when loading another locale', () => {
     const enPromise = Promise.resolve({title: 'Title', header: {title: 'Header'}, id: '3'});
     ResourceRequester.get.mockReturnValue(enPromise);
     const locale = observable.box('en');
@@ -240,9 +240,30 @@ test('Should remove data missing in the response when loading another locale', (
 
         return dePromise.then(() => {
             expect(toJS(resourceStore.data)).toEqual({id: '3', title: 'Titel'});
-            expect(resourceStore.data.header).toBeUndefined();
-            expect('header' in resourceStore.data).toBe(false);
+            expect(resourceStore.data).toHaveProperty('header', undefined);
             expect(resourceStore.data).toBe(oldData);
+        });
+    });
+});
+
+test('Should keep cleared data observable when loading another locale', () => {
+    const enPromise = Promise.resolve({id: '3', title: 'Title', subtitle: 'Subtitle'});
+    ResourceRequester.get.mockReturnValue(enPromise);
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('snippets', '3', {locale});
+
+    return enPromise.then(() => {
+        const dePromise = Promise.resolve({id: '3', title: 'Titel'});
+        ResourceRequester.get.mockReturnValue(dePromise);
+        locale.set('de');
+
+        return dePromise.then(() => {
+            const subtitles = [];
+            autorun(() => subtitles.push(resourceStore.data.subtitle));
+
+            resourceStore.change('subtitle', 'Untertitel');
+
+            expect(subtitles).toEqual([undefined, 'Untertitel']);
         });
     });
 });
