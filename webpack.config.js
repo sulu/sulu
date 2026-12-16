@@ -32,7 +32,7 @@ module.exports = (env, argv) => { // eslint-disable-line no-undef
     const webpack = require(path.resolve(nodeModulesPath, 'webpack'));
     const ManifestPlugin = require(path.resolve(nodeModulesPath, 'webpack-manifest-plugin')).WebpackManifestPlugin;
     const MiniCssExtractPlugin = require(path.resolve(nodeModulesPath, 'mini-css-extract-plugin'));
-    const CssMinimizerPlugin = require(path.resolve(nodeModulesPath, 'css-minimizer-webpack-plugin'));
+    const MinimizerPlugin = require(path.resolve(nodeModulesPath, 'minimizer-webpack-plugin'));
 
     return {
         entry: [path.resolve(__dirname, 'index.js')], // eslint-disable-line no-undef
@@ -55,7 +55,6 @@ module.exports = (env, argv) => { // eslint-disable-line no-undef
             new MiniCssExtractPlugin({
                 filename: '[name].[chunkhash].css',
             }),
-            new CssMinimizerPlugin(),
             new ManifestPlugin({
                 map: (file) => {
                     // see https://github.com/shellscape/webpack-manifest-plugin/issues/229
@@ -69,8 +68,11 @@ module.exports = (env, argv) => { // eslint-disable-line no-undef
         ],
         optimization: {
             minimizer: [
-                '...', // extend existing minimizers: https://webpack.js.org/plugins/css-minimizer-webpack-plugin/
-                new CssMinimizerPlugin(),
+                '...', // extend existing minimizers: https://github.com/webpack/minimizer-webpack-plugin#css
+                new MinimizerPlugin({
+                    test: /\.css(\?.*)?$/i,
+                    minify: {implementation: webpack.css.cssMinify},
+                }),
             ],
         },
         resolve: {
