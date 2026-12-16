@@ -2,6 +2,26 @@
 
 For every update follow the [Upgrade Documentation](https://docs.sulu.io/2.x/upgrades/upgrade-2.x.html) steps.
 
+## 2.6.30
+
+### Replace css-minimizer-webpack-plugin with minimizer-webpack-plugin
+
+The admin build minifies its CSS with `minimizer-webpack-plugin` and webpack's own CSS minimizer instead of
+`css-minimizer-webpack-plugin`, to avoid installing insecure npm packages. As with every Sulu update, run:
+
+```bash
+bin/adminconsole sulu:admin:update-build
+```
+
+It updates the `assets/admin/package.json` of your project:
+
+- removes `css-minimizer-webpack-plugin`
+- adds `minimizer-webpack-plugin`: `^5.16.0`
+- updates `webpack` to `^5.112.0`
+
+If you have custom admin JavaScript, still run the command, let it overwrite `assets/admin/package.json` and add your
+own dependencies again afterwards.
+
 ## 2.6.29
 
 ### `__parent` in the visibleCondition of a section is relative to the block
