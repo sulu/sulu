@@ -20,8 +20,7 @@ return static function(ContainerConfigurator $container): void {
             service(\Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface::class),
             service('sulu_security.security_checker'),
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_tag.tag_manager', \Sulu\Bundle\TagBundle\Tag\TagManager::class)
         ->public()
@@ -59,6 +58,5 @@ return static function(ContainerConfigurator $container): void {
             service('doctrine.orm.entity_manager'),
             service('router'),
             '%sulu.model.tag.class%',
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 };

@@ -24,8 +24,7 @@ return static function(ContainerConfigurator $container): void {
 
     $services->set('sulu_website.data_collector.sulu_collector', SuluCollector::class)
         ->args(['%kernel.environment%'])
-        ->tag('data_collector', ['template' => '@SuluWebsite/Profiler/layout.html.twig', 'id' => 'sulu'])
-        ->tag('sulu.context', ['context' => 'website']);
+        ->tag('data_collector', ['template' => '@SuluWebsite/Profiler/layout.html.twig', 'id' => 'sulu']);
 
     $services->set('sulu_website.redirect_exception_listener', RedirectExceptionSubscriber::class)
         ->args([
@@ -38,20 +37,17 @@ return static function(ContainerConfigurator $container): void {
         ->tag('sulu.context', ['context' => 'website']);
 
     $services->set('sulu_website.default_locale.portal_provider', PortalDefaultLocaleProvider::class)
-        ->args([new Reference('sulu_core.webspace.request_analyzer')])
-        ->tag('sulu.context', ['context' => 'website']);
+        ->args([new Reference('sulu_core.webspace.request_analyzer')]);
 
     $services->set('sulu_website.default_locale.request_provider', RequestDefaultLocaleProvider::class)
         ->args([
             new Reference('sulu_core.webspace.request_analyzer'),
             new Reference('request_stack'),
-        ])
-        ->tag('sulu.context', ['context' => 'website']);
+        ]);
 
     $services->set('sulu_website.event_subscriber.generator', GeneratorEventSubscriber::class)
         ->args(['%sulu.version%'])
-        ->tag('kernel.event_subscriber')
-        ->tag('sulu.context', ['context' => 'website']);
+        ->tag('kernel.event_subscriber');
 
     $services->set('sulu_website.segment_subscriber', SegmentSubscriber::class)
         ->args([

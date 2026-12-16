@@ -46,8 +46,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_audience_targeting.rules_collection'),
             new Reference('sulu_security.security_checker'),
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_audience_targeting.webspace_select_helper', WebspaceSelect::class)
         ->public()
@@ -65,16 +64,13 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu.repository.target_group_condition'),
             new Reference('sulu.repository.target_group_webspace'),
             new Reference('doctrine.orm.entity_manager'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_audience_targeting.serializer.target_group_subscriber', TargetGroupSerializeSubscriber::class)
-        ->tag('jms_serializer.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('jms_serializer.event_subscriber');
 
     $services->set('sulu_audience_targeting.serializer.target_group_rule_serializer', TargetGroupRuleSerializeSubscriber::class)
-        ->tag('jms_serializer.event_subscriber')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('jms_serializer.event_subscriber');
 
     $services->set('sulu_audience_targeting.request_processor.forwarded_url', ForwardedUrlRequestProcessor::class)
         ->args(['%sulu_audience_targeting.headers.url%'])

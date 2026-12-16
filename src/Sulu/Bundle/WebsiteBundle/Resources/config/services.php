@@ -54,8 +54,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('router'),
             '%sulu_website.sitemap.cache.lifetime%',
             '%kernel.debug%',
-        ])
-        ->tag('sulu.context', ['context' => 'website']);
+        ]);
 
     $services->set('sulu_website.cache_controller', CacheController::class)
         ->public()
@@ -63,8 +62,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_website.http_cache.clearer'),
             new Reference('sulu_core.webspace.webspace_manager'),
             new Reference('sulu_security.security_checker'),
-        ])
-        ->tag('sulu.context', ['context' => 'admin']);
+        ]);
 
     $services->set('sulu_website.admin', WebsiteAdmin::class)
         ->args([
@@ -73,8 +71,7 @@ return static function(ContainerConfigurator $container): void {
             new Reference('sulu_security.security_checker'),
             new Reference('router'),
         ])
-        ->tag('sulu.admin')
-        ->tag('sulu.context', ['context' => 'admin']);
+        ->tag('sulu.admin');
 
     $services->set('sulu_website.twig.util', UtilTwigExtension::class)
         ->tag('twig.extension');
@@ -127,8 +124,7 @@ return static function(ContainerConfigurator $container): void {
         ->args([
             new Reference('sulu_core.webspace.request_analyzer'),
             '%sulu_website.segment_cookie_name%',
-        ])
-        ->tag('sulu.context', ['context' => 'website']);
+        ]);
 
     $services->set('sulu_website.http_cache.clearer', CacheClearer::class)
         ->public()
