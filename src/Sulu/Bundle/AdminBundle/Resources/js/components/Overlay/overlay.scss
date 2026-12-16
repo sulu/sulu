@@ -104,7 +104,7 @@ $transitionDuration: 300ms;
     }
 
     .close-button {
-        border-left: 1px solid $overlayBorderColor;
+        border-left: $itemsContainerBorder;
     }
 
     /* the contrast of white on the default success green is too low, see the toolbar actions design */
