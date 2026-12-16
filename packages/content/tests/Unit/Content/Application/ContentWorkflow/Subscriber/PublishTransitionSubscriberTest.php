@@ -14,11 +14,13 @@ declare(strict_types=1);
 namespace Sulu\Content\Tests\Unit\Content\Application\ContentWorkflow\Subscriber;
 
 use Doctrine\Common\Collections\ArrayCollection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sulu\Content\Application\ContentAggregator\ContentAggregatorInterface;
 use Sulu\Content\Application\ContentCopier\ContentCopierInterface;
+use Sulu\Content\Application\ContentNormalizer\ContentNormalizerInterface;
 use Sulu\Content\Application\ContentWorkflow\ContentWorkflowInterface;
 use Sulu\Content\Application\ContentWorkflow\Subscriber\PublishTransitionSubscriber;
 use Sulu\Content\Domain\Exception\ContentNotFoundException;
@@ -26,6 +28,7 @@ use Sulu\Content\Domain\Exception\ShadowSourceNotPublishedException;
 use Sulu\Content\Domain\Model\ContentRichEntityInterface;
 use Sulu\Content\Domain\Model\DimensionContentCollectionInterface;
 use Sulu\Content\Domain\Model\DimensionContentInterface;
+use Sulu\Content\Domain\Model\RoutableInterface;
 use Sulu\Content\Domain\Model\ShadowInterface;
 use Sulu\Content\Domain\Model\TemplateInterface;
 use Sulu\Content\Domain\Model\WorkflowInterface;
@@ -38,11 +41,13 @@ class PublishTransitionSubscriberTest extends TestCase
 
     public function createContentPublisherSubscriberInstance(
         ContentCopierInterface $contentCopier,
-        ?ContentAggregatorInterface $contentAggregator = null
+        ?ContentAggregatorInterface $contentAggregator = null,
+        ?ContentNormalizerInterface $contentNormalizer = null
     ): PublishTransitionSubscriber {
         return new PublishTransitionSubscriber(
             $contentCopier,
-            $contentAggregator ?? $this->prophesize(ContentAggregatorInterface::class)->reveal()
+            $contentAggregator ?? $this->prophesize(ContentAggregatorInterface::class)->reveal(),
+            $contentNormalizer ?? $this->prophesize(ContentNormalizerInterface::class)->reveal()
         );
     }
 
@@ -320,6 +325,77 @@ class PublishTransitionSubscriberTest extends TestCase
         );
 
         $contentPublishSubscriber->onPublish($event);
+    }
+
+    /**
+     * @param array<string, mixed> $normalizedData
+     * @param array<string, mixed> $expectedData
+     */
+    #[DataProvider('provideShadowRouteData')]
+    public function testOnPublishShadowKeepsRouteOfShadowLocale(array $normalizedData, array $expectedData): void
+    {
+        $dimensionContent = $this->prophesize(DimensionContentInterface::class);
+        $dimensionContent->willImplement(WorkflowInterface::class);
+        $dimensionContent->willImplement(ShadowInterface::class);
+        $dimensionContent->willImplement(RoutableInterface::class);
+        $dimensionContentCollection = $this->prophesize(DimensionContentCollectionInterface::class);
+        $contentRichEntity = $this->prophesize(ContentRichEntityInterface::class);
+        $dimensionAttributes = ['locale' => 'en', 'stage' => 'draft'];
+
+        $dimensionContent->getLocale()->willReturn('en');
+        $dimensionContent->getShadowLocale()->willReturn('de');
+        $dimensionContent->getWorkflowPublished()->willReturn(null);
+        $dimensionContent->setWorkflowPublished(Argument::cetera())->shouldBeCalled();
+
+        $event = new TransitionEvent($dimensionContent->reveal(), new Marking());
+        $event->setContext([
+            ContentWorkflowInterface::DIMENSION_CONTENT_COLLECTION_CONTEXT_KEY => $dimensionContentCollection->reveal(),
+            ContentWorkflowInterface::DIMENSION_ATTRIBUTES_CONTEXT_KEY => $dimensionAttributes,
+            ContentWorkflowInterface::CONTENT_RICH_ENTITY_CONTEXT_KEY => $contentRichEntity->reveal(),
+        ]);
+
+        $contentCopier = $this->prophesize(ContentCopierInterface::class);
+        $contentCopier->copyFromDimensionContentCollection(Argument::cetera())
+            ->willReturn($this->prophesize(DimensionContentInterface::class)->reveal());
+
+        $sourceDimensionContent = $this->prophesize(DimensionContentInterface::class);
+        $sourceDimensionContent->willImplement(TemplateInterface::class);
+        $sourceDimensionContent->getTemplateKey()->willReturn('default');
+        $contentAggregator = $this->prophesize(ContentAggregatorInterface::class);
+        $contentAggregator->aggregate($contentRichEntity->reveal(), ['locale' => 'de', 'stage' => 'live'])
+            ->willReturn($sourceDimensionContent->reveal());
+
+        $contentNormalizer = $this->prophesize(ContentNormalizerInterface::class);
+        $contentNormalizer->normalize($dimensionContent->reveal())->willReturn($normalizedData);
+
+        $contentCopier->copyFromDimensionContent(
+            $sourceDimensionContent->reveal(),
+            $contentRichEntity->reveal(),
+            ['locale' => 'en', 'stage' => 'live'],
+            ['data' => $expectedData]
+        )
+            ->willReturn($this->prophesize(DimensionContentInterface::class)->reveal())
+            ->shouldBeCalled();
+
+        $this->createContentPublisherSubscriberInstance(
+            $contentCopier->reveal(),
+            $contentAggregator->reveal(),
+            $contentNormalizer->reveal()
+        )->onPublish($event);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, array<string, mixed>}>
+     */
+    public static function provideShadowRouteData(): iterable
+    {
+        $shadowData = ['shadowOn' => true, 'shadowLocale' => 'de'];
+        $pageTreeUrl = ['page' => ['uuid' => 'page-uuid', 'path' => '/blog'], 'suffix' => '/hello'];
+
+        yield 'route field' => [['url' => '/hello'], [...$shadowData, 'url' => '/hello']];
+        yield 'page tree route field' => [['url' => $pageTreeUrl], [...$shadowData, 'url' => $pageTreeUrl]];
+        yield 'page tree route field without parent page' => [['url' => null], $shadowData];
+        yield 'no route field' => [[], $shadowData];
     }
 
     public function testOnPublishShadowWithUnpublishedSourceThrows(): void
