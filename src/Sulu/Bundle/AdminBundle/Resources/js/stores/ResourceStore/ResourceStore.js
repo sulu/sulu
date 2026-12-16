@@ -311,6 +311,7 @@ export default class ResourceStore {
     @action clearDataMissingIn(response: Object) {
         Object.keys(this.data)
             .filter((key) => !(key in response))
+            // keep the key as undefined instead of removing it, so readers of it stay observable
             .forEach((key) => set(this.data, key, undefined));
     }
 
