@@ -133,8 +133,9 @@ class CategoryController extends AbstractRestController implements SecuredContro
     private function getPath(CategoryInterface $entity, Category $category, string $locale): string
     {
         $names = [];
-        foreach ($this->categoryRepository->findAncestorCategories($entity) as $ancestor) {
-            $names[] = (new Category($ancestor, $locale))->getName();
+        $ancestors = $this->categoryRepository->findAncestorCategories($entity);
+        foreach ($this->categoryManager->getApiObjects($ancestors, $locale) as $ancestor) {
+            $names[] = $ancestor->getName();
         }
         $names[] = $category->getName();
 

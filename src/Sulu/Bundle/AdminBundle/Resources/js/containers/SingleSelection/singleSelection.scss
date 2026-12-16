@@ -16,9 +16,11 @@
     display: inline-block;
 }
 
-// A path that does not fit loses its start, so the last part, the item itself, stays readable.
-// The text is wrapped in an inner ltr run, so the separators keep their place.
-.truncate-start {
+/*
+ * A path that does not fit loses its start, so the last part, the item itself, stays readable.
+ * The text is wrapped in an inner ltr run, so the separators keep their place.
+ */
+.column-list.truncate-start {
     min-width: 0;
     overflow: hidden;
     direction: rtl;
@@ -31,4 +33,10 @@
         direction: ltr;
         unicode-bidi: embed;
     }
+}
+
+/* Without a width of its own the container grows with the text and pushes the buttons out of the field. */
+.item-container.truncate-start {
+    width: 0;
+    min-width: 100%;
 }

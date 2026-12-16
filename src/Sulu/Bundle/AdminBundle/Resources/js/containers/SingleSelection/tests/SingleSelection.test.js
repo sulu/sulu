@@ -221,6 +221,7 @@ test('Render with selected item and truncate the start of a long value', async()
     expect(column).toHaveAttribute('title', 'Shop > Shirts > Polo');
     expect(column).not.toHaveAttribute('style');
     expect(column.parentElement).toHaveClass('truncateStart');
+    expect(column.parentElement.parentElement).toHaveClass('truncateStart');
 });
 
 test('Render with selected item without truncating by default', async() => {
@@ -240,6 +241,7 @@ test('Render with selected item without truncating by default', async() => {
     expect(column).not.toHaveAttribute('title');
     expect(column).toHaveStyle({width: '100%'});
     expect(column.parentElement).not.toHaveClass('truncateStart');
+    expect(column.parentElement.parentElement).not.toHaveClass('truncateStart');
 });
 
 test('Render with selected item in disabled state', async() => {

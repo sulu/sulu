@@ -11,6 +11,7 @@
 
 namespace Sulu\Bundle\CategoryBundle\Api;
 
+use JMS\Serializer\Annotation\Exclude;
 use JMS\Serializer\Annotation\Groups;
 use JMS\Serializer\Annotation\SerializedName;
 use JMS\Serializer\Annotation\VirtualProperty;
@@ -22,6 +23,7 @@ use Sulu\Component\Security\Authentication\UserInterface;
 
 class Category extends ApiEntityWrapper
 {
+    #[Exclude]
     private ?string $path = null;
 
     public function __construct(Entity $category, $locale)

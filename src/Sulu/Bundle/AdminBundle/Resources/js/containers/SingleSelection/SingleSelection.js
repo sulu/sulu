@@ -140,6 +140,10 @@ class SingleSelection extends React.Component<Props> {
                 && jexl.evalSync(itemDisabledCondition, {...itemDisabledConditionData, ...item})
             );
 
+        const itemContainerClass = classNames(
+            singleSelectionStyles.itemContainer,
+            {[singleSelectionStyles.truncateStart]: truncateStart}
+        );
         const columnListClass = classNames(
             singleSelectionStyles.columnList,
             {[singleSelectionStyles.truncateStart]: truncateStart}
@@ -166,7 +170,7 @@ class SingleSelection extends React.Component<Props> {
                     value={item}
                 >
                     {item &&
-                        <div className={singleSelectionStyles.itemContainer}>
+                        <div className={itemContainerClass}>
                             {(publishedState !== undefined || published !== undefined) &&
                                 !(publishedState && published) &&
                                     <div className={singleSelectionStyles.publishIndicator}>
