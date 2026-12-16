@@ -94,6 +94,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_security.password_policy_info_translation_key%',
             '%sulu_security.has_single_sign_on_providers%',
             '%sulu_admin.text_editor_content_locales%',
+            '%sulu_security.trusted_host_required_routes%',
         ])
         ->tag('sulu.context', ['context' => 'admin']);
 
