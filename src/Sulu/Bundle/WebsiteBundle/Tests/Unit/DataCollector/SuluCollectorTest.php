@@ -140,7 +140,6 @@ class SuluCollectorTest extends TestCase
             'id' => '456',
             'class' => ($page->reveal())::class,
             'dimensionClass' => PageDimensionContent::class,
-            'nodeState' => 'draft',
             'workflowPlace' => 'published',
             'workflowName' => 'content_workflow',
             'locale' => 'de',

@@ -101,7 +101,6 @@ class SuluCollector extends DataCollector
                 $structure['id'] = $resource->getId();
                 $structure['class'] = $resource::class;
                 $structure['dimensionClass'] = $object::class;
-                $structure['nodeState'] = $object->getStage();
                 $structure['locale'] = $object->getLocale();
                 $structure['availableLocales'] = $object->getAvailableLocales();
                 $structure['ghostLocale'] = $object->getGhostLocale();
