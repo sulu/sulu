@@ -177,6 +177,7 @@ test('Should update resourceStore and call onSuccess after SingleMediaUpload has
 });
 
 test('Should open and close crop overlay', async() => {
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({adminUrl: 'image.jpg', isImage: true}));
     const resourceStore = new ResourceStore('media', 4, {locale: observable.box('de')});
     const user = userEvent.setup();
     resourceStore.loading = false;
@@ -221,6 +222,9 @@ test('Should open and close focus point overlay', async() => {
 });
 
 test('Should close focus point overlay and call onSuccess when confirmed', async() => {
+    ResourceRequester.get.mockReturnValueOnce(
+        Promise.resolve({adminUrl: 'image.jpg', url: 'image.jpg', isImage: true})
+    );
     const resourceStore = new ResourceStore('media', 4, {locale: observable.box('de')});
     const successSpy = jest.fn();
     const user = userEvent.setup();

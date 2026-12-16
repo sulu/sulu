@@ -79,6 +79,8 @@ export default class ResourceStore {
 
         this.requestRemoteData()
             .then(action((response: Object) => {
+                this.clearDataMissingIn(response);
+
                 if (this.idQueryParameter) {
                     this.handleIdQueryParameterResponse(response);
                     this.setMultiple(response);
@@ -335,6 +337,12 @@ export default class ResourceStore {
         }
 
         jsonpointer.set(this.data, '/' + strippedPath, value);
+    }
+
+    @action clearDataMissingIn(response: Object) {
+        Object.keys(this.data)
+            .filter((key) => !(key in response))
+            .forEach((key) => set(this.data, key, undefined));
     }
 
     @action setMultiple(data: Object) {
