@@ -1685,6 +1685,7 @@ async function setUpContinuationForm(routeOptions = {}) {
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
