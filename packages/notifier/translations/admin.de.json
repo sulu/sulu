@@ -1,4 +1,5 @@
 {
+    "sulu_notifier.action.open": "Öffnen",
     "sulu_notifier.fallback.subject": "%class%",
     "sulu_notifier.fallback.content": "Ereignis %class% ist eingetreten",
     "sulu_notifier.subject.accounts.contact_added": "Kontakt hinzugefügt",

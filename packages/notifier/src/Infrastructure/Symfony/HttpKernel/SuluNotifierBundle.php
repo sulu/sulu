@@ -20,6 +20,7 @@ use Sulu\Notifier\Application\Factory\NotificationDataFactoryInterface;
 use Sulu\Notifier\Application\Notifier\EventNotifier;
 use Sulu\Notifier\Application\Renderer\NotificationRendererInterface;
 use Sulu\Notifier\Application\Renderer\PlaintextNotificationRenderer;
+use Sulu\Notifier\Application\Renderer\SlackNotificationRenderer;
 use Sulu\Notifier\Application\Subscriber\EventNotificationSubscriber;
 use Sulu\Notifier\Infrastructure\Sulu\Activity\DomainEventNotificationDataFactory;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -31,6 +32,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\Notifier\Bridge\Slack\SlackOptions;
 use Symfony\Component\Notifier\NotifierInterface;
 
 /**
@@ -114,6 +116,12 @@ final class SuluNotifierBundle extends AbstractBundle
         $services->set('sulu_notifier.data_factory.default', DefaultNotificationDataFactory::class)
             ->args([service('translator'), param('kernel.default_locale')])
             ->tag('sulu_notifier.notification_data_factory', ['priority' => -1000]);
+
+        if (\class_exists(SlackOptions::class)) {
+            $services->set('sulu_notifier.renderer.slack', SlackNotificationRenderer::class)
+                ->args([service('translator'), param('kernel.default_locale')])
+                ->tag('sulu_notifier.notification_renderer', ['priority' => -500]);
+        }
 
         $services->set('sulu_notifier.renderer.plaintext', PlaintextNotificationRenderer::class)
             ->tag('sulu_notifier.notification_renderer', ['priority' => -1000]);
