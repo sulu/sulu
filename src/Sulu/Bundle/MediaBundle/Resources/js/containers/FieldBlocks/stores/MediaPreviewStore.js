@@ -1,6 +1,7 @@
 // @flow
 import {action, observable} from 'mobx';
 import {ResourceRequester} from 'sulu-admin-bundle/services';
+import userStore from 'sulu-admin-bundle/stores/userStore';
 
 type Preview = {
     imageAvailable: boolean,
@@ -16,8 +17,7 @@ export default class MediaPreviewStore {
         this.imageFormatUrl = imageFormatUrl;
     }
 
-    get(id: number): Preview {
-        const locale = 'en';
+    get(id: number, locale: string = userStore.contentLocale): Preview {
         const url = this.imageFormatUrl.replace(':id', String(id))
             + '?locale=' + encodeURIComponent(locale) + '&format=sulu-50x50';
         const cachedPreview = this.previews.get(url);

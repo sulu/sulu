@@ -12,6 +12,11 @@ jest.mock('sulu-admin-bundle/services', () => ({
     },
 }));
 
+jest.mock('sulu-admin-bundle/stores/userStore', () => ({
+    contentLocale: 'en',
+}));
+
+const SCHEMA = {type: 'single_media_selection'};
 const MEDIA_URL = '/admin/media/redirect/media/:id';
 
 const fetchMock = jest.fn();
@@ -27,7 +32,21 @@ beforeEach(() => {
 test('Render a thumbnail for the selected media item', () => {
     const transformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
 
-    expect(transformer.transform({id: 5})).toMatchSnapshot();
+    expect(transformer.transform({id: 5}, SCHEMA, 'en')).toMatchSnapshot();
+});
+
+test('Update the thumbnail when the form locale changes for the same media item', () => {
+    const transformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
+    const value = {id: 5};
+    const {rerender} = render(transformer.transform(value, SCHEMA, 'en'));
+    expect(screen.getByRole('img')).toHaveAttribute('src', '/admin/media/redirect/media/5?locale=en&format=sulu-50x50');
+
+    rerender(transformer.transform(value, SCHEMA, 'de'));
+
+    const url = '/admin/media/redirect/media/5?locale=de&format=sulu-50x50';
+    expect(screen.getByRole('img')).toHaveAttribute('src', url);
+    expect(fetchMock).toHaveBeenCalledWith(url);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
 test('Render nothing for an empty selection', () => {
@@ -48,13 +67,13 @@ test('Render the MIME type indicator when the thumbnail is unavailable', async()
     ResourceRequester.get.mockResolvedValue({id: 123, mimeType: 'application/vnd.ms-excel'});
 
     const value = {id: 123};
-    const {container} = render(<Observer>{() => transformer.transform(value)}</Observer>);
+    const {container} = render(<Observer>{() => transformer.transform(value, SCHEMA, 'de')}</Observer>);
 
-    const url = '/admin/media/redirect/media/123?locale=en&format=sulu-50x50';
+    const url = '/admin/media/redirect/media/123?locale=de&format=sulu-50x50';
     expect(screen.getByRole('img')).toHaveAttribute('src', url);
     expect(fetchMock).toHaveBeenCalledWith(url);
     expect(await screen.findByLabelText('fa-file-excel-o')).toBeInTheDocument();
     // eslint-disable-next-line testing-library/no-container
     expect(container.querySelector('.mimeTypeIndicator')).toMatchSnapshot();
-    expect(ResourceRequester.get).toHaveBeenCalledWith('media', {id: 123, locale: 'en'});
+    expect(ResourceRequester.get).toHaveBeenCalledWith('media', {id: 123, locale: 'de'});
 });

@@ -288,6 +288,22 @@ test('Render collapsed blocks with block previews', async() => {
     expect(screen.getByLabelText('su-eye')).toBeInTheDocument();
 });
 
+test('Pass the form locale to the collapsed block preview', () => {
+    const field = {type: 'text_line', tags: [{name: 'sulu.block_preview'}]};
+    const transform = jest.fn(() => null);
+    blockPreviewTransformerRegistry.has.mockReturnValue(true);
+    blockPreviewTransformerRegistry.get.mockReturnValue({transform});
+
+    renderFieldBlocks({
+        defaultType: 'default',
+        formInspector: {locale: observable.box('de')},
+        types: getDefaultTypes({text: field}),
+        value: [{text: 'Test', type: 'default'}],
+    });
+
+    expect(transform).toHaveBeenCalledWith('Test', field, 'de');
+});
+
 test('Render collapsed blocks with block previews and sections', () => {
     const formInspector = createFormInspector();
     const types = getDefaultTypes({

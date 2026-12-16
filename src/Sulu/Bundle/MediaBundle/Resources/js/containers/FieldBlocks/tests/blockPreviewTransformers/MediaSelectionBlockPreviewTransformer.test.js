@@ -12,6 +12,11 @@ jest.mock('sulu-admin-bundle/services', () => ({
     },
 }));
 
+jest.mock('sulu-admin-bundle/stores/userStore', () => ({
+    contentLocale: 'de',
+}));
+
+const SCHEMA = {type: 'media_selection'};
 const MEDIA_URL = '/admin/media/redirect/media/:id';
 
 const fetchMock = jest.fn();
@@ -27,14 +32,14 @@ beforeEach(() => {
 test('Render thumbnails for the selected media', () => {
     const transformer = new MediaSelectionBlockPreviewTransformer(MEDIA_URL);
 
-    expect(transformer.transform({ids: [3, 7]})).toMatchSnapshot();
+    expect(transformer.transform({ids: [3, 7]}, SCHEMA, 'en')).toMatchSnapshot();
 });
 
 test('Render at most eight thumbnails', () => {
     const transformer = new MediaSelectionBlockPreviewTransformer(MEDIA_URL);
 
     const value = {ids: [3, 7, 9, 11, 13, 2, 1, 4, 5]};
-    expect(transformer.transform(value)).toMatchSnapshot();
+    expect(transformer.transform(value, SCHEMA, 'en')).toMatchSnapshot();
 });
 
 test('Render nothing for an empty selection', () => {
@@ -54,11 +59,11 @@ test('Render the MIME type indicator when the thumbnail is unavailable', async()
 
     render(<Observer>{() => transformer.transform({ids: [1, 2, 3]})}</Observer>);
 
-    const url = '/admin/media/redirect/media/1?locale=en&format=sulu-50x50';
+    const url = '/admin/media/redirect/media/1?locale=de&format=sulu-50x50';
     expect(screen.getAllByRole('img')[0]).toHaveAttribute('src', url);
     expect(fetchMock).toHaveBeenCalledWith(url);
     expect(await screen.findAllByLabelText('fa-file-excel-o')).toHaveLength(3);
     for (const id of [1, 2, 3]) {
-        expect(ResourceRequester.get).toHaveBeenCalledWith('media', {id, locale: 'en'});
+        expect(ResourceRequester.get).toHaveBeenCalledWith('media', {id, locale: 'de'});
     }
 });
