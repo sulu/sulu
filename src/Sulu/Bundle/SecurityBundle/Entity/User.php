@@ -75,7 +75,6 @@ class User extends ApiEntity implements UserInterface, EquatableInterface, Audit
     /**
      * @var string|null
      */
-    #[Expose]
     protected $privateKey;
 
     /**

@@ -252,6 +252,9 @@ class UserControllerTest extends SuluTestCase
 
     public function testGetById(): void
     {
+        $this->user1->setPrivateKey('private-key');
+        $this->em->flush();
+
         $this->client->jsonRequest('GET', '/admin/api/users/' . $this->user1->getId());
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -259,6 +262,7 @@ class UserControllerTest extends SuluTestCase
         $this->assertEquals('admin', $response->username);
         $this->assertEquals('admin@test.com', $response->email);
         $this->assertFalse(\property_exists($response, 'password'));
+        $this->assertFalse(\property_exists($response, 'privateKey'));
         $this->assertEquals('de', $response->locale);
         $this->assertEquals('Role1', $response->userRoles[0]->role->name);
         $this->assertEquals('Role2', $response->userRoles[1]->role->name);
