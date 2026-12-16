@@ -297,12 +297,21 @@ export default class ResourceStore {
             this.id = value;
         }
 
-        jsonpointer.set(this.data, '/' + strippedPath, value);
+        const pointer = '/' + strippedPath;
+        const [key, nextKey] = jsonpointer.parse(pointer);
+
+        // json-pointer descends into a key that clearDataMissingIn left undefined instead of creating it
+        if (nextKey !== undefined && key in this.data && this.data[key] === undefined) {
+            set(this.data, key, {});
+        }
+
+        jsonpointer.set(this.data, pointer, value);
     }
 
     @action clearDataMissingIn(response: Object) {
         Object.keys(this.data)
             .filter((key) => !(key in response))
+            // keep the key as undefined instead of removing it, so readers of it stay observable
             .forEach((key) => set(this.data, key, undefined));
     }
 

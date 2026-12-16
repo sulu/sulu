@@ -268,6 +268,33 @@ test('Should keep cleared data observable when loading another locale', () => {
     });
 });
 
+test('Should set a nested value below data that was cleared by a reload', () => {
+    const enPromise = Promise.resolve({id: '3', title: 'Title'});
+    ResourceRequester.get.mockReturnValue(enPromise);
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('pages', '3', {locale});
+
+    return enPromise.then(() => {
+        resourceStore.change('seo/title', 'Seo title');
+
+        const dePromise = Promise.resolve({id: '3', title: 'Titel'});
+        ResourceRequester.get.mockReturnValue(dePromise);
+        locale.set('de');
+
+        return dePromise.then(() => {
+            expect(resourceStore.data).toHaveProperty('seo', undefined);
+
+            const descriptions = [];
+            autorun(() => descriptions.push(resourceStore.data.seo?.description));
+
+            resourceStore.change('seo/description', 'Seo description');
+
+            expect(toJS(resourceStore.data.seo)).toEqual({description: 'Seo description'});
+            expect(descriptions).toEqual([undefined, 'Seo description']);
+        });
+    });
+});
+
 test('Loading flag should be set to true when loading', () => {
     ResourceRequester.get.mockReturnValue(Promise.resolve({}));
     const resourceStore = new ResourceStore('snippets', '1', {locale: observable.box('en')});
