@@ -21,7 +21,8 @@ import type {ElementRef} from 'react';
  *
  * The content is submitted through the validation of the form. The item is created after the save succeeded, also
  * after a has-changed conflict was confirmed. A failed creation shows an error. The entry is disabled while the form is
- * saving or the request is running, and stays enabled on a saved form, so the creation can be retried.
+ * saving or the request is running, and on published content without changes. It stays enabled on a saved draft, so
+ * the creation can be retried.
  *
  * With the option "save" set to false the content is not saved. The entry is then enabled like the publish action,
  * only for saved content without unsaved changes, because the item belongs to what is stored.
@@ -214,10 +215,12 @@ export default class SaveAndCreateToolbarAction extends AbstractFormToolbarActio
 
         const {data, dirty, saving} = this.resourceFormStore;
 
-        // Like the entry Publish: needs saved, unpublished changes. The entry that saves has no such need, so a
-        // failed creation can be retried on the saved form.
+        // Without a save the entry is enabled like Publish: only for saved, unpublished changes. The entry that saves
+        // needs changes or a draft, so published content offers nothing to schedule, but a failed creation can be
+        // retried on the saved draft.
         const unavailable = this.options.save === false
-            && (dirty || data.publishedState === undefined || !!data.publishedState);
+            ? dirty || data.publishedState === undefined || !!data.publishedState
+            : !dirty && !!data.publishedState;
 
         return {
             disabled: saving || this.creating || unavailable,
