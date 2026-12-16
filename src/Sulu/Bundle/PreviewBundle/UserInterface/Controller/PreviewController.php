@@ -11,6 +11,7 @@
 
 namespace Sulu\Bundle\PreviewBundle\UserInterface\Controller;
 
+use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotOwnedException;
 use Sulu\Bundle\PreviewBundle\Preview\PreviewInterface;
 use Sulu\Component\Rest\RequestParametersTrait;
 use Sulu\Component\Security\Authentication\UserInterface;
@@ -57,7 +58,11 @@ class PreviewController
             $token = $this->preview->start($provider, $id, $this->getUserId(), [], $options);
         }
 
-        $content = $this->preview->render($token, $options);
+        try {
+            $content = $this->preview->render($token, $options);
+        } catch (TokenNotOwnedException $e) {
+            throw new AccessDeniedHttpException($e->getMessage(), $e);
+        }
 
         $this->disableProfiler();
 
@@ -77,11 +82,11 @@ class PreviewController
             $token = $this->preview->start($provider, $id, $this->getUserId(), [], $options);
         }
 
-        $content = $this->preview->update(
-            $token,
-            $data,
-            $options
-        );
+        try {
+            $content = $this->preview->update($token, $data, $options);
+        } catch (TokenNotOwnedException $e) {
+            throw new AccessDeniedHttpException($e->getMessage(), $e);
+        }
 
         return new JsonResponse(['content' => $content]);
     }
@@ -101,19 +106,22 @@ class PreviewController
             $token = $this->preview->start($provider, $id, $this->getUserId(), [], $options);
         }
 
-        $content = $this->preview->updateContext(
-            $token,
-            $context,
-            $data,
-            $options
-        );
+        try {
+            $content = $this->preview->updateContext($token, $context, $data, $options);
+        } catch (TokenNotOwnedException $e) {
+            throw new AccessDeniedHttpException($e->getMessage(), $e);
+        }
 
         return new JsonResponse(['content' => $content]);
     }
 
     public function stopAction(Request $request): Response
     {
-        $this->preview->stop($this->getRequestParameter($request, 'token', true));
+        try {
+            $this->preview->stop($this->getRequestParameter($request, 'token', true));
+        } catch (TokenNotOwnedException $e) {
+            throw new AccessDeniedHttpException($e->getMessage(), $e);
+        }
 
         return new JsonResponse();
     }

@@ -14,9 +14,12 @@ namespace Sulu\Bundle\PreviewBundle\Preview;
 use Doctrine\Common\Cache\Cache;
 use Psr\Cache\CacheItemPoolInterface;
 use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotFoundException;
+use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotOwnedException;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderInterface;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistryInterface;
 use Sulu\Bundle\PreviewBundle\Preview\Renderer\PreviewRendererInterface;
+use Sulu\Component\Security\Authentication\UserInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 class Preview implements PreviewInterface
 {
@@ -34,9 +37,19 @@ class Preview implements PreviewInterface
         private PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry,
         $cache,
         private PreviewRendererInterface $renderer,
-        private int $cacheLifeTime = 3600
+        private int $cacheLifeTime = 3600,
+        private ?TokenStorageInterface $tokenStorage = null,
+        private ?string $secret = null,
     ) {
         $this->cache = new PreviewCache($cache);
+
+        if (null === $this->tokenStorage) {
+            @trigger_deprecation('sulu/sulu', '2.6.30', 'Instantiating Preview without the $tokenStorage argument is deprecated.');
+        }
+
+        if (null === $this->secret) {
+            @trigger_deprecation('sulu/sulu', '2.6.30', 'Instantiating Preview without the $secret argument is deprecated.');
+        }
     }
 
     public function start(string $providerKey, string $id, int $userId, array $data = [], array $options = []): string
@@ -45,7 +58,7 @@ class Preview implements PreviewInterface
         $provider = $this->getProvider($providerKey);
         $object = $provider->getObject($id, $locale);
 
-        $cacheItem = new PreviewCacheItem($id, $userId, $providerKey, $object);
+        $cacheItem = new PreviewCacheItem($id, $userId, $providerKey, $object, $this->secret);
         if (!empty($data)) {
             $provider->setValues($object, $locale, $data);
         }
@@ -60,6 +73,8 @@ class Preview implements PreviewInterface
         if (!$this->exists($token)) {
             return;
         }
+
+        $this->fetchData($token);
 
         $this->cache->delete($token);
     }
@@ -189,23 +204,49 @@ class Preview implements PreviewInterface
 
     protected function fetch(string $token): PreviewCacheItem
     {
-        if (!$this->exists($token)) {
-            throw new TokenNotFoundException($token);
-        }
-
-        $data = \json_decode($this->cache->fetch($token), true);
+        $data = $this->fetchData($token);
         $provider = $this->getProvider($data['providerKey']);
 
         $cacheItem = new PreviewCacheItem(
             $data['id'],
             $data['userId'],
             $data['providerKey'],
-            $provider->deserialize($data['object'], $data['objectClass'])
+            $provider->deserialize($data['object'], $data['objectClass']),
+            $this->secret,
         );
         if ($data['html']) {
             $cacheItem->setHtml($data['html']);
         }
 
         return $cacheItem;
+    }
+
+    /**
+     * @return array{id: string, userId: int, providerKey: string, html: string|null, object: string, objectClass: string}
+     */
+    private function fetchData(string $token): array
+    {
+        if (!$this->exists($token)) {
+            throw new TokenNotFoundException($token);
+        }
+
+        /** @var array{id: string, userId: int, providerKey: string, html: string|null, object: string, objectClass: string} $data */
+        $data = \json_decode($this->cache->fetch($token), true);
+        $this->assertOwner($token, $data['userId']);
+
+        return $data;
+    }
+
+    private function assertOwner(string $token, int $ownerUserId): void
+    {
+        if (null === $this->tokenStorage) {
+            return;
+        }
+
+        $user = $this->tokenStorage->getToken()?->getUser();
+        $userId = $user instanceof UserInterface ? $user->getId() : null;
+        if ($ownerUserId !== $userId) {
+            throw new TokenNotOwnedException($token, $ownerUserId, $userId);
+        }
     }
 }

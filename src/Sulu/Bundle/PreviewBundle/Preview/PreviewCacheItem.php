@@ -26,7 +26,11 @@ class PreviewCacheItem
         private int $userId,
         private string $providerKey,
         private $object,
+        private ?string $secret = null,
     ) {
+        if (null === $this->secret) {
+            @trigger_deprecation('sulu/sulu', '2.6.30', 'Instantiating PreviewCacheItem without the $secret argument is deprecated.');
+        }
     }
 
     public function getId(): string
@@ -66,6 +70,11 @@ class PreviewCacheItem
 
     public function getToken(): string
     {
-        return \md5(\sprintf('%s.%s.%s', $this->providerKey, $this->id, $this->userId));
+        $value = \sprintf('%s.%s.%s', $this->providerKey, $this->id, $this->userId);
+        if (null === $this->secret) {
+            return \md5($value);
+        }
+
+        return \hash_hmac('sha256', $value, $this->secret);
     }
 }

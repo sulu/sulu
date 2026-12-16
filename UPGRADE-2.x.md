@@ -4,6 +4,13 @@ For every update follow the [Upgrade Documentation](https://docs.sulu.io/2.x/upg
 
 ## 2.6.30
 
+### Preview without the token storage or the secret is deprecated
+
+Instantiating `Preview` without the new `$tokenStorage` and `$secret` arguments, or `PreviewCacheItem` without
+`$secret`, is deprecated. Without them, `Preview` does not check that a preview session belongs to the current user,
+and its token stays an md5 hash anybody can compute. Pass `security.token_storage` and `%kernel.secret%` to `Preview`,
+and `%kernel.secret%` to `PreviewCacheItem`, when you create them yourself.
+
 ### Trusted hosts are required for the password reset
 
 The password reset of the admin answers with `501 Not Implemented` and the "Forgot password" link is hidden as long

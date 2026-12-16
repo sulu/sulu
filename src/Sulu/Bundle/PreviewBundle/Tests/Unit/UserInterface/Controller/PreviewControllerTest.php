@@ -14,11 +14,13 @@ namespace Sulu\Bundle\PreviewBundle\Tests\Unit\UserInterface\Controller;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
+use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotOwnedException;
 use Sulu\Bundle\PreviewBundle\Preview\PreviewInterface;
 use Sulu\Bundle\PreviewBundle\UserInterface\Controller\PreviewController;
 use Sulu\Component\Security\Authentication\UserInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
@@ -294,5 +296,51 @@ class PreviewControllerTest extends TestCase
             ),
             $response->getContent()
         );
+    }
+
+    public function testStopOtherUser(): void
+    {
+        $this->preview->stop('test-token')->willThrow(new TokenNotOwnedException('test-token', 1, 42));
+
+        $this->expectException(AccessDeniedHttpException::class);
+
+        $this->previewController->stopAction(new Request(['token' => 'test-token']));
+    }
+
+    public function testRenderOtherUser(): void
+    {
+        $this->preview->exists('test-token')->willReturn(true);
+        $this->preview->render('test-token', ['locale' => 'de'])->willThrow(new TokenNotOwnedException('test-token', 1, 42));
+
+        $this->expectException(AccessDeniedHttpException::class);
+
+        $this->previewController->renderAction(new Request(['token' => 'test-token', 'id' => '123-123-123', 'provider' => 'test-provider', 'locale' => 'de']));
+    }
+
+    public function testUpdateOtherUser(): void
+    {
+        $this->preview->exists('test-token')->willReturn(true);
+        $this->preview->update('test-token', ['title' => 'Changed'], ['locale' => 'de'])->willThrow(new TokenNotOwnedException('test-token', 1, 42));
+
+        $this->expectException(AccessDeniedHttpException::class);
+
+        $this->previewController->updateAction(new Request(
+            ['token' => 'test-token', 'id' => '123-123-123', 'provider' => 'test-provider', 'locale' => 'de'],
+            ['data' => ['title' => 'Changed']]
+        ));
+    }
+
+    public function testUpdateContextOtherUser(): void
+    {
+        $this->preview->exists('test-token')->willReturn(true);
+        $this->preview->updateContext('test-token', ['template' => 'default'], ['title' => 'Changed'], ['locale' => 'de'])
+            ->willThrow(new TokenNotOwnedException('test-token', 1, 42));
+
+        $this->expectException(AccessDeniedHttpException::class);
+
+        $this->previewController->updateContextAction(new Request(
+            ['token' => 'test-token', 'id' => '123-123-123', 'provider' => 'test-provider', 'locale' => 'de'],
+            ['context' => ['template' => 'default'], 'data' => ['title' => 'Changed']]
+        ));
     }
 }

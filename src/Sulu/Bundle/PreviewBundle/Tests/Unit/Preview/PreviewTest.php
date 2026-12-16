@@ -18,11 +18,15 @@ use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\PreviewBundle\Preview\Exception\ProviderNotFoundException;
 use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotFoundException;
+use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotOwnedException;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderInterface;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistry;
 use Sulu\Bundle\PreviewBundle\Preview\Preview;
 use Sulu\Bundle\PreviewBundle\Preview\PreviewInterface;
 use Sulu\Bundle\PreviewBundle\Preview\Renderer\PreviewRendererInterface;
+use Sulu\Component\Security\Authentication\UserInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
 class PreviewTest extends TestCase
 {
@@ -42,6 +46,8 @@ class PreviewTest extends TestCase
      * @var int
      */
     private $cacheLifeTime = 3600;
+
+    private string $secret = 'test-secret';
 
     /**
      * @var PreviewInterface
@@ -73,6 +79,8 @@ class PreviewTest extends TestCase
      */
     private $object;
 
+    private PreviewObjectProviderRegistry $objectProviderRegistry;
+
     protected function setUp(): void
     {
         $this->cache = $this->prophesize(Cache::class);
@@ -81,9 +89,16 @@ class PreviewTest extends TestCase
         $this->object = $this->prophesize(\stdClass::class);
 
         $providers = [$this->providerKey => $this->provider->reveal()];
-        $objectProviderRegistry = new PreviewObjectProviderRegistry($providers);
+        $this->objectProviderRegistry = new PreviewObjectProviderRegistry($providers);
 
-        $this->preview = new Preview($objectProviderRegistry, $this->cache->reveal(), $this->renderer->reveal());
+        $this->preview = new Preview(
+            $this->objectProviderRegistry,
+            $this->cache->reveal(),
+            $this->renderer->reveal(),
+            $this->cacheLifeTime,
+            $this->createTokenStorage(1),
+            $this->secret,
+        );
     }
 
     public function testStart(): void
@@ -97,6 +112,8 @@ class PreviewTest extends TestCase
         $this->provider->serialize($this->object->reveal())->willReturn($dataJson);
 
         $token = $this->preview->start($this->providerKey, 1, 1, $data, ['locale' => $this->locale]);
+
+        $this->assertSame(\hash_hmac('sha256', 'test-provider.1.1', 'test-secret'), $token);
 
         $expectedData = [
             'id' => '1',
@@ -164,6 +181,7 @@ class PreviewTest extends TestCase
     public function testStop(): void
     {
         $this->cache->contains('123-123-123')->willReturn(true);
+        $this->cache->fetch('123-123-123')->willReturn(\json_encode(['userId' => 1]));
         $this->cache->delete('123-123-123')->shouldBeCalled();
 
         $this->preview->stop('123-123-123');
@@ -198,7 +216,7 @@ class PreviewTest extends TestCase
         $data = ['title' => 'Sulu'];
         $dataJson = \json_encode($data);
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), $this->secret);
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -259,7 +277,7 @@ class PreviewTest extends TestCase
         $data = ['title' => 'Sulu'];
         $dataJson = \json_encode($data);
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), $this->secret);
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -318,7 +336,7 @@ class PreviewTest extends TestCase
         $data = ['title' => 'Sulu'];
         $dataJson = \json_encode($data);
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), $this->secret);
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -373,7 +391,7 @@ class PreviewTest extends TestCase
 
         $context = ['template' => 'expert'];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), $this->secret);
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -452,7 +470,7 @@ class PreviewTest extends TestCase
 
         $context = ['template' => 'expert'];
 
-        $token = \md5(\sprintf('%s.%s.%s.%s', $this->providerKey, 1, $this->locale, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s.%s', $this->providerKey, 1, $this->locale, 1), $this->secret);
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -493,7 +511,7 @@ class PreviewTest extends TestCase
 
         $context = [];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), $this->secret);
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -542,7 +560,7 @@ class PreviewTest extends TestCase
 
         $context = ['template' => 'expert'];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), $this->secret);
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -616,7 +634,7 @@ class PreviewTest extends TestCase
         $data = ['title' => 'Sulu'];
         $dataJson = \json_encode($data);
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), $this->secret);
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -680,7 +698,7 @@ class PreviewTest extends TestCase
         $data = ['title' => 'Sulu'];
         $dataJson = \json_encode($data);
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), $this->secret);
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -756,5 +774,125 @@ class PreviewTest extends TestCase
             '<html><body><div id="content"><h1 property="title">SULU</h1></div></body></html>',
             $result
         );
+    }
+
+    public function testStopOtherUser(): void
+    {
+        $this->cache->contains('123-123-123')->willReturn(true);
+        $this->cache->fetch('123-123-123')->willReturn(\json_encode(['userId' => 2]));
+        $this->cache->delete(Argument::any())->shouldNotBeCalled();
+
+        $this->expectException(TokenNotOwnedException::class);
+
+        $this->preview->stop('123-123-123');
+    }
+
+    public function testRenderOtherUser(): void
+    {
+        $this->givenCachedSessionOfUser('123-123-123', 2);
+        $this->renderer->render(Argument::cetera())->shouldNotBeCalled();
+
+        $this->expectException(TokenNotOwnedException::class);
+        $this->expectExceptionMessage('Token "123-123-123" belongs to user "2", not to user "1".');
+
+        $this->preview->render('123-123-123', ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]);
+    }
+
+    public function testUpdateOtherUser(): void
+    {
+        $this->givenCachedSessionOfUser('123-123-123', 2);
+        $this->provider->setValues(Argument::cetera())->shouldNotBeCalled();
+        $this->cache->save(Argument::cetera())->shouldNotBeCalled();
+
+        $this->expectException(TokenNotOwnedException::class);
+
+        $this->preview->update('123-123-123', ['title' => 'Changed'], ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]);
+    }
+
+    public function testUpdateContextOtherUser(): void
+    {
+        $this->givenCachedSessionOfUser('123-123-123', 2);
+        $this->provider->setContext(Argument::cetera())->shouldNotBeCalled();
+        $this->cache->save(Argument::cetera())->shouldNotBeCalled();
+
+        $this->expectException(TokenNotOwnedException::class);
+
+        $this->preview->updateContext('123-123-123', ['template' => 'default'], ['title' => 'Changed'], ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]);
+    }
+
+    public function testRenderWithoutUser(): void
+    {
+        $tokenStorage = $this->prophesize(TokenStorageInterface::class);
+        $tokenStorage->getToken()->willReturn(null);
+        $preview = new Preview($this->objectProviderRegistry, $this->cache->reveal(), $this->renderer->reveal(), $this->cacheLifeTime, $tokenStorage->reveal(), $this->secret);
+
+        $this->givenCachedSessionOfUser('123-123-123', 1);
+        $this->renderer->render(Argument::cetera())->shouldNotBeCalled();
+
+        $this->expectException(TokenNotOwnedException::class);
+        $this->expectExceptionMessage('Token "123-123-123" belongs to user "1", not to user "anonymous".');
+
+        $preview->render('123-123-123', ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]);
+    }
+
+    public function testWithoutTokenStorageDeprecation(): void
+    {
+        $deprecations = $this->collectDeprecations(fn () => new Preview($this->objectProviderRegistry, $this->cache->reveal(), $this->renderer->reveal(), $this->cacheLifeTime, null, $this->secret));
+
+        $this->assertContains('Since sulu/sulu 2.6.30: Instantiating Preview without the $tokenStorage argument is deprecated.', $deprecations);
+    }
+
+    public function testWithoutSecretDeprecation(): void
+    {
+        $deprecations = $this->collectDeprecations(fn () => new Preview($this->objectProviderRegistry, $this->cache->reveal(), $this->renderer->reveal(), $this->cacheLifeTime, $this->createTokenStorage(1)));
+
+        $this->assertContains('Since sulu/sulu 2.6.30: Instantiating Preview without the $secret argument is deprecated.', $deprecations);
+    }
+
+    /**
+     * @return string[]
+     */
+    private function collectDeprecations(callable $callable): array
+    {
+        $deprecations = [];
+        \set_error_handler(static function(int $type, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, \E_USER_DEPRECATED);
+
+        try {
+            $callable();
+        } finally {
+            \restore_error_handler();
+        }
+
+        return $deprecations;
+    }
+
+    private function givenCachedSessionOfUser(string $token, int $userId): void
+    {
+        $this->cache->contains($token)->willReturn(true);
+        $this->cache->fetch($token)->willReturn(\json_encode([
+            'id' => '1',
+            'providerKey' => $this->providerKey,
+            'object' => \json_encode(['title' => 'test']),
+            'objectClass' => \get_class($this->object->reveal()),
+            'userId' => $userId,
+            'html' => '<html><body><div id="content"><!-- CONTENT-REPLACER --></div></body></html>',
+        ]));
+        $this->provider->deserialize(Argument::cetera())->willReturn($this->object->reveal());
+    }
+
+    private function createTokenStorage(int $userId): TokenStorageInterface
+    {
+        $user = $this->prophesize(UserInterface::class);
+        $user->getId()->willReturn($userId);
+        $token = $this->prophesize(TokenInterface::class);
+        $token->getUser()->willReturn($user->reveal());
+        $tokenStorage = $this->prophesize(TokenStorageInterface::class);
+        $tokenStorage->getToken()->willReturn($token->reveal());
+
+        return $tokenStorage->reveal();
     }
 }
