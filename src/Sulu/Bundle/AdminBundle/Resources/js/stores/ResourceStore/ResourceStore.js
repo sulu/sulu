@@ -1,5 +1,5 @@
 // @flow
-import {action, autorun, observable, set, toJS, when} from 'mobx';
+import {action, autorun, isObservable, observable, set, toJS, when} from 'mobx';
 import log from 'loglevel';
 import jsonpointer from 'json-pointer';
 import ResourceRequester from '../../services/ResourceRequester';
@@ -297,7 +297,34 @@ export default class ResourceStore {
             this.id = value;
         }
 
+        this.createEmptyParents(strippedPath);
         jsonpointer.set(this.data, '/' + strippedPath, value);
+    }
+
+    // json-pointer only creates parents that do not exist, but cleared data keeps its key with an undefined value
+    @action createEmptyParents(path: string) {
+        const tokens = jsonpointer.parse('/' + path);
+        let parent = this.data;
+
+        for (let index = 0; index < tokens.length - 1; index++) {
+            const token = tokens[index];
+
+            if (!parent || typeof parent !== 'object' || !(token in parent)) {
+                return;
+            }
+
+            if (parent[token] === undefined || parent[token] === null) {
+                const child = /^(\d+|-)$/.test(tokens[index + 1]) ? [] : {};
+
+                if (isObservable(parent)) {
+                    set(parent, token, child);
+                } else {
+                    parent[token] = child;
+                }
+            }
+
+            parent = parent[token];
+        }
     }
 
     @action clearDataMissingIn(response: Object) {

@@ -268,6 +268,38 @@ test('Should keep cleared data observable when loading another locale', () => {
     });
 });
 
+test('Should change a nested path whose parent was cleared when loading another locale', () => {
+    const enPromise = Promise.resolve({id: '3', title: 'Title', seo: {title: 'SEO Title'}});
+    ResourceRequester.get.mockReturnValue(enPromise);
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('snippets', '3', {locale});
+
+    return enPromise.then(() => {
+        const dePromise = Promise.resolve({id: '3', title: 'Titel'});
+        ResourceRequester.get.mockReturnValue(dePromise);
+        locale.set('de');
+
+        return dePromise.then(() => {
+            const seoTitles = [];
+            autorun(() => seoTitles.push(resourceStore.data.seo && resourceStore.data.seo.title));
+
+            resourceStore.change('seo/title', 'SEO Titel');
+
+            expect(toJS(resourceStore.data)).toEqual({id: '3', title: 'Titel', seo: {title: 'SEO Titel'}});
+            expect(seoTitles).toEqual([undefined, 'SEO Titel']);
+        });
+    });
+});
+
+test('Should change a nested path whose parent is null', () => {
+    const resourceStore = new ResourceStore('snippets');
+    resourceStore.setMultiple({seo: null});
+
+    resourceStore.change('seo/title', 'SEO Title');
+
+    expect(toJS(resourceStore.data)).toEqual({seo: {title: 'SEO Title'}});
+});
+
 test('Loading flag should be set to true when loading', () => {
     ResourceRequester.get.mockReturnValue(Promise.resolve({}));
     const resourceStore = new ResourceStore('snippets', '1', {locale: observable.box('en')});
