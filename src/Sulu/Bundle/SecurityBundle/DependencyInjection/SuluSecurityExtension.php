@@ -73,6 +73,13 @@ class SuluSecurityExtension extends Extension implements PrependExtensionInterfa
         $container->registerForAutoconfiguration(DescendantProviderInterface::class)
             ->addTag('sulu_security.access_control_descendant_provider');
 
+        // Merged here, not as a config-tree default: a prepended value would replace that default.
+        $trustedHostRequiredRoutes = \array_values(\array_unique(\array_merge(
+            ['sulu_security.reset_password.email'],
+            \array_filter((array) ($config['trusted_host_required_routes'] ?? []), 'is_string')
+        )));
+        $container->setParameter('sulu_security.trusted_host_required_routes', $trustedHostRequiredRoutes);
+
         $loader = new PhpFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('services.php');
         $loader->load('command.php');

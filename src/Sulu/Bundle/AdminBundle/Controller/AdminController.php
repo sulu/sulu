@@ -24,6 +24,7 @@ use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
 use Sulu\Bundle\AdminBundle\SmartContent\SmartContentProviderInterface;
 use Sulu\Bundle\ContactBundle\Contact\ContactManagerInterface;
 use Sulu\Bundle\MarkupBundle\Markup\Link\LinkProviderPoolInterface;
+use Sulu\Bundle\SecurityBundle\EventListener\TrustedHostRequestListener;
 use Sulu\Component\Localization\Localization;
 use Sulu\Component\Localization\Manager\LocalizationManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -75,6 +76,8 @@ class AdminController
         private ?string $passwordInfoTranslationKey = null,
         private bool $hasSingleSignOnProvider = false,
         private array $textEditorContentLocales = [],
+        /** @var string[] */
+        private array $trustedHostRequiredRoutes = [],
     ) {
     }
 
@@ -89,12 +92,15 @@ class AdminController
             'loginCheck' => $this->urlGenerator->generate('sulu_admin.login_check'),
             'logout' => $this->urlGenerator->generate('sulu_admin.logout'),
             'profileSettings' => $this->urlGenerator->generate('sulu_security.patch_profile_settings'),
-            'forgotPasswordReset' => $this->urlGenerator->generate('sulu_security.reset_password.email'),
             'resetPassword' => $this->urlGenerator->generate('sulu_security.reset_password.reset'),
             'translations' => $this->urlGenerator->generate('sulu_admin.translation'),
             'routing' => $this->urlGenerator->generate('fos_js_routing_js'),
             'has_single_sign_on' => $this->hasSingleSignOnProvider,
         ];
+
+        if (!TrustedHostRequestListener::isRouteBlockedWithoutTrustedHosts($this->trustedHostRequiredRoutes, 'sulu_security.reset_password.email')) {
+            $endpoints['forgotPasswordReset'] = $this->urlGenerator->generate('sulu_security.reset_password.email');
+        }
 
         try {
             $endpoints['twoFactorLoginCheck'] = $this->urlGenerator->generate('2fa_login_check_admin');
