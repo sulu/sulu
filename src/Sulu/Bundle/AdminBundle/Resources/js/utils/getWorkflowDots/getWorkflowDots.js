@@ -6,7 +6,7 @@ export type WorkflowDots = {|
 
 /**
  * Content that carries no workflow place falls back to the plain draft and published flags.
- * There is no review dot yet, so content in review shows the dots of the place it would have without the review.
+ * Without a review dot, `review` shows the dots of `unpublished` and `review_draft` those of `draft`.
  */
 export default function getWorkflowDots(workflowPlace: ?string, draft: boolean, published: boolean): WorkflowDots {
     switch (workflowPlace) {

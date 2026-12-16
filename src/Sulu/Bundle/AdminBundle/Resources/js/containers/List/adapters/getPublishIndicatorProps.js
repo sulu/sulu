@@ -3,7 +3,7 @@ import getWorkflowDots from '../../../utils/getWorkflowDots';
 import type {WorkflowDots} from '../../../utils/getWorkflowDots';
 
 /**
- * Returns `null` for a row that needs no indicator, a fully published item would only add noise.
+ * Returns `null` for a fully published row, which needs no indicator.
  */
 export default function getPublishIndicatorProps(item: Object): ?WorkflowDots {
     const {published, publishedState, workflowPlace} = item;
@@ -15,9 +15,9 @@ export default function getPublishIndicatorProps(item: Object): ?WorkflowDots {
     const draft = !publishedState;
     const isPublished = !!published;
 
-    const hasInterestingState = workflowPlace !== undefined
+    const needsIndicator = workflowPlace !== undefined
         ? workflowPlace !== 'published'
         : (draft || !isPublished);
 
-    return hasInterestingState ? getWorkflowDots(workflowPlace, draft, isPublished) : null;
+    return needsIndicator ? getWorkflowDots(workflowPlace, draft, isPublished) : null;
 }
