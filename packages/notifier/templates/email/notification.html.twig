@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#333333">
+{% block heading %}
+    <h1 style="margin:0 0 16px;font-size:20px">{{ subject }}</h1>
+{% endblock %}
+{% block content %}
+    <p style="margin:0">{{ description|nl2br }}</p>
+{% endblock %}
+{% block button %}
+    {% if link %}
+        <p style="margin:24px 0 0"><a href="{{ link }}" style="display:inline-block;padding:10px 20px;background:#52b6ca;color:#ffffff;text-decoration:none;border-radius:4px">{{ buttonLabel }}</a></p>
+    {% endif %}
+{% endblock %}
+</body>
+</html>
