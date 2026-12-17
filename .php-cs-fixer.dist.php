@@ -10,7 +10,8 @@ with this source code in the file LICENSE.
 EOF;
 
 $finder = PhpCsFixer\Finder::create()
-    ->exclude(['var/cache', 'tests/Resources/cache', 'node_modules'])
+    ->exclude(['var', 'tests/Resources/cache', 'node_modules'])
+    ->notPath('#(^|/)config/reference\.php$#')
     ->in(__DIR__);
 
 $config = new PhpCsFixer\Config();
