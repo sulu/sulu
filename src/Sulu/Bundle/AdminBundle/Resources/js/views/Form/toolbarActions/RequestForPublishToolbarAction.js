@@ -22,10 +22,6 @@ const PLACE_TO_TRANSITION = {
     unpublished: 'request_for_review',
 };
 
-// Every form tab builds its own toolbar action, but the tabs of one content share the parent resource store.
-// Keyed by it, the dismissed request survives a tab switch and ends with the opened content.
-const dismissedRequestIds: WeakMap<Object, string> = new WeakMap();
-
 // The Requester rejects with the raw Response, whose body holds the text the server translated.
 function readError(error: mixed): Promise<{body: ?Object, text: string}> {
     const fallback = translate('sulu_admin.form_save_server_error');
@@ -51,18 +47,9 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     @observable errorMessage: ?string = undefined;
     @observable requestFormStore = MemoryFormStoreFactory.createFromFormKey(REQUEST_FORM_KEY);
 
-    // Closing the overlay leaves the request created, so the reload that follows must not open it again.
-    get dismissedRequestId(): ?string {
-        return dismissedRequestIds.get(this.parentResourceStore);
-    }
-
-    set dismissedRequestId(id: ?string) {
-        if (id) {
-            dismissedRequestIds.set(this.parentResourceStore, id);
-        } else {
-            dismissedRequestIds.delete(this.parentResourceStore);
-        }
-    }
+    // The request the click just created and the next view that shows its content opens once. The create form is
+    // replaced by the edit view before the overlay can open. Any other created request is never opened on its own.
+    static requestIdToOpen: ?string = undefined;
 
     pendingRequestDisposer: () => void;
     formLoadDisposer: ?() => void = undefined;
@@ -82,8 +69,10 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     destroy() {
         this.pendingRequestDisposer();
 
+        // A view that goes away before it opened the overlay leaves nobody to open it later.
         if (this.formLoadDisposer) {
             this.formLoadDisposer();
+            RequestForPublishToolbarAction.requestIdToOpen = undefined;
         }
     }
 
@@ -166,11 +155,37 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
             return;
         }
 
-        this.form.submit({action: transition});
+        this.form.submitAndContinue({action: transition}, this.handleRequestCreated);
     }
 
+    handleRequestCreated = (response: Object) => {
+        const request = response?.activeWorkflowTransitionRequest;
+
+        if (request?.place !== 'created') {
+            return;
+        }
+
+        RequestForPublishToolbarAction.requestIdToOpen = String(request.id);
+
+        // The save response is in the store before this runs, so a view that stays opens the overlay here. A create
+        // form is replaced by the edit view, which finds the id to open.
+        this.handlePendingRequest(this.pendingRequestId);
+    };
+
     handlePendingRequest = (id: ?string) => {
-        if (!id || id === this.dismissedRequestId || this.open || this.submitting || this.resourceFormStore.dirty) {
+        if (
+            !id
+            || id !== RequestForPublishToolbarAction.requestIdToOpen
+            || this.open
+            || this.submitting
+        ) {
+            return;
+        }
+
+        // Changes since the save mean the user went on, so the request is not opened later either.
+        if (this.resourceFormStore.dirty) {
+            RequestForPublishToolbarAction.requestIdToOpen = undefined;
+
             return;
         }
 
@@ -190,10 +205,15 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
 
                 if (
                     this.pendingRequestId !== id
-                    || id === this.dismissedRequestId
+                    || id !== RequestForPublishToolbarAction.requestIdToOpen
                     || this.open
-                    || this.resourceFormStore.dirty
                 ) {
+                    return;
+                }
+
+                RequestForPublishToolbarAction.requestIdToOpen = undefined;
+
+                if (this.resourceFormStore.dirty) {
                     return;
                 }
 
@@ -225,7 +245,6 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 this.submitting = false;
                 this.open = false;
                 this.requestId = undefined;
-                this.dismissedRequestId = id;
                 this.resetRequestFormStore();
                 // The request is open now and locks the content, which the reload shows.
                 this.resourceFormStore.resourceStore.reload();
@@ -236,7 +255,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                 // The submit checks the pre-validators again, so the content can have turned red since
                 // the save. The request stays created and the overlay of the form lists the checks.
                 if (error?.status === 422 && body?.code === ERROR_CODE_PRE_VALIDATION_FAILED) {
-                    this.closeRequest(id);
+                    this.closeRequest();
                     this.form.handleTransitionError(body);
 
                     return;
@@ -244,7 +263,7 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
 
                 // The request left created or a newer click deleted it, so another confirm would fail the same way.
                 if (error?.status === 409 || error?.status === 404) {
-                    this.closeRequest(id);
+                    this.closeRequest();
                     this.resourceFormStore.resourceStore.reload();
                     snackbarStore.add({
                         text: error.status === 404
@@ -268,11 +287,10 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
             })));
     }
 
-    @action closeRequest(id: string) {
+    @action closeRequest() {
         this.open = false;
         this.requestId = undefined;
         this.errorMessage = undefined;
-        this.dismissedRequestId = id;
         this.resetRequestFormStore();
     }
 
@@ -289,7 +307,6 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     };
 
     @action handleClose = () => {
-        this.dismissedRequestId = this.requestId;
         this.open = false;
         this.requestId = undefined;
         this.errorMessage = undefined;
