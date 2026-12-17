@@ -6,9 +6,9 @@ For every update follow the [Upgrade Documentation](https://docs.sulu.io/2.x/upg
 
 ### CKEditor upgrade to 49
 
-Sulu now requires CKEditor `^49.3`. For security reasons, Sulu supports the latest CKEditor 49 version, as
-CKEditor 48 is not a long-term support version and receives no more security fixes. If you do not have custom
-admin JavaScript, it is enough to run:
+Sulu now requires CKEditor ^49.3 for security reasons, as CKEditor 48 is not a 
+longer supported version and no longer receives security fixes. If you do not 
+have any custom admin JavaScript, you only need to run:
 
 ```bash
 bin/adminconsole sulu:admin:update-build
