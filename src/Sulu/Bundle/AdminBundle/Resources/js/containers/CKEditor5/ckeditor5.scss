@@ -35,7 +35,7 @@ $textEditorUnpublishedLinkColor: $gold;
         --ck-line-height-base: 1.8461;
         --ck-color-base-text: $textEditorTextColor;
 
-        /* spacing, CKEditor 49 switched to fixed pixel values */
+        /* spacing */
         --ck-spacing-unit: .6em;
         --ck-spacing-extra-large: calc(var(--ck-spacing-unit) * 2);
         --ck-spacing-large: calc(var(--ck-spacing-unit) * 1.5);
