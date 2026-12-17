@@ -461,6 +461,7 @@ class LegacyResettingControllerTest extends SuluTestCase
         $body = $this->getContainer()->get('twig')->render($template, [
             'user' => $user,
             'reset_url' => $resetUrl . '#/?forgotPasswordToken=' . $token,
+            'ignore_hint' => 'sulu_security.reset_mail_ignore_hint',
             'translation_domain' => $this->getContainer()->getParameter('sulu_security.reset_password.mail.translation_domain'),
         ]);
 
