@@ -50,6 +50,26 @@ class SuluNotifierBundleConfigurationTest extends TestCase
         );
     }
 
+    public function testEmailRecipientsProcess(): void
+    {
+        $container = $this->loadConfig(['mailer' => ['envelope' => ['recipients' => ['a@example.org', 'b@example.org']]]]);
+
+        self::assertSame(['a@example.org', 'b@example.org'], $container->getParameter('sulu_notifier.email_recipients'));
+    }
+
+    public function testEmailRecipientsDefaultToNone(): void
+    {
+        self::assertSame([], $this->loadConfig([])->getParameter('sulu_notifier.email_recipients'));
+    }
+
+    public function testInvalidEmailRecipientIsRejected(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('is not a valid email address');
+
+        $this->loadConfig(['mailer' => ['envelope' => ['recipients' => ['not-an-address']]]]);
+    }
+
     public function testNonExistentClassIsRejected(): void
     {
         $this->expectException(InvalidConfigurationException::class);

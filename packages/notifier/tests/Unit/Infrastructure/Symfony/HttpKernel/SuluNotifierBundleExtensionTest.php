@@ -19,6 +19,7 @@ use Sulu\Notifier\Application\Factory\DefaultNotificationDataFactory;
 use Sulu\Notifier\Application\Factory\EventNotificationFactoryInterface;
 use Sulu\Notifier\Application\Factory\NotificationDataFactoryInterface;
 use Sulu\Notifier\Application\Notifier\EventNotifier;
+use Sulu\Notifier\Application\Renderer\EmailNotificationRenderer;
 use Sulu\Notifier\Application\Renderer\NotificationRendererInterface;
 use Sulu\Notifier\Application\Renderer\PlaintextNotificationRenderer;
 use Sulu\Notifier\Application\Subscriber\EventNotificationSubscriber;
@@ -122,14 +123,28 @@ class SuluNotifierBundleExtensionTest extends TestCase
         self::assertTrue($container->hasDefinition('sulu_notifier.event_subscriber'));
     }
 
+    public function testEmailRendererIsRegisteredWithTheTwigBundle(): void
+    {
+        $container = $this->buildContainer([], ['TwigBundle' => 'Symfony\Bundle\TwigBundle\TwigBundle']);
+
+        self::assertTrue($container->hasDefinition('sulu_notifier.renderer.email'));
+        self::assertSame(EmailNotificationRenderer::class, $container->getDefinition('sulu_notifier.renderer.email')->getClass());
+    }
+
+    public function testEmailRendererIsNotRegisteredWithoutTheTwigBundle(): void
+    {
+        self::assertFalse($this->buildContainer([])->hasDefinition('sulu_notifier.renderer.email'));
+    }
+
     /**
      * @param array<string, mixed> $config
+     * @param array<string, class-string>|null $bundles
      */
-    private function buildContainer(array $config): ContainerBuilder
+    private function buildContainer(array $config, ?array $bundles = null): ContainerBuilder
     {
         $builder = new ContainerBuilder(new ParameterBag([
             'kernel.default_locale' => 'en',
-        ]));
+        ] + (null !== $bundles ? ['kernel.bundles' => $bundles] : [])));
         $builder->register('notifier', \Symfony\Component\Notifier\NotifierInterface::class);
         $loader = new PhpFileLoader($builder, new FileLocator());
         $instanceof = [];
