@@ -4,6 +4,30 @@ For every update follow the [Upgrade Documentation](https://docs.sulu.io/2.x/upg
 
 ## 2.6.30
 
+### CKEditor upgrade to 49
+
+Sulu now requires CKEditor ^49.3 for security reasons, as CKEditor 48 is not a 
+longer supported version and no longer receives security fixes. If you do not 
+have any custom admin JavaScript, you only need to run:
+
+```bash
+bin/adminconsole sulu:admin:update-build
+```
+
+If your `assets/admin/package.json` requires additional CKEditor packages, raise them to `^49.3.1`, because all
+`@ckeditor/ckeditor5-*` packages must have the same version.
+
+Custom CKEditor plugins need to be adjusted if they use one of these APIs:
+
+* `@ckeditor/ckeditor5-watchdog` was removed, use `Editor.onEditorError()` instead.
+* `new TooltipManager(editor)` was replaced by `TooltipManager.for(locale)`, `destroy(editor)` by `release()`.
+* `BodyCollection#detachFromDom()` was renamed to `BodyCollection#destroy()`.
+* `clickOutsideHandler()` no longer accepts `listenerOptions`.
+
+CKEditor 49 also ships a refreshed default theme, so overridden `--ck-*` CSS variables should be reviewed.
+See the official [Update to CKEditor 5 v49.x](https://ckeditor.com/docs/ckeditor5/latest/updating/guides/update-to-49.html)
+guide for all changes.
+
 ### Preview without the token storage or the secret is deprecated
 
 Instantiating `Preview` without the new `$tokenStorage` and `$secret` arguments, or `PreviewCacheItem` without
