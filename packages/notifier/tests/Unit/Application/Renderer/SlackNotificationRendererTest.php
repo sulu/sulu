@@ -71,34 +71,39 @@ class SlackNotificationRendererTest extends TestCase
 
     public function testRenderWithoutLinkHasNoButton(): void
     {
-        $message = $this->renderer->render(new NotificationData(new \stdClass(), 'Subject', 'Description'), 'chat/slack')
-            ->asChatMessage(new NoRecipient());
+        $message = $this->message(new NotificationData(new \stdClass(), 'Subject', 'Description'));
 
         self::assertCount(2, self::blocks($message));
     }
 
     public function testRenderIgnoresLinkWithoutHttpScheme(): void
     {
-        $message = $this->renderer->render(
+        $message = $this->message(
             new NotificationData(new \stdClass(), 'Subject', 'Description', link: 'javascript:alert(1)'),
-            'chat/slack',
-        )->asChatMessage(new NoRecipient());
+        );
 
         self::assertCount(2, self::blocks($message));
     }
 
     public function testRenderEscapesMrkdwnAndTruncatesHeader(): void
     {
-        $message = $this->renderer->render(
+        $message = $this->message(
             new NotificationData(new \stdClass(), \str_repeat('a', 200) . '<!channel>', 'by <https://evil.example|click> & co'),
-            'chat/slack',
-        )->asChatMessage(new NoRecipient());
+        );
 
         $blocks = self::blocks($message);
         self::assertLessThanOrEqual(150, \strlen($blocks[0]['text']['text']));
         self::assertStringEndsWith('...', $blocks[0]['text']['text']);
         self::assertSame('by &lt;https://evil.example|click&gt; &amp; co', $blocks[1]['text']['text']);
         self::assertStringContainsString('&lt;!channel&gt;', $message->getSubject());
+    }
+
+    private function message(NotificationData $data): ChatMessage
+    {
+        $notification = $this->renderer->render($data, 'chat/slack');
+        self::assertInstanceOf(ChatNotification::class, $notification);
+
+        return $notification->asChatMessage(new NoRecipient());
     }
 
     /**
