@@ -20,7 +20,7 @@ class CreateSnippetMessage
      */
     private array $data;
 
-    private ?string $uuid = null;
+    private ?string $uuid;
 
     /**
      * @param array<string, mixed> $data
