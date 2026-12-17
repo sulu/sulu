@@ -730,3 +730,43 @@ test('Remember nothing when the save returned no created request', () => {
 
     expect(RequestForPublishToolbarAction.requestIdToOpen).toBeUndefined();
 });
+
+test('Forget the request of the click when the user changed the form right after the save', () => {
+    mockSchema = {message: {}};
+    const toolbarAction = createToolbarActionForDraft();
+    toolbarAction.resourceFormStore.resourceStore.dirty = true;
+    createRequestByClick(toolbarAction);
+
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBeUndefined();
+
+    toolbarAction.resourceFormStore.resourceStore.dirty = false;
+    const nextViewAction = createEditViewActionLoading(createdRequest);
+
+    expect(nextViewAction.open).toBe(false);
+});
+
+test('Forget the request of the click when the view is destroyed while the request form loads', () => {
+    mockSchema = {message: {}};
+    memoryFormStoreFactory.createFromFormKey.mockReturnValueOnce({data: {}, loading: true, schema: {message: {}}});
+    const toolbarAction = createToolbarActionForDraft();
+    createRequestByClick(toolbarAction);
+
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBe('request-1');
+
+    toolbarAction.destroy();
+
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBeUndefined();
+    expect(createEditViewActionLoading(createdRequest).open).toBe(false);
+});
+
+test('Keep the request of the click when the create form is destroyed for the edit view', () => {
+    mockSchema = {message: {}};
+    const createFormAction = createToolbarActionForDraft();
+    (createFormAction.router: any).route = {options: {editView: 'sulu_page.edit_form'}};
+    createRequestByClick(createFormAction);
+
+    createFormAction.destroy();
+
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBe('request-1');
+    expect(createEditViewActionLoading(createdRequest).open).toBe(true);
+});

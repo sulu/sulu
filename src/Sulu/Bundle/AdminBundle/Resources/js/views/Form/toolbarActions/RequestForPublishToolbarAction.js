@@ -69,8 +69,10 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
     destroy() {
         this.pendingRequestDisposer();
 
+        // A view that goes away before it opened the overlay leaves nobody to open it later.
         if (this.formLoadDisposer) {
             this.formLoadDisposer();
+            RequestForPublishToolbarAction.requestIdToOpen = undefined;
         }
     }
 
@@ -176,8 +178,14 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
             || id !== RequestForPublishToolbarAction.requestIdToOpen
             || this.open
             || this.submitting
-            || this.resourceFormStore.dirty
         ) {
+            return;
+        }
+
+        // Changes since the save mean the user went on, so the request is not opened later either.
+        if (this.resourceFormStore.dirty) {
+            RequestForPublishToolbarAction.requestIdToOpen = undefined;
+
             return;
         }
 
@@ -199,12 +207,16 @@ export default class RequestForPublishToolbarAction extends AbstractFormToolbarA
                     this.pendingRequestId !== id
                     || id !== RequestForPublishToolbarAction.requestIdToOpen
                     || this.open
-                    || this.resourceFormStore.dirty
                 ) {
                     return;
                 }
 
                 RequestForPublishToolbarAction.requestIdToOpen = undefined;
+
+                if (this.resourceFormStore.dirty) {
+                    return;
+                }
+
                 this.requestId = id;
 
                 if (Object.keys(this.requestFormStore.schema).length === 0) {
