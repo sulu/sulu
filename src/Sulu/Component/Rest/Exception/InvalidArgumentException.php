@@ -30,7 +30,7 @@ class InvalidArgumentException extends RestException
         if (null != $customMessage) {
             $message .= $customMessage;
         }
-        parent::__construct($message, 0);
+        parent::__construct($message);
     }
 
     /**
