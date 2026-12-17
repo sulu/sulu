@@ -5,6 +5,7 @@ import {observer} from 'mobx-react';
 import jexl from 'jexl';
 import SingleItemSelection from '../../components/SingleItemSelection';
 import PublishIndicator from '../../components/PublishIndicator';
+import CroppedText from '../../components/CroppedText';
 import SingleSelectionStore from '../../stores/SingleSelectionStore';
 import SingleListOverlay from '../SingleListOverlay';
 import singleSelectionStyles from './singleSelection.scss';
@@ -175,7 +176,7 @@ class SingleSelection extends React.Component<Props> {
                                         key={displayProperty}
                                         style={{width: 100 / columns + '%'}}
                                     >
-                                        {item[displayProperty]}
+                                        <CroppedText>{item[displayProperty]}</CroppedText>
                                     </span>
                                 ))}
                             </div>

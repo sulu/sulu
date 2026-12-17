@@ -203,6 +203,14 @@ test('Render with selected item', async() => {
     expect(screen.queryByRole('dialog', {name: 'selection overlay'})).not.toBeInTheDocument();
 });
 
+test('Show the full value of a column as title so a cropped value stays readable', async() => {
+    renderSingleSelection({displayProperties: ['path'], value: 3});
+
+    setStoreItem({id: 3, path: 'Shop > Shirts > Polo'});
+
+    expect(await screen.findByTitle('Shop > Shirts > Polo')).toBeInTheDocument();
+});
+
 test('Render with selected item in disabled state', async() => {
     renderSingleSelection({
         disabled: true,
