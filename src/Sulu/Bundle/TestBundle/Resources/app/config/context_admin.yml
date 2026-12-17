@@ -1,6 +1,10 @@
 imports:
     - { resource: sulu.yml }
 
+framework:
+    # the password reset is disabled without trusted hosts
+    trusted_hosts: ['.*']
+
 sulu_admin:
     name: SULU 2.0
     email: installation.email@sulu.test

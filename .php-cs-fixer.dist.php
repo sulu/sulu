@@ -10,11 +10,11 @@ with this source code in the file LICENSE.
 EOF;
 
 $finder = PhpCsFixer\Finder::create()
-    ->exclude(['var/cache', 'tests/Resources/cache', 'node_modules'])
+    ->exclude(['var', 'tests/Resources/cache', 'node_modules'])
     ->in(__DIR__)
     ->notPath([
-        'config/bundles.php',
-        'config/reference.php',
+        '#(^|/)config/bundles\.php$#',
+        '#(^|/)config/reference\.php$#',
     ]);
 
 $config = new PhpCsFixer\Config();
