@@ -193,7 +193,7 @@ class CategoryControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $response = $this->getJson('/api/categories/' . $shop->getId() . '?locale=en');
+        $response = $this->getJson('/admin/api/categories/' . $shop->getId() . '?locale=en');
 
         $keys = \array_keys($response);
         \sort($keys);
@@ -267,7 +267,7 @@ class CategoryControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $response = $this->getJson('/api/categories/' . $shop->getId() . '?locale=en');
+        $response = $this->getJson('/admin/api/categories/' . $shop->getId() . '?locale=en');
         $this->assertSame('Shop', $response['path']);
         $this->assertIsArray($response['children']);
         $child = $response['children'][0];
@@ -275,7 +275,7 @@ class CategoryControllerTest extends SuluTestCase
         $this->assertSame('Shirts', $child['name']);
         $this->assertNull($child['path']);
 
-        $response = $this->getJson('/api/categories?locale=en&ids=' . $shirts->getId());
+        $response = $this->getJson('/admin/api/categories?locale=en&ids=' . $shirts->getId());
         $this->assertIsArray($response['_embedded']);
         $this->assertIsArray($response['_embedded']['categories']);
         $category = $response['_embedded']['categories'][0];
@@ -1773,7 +1773,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->em->clear();
 
-        return $this->getJson('/api/categories/' . $category->getId() . '?locale=' . $locale)['path'];
+        return $this->getJson('/admin/api/categories/' . $category->getId() . '?locale=' . $locale)['path'];
     }
 
     private function createCategory(
