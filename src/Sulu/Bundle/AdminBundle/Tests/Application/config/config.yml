@@ -1,3 +1,6 @@
+framework:
+    trusted_hosts: ['^localhost$']
+
 security:
     access_control:
         - { path: ^/admin/reset, roles: PUBLIC_ACCESS }
