@@ -699,8 +699,6 @@ class ContactManager extends AbstractContactManager
     }
 
     /**
-     * Get contact entity name.
-     *
      * @return string
      */
     public function getContactEntityName()

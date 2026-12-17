@@ -20,24 +20,12 @@ interface TagInterface extends AuditableInterface
 {
     public const RESOURCE_KEY = 'tags';
 
-    /**
-     * Set name.
-     */
     public function setName(string $name): static;
 
-    /**
-     * Get name.
-     */
     public function getName(): string;
 
-    /**
-     * Get id.
-     */
     public function getId(): int;
 
-    /**
-     * Set id.
-     */
     public function setId(int $id): static;
 
     /**

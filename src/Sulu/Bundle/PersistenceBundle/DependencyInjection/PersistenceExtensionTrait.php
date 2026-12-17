@@ -145,8 +145,6 @@ trait PersistenceExtensionTrait
     }
 
     /**
-     * Get container key.
-     *
      * @param string $key
      * @param string $object
      * @param string|null $suffix
