@@ -20,12 +20,12 @@ class ModifyPageMessage
      *     uuid?: string
      * }
      */
-    private array $identifier;
+    private readonly array $identifier;
 
     /**
      * @var mixed[]
      */
-    private array $data;
+    private readonly array $data;
 
     /**
      * @param array{

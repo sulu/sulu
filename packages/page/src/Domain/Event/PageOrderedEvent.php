@@ -22,9 +22,9 @@ use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
 class PageOrderedEvent extends DomainEvent
 {
     public function __construct(
-        private PageInterface $page,
-        private string $locale,
-        private int $targetPosition,
+        private readonly PageInterface $page,
+        private readonly string $locale,
+        private readonly int $targetPosition,
     ) {
         parent::__construct();
     }

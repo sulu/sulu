@@ -27,7 +27,7 @@ final class ArrayAccessObject implements \ArrayAccess
      * @param array<string, mixed> $data
      */
     public function __construct(
-        private array $data,
+        private readonly array $data,
     ) {
     }
 

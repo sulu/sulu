@@ -26,10 +26,10 @@ use Symfony\Component\Filesystem\Exception\IOException;
 class FlysystemStorage implements StorageInterface
 {
     public function __construct(
-        private FilesystemOperator $filesystem,
-        private FilesystemAdapter $adapter,
-        private int $segments,
-        private ?string $rootPath,
+        private readonly FilesystemOperator $filesystem,
+        private readonly FilesystemAdapter $adapter,
+        private readonly int $segments,
+        private readonly ?string $rootPath,
     ) {
     }
 

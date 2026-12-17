@@ -24,7 +24,7 @@ class ExampleResourceLoader implements ResourceLoaderContentViewEnhancementInter
     public const RESOURCE_LOADER_KEY = 'example';
 
     public function __construct(
-        private ExampleRepository $exampleRepository,
+        private readonly ExampleRepository $exampleRepository,
     ) {
     }
 

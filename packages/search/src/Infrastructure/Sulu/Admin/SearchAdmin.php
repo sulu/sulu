@@ -23,7 +23,7 @@ class SearchAdmin extends Admin
 {
     public const SEARCH_VIEW = 'sulu_search.search';
 
-    public function __construct(private ViewBuilderFactoryInterface $viewBuilderFactory)
+    public function __construct(private readonly ViewBuilderFactoryInterface $viewBuilderFactory)
     {
     }
 

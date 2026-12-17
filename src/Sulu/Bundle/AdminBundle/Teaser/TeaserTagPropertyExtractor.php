@@ -23,7 +23,7 @@ class TeaserTagPropertyExtractor
     public const TAG_TEASER_MEDIA = 'sulu.teaser.media';
 
     public function __construct(
-        private MetadataProviderInterface $formMetadataProvider,
+        private readonly MetadataProviderInterface $formMetadataProvider,
     ) {
     }
 

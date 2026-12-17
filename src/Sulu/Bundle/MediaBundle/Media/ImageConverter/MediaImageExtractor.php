@@ -26,8 +26,8 @@ class MediaImageExtractor implements MediaImageExtractorInterface
      * @param string $ghostScriptPath
      */
     public function __construct(
-        private ImagineInterface $imagine,
-        private VideoThumbnailServiceInterface $videoThumbnail,
+        private readonly ImagineInterface $imagine,
+        private readonly VideoThumbnailServiceInterface $videoThumbnail,
         private $ghostScriptPath,
     ) {
     }

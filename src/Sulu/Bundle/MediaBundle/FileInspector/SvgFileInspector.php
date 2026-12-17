@@ -25,8 +25,8 @@ class SvgFileInspector implements FileInspectorInterface
     private const UNSAFE_ATTRIBUTES = ['on', 'xlink:href', 'href'];
 
     public function __construct(
-        private HtmlSanitizerInterface $htmlSanitizer,
-        private HtmlSanitizerInterface $htmlSanitizerSafe,
+        private readonly HtmlSanitizerInterface $htmlSanitizer,
+        private readonly HtmlSanitizerInterface $htmlSanitizerSafe,
     ) {
     }
 

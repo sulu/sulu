@@ -22,7 +22,7 @@ class AccountFactory implements AccountFactoryInterface
     /**
      * @param class-string $entityName
      */
-    public function __construct(private string $entityName)
+    public function __construct(private readonly string $entityName)
     {
     }
 

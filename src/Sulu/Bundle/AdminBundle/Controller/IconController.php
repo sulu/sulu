@@ -28,12 +28,12 @@ class IconController extends AbstractRestController
     /**
      * @var array<string, string>
      */
-    private array $iconSets;
+    private readonly array $iconSets;
 
     /**
      * @var iterable<IconProviderInterface>
      */
-    private iterable $iconProviders;
+    private readonly iterable $iconProviders;
 
     /**
      * @param array<string, string> $iconSets

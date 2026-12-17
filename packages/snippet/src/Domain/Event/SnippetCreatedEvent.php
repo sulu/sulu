@@ -25,9 +25,9 @@ class SnippetCreatedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private SnippetInterface $snippet,
-        private string $locale,
-        private array $payload
+        private readonly SnippetInterface $snippet,
+        private readonly string $locale,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

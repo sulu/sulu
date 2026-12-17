@@ -24,8 +24,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 class TagsSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private ReferenceStoreInterface $referenceStore,
-        private SymfonyResponseTagger $symfonyResponseTagger
+        private readonly ReferenceStoreInterface $referenceStore,
+        private readonly SymfonyResponseTagger $symfonyResponseTagger
     ) {
     }
 

@@ -20,7 +20,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'sulu:admin:info')]
 class InfoCommand extends Command
 {
-    public function __construct(private string $suluVersion)
+    public function __construct(private readonly string $suluVersion)
     {
         parent::__construct();
     }

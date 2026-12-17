@@ -25,7 +25,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 class PageSecurityListener implements EventSubscriberInterface
 {
     public function __construct(
-        private ?SecurityCheckerInterface $securityChecker = null
+        private readonly ?SecurityCheckerInterface $securityChecker = null
     ) {
     }
 

@@ -22,8 +22,8 @@ class WebspaceSettingsConfigurationResolver
      * @param array<string, string[]> $defaultAdditionalWebspaces
      */
     public function __construct(
-        private array $defaultMainWebspace,
-        private array $defaultAdditionalWebspaces,
+        private readonly array $defaultMainWebspace,
+        private readonly array $defaultAdditionalWebspaces,
         private readonly WebspaceManagerInterface $webspaceManager,
     ) {
     }

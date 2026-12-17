@@ -18,7 +18,7 @@ use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterfa
 class DomainEventCollectorSubscriber
 {
     public function __construct(
-        private DomainEventCollectorInterface $domainEventCollector
+        private readonly DomainEventCollectorInterface $domainEventCollector
     ) {
     }
 

@@ -27,7 +27,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 class ContentViewDataNormalizer implements ContentViewDataNormalizerInterface
 {
     public function __construct(
-        private PropertyAccessorInterface $propertyAccessor
+        private readonly PropertyAccessorInterface $propertyAccessor
     ) {
     }
 

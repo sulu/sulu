@@ -18,7 +18,7 @@ use Sulu\Bundle\AdminBundle\Teaser\Provider\TeaserProviderPoolInterface;
  */
 class TeaserManager implements TeaserManagerInterface
 {
-    public function __construct(private TeaserProviderPoolInterface $providerPool)
+    public function __construct(private readonly TeaserProviderPoolInterface $providerPool)
     {
     }
 

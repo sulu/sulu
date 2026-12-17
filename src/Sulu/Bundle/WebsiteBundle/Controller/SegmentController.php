@@ -20,8 +20,8 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 class SegmentController
 {
     public function __construct(
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private string $segmentCookieName,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly string $segmentCookieName,
     ) {
     }
 

@@ -27,9 +27,9 @@ use Sulu\Snippet\Domain\Repository\SnippetRepositoryInterface;
 final class ApplyWorkflowTransitionSnippetMessageHandler
 {
     public function __construct(
-        private SnippetRepositoryInterface $snippetRepository,
-        private ContentWorkflowInterface $contentWorkflow,
-        private DomainEventCollectorInterface $domainEventCollector
+        private readonly SnippetRepositoryInterface $snippetRepository,
+        private readonly ContentWorkflowInterface $contentWorkflow,
+        private readonly DomainEventCollectorInterface $domainEventCollector
     ) {
     }
 

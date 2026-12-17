@@ -22,9 +22,9 @@ class CategoryModifiedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private CategoryInterface $category,
-        private string $locale,
-        private array $payload
+        private readonly CategoryInterface $category,
+        private readonly string $locale,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

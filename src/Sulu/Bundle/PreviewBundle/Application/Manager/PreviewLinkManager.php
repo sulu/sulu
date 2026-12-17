@@ -26,11 +26,11 @@ use Symfony\Component\Routing\RouterInterface;
 class PreviewLinkManager implements PreviewLinkManagerInterface
 {
     public function __construct(
-        private PreviewLinkRepositoryInterface $previewLinkRepository,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry,
-        private RouterInterface $router,
-        private ?SecurityCheckerInterface $securityChecker = null,
+        private readonly PreviewLinkRepositoryInterface $previewLinkRepository,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry,
+        private readonly RouterInterface $router,
+        private readonly ?SecurityCheckerInterface $securityChecker = null,
     ) {
     }
 

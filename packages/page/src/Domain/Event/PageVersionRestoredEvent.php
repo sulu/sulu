@@ -22,9 +22,9 @@ use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
 class PageVersionRestoredEvent extends DomainEvent
 {
     public function __construct(
-        private PageInterface $page,
-        private string $locale,
-        private int $version
+        private readonly PageInterface $page,
+        private readonly string $locale,
+        private readonly int $version
     ) {
         parent::__construct();
     }

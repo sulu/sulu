@@ -27,8 +27,8 @@ class RequestAnalyzer implements RequestAnalyzerInterface
      * @param iterable<RequestProcessorInterface> $requestProcessors
      */
     public function __construct(
-        private RequestStack $requestStack,
-        private iterable $requestProcessors
+        private readonly RequestStack $requestStack,
+        private readonly iterable $requestProcessors
     ) {
     }
 

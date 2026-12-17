@@ -28,8 +28,8 @@ class PropertiesXmlParser
     use XmlParserTrait;
 
     public function __construct(
-        private TagXmlParser $tagXmlParser,
-        private MetaXmlParser $metaXmlParser,
+        private readonly TagXmlParser $tagXmlParser,
+        private readonly MetaXmlParser $metaXmlParser,
     ) {
     }
 

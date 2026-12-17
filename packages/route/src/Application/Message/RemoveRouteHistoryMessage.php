@@ -19,7 +19,7 @@ final class RemoveRouteHistoryMessage
 {
     public function __construct(
         /** @var array{ id?: int } $identifier */
-        private array $identifier,
+        private readonly array $identifier,
     ) {
     }
 

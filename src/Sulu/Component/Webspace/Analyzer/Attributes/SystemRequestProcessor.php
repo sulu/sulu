@@ -26,7 +26,7 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class SystemRequestProcessor implements RequestProcessorInterface
 {
-    public function __construct(private SystemStoreInterface $systemStore, private string $context)
+    public function __construct(private readonly SystemStoreInterface $systemStore, private readonly string $context)
     {
     }
 

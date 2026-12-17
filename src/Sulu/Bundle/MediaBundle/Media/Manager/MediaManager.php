@@ -77,23 +77,23 @@ class MediaManager implements MediaManagerInterface
     public function __construct(
         protected MediaRepositoryInterface $mediaRepository,
         protected CollectionRepositoryInterface $collectionRepository,
-        private UserRepositoryInterface $userRepository,
+        private readonly UserRepositoryInterface $userRepository,
         protected CategoryRepositoryInterface $categoryRepository,
-        private EntityManagerInterface $em,
+        private readonly EntityManagerInterface $em,
         protected StorageInterface $storage,
-        private FileValidatorInterface $validator,
-        private FormatManagerInterface $formatManager,
-        private TagManagerInterface $tagManager,
+        private readonly FileValidatorInterface $validator,
+        private readonly FormatManagerInterface $formatManager,
+        private readonly TagManagerInterface $tagManager,
         protected TypeManagerInterface $typeManager,
-        private PathCleanupInterface $pathCleanup,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TokenStorageInterface $tokenStorage,
-        private ?SecurityCheckerInterface $securityChecker,
+        private readonly PathCleanupInterface $pathCleanup,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TokenStorageInterface $tokenStorage,
+        private readonly ?SecurityCheckerInterface $securityChecker,
         protected iterable $mediaPropertiesProviders,
         private $downloadPath,
         protected ?TargetGroupRepositoryInterface $targetGroupRepository,
-        private string $adminDownloadPath,
-        private ?TrashManagerInterface $trashManager = null
+        private readonly string $adminDownloadPath,
+        private readonly ?TrashManagerInterface $trashManager = null
     ) {
     }
 

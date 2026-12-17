@@ -37,7 +37,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class ViewDebugCommand extends Command
 {
     public function __construct(
-        private ViewRegistry $viewRegistry,
+        private readonly ViewRegistry $viewRegistry,
     ) {
         parent::__construct();
     }

@@ -22,9 +22,9 @@ use Sulu\Snippet\Infrastructure\Sulu\Admin\SnippetAdmin;
 class SnippetWorkflowTransitionAppliedEvent extends DomainEvent
 {
     public function __construct(
-        private SnippetInterface $snippet,
-        private string $workflowTransitionName,
-        private string $locale
+        private readonly SnippetInterface $snippet,
+        private readonly string $workflowTransitionName,
+        private readonly string $locale
     ) {
         parent::__construct();
     }

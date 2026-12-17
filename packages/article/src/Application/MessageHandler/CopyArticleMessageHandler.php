@@ -29,10 +29,10 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 final class CopyArticleMessageHandler
 {
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
-        private ContentCopierInterface $contentCopier,
-        private LocalizationManagerInterface $localizationManager,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly ContentCopierInterface $contentCopier,
+        private readonly LocalizationManagerInterface $localizationManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

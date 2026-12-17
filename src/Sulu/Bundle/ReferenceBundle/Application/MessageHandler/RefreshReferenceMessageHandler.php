@@ -21,8 +21,8 @@ class RefreshReferenceMessageHandler
      * @param array<ReferenceRefresherInterface> $referenceRefreshers
      */
     public function __construct(
-        private ReferenceRepositoryInterface $referenceRepository,
-        private iterable $referenceRefreshers,
+        private readonly ReferenceRepositoryInterface $referenceRepository,
+        private readonly iterable $referenceRefreshers,
     ) {
     }
 

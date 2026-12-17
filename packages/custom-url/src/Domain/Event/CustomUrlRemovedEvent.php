@@ -19,7 +19,7 @@ use Sulu\CustomUrl\Infrastructure\Sulu\Admin\CustomUrlAdmin;
 class CustomUrlRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private CustomUrlInterface $customUrl,
+        private readonly CustomUrlInterface $customUrl,
     ) {
         parent::__construct();
     }

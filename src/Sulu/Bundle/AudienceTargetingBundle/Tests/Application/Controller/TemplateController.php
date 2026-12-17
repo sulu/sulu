@@ -20,7 +20,7 @@ use Twig\Environment;
  */
 class TemplateController
 {
-    private Environment $twig;
+    private readonly Environment $twig;
 
     public function __construct(Environment $twig)
     {

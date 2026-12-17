@@ -26,7 +26,7 @@ final class CachedFormMetadataProvider implements MetadataProviderInterface, Res
     private array $cache = [];
 
     public function __construct(
-        private MetadataProviderInterface $inner,
+        private readonly MetadataProviderInterface $inner,
     ) {
     }
 

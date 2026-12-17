@@ -41,31 +41,31 @@ final class NavigationRepository implements NavigationRepositoryInterface
     /**
      * @var NestedTreeRepository<PageInterface>
      */
-    private NestedTreeRepository $entityRepository;
+    private readonly NestedTreeRepository $entityRepository;
 
     /**
      * @var EntityRepository<PageDimensionContentInterface>
      */
-    private EntityRepository $entityDimensionContentRepository;
+    private readonly EntityRepository $entityDimensionContentRepository;
 
     /**
      * @var class-string<PageDimensionContentInterface>
      */
-    private string $pageDimensionContentClassName;
+    private readonly string $pageDimensionContentClassName;
 
     /**
      * @param array<string, int> $permissions
      */
     public function __construct(
         EntityManagerInterface $entityManager,
-        private DimensionContentQueryEnhancer $dimensionContentQueryEnhancer,
-        private ContentAggregatorInterface $contentAggregator,
-        private ContentResolverInterface $contentResolver,
-        private WebspaceManagerInterface $webspaceManager,
-        private AccessControlQueryEnhancer $accessControlQueryEnhancer,
-        private ?Security $security,
-        private array $permissions,
-        private bool $audienceTargetingEnabled = false,
+        private readonly DimensionContentQueryEnhancer $dimensionContentQueryEnhancer,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly ContentResolverInterface $contentResolver,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly AccessControlQueryEnhancer $accessControlQueryEnhancer,
+        private readonly ?Security $security,
+        private readonly array $permissions,
+        private readonly bool $audienceTargetingEnabled = false,
     ) {
         $repository = $entityManager->getRepository(PageInterface::class);
         Assert::isInstanceOf($repository, NestedTreeRepository::class);

@@ -32,7 +32,7 @@ class AccountResourceLoader implements ResourceLoaderInterface
      * @param ContactManagerInterface<AccountInterface, AccountApi, AccountAddressEntity> $accountManager
      */
     public function __construct(
-        private ContactManagerInterface $accountManager,
+        private readonly ContactManagerInterface $accountManager,
     ) {
     }
 

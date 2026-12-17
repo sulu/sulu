@@ -35,11 +35,11 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 final class WebspaceSerializeEventSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private WebspaceManagerInterface $webspaceManager,
-        private WebspaceUrlProviderInterface $webspaceUrlProvider,
-        private AccessControlManagerInterface $accessControlManager,
-        private TokenStorageInterface $tokenStorage,
-        private string $environment,
+        private readonly WebspaceManagerInterface $webspaceManager,
+        private readonly WebspaceUrlProviderInterface $webspaceUrlProvider,
+        private readonly AccessControlManagerInterface $accessControlManager,
+        private readonly TokenStorageInterface $tokenStorage,
+        private readonly string $environment,
     ) {
     }
 

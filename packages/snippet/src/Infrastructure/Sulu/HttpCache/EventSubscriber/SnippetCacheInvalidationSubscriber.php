@@ -42,10 +42,10 @@ class SnippetCacheInvalidationSubscriber implements EventSubscriberInterface
      * }> $areas
      */
     public function __construct(
-        private ?CacheManagerInterface $cacheManager,
-        private ContentAggregatorInterface $contentAggregator,
-        private SnippetAreaRepositoryInterface $snippetAreaRepository,
-        private array $areas
+        private readonly ?CacheManagerInterface $cacheManager,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly SnippetAreaRepositoryInterface $snippetAreaRepository,
+        private readonly array $areas
     ) {
     }
 

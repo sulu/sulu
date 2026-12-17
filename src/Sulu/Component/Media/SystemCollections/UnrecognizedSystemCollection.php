@@ -22,7 +22,7 @@ class UnrecognizedSystemCollection extends \Exception
      */
     public function __construct(
         private $key,
-        private array $recognizedSystemCollections
+        private readonly array $recognizedSystemCollections
     ) {
         parent::__construct(
             \sprintf(

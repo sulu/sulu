@@ -18,7 +18,7 @@ use Sulu\Component\Webspace\Analyzer\RequestAnalyzerInterface;
  */
 class PortalDefaultLocaleProvider implements DefaultLocaleProviderInterface
 {
-    public function __construct(private RequestAnalyzerInterface $requestAnalyzer)
+    public function __construct(private readonly RequestAnalyzerInterface $requestAnalyzer)
     {
     }
 

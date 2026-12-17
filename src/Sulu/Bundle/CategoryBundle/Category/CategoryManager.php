@@ -43,14 +43,14 @@ class CategoryManager implements CategoryManagerInterface
     public static $catTranslationEntityName = CategoryTranslationInterface::class;
 
     public function __construct(
-        private CategoryRepositoryInterface $categoryRepository,
-        private CategoryTranslationRepositoryInterface $categoryTranslationRepository,
-        private UserRepositoryInterface $userRepository,
-        private KeywordManagerInterface $keywordManager,
-        private EntityManagerInterface $em,
-        private EventDispatcherInterface $eventDispatcher,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TrashManagerInterface $trashManager = null
+        private readonly CategoryRepositoryInterface $categoryRepository,
+        private readonly CategoryTranslationRepositoryInterface $categoryTranslationRepository,
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly KeywordManagerInterface $keywordManager,
+        private readonly EntityManagerInterface $em,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TrashManagerInterface $trashManager = null
     ) {
     }
 

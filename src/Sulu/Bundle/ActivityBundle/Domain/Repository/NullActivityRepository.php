@@ -16,7 +16,7 @@ use Sulu\Bundle\ActivityBundle\Domain\Model\ActivityInterface;
 
 class NullActivityRepository implements ActivityRepositoryInterface
 {
-    public function __construct(private string $activityClass)
+    public function __construct(private readonly string $activityClass)
     {
     }
 

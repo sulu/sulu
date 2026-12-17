@@ -29,8 +29,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 class SuluSecurityListener implements EventSubscriberInterface
 {
     public function __construct(
-        private SecurityCheckerInterface $securityChecker,
-        private ?EntityManagerInterface $entityManager = null
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly ?EntityManagerInterface $entityManager = null
     ) {
     }
 

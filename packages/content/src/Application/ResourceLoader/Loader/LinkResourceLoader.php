@@ -22,7 +22,7 @@ class LinkResourceLoader implements ResourceLoaderInterface
     public const RESOURCE_LOADER_KEY = 'link';
 
     public function __construct(
-        private LinkProviderPoolInterface $linkProviderPool
+        private readonly LinkProviderPoolInterface $linkProviderPool
     ) {
     }
 

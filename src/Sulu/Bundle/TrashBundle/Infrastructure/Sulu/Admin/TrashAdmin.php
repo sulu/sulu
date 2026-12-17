@@ -36,10 +36,10 @@ final class TrashAdmin extends Admin
      * @param iterable<string, RestoreConfigurationProviderInterface> $restoreConfigurationProviders
      */
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker,
-        private LocalizationManagerInterface $localizationManager,
-        private iterable $restoreConfigurationProviders,
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly LocalizationManagerInterface $localizationManager,
+        private readonly iterable $restoreConfigurationProviders,
     ) {
     }
 

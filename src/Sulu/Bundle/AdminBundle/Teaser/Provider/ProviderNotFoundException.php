@@ -20,7 +20,7 @@ class ProviderNotFoundException extends \Exception
      * @param string $name
      * @param string[] $available
      */
-    public function __construct(private $name, private array $available)
+    public function __construct(private $name, private readonly array $available)
     {
         parent::__construct(
             \sprintf(

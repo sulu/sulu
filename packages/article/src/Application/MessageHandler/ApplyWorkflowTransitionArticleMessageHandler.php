@@ -27,9 +27,9 @@ use Sulu\Content\Infrastructure\Doctrine\DimensionContentQueryEnhancer;
 final class ApplyWorkflowTransitionArticleMessageHandler
 {
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
-        private ContentWorkflowInterface $contentWorkflow,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly ContentWorkflowInterface $contentWorkflow,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

@@ -19,7 +19,7 @@ class DelegatingTagExtractor implements TagExtractorInterface
     /**
      * @param iterable<TagExtractorInterface> $pool
      */
-    public function __construct(private iterable $pool)
+    public function __construct(private readonly iterable $pool)
     {
     }
 

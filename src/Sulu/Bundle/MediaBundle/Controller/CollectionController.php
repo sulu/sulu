@@ -48,14 +48,14 @@ class CollectionController extends AbstractRestController implements SecuredCont
     public function __construct(
         ViewHandlerInterface $viewHandler,
         TokenStorageInterface $tokenStorage,
-        private ListRestHelperInterface $listRestHelper,
-        private SecurityCheckerInterface $securityChecker,
-        private TranslatorInterface $translator,
-        private SystemCollectionManagerInterface $systemCollectionManager,
-        private CollectionManagerInterface $collectionManager,
-        private array $defaultCollectionType,
-        private array $permissions,
-        private string $collectionClass,
+        private readonly ListRestHelperInterface $listRestHelper,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly TranslatorInterface $translator,
+        private readonly SystemCollectionManagerInterface $systemCollectionManager,
+        private readonly CollectionManagerInterface $collectionManager,
+        private readonly array $defaultCollectionType,
+        private readonly array $permissions,
+        private readonly string $collectionClass,
     ) {
         parent::__construct($viewHandler, $tokenStorage);
     }

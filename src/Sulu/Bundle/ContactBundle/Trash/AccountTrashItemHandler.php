@@ -54,11 +54,11 @@ final class AccountTrashItemHandler implements
     RestoreConfigurationProviderInterface
 {
     public function __construct(
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private AccountRepositoryInterface $accountRepository,
-        private DoctrineRestoreHelperInterface $doctrineRestoreHelper,
-        private EntityManagerInterface $entityManager,
-        private DomainEventCollectorInterface $domainEventCollector
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly AccountRepositoryInterface $accountRepository,
+        private readonly DoctrineRestoreHelperInterface $doctrineRestoreHelper,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector
     ) {
     }
 

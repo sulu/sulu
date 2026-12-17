@@ -22,10 +22,10 @@ class CopyPageMessage
      * } $targetParentIdentifier
      */
     public function __construct(
-        private array $sourceIdentifier,
-        private array $targetParentIdentifier,
-        private string $locale,
-        private ?string $targetUuid = null,
+        private readonly array $sourceIdentifier,
+        private readonly array $targetParentIdentifier,
+        private readonly string $locale,
+        private readonly ?string $targetUuid = null,
     ) {
     }
 

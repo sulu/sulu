@@ -20,7 +20,7 @@ class RoleCreatedEvent extends DomainEvent
     /**
      * @param mixed[] $payload
      */
-    public function __construct(private RoleInterface $role, private array $payload)
+    public function __construct(private readonly RoleInterface $role, private readonly array $payload)
     {
         parent::__construct();
     }

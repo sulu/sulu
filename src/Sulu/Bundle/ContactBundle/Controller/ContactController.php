@@ -77,13 +77,13 @@ class ContactController extends AbstractRestController implements SecuredControl
     public function __construct(
         ViewHandlerInterface $viewHandler,
         TokenStorageInterface $tokenStorage,
-        private RestHelperInterface $restHelper,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private ContactManagerInterface $contactManager,
-        private MediaManagerInterface $mediaManager,
-        private IndexComparatorInterface $indexComparator,
-        private string $contactClass,
+        private readonly RestHelperInterface $restHelper,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly ContactManagerInterface $contactManager,
+        private readonly MediaManagerInterface $mediaManager,
+        private readonly IndexComparatorInterface $indexComparator,
+        private readonly string $contactClass,
     ) {
         parent::__construct($viewHandler, $tokenStorage);
     }

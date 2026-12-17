@@ -21,8 +21,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 class RequestDefaultLocaleProvider implements DefaultLocaleProviderInterface
 {
     public function __construct(
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private RequestStack $requestStack,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly RequestStack $requestStack,
     ) {
     }
 

@@ -28,8 +28,8 @@ class RouterListener implements EventSubscriberInterface
     public const REQUEST_ANALYZER = '_requestAnalyzer';
 
     public function __construct(
-        private BaseRouterListener $baseRouteListener,
-        private RequestAnalyzerInterface $requestAnalyzer,
+        private readonly BaseRouterListener $baseRouteListener,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
     ) {
     }
 

@@ -20,8 +20,8 @@ use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
 class MediaPreviewImageRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private MediaInterface $media,
-        private int $previewImageId
+        private readonly MediaInterface $media,
+        private readonly int $previewImageId
     ) {
         parent::__construct();
     }
