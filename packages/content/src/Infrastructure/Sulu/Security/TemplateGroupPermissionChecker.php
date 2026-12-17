@@ -169,8 +169,11 @@ final class TemplateGroupPermissionChecker
                 break;
             case 'copy_locale':
                 $destLocales = \array_values(\array_filter(\array_map('trim', \explode(',', $request->query->getString('dest')))));
-                $contexts = $this->getContexts($resourceId, [(string) ($request->query->get('src') ?: $locale), ...$destLocales]);
+                $srcLocale = (string) ($request->query->get('src') ?: $locale);
+                $contexts = $this->getContexts($resourceId, [$srcLocale, ...$destLocales]);
                 $this->check(PermissionTypes::EDIT, $contexts, $locale);
+                // a role can be limited to other locales than the one of the request
+                $this->check(PermissionTypes::EDIT, $contexts, $srcLocale);
                 // the copy creates content in the destination locales, which have their own permissions
                 foreach ($destLocales as $destLocale) {
                     $this->check(PermissionTypes::EDIT, $contexts, $destLocale);

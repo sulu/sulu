@@ -83,6 +83,8 @@ final class PageController implements SecuredControllerInterface, SecuredObjectC
      */
     private const ACTION_COPY = 'copy';
 
+    private const ACTION_COPY_LOCALE = 'copy_locale';
+
     public function __construct(
         private PageRepositoryInterface $pageRepository,
         private MessageBusInterface $messageBus, // @phpstan-ignore property.onlyWritten
@@ -674,6 +676,13 @@ final class PageController implements SecuredControllerInterface, SecuredObjectC
             return;
         }
 
+        if (self::ACTION_COPY_LOCALE === $action && null !== $id) {
+            // the security listener checks only the locale of the request, a role can be limited to other ones
+            $this->checkCopyLocalePermission($request, $id);
+
+            return;
+        }
+
         if (!\in_array($action, self::LIVE_ACTIONS, true)) {
             return;
         }
@@ -684,6 +693,22 @@ final class PageController implements SecuredControllerInterface, SecuredObjectC
             : PageAdmin::getPageSecurityContext($request->query->getString('webspace'));
 
         $this->checkPermission($request, $securityContext, $id, PermissionTypes::LIVE);
+    }
+
+    private function checkCopyLocalePermission(Request $request, string $id): void
+    {
+        $securityContext = $this->pageRepository->getOneBy(['uuid' => $id])->getSecurityContext();
+        $locales = [
+            $request->query->getString('src') ?: $this->getLocale($request),
+            ...\array_map('trim', \explode(',', $request->query->getString('dest'))),
+        ];
+
+        foreach (\array_unique(\array_filter($locales)) as $locale) {
+            $this->securityChecker->checkPermission(
+                new SecurityCondition($securityContext, $locale, Page::class, $id),
+                PermissionTypes::EDIT,
+            );
+        }
     }
 
     private function checkPermission(Request $request, string $securityContext, ?string $id, string $permission): void

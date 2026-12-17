@@ -551,7 +551,88 @@ class PageControllerPermissionsTest extends SuluTestCase
         $this->assertHttpStatusCode(200, $limitedClient->getResponse());
     }
 
-    private function createUserWithWebspacePermissions(string $username, int $permissions): void
+    public function testPostTriggerActionCopyLocaleIntoLocaleWithoutPermissionIsForbidden(): void
+    {
+        self::purgeDatabase();
+
+        $this->createUserWithWebspacePermissions('viewedituser', 80); // VIEW and EDIT, only for "en"
+
+        self::ensureKernelShutdown();
+
+        $homepage = $this->createPage([
+            'en' => [
+                'live' => [
+                    'template' => 'default',
+                    'title' => 'Homepage',
+                    'url' => '/',
+                ],
+            ],
+        ]);
+        $entity = $this->createPage([
+            'en' => [
+                'draft' => [
+                    'parentId' => $homepage->getUuid(),
+                    'template' => 'default',
+                    'title' => 'Page',
+                    'url' => '/page',
+                ],
+            ],
+        ]);
+
+        self::ensureKernelShutdown();
+
+        $limitedClient = $this->createClientForUser('viewedituser');
+        $limitedClient->request(
+            'POST',
+            \sprintf('/admin/api/pages/%s?locale=en&action=copy_locale&src=en&dest=de', $entity->getUuid()),
+        );
+
+        $this->assertHttpStatusCode(403, $limitedClient->getResponse());
+    }
+
+    public function testPostTriggerActionCopyLocaleWithPermissionForAllLocalesIsAllowed(): void
+    {
+        self::purgeDatabase();
+
+        $this->createUserWithWebspacePermissions('viewedituser', 80, ['en', 'de']); // VIEW and EDIT
+
+        self::ensureKernelShutdown();
+
+        $homepage = $this->createPage([
+            'en' => [
+                'live' => [
+                    'template' => 'default',
+                    'title' => 'Homepage',
+                    'url' => '/',
+                ],
+            ],
+        ]);
+        $entity = $this->createPage([
+            'en' => [
+                'draft' => [
+                    'parentId' => $homepage->getUuid(),
+                    'template' => 'default',
+                    'title' => 'Page',
+                    'url' => '/page',
+                ],
+            ],
+        ]);
+
+        self::ensureKernelShutdown();
+
+        $limitedClient = $this->createClientForUser('viewedituser');
+        $limitedClient->request(
+            'POST',
+            \sprintf('/admin/api/pages/%s?locale=en&action=copy_locale&src=en&dest=de', $entity->getUuid()),
+        );
+
+        $this->assertHttpStatusCode(200, $limitedClient->getResponse());
+    }
+
+    /**
+     * @param string[] $locales
+     */
+    private function createUserWithWebspacePermissions(string $username, int $permissions, array $locales = ['en']): void
     {
         $entityManager = self::getEntityManager();
 
@@ -587,7 +668,7 @@ class PageControllerPermissionsTest extends SuluTestCase
         $userRole = new UserRole();
         $userRole->setRole($role);
         $userRole->setUser($user);
-        $userRole->setLocale((string) \json_encode(['en']));
+        $userRole->setLocale((string) \json_encode($locales));
         $user->addUserRole($userRole);
         $entityManager->persist($userRole);
 
