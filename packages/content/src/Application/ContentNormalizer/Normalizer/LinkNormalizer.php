@@ -33,10 +33,6 @@ class LinkNormalizer implements NormalizerInterface
 
     public function getIgnoredAttributes(object $object): array
     {
-        if (!$object instanceof LinkInterface) {
-            return [];
-        }
-
         return [];
     }
 }
