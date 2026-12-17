@@ -230,6 +230,7 @@ class ResettingController
                     'user' => $user,
                     'reset_url' => $resetUrl . '#/?forgotPasswordToken=' . $token,
                     'message' => 'sulu_security.reset_mail_message',
+                    'ignore_hint' => 'sulu_security.reset_mail_ignore_hint',
                     'translation_domain' => $this->translationDomain,
                 ]
             )
