@@ -61,6 +61,10 @@ class RedirectExceptionSubscriber implements EventSubscriberInterface
 
         $request = $event->getRequest();
 
+        if ($request->attributes->get(DynamicRouteFormatListener::REJECTED_FORMAT_ATTRIBUTE)) {
+            return;
+        }
+
         /** @var RequestAttributes $attributes */
         $attributes = $request->attributes->get('_sulu');
         if (!$attributes) {

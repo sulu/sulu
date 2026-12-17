@@ -26,5 +26,9 @@ class Kernel extends SuluTestKernel
         } else {
             $loader->load(__DIR__ . '/config/config.yml');
         }
+
+        if ('with_security' === $this->config) {
+            $loader->load(__DIR__ . '/config/config_with_security.yml');
+        }
     }
 }

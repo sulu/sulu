@@ -91,6 +91,7 @@ use Sulu\Bundle\AdminBundle\SmartContent\SmartContentQueryEnhancer;
 use Sulu\Bundle\AdminBundle\Teaser\Provider\TeaserProviderPool;
 use Sulu\Bundle\AdminBundle\Teaser\TeaserManager;
 use Sulu\Bundle\AdminBundle\Teaser\TeaserTagPropertyExtractor;
+use Sulu\Bundle\SecurityBundle\SuluSecurityBundle;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
@@ -130,6 +131,7 @@ return static function(ContainerConfigurator $container): void {
             '%sulu_security.password_policy_pattern%',
             '%sulu_security.password_policy_info_translation_key%',
             '%sulu_security.has_single_sign_on_providers%',
+            '%sulu_security.trusted_host_required_routes%',
         ])
         ->tag('sulu.context', ['context' => 'admin']);
 
@@ -534,6 +536,6 @@ return static function(ContainerConfigurator $container): void {
 
     $services->set('sulu_admin.website_edit_cookie_subscriber', WebsiteEditCookieSubscriber::class)
         ->args(['%session.storage.options%'])
-        ->tag('kernel.event_subscriber')
+        ->tag('kernel.event_subscriber', ['dispatcher' => 'security.event_dispatcher.' . SuluSecurityBundle::ADMIN_FIREWALL_NAME])
         ->tag('sulu.context', ['context' => 'admin']);
 };

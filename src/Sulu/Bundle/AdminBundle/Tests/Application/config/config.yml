@@ -6,8 +6,7 @@ security:
         - { path: ^/admin, roles: ROLE_USER }
 
     firewalls:
-        test:
-            pattern: ^/
+        admin:
             lazy: true
             entry_point: sulu_security.authentication_entry_point
             form_login:

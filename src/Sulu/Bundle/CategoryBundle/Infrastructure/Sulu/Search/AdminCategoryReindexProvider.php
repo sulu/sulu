@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Sulu\Bundle\CategoryBundle\Infrastructure\Sulu\Search;
 
 use CmsIg\Seal\Reindex\ReindexConfig;
-use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Sulu\Bundle\CategoryBundle\Admin\CategoryAdmin;
@@ -34,7 +34,7 @@ use Sulu\Bundle\CategoryBundle\Infrastructure\Sulu\Search\Visitor\AdminCategoryR
  * @internal this class is internal no backwards compatibility promise is given for this class
  *            use Symfony Dependency Injection to override or create your own ReindexProvider instead
  */
-final class AdminCategoryReindexProvider implements ReindexProviderInterface
+final class AdminCategoryReindexProvider implements StaticReindexProviderInterface
 {
     /**
      * @var EntityRepository<CategoryTranslationInterface>
@@ -136,7 +136,7 @@ final class AdminCategoryReindexProvider implements ReindexProviderInterface
         return $qb->getQuery()->toIterable();
     }
 
-    public static function getIndex(): string
+    public function getIndexName(): string
     {
         return 'admin';
     }

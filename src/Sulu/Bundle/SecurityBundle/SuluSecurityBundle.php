@@ -26,6 +26,11 @@ final class SuluSecurityBundle extends Bundle
     use PersistenceBundleTrait;
 
     /**
+     * @internal
+     */
+    public const ADMIN_FIREWALL_NAME = 'admin';
+
+    /**
      * @internal this method is not part of the public API and should only be called by the Symfony framework classes
      */
     public function build(ContainerBuilder $container): void

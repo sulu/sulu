@@ -19,6 +19,7 @@ use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Sulu\Bundle\PreviewBundle\Preview\Exception\ProviderNotFoundException;
 use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotFoundException;
+use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotOwnedException;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistry;
 use Sulu\Bundle\PreviewBundle\Preview\Preview;
 use Sulu\Bundle\PreviewBundle\Preview\PreviewContext;
@@ -114,7 +115,7 @@ class PreviewTest extends TestCase
         $providers = [$this->providerKey => $this->provider];
         $objectProviderRegistry = new PreviewObjectProviderRegistry($providers);
 
-        $this->preview = new Preview($objectProviderRegistry, $this->cache, $this->renderer->reveal());
+        $this->preview = new Preview($objectProviderRegistry, $this->cache, $this->renderer->reveal(), 'secret');
     }
 
     public function testStart(): void
@@ -180,11 +181,11 @@ class PreviewTest extends TestCase
         $token = '123-123-123';
 
         $cacheItem = $this->cache->getItem($token);
-        $cacheItem->set(['object' => []]);
+        $cacheItem->set(\json_encode(['userId' => 1]));
         $this->cache->save($cacheItem);
         $this->assertTrue($this->cache->getItem($token)->isHit());
 
-        $this->preview->stop($token);
+        $this->preview->stop($token, 1);
 
         $this->assertFalse($this->cache->getItem($token)->isHit());
     }
@@ -193,9 +194,76 @@ class PreviewTest extends TestCase
     {
         $token = '123-123-123';
 
-        $this->preview->stop($token);
+        $this->preview->stop($token, 1);
 
         $this->assertFalse($this->cache->getItem($token)->isHit());
+    }
+
+    public function testStartTokenIsNotGuessable(): void
+    {
+        $token = $this->preview->start($this->providerKey, '1', 1, [], ['locale' => $this->locale]);
+
+        $this->assertNotSame(\md5(\sprintf('%s.%s.%s', $this->providerKey, '1', 1)), $token);
+
+        $otherSecretPreview = new Preview(
+            new PreviewObjectProviderRegistry([$this->providerKey => $this->provider]),
+            new ArrayAdapter(),
+            $this->renderer->reveal(),
+            'other-secret',
+        );
+        $this->assertNotSame($token, $otherSecretPreview->start($this->providerKey, '1', 1, [], ['locale' => $this->locale]));
+    }
+
+    public function testStopOtherUser(): void
+    {
+        $token = $this->preview->start($this->providerKey, '1', 1, [], ['locale' => $this->locale]);
+
+        try {
+            $this->preview->stop($token, 2);
+            $this->fail('Expected ' . TokenNotOwnedException::class);
+        } catch (TokenNotOwnedException) {
+        }
+
+        $this->assertTrue($this->cache->getItem($token)->isHit());
+    }
+
+    public function testRenderOtherUser(): void
+    {
+        $token = $this->preview->start($this->providerKey, '1', 1, [], ['locale' => $this->locale]);
+        $this->renderer->render(Argument::cetera())->shouldNotBeCalled();
+
+        $this->expectException(TokenNotOwnedException::class);
+        $this->expectExceptionMessage(\sprintf('Token "%s" belongs to user "1", not to user "2".', $token));
+
+        $this->preview->render($token, 2, ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]);
+    }
+
+    public function testUpdateOtherUser(): void
+    {
+        $token = $this->preview->start($this->providerKey, '1', 1, [], ['locale' => $this->locale]);
+        $cachedContent = $this->cache->getItem($token)->get();
+
+        try {
+            $this->preview->update($token, 2, ['title' => 'Changed'], ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]);
+            $this->fail('Expected ' . TokenNotOwnedException::class);
+        } catch (TokenNotOwnedException) {
+        }
+
+        $this->assertSame($cachedContent, $this->cache->getItem($token)->get());
+    }
+
+    public function testUpdateContextOtherUser(): void
+    {
+        $token = $this->preview->start($this->providerKey, '1', 1, [], ['locale' => $this->locale]);
+        $cachedContent = $this->cache->getItem($token)->get();
+
+        try {
+            $this->preview->updateContext($token, 2, ['template' => 'default'], ['title' => 'Changed'], ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]);
+            $this->fail('Expected ' . TokenNotOwnedException::class);
+        } catch (TokenNotOwnedException) {
+        }
+
+        $this->assertSame($cachedContent, $this->cache->getItem($token)->get());
     }
 
     public function testExists(): void
@@ -221,7 +289,7 @@ class PreviewTest extends TestCase
     {
         $data = ['title' => 'Sulu'];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), 'secret');
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -261,6 +329,7 @@ class PreviewTest extends TestCase
 
         $result = $this->preview->update(
             $token,
+            1,
             $data,
             ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]
         );
@@ -283,7 +352,7 @@ class PreviewTest extends TestCase
     {
         $data = [];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), 'secret');
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -313,6 +382,7 @@ class PreviewTest extends TestCase
 
         $result = $this->preview->update(
             $token,
+            1,
             [],
             ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]
         );
@@ -333,18 +403,18 @@ class PreviewTest extends TestCase
 
     public function testUpdateTokenNotExists(): void
     {
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), 'secret');
 
         $this->expectException(TokenNotFoundException::class);
 
-        $this->preview->update($token, ['title' => 'SULU'], ['webspaceKey' => $this->webspaceKey]);
+        $this->preview->update($token, 1, ['title' => 'SULU'], ['webspaceKey' => $this->webspaceKey]);
     }
 
     public function testUpdateWithOptions(): void
     {
         $data = ['title' => 'Sulu'];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), 'secret');
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -379,6 +449,7 @@ class PreviewTest extends TestCase
 
         $result = $this->preview->update(
             $token,
+            1,
             $data,
             [
                 'targetGroupId' => null,
@@ -408,7 +479,7 @@ class PreviewTest extends TestCase
 
         $context = ['template' => 'expert'];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), 'secret');
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -469,6 +540,7 @@ class PreviewTest extends TestCase
 
         $result = $this->preview->updateContext(
             $token,
+            1,
             $context,
             $data,
             ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]
@@ -519,6 +591,7 @@ class PreviewTest extends TestCase
 
         $this->preview->updateContext(
             $token,
+            1,
             $context,
             $data,
             ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]
@@ -531,7 +604,7 @@ class PreviewTest extends TestCase
 
         $context = [];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), 'secret');
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -556,6 +629,7 @@ class PreviewTest extends TestCase
 
         $result = $this->preview->updateContext(
             $token,
+            1,
             $context,
             $data,
             ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]
@@ -581,7 +655,7 @@ class PreviewTest extends TestCase
 
         $context = ['template' => 'expert'];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), 'secret');
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -642,6 +716,7 @@ class PreviewTest extends TestCase
 
         $result = $this->preview->updateContext(
             $token,
+            1,
             $context,
             $data,
             ['targetGroupId' => 2, 'segmentKey' => null, 'webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]
@@ -665,7 +740,7 @@ class PreviewTest extends TestCase
     {
         $data = ['title' => 'Sulu'];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), 'secret');
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -709,7 +784,7 @@ class PreviewTest extends TestCase
             ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]
         )->shouldBeCalled()->willReturn('<h1 property="title">SULU</h1>');
 
-        $result = $this->preview->render($token, ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]);
+        $result = $this->preview->render($token, 1, ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale]);
 
         $this->assertEquals(
             '<html><body><div id="content"><h1 property="title">SULU</h1></div></body></html>',
@@ -729,7 +804,7 @@ class PreviewTest extends TestCase
     {
         $data = ['title' => 'Sulu'];
 
-        $token = \md5(\sprintf('%s.%s.%s', $this->providerKey, 1, 1));
+        $token = \hash_hmac('sha256', \sprintf('%s.%s.%s', $this->providerKey, 1, 1), 'secret');
         $cacheData = [
             'id' => '1',
             'providerKey' => $this->providerKey,
@@ -786,6 +861,7 @@ class PreviewTest extends TestCase
 
         $result = $this->preview->render(
             $token,
+            1,
             [
                 'targetGroupId' => null,
                 'segmentKey' => 's',
@@ -815,11 +891,11 @@ class PreviewTest extends TestCase
 
         $token = $preview->start('cachable-provider', '1', 1, [], $options);
 
-        $this->assertSame('<html><body><h1>Saved</h1></body></html>', $preview->render($token, $options));
-        $this->assertSame('<html><body><h1>Edited</h1></body></html>', $preview->update($token, ['title' => 'Edited'], $options));
+        $this->assertSame('<html><body><h1>Saved</h1></body></html>', $preview->render($token, 1, $options));
+        $this->assertSame('<html><body><h1>Edited</h1></body></html>', $preview->update($token, 1, ['title' => 'Edited'], $options));
 
         // the reload button of the preview renders again without sending the form data
-        $this->assertSame('<html><body><h1>Edited</h1></body></html>', $preview->render($token, $options));
+        $this->assertSame('<html><body><h1>Edited</h1></body></html>', $preview->render($token, 1, $options));
 
         /** @var string $cachedContent */
         $cachedContent = $this->cache->getItem($token)->get();
@@ -831,7 +907,7 @@ class PreviewTest extends TestCase
         $preview = $this->createPreviewWithCachableProvider();
         $options = ['webspaceKey' => $this->webspaceKey, 'locale' => $this->locale];
 
-        $token = \md5('cachable-provider.1.1');
+        $token = \hash_hmac('sha256', 'cachable-provider.1.1', 'secret');
         $cacheItem = $this->cache->getItem($token);
         $cacheItem->set(\json_encode([
             'id' => '1',
@@ -844,7 +920,7 @@ class PreviewTest extends TestCase
         ]));
         $this->cache->save($cacheItem);
 
-        $this->assertSame('<html><body><h1>Saved</h1></body></html>', $preview->render($token, $options));
+        $this->assertSame('<html><body><h1>Saved</h1></body></html>', $preview->render($token, 1, $options));
     }
 
     private function createPreviewWithCachableProvider(): Preview
@@ -894,7 +970,8 @@ class PreviewTest extends TestCase
         return new Preview(
             new PreviewObjectProviderRegistry(['cachable-provider' => $provider]),
             $this->cache,
-            $this->renderer->reveal()
+            $this->renderer->reveal(),
+            'secret',
         );
     }
 }

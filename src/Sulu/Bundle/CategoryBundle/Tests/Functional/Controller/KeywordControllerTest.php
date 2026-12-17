@@ -84,7 +84,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $this->category1->getId() . '/keywords?locale=de'
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords?locale=de'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -109,7 +109,7 @@ class KeywordControllerTest extends SuluTestCase
         // clause, otherwise the generated query is invalid (see #8200)
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $this->category1->getId() . '/keywords?locale=de&sortBy=categoryTranslationCount&sortOrder=asc'
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords?locale=de&sortBy=categoryTranslationCount&sortOrder=asc'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -124,7 +124,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $this->category1->getId() . '/keywords/' . $keyword['id'] . '?locale=de'
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/' . $keyword['id'] . '?locale=de'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -138,7 +138,7 @@ class KeywordControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $this->category1->getId() . '/keywords/1?locale=de'
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/1?locale=de'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -148,7 +148,7 @@ class KeywordControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/categories/' . ($categoryId ?: $this->category1->getId()) . '/keywords?locale=' . $locale,
+            '/admin/api/categories/' . ($categoryId ?: $this->category1->getId()) . '/keywords?locale=' . $locale,
             ['keyword' => $keyword]
         );
 
@@ -168,7 +168,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/categories/' . $this->category1->getId() . '/keywords?locale=' . $locale,
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords?locale=' . $locale,
             ['keyword' => $keyword]
         );
 
@@ -184,7 +184,7 @@ class KeywordControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/categories/' . $this->category1->getId() . '/keywords?locale=it',
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords?locale=it',
             ['keyword' => 'my-keyword']
         );
 
@@ -202,7 +202,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/categories/' . $this->category2->getId() . '/keywords?locale=' . $locale,
+            '/admin/api/categories/' . $this->category2->getId() . '/keywords?locale=' . $locale,
             ['keyword' => $keyword]
         );
 
@@ -222,7 +222,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/categories/' . $this->category2->getId() . '/keywords?locale=' . $locale,
+            '/admin/api/categories/' . $this->category2->getId() . '/keywords?locale=' . $locale,
             ['keyword' => $keyword]
         );
 
@@ -241,7 +241,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?locale=' . $locale,
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?locale=' . $locale,
             ['keyword' => $keyword]
         );
 
@@ -259,7 +259,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?force=overwrite',
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?force=overwrite',
             ['keyword' => $keyword]
         );
 
@@ -277,7 +277,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?force=detach',
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?force=detach',
             ['keyword' => $keyword]
         );
 
@@ -300,7 +300,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'],
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'],
             ['keyword' => $keyword]
         );
 
@@ -315,7 +315,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?force=overwrite',
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?force=overwrite',
             ['keyword' => $keyword]
         );
 
@@ -333,7 +333,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?force=detach',
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id'] . '?force=detach',
             ['keyword' => $keyword]
         );
 
@@ -356,7 +356,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $this->category2->getId() . '/keywords/' . $data2['id'],
+            '/admin/api/categories/' . $this->category2->getId() . '/keywords/' . $data2['id'],
             ['keyword' => $data1['keyword']]
         );
 
@@ -372,7 +372,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $this->category2->getId() . '/keywords/' . $data2['id'] . '?force=merge',
+            '/admin/api/categories/' . $this->category2->getId() . '/keywords/' . $data2['id'] . '?force=merge',
             ['keyword' => $data1['keyword']]
         );
 
@@ -390,7 +390,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id']
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id']
         );
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
@@ -403,7 +403,7 @@ class KeywordControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id']
+            '/admin/api/categories/' . $this->category1->getId() . '/keywords/' . $first['id']
         );
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());

@@ -18,7 +18,6 @@ use Sulu\Bundle\SecurityBundle\EventListener\LogoutEventSubscriber;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
@@ -41,19 +40,6 @@ class LogoutEventSubscriberTest extends TestCase
             ->willReturn('/admin/');
 
         $this->subscriber = new LogoutEventSubscriber($this->urlGenerator->reveal());
-    }
-
-    public function testLogoutEventWebsiteLogout(): void
-    {
-        $request = Request::create('/');
-        $event = new LogoutEvent($request, new NullToken());
-        $response = new Response();
-
-        $event->setResponse($response);
-
-        $this->subscriber->onLogout($event);
-
-        $this->assertSame($response, $event->getResponse());
     }
 
     public function testLogoutEventUrlGenerator(): void

@@ -1,10 +1,10 @@
 sulu_website:
     resource: "@SuluWebsiteBundle/Resources/config/routing.yaml"
-    prefix: /sulu_website
+    prefix: /admin/website
 
 sulu_website_api:
     resource: "@SuluWebsiteBundle/Resources/config/routing_api.yaml"
-    prefix: /api
+    prefix: /admin/api
 
 sulu_website.website:
     resource: "@SuluWebsiteBundle/Resources/config/routing_website.yaml"

@@ -51,8 +51,7 @@ class SaveAndCreateToolbarActionTest extends TestCase
             ['entityClass' => 'Entity'],
             'localeCode',
             'isDraft',
-            'edit',
-            'save_publish'
+            'edit'
         );
 
         $this->assertSame(
@@ -67,7 +66,6 @@ class SaveAndCreateToolbarActionTest extends TestCase
                 'localeParameter' => 'localeCode',
                 'visible_condition' => 'isDraft',
                 'permission' => 'edit',
-                'after' => 'save_publish',
             ],
             $toolbarAction->getOptions()
         );
@@ -110,7 +108,6 @@ class SaveAndCreateToolbarActionTest extends TestCase
         $toolbarAction = new SaveAndCreateToolbarAction('app.label', 'app.title', 'form', 'tasks', 'entityId', save: true);
 
         $this->assertArrayNotHasKey('save', $toolbarAction->getOptions());
-        $this->assertArrayNotHasKey('after', $toolbarAction->getOptions());
         $this->assertArrayNotHasKey('publishDateField', $toolbarAction->getOptions());
     }
 }

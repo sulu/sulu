@@ -11,7 +11,9 @@
 
 namespace Sulu\Bundle\SecurityBundle\EventListener;
 
+use Sulu\Bundle\SecurityBundle\SuluSecurityBundle;
 use Sulu\Component\Security\Authentication\UserInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -19,14 +21,23 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 /**
- * Sets the locale of the current User to the request. Required for the translator to work properly.
+ * Sets the locale of the current admin User to the request. Required for the translator to work properly.
  */
 class UserLocaleListener implements EventSubscriberInterface
 {
     public function __construct(
         private TokenStorageInterface $tokenStorage,
-        private LocaleAwareInterface $translator
+        private LocaleAwareInterface $translator,
+        private ?Security $security = null,
     ) {
+        if (null === $security) {
+            @trigger_deprecation(
+                'sulu/sulu',
+                '3.1',
+                'Instantiating "%s" without the $security argument is deprecated.',
+                self::class,
+            );
+        }
     }
 
     public static function getSubscribedEvents(): array
@@ -39,6 +50,12 @@ class UserLocaleListener implements EventSubscriberInterface
      */
     public function copyUserLocaleToRequest(RequestEvent $event)
     {
+        if ($this->security
+            && SuluSecurityBundle::ADMIN_FIREWALL_NAME !== $this->security->getFirewallConfig($event->getRequest())?->getName()
+        ) {
+            return;
+        }
+
         $token = $this->tokenStorage->getToken();
         if (!$token) {
             return;

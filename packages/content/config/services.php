@@ -179,6 +179,7 @@ return static function(ContainerConfigurator $container): void {
         ->args([
             new Reference('sulu_content.content_copier'),
             new Reference('sulu_content.content_aggregator'),
+            new Reference('sulu_content.content_normalizer'),
         ])
         ->tag('kernel.event_subscriber');
 

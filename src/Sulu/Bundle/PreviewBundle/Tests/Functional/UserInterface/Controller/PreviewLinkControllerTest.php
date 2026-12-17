@@ -52,7 +52,7 @@ class PreviewLinkControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/preview-links/%s?resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -73,7 +73,7 @@ class PreviewLinkControllerTest extends SuluTestCase
         static::assertSame(1, $json['visitCount']);
 
         static::ensureKernelShutdown();
-        $this->client->request('GET', '/p/' . $token . '/render');
+        $this->client->request('GET', '/admin/p/' . $token . '/render');
         $previewResponse = $this->client->getResponse();
         static::assertHttpStatusCode(200, $previewResponse);
         $this->assertStringContainsString('ID: ' . $resourceId, $previewResponse->getContent() ?: '');
@@ -87,7 +87,7 @@ class PreviewLinkControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'GET',
             \sprintf(
-                '/api/preview-links/%s?resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -105,7 +105,7 @@ class PreviewLinkControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?action=generate&resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,
@@ -134,7 +134,7 @@ class PreviewLinkControllerTest extends SuluTestCase
         $this->client->jsonRequest(
             'POST',
             \sprintf(
-                '/api/preview-links/%s?action=revoke&resourceKey=%s&locale=%s&webspaceKey=%s',
+                '/admin/api/preview-links/%s?action=revoke&resourceKey=%s&locale=%s&webspaceKey=%s',
                 $resourceId,
                 $this->resourceKey,
                 $this->locale,

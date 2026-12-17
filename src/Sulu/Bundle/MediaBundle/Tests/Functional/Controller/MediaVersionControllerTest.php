@@ -64,7 +64,7 @@ class MediaVersionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/media/%s/versions?locale=en&fields=id,version,created', $media->getId()),
+            \sprintf('/admin/api/media/%s/versions?locale=en&fields=id,version,created', $media->getId()),
             [],
             self::AUTH
         );
@@ -90,7 +90,7 @@ class MediaVersionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/media/%s/versions?locale=en&sortBy=version&sortOrder=asc', $media->getId()),
+            \sprintf('/admin/api/media/%s/versions?locale=en&sortBy=version&sortOrder=asc', $media->getId()),
             [],
             self::AUTH
         );
@@ -104,7 +104,7 @@ class MediaVersionControllerTest extends SuluTestCase
         $media = $this->createMedia('photo', $this->allowedCollectionId);
         $this->addVersion($this->createMedia('other', $this->allowedCollectionId));
 
-        $this->client->jsonRequest('GET', \sprintf('/api/media/%s/versions?locale=en', $media->getId()), [], self::AUTH);
+        $this->client->jsonRequest('GET', \sprintf('/admin/api/media/%s/versions?locale=en', $media->getId()), [], self::AUTH);
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $this->assertSame([1], \array_column($this->getVersions(), 'version'));
@@ -116,7 +116,7 @@ class MediaVersionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/media/%s/versions?locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
+            \sprintf('/admin/api/media/%s/versions?locale=en&collection=%s', $media->getId(), $this->allowedCollectionId),
             [],
             self::AUTH
         );
@@ -132,7 +132,7 @@ class MediaVersionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            \sprintf('/api/media/%s/versions?locale=en', $media->getId()),
+            \sprintf('/admin/api/media/%s/versions?locale=en', $media->getId()),
             [],
             ['PHP_AUTH_USER' => 'outsider', 'PHP_AUTH_PW' => 'outsider']
         );
@@ -142,7 +142,7 @@ class MediaVersionControllerTest extends SuluTestCase
 
     public function testListVersionsOfMissingMedia(): void
     {
-        $this->client->jsonRequest('GET', '/api/media/999999/versions?locale=en', [], self::AUTH);
+        $this->client->jsonRequest('GET', '/admin/api/media/999999/versions?locale=en', [], self::AUTH);
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }

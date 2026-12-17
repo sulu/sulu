@@ -115,6 +115,14 @@ test('Should pass itemDisabledCondition to the List', () => {
     expect(mockListProps.itemDisabledCondition).toBe('status == "inactive"');
 });
 
+test('Should pass itemDisabledConditionData to the List', () => {
+    const itemDisabledConditionData = {mainCategory: 2};
+
+    renderListOverlay({itemDisabledConditionData, open: true});
+
+    expect(mockListProps.itemDisabledConditionData).toBe(itemDisabledConditionData);
+});
+
 test('Should pass correct flags to the List', () => {
     renderListOverlay({open: true});
 

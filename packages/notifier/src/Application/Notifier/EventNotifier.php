@@ -18,8 +18,11 @@ use Sulu\Notifier\Application\Factory\EventNotificationFactoryInterface;
 use Sulu\Notifier\Application\Factory\NotificationDataFactoryInterface;
 use Sulu\Notifier\Application\Notification\NotificationData;
 use Sulu\Notifier\Application\Renderer\NotificationRendererInterface;
+use Symfony\Component\Notifier\Notification\Notification;
 use Symfony\Component\Notifier\NotifierInterface;
 use Symfony\Component\Notifier\Recipient\NoRecipient;
+use Symfony\Component\Notifier\Recipient\Recipient;
+use Symfony\Component\Notifier\Recipient\RecipientInterface;
 
 class EventNotifier
 {
@@ -28,6 +31,7 @@ class EventNotifier
      * @param iterable<NotificationDataFactoryInterface> $dataFactories sorted by tag priority desc
      * @param iterable<NotificationRendererInterface> $renderers sorted by tag priority desc
      * @param array<class-string, list<string>> $eventChannelMap
+     * @param list<string> $emailRecipients addresses that receive the notifications of the "email" channel
      */
     public function __construct(
         private readonly iterable $factories,
@@ -36,6 +40,7 @@ class EventNotifier
         private readonly NotifierInterface $symfonyNotifier,
         private readonly array $eventChannelMap,
         private readonly LoggerInterface $logger,
+        private readonly array $emailRecipients = [],
     ) {
     }
 
@@ -53,7 +58,7 @@ class EventNotifier
 
             try {
                 $notification = $factory->create($event, $channels);
-                $this->symfonyNotifier->send($notification, new NoRecipient());
+                $this->sendFactoryNotification($notification, $channels);
             } catch (\Throwable $exception) {
                 $this->logDispatchFailure($event, $exception);
             }
@@ -77,8 +82,9 @@ class EventNotifier
             // A failing channel must not keep the other channels from their message.
             foreach ($channels as $channel) {
                 try {
+                    $recipients = $this->recipients($channel);
                     $notification = $this->renderer($data, $channel)->render($data, $channel);
-                    $this->symfonyNotifier->send($notification->channels([$channel]), new NoRecipient());
+                    $this->symfonyNotifier->send($notification->channels([$channel]), ...$recipients);
                 } catch (\Throwable $exception) {
                     $this->logDispatchFailure($event, $exception, $channel);
                 }
@@ -86,6 +92,43 @@ class EventNotifier
 
             return;
         }
+    }
+
+    /**
+     * @param list<string> $channels
+     */
+    private function sendFactoryNotification(Notification $notification, array $channels): void
+    {
+        if (!\in_array('email', $channels, true)) {
+            $this->symfonyNotifier->send($notification, new NoRecipient());
+
+            return;
+        }
+
+        // The email channel needs recipients with an address. Sending the others with them would repeat their message.
+        $otherChannels = \array_values(\array_filter($channels, static fn (string $channel): bool => 'email' !== $channel));
+        if ([] !== $otherChannels) {
+            $this->symfonyNotifier->send($notification->channels($otherChannels), new NoRecipient());
+        }
+
+        $this->symfonyNotifier->send($notification->channels(['email']), ...$this->recipients('email'));
+    }
+
+    /**
+     * @return non-empty-list<RecipientInterface>
+     */
+    private function recipients(string $channel): array
+    {
+        // Symfony's email channel skips a recipient without an address, so it needs real ones.
+        if ('email' !== $channel) {
+            return [new NoRecipient()];
+        }
+
+        if ([] === $this->emailRecipients) {
+            throw new \LogicException('The "email" channel needs at least one address in "sulu_notifier.mailer.envelope.recipients".');
+        }
+
+        return \array_map(static fn (string $address): Recipient => new Recipient($address), $this->emailRecipients);
     }
 
     private function renderer(NotificationData $data, string $channel): NotificationRendererInterface

@@ -91,7 +91,7 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->em->flush();
 
-        $this->client->jsonRequest('GET', '/api/accounts/' . $this->account->getId() . '/medias?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/accounts/' . $this->account->getId() . '/medias?flat=true');
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals(1, $response->total);
@@ -112,7 +112,7 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $this->account->getId()
+            '/admin/api/accounts/' . $this->account->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -120,7 +120,7 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts/' . $this->account->getId() . '/medias',
+            '/admin/api/accounts/' . $this->account->getId() . '/medias',
             [
                 'mediaId' => $media2->getId(),
             ]
@@ -135,7 +135,7 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $this->account->getId()
+            '/admin/api/accounts/' . $this->account->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -153,7 +153,7 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $this->account->getId()
+            '/admin/api/accounts/' . $this->account->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -161,7 +161,7 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/accounts/' . $this->account->getId() . '/medias',
+            '/admin/api/accounts/' . $this->account->getId() . '/medias',
             [
                 'mediaId' => 99,
             ]
@@ -171,7 +171,7 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $this->account->getId()
+            '/admin/api/accounts/' . $this->account->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -187,7 +187,7 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/accounts/' . $this->account->getId() . '/medias/' . $media1->getId()
+            '/admin/api/accounts/' . $this->account->getId() . '/medias/' . $media1->getId()
         );
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
@@ -198,7 +198,7 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $this->account->getId()
+            '/admin/api/accounts/' . $this->account->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -214,14 +214,14 @@ class AccountMediaControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/accounts/' . $this->account->getId() . '/medias/99'
+            '/admin/api/accounts/' . $this->account->getId() . '/medias/99'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
 
         $this->client->jsonRequest(
             'GET',
-            '/api/accounts/' . $this->account->getId()
+            '/admin/api/accounts/' . $this->account->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());

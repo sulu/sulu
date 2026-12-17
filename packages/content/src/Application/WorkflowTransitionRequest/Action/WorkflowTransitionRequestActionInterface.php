@@ -19,6 +19,7 @@ use Sulu\Content\Domain\Model\WorkflowTransitionRequest\WorkflowTransitionReques
 /**
  * An action a bundle adds to the footer of the review overlay, next to approving, rejecting and
  * publishing. It is autoconfigured with the tag `sulu_content.workflow_transition_request_action`.
+ * A reviewer sees it after deciding, or once approved. The label gets `isReviewer` (`yes` or `no`) as parameter.
  *
  * The admin lists the actions that are available for a request and that the current user may take.
  * A click sends the action's key to the request, and {@see execute()} runs it.

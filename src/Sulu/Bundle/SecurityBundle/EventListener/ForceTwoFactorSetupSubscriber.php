@@ -12,7 +12,9 @@
 namespace Sulu\Bundle\SecurityBundle\EventListener;
 
 use Sulu\Bundle\SecurityBundle\Entity\User;
+use Sulu\Bundle\SecurityBundle\SuluSecurityBundle;
 use Sulu\Bundle\SecurityBundle\TwoFactor\TwoFactorForceChecker;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -61,6 +63,7 @@ class ForceTwoFactorSetupSubscriber implements EventSubscriberInterface
     public function __construct(
         private TokenStorageInterface $tokenStorage,
         private TwoFactorForceChecker $twoFactorForceChecker,
+        private Security $security,
     ) {
     }
 
@@ -74,7 +77,9 @@ class ForceTwoFactorSetupSubscriber implements EventSubscriberInterface
 
     public function onKernelRequest(RequestEvent $event): void
     {
-        if (!$event->isMainRequest()) {
+        if (!$event->isMainRequest()
+            || SuluSecurityBundle::ADMIN_FIREWALL_NAME !== $this->security->getFirewallConfig($event->getRequest())?->getName()
+        ) {
             return;
         }
 

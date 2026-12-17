@@ -60,7 +60,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category1->getId() . '?locale=en'
+            '/admin/api/categories/' . $category1->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -84,7 +84,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category2->getId() . '?locale=en'
+            '/admin/api/categories/' . $category2->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -106,7 +106,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category1->getId()
+            '/admin/api/categories/' . $category1->getId()
         );
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
@@ -116,7 +116,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/101230?locale=en'
+            '/admin/api/categories/101230?locale=en'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -145,7 +145,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category->getId() . '?locale=de'
+            '/admin/api/categories/' . $category->getId() . '?locale=de'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
@@ -156,7 +156,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category->getId() . '?locale=en_us'
+            '/admin/api/categories/' . $category->getId() . '?locale=en_us'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
@@ -164,6 +164,124 @@ class CategoryControllerTest extends SuluTestCase
         $this->assertEquals('en_us', $response->locale);
         $this->assertEquals('en', $response->defaultLocale);
         $this->assertEquals('EN-US', $response->name);
+    }
+
+    public function testGetByIdPath(): void
+    {
+        $shop = $this->createCategory('shop', 'en');
+        $this->createCategoryTranslation($shop, 'en', 'Shop');
+        $shirts = $this->createCategory('shirts', 'en', $shop);
+        $this->createCategoryTranslation($shirts, 'en', 'Shirts');
+        $polo = $this->createCategory('polo', 'en', $shirts);
+        $this->createCategoryTranslation($polo, 'en', 'Polo');
+
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->assertSame('Shop', $this->getPath($shop, 'en'));
+        $this->assertSame('Shop > Shirts', $this->getPath($shirts, 'en'));
+        $this->assertSame('Shop > Shirts > Polo', $this->getPath($polo, 'en'));
+    }
+
+    public function testGetByIdKeepsTheProperties(): void
+    {
+        $shop = $this->createCategory('shop', 'en');
+        $this->createCategoryTranslation($shop, 'en', 'Shop');
+        $shirts = $this->createCategory('shirts', 'en', $shop);
+        $this->createCategoryTranslation($shirts, 'en', 'Shirts');
+
+        $this->em->flush();
+        $this->em->clear();
+
+        $response = $this->getJson('/admin/api/categories/' . $shop->getId() . '?locale=en');
+
+        $keys = \array_keys($response);
+        \sort($keys);
+        $this->assertSame(
+            [
+                'changed',
+                'changer',
+                'children',
+                'created',
+                'creator',
+                'defaultLocale',
+                'description',
+                'ghostLocale',
+                'id',
+                'key',
+                'locale',
+                'medias',
+                'name',
+                'parentId',
+                'path',
+            ],
+            $keys
+        );
+    }
+
+    public function testGetByIdPathLocaleFallback(): void
+    {
+        $shop = $this->createCategory('shop', 'en');
+        $this->createCategoryTranslation($shop, 'en', 'Shop');
+        $this->createCategoryTranslation($shop, 'de', 'Laden');
+        $shirts = $this->createCategory('shirts', 'en', $shop);
+        $this->createCategoryTranslation($shirts, 'en', 'Shirts');
+        $polo = $this->createCategory('polo', 'en', $shirts);
+        $this->createCategoryTranslation($polo, 'en', 'Polo');
+        $this->createCategoryTranslation($polo, 'de', 'Polohemd');
+
+        $this->em->flush();
+        $this->em->clear();
+
+        // "Shirts" has no german translation and falls back on its own default locale
+        $this->assertSame('Laden > Shirts > Polohemd', $this->getPath($polo, 'de'));
+        // no category has a french translation
+        $this->assertSame('Shop > Shirts > Polo', $this->getPath($polo, 'fr'));
+    }
+
+    public function testGetByIdPathOfUntranslatedCategory(): void
+    {
+        $shop = $this->createCategory('shop', 'en');
+        $this->createCategoryTranslation($shop, 'en', 'Shop');
+        $this->createCategoryTranslation($shop, 'de', 'Laden');
+        $shirts = $this->createCategory('shirts', 'en', $shop);
+        $this->createCategoryTranslation($shirts, 'en', 'Shirts');
+        $this->createCategoryTranslation($shirts, 'de', 'Hemden');
+        $polo = $this->createCategory('polo', 'en', $shirts);
+        $this->createCategoryTranslation($polo, 'en', 'Polo');
+
+        $this->em->flush();
+        $this->em->clear();
+
+        // "Polo" has no german translation, the ancestors still are in the requested locale
+        $this->assertSame('Laden > Hemden > Polo', $this->getPath($polo, 'de'));
+    }
+
+    public function testGetByIdPathOnlyForTheRequestedCategory(): void
+    {
+        $shop = $this->createCategory('shop', 'en');
+        $this->createCategoryTranslation($shop, 'en', 'Shop');
+        $shirts = $this->createCategory('shirts', 'en', $shop);
+        $this->createCategoryTranslation($shirts, 'en', 'Shirts');
+
+        $this->em->flush();
+        $this->em->clear();
+
+        $response = $this->getJson('/admin/api/categories/' . $shop->getId() . '?locale=en');
+        $this->assertSame('Shop', $response['path']);
+        $this->assertIsArray($response['children']);
+        $child = $response['children'][0];
+        $this->assertIsArray($child);
+        $this->assertSame('Shirts', $child['name']);
+        $this->assertNull($child['path']);
+
+        $response = $this->getJson('/admin/api/categories?locale=en&ids=' . $shirts->getId());
+        $this->assertIsArray($response['_embedded']);
+        $this->assertIsArray($response['_embedded']['categories']);
+        $category = $response['_embedded']['categories'][0];
+        $this->assertIsArray($category);
+        $this->assertSame('Shirts', $category['name']);
+        $this->assertNull($category['path'] ?? null);
     }
 
     public function testCGet(): void
@@ -184,7 +302,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en'
+            '/admin/api/categories?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -219,12 +337,12 @@ class CategoryControllerTest extends SuluTestCase
 
     public function testCGetByIds(): void
     {
-        $this->testCGetByIdsWithTargetUrl('/api/categories?locale=en&ids=%s');
+        $this->testCGetByIdsWithTargetUrl('/admin/api/categories?locale=en&ids=%s');
     }
 
     public function testCGetByIdsIgnoresFlat(): void
     {
-        $this->testCGetByIdsWithTargetUrl('/api/categories?locale=en&ids=%s&flat=true');
+        $this->testCGetByIdsWithTargetUrl('/admin/api/categories?locale=en&ids=%s&flat=true');
     }
 
     private function testCGetByIdsWithTargetUrl(string $url): void
@@ -279,7 +397,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&ids='
+            '/admin/api/categories?locale=en&ids='
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -309,7 +427,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true'
+            '/admin/api/categories?locale=en&flat=true'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -362,7 +480,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&selectedIds=' . $category3->getId()
+            '/admin/api/categories?locale=en&flat=true&selectedIds=' . $category3->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -415,7 +533,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&expandedIds=' . $category3->getId()
+            '/admin/api/categories?locale=en&flat=true&expandedIds=' . $category3->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -471,7 +589,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&expandedIds=' . $category2->getId()
+            '/admin/api/categories?locale=en&flat=true&expandedIds=' . $category2->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -514,7 +632,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&search=Third&searchFields=name'
+            '/admin/api/categories?locale=en&flat=true&search=Third&searchFields=name'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -543,7 +661,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&search=Third&searchFields=name&expandedIds=' . $category1->getId()
+            '/admin/api/categories?locale=en&flat=true&search=Third&searchFields=name&expandedIds=' . $category1->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -562,7 +680,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/categories'
+            '/admin/api/categories'
         );
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
@@ -572,7 +690,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?flat=true'
+            '/admin/api/categories?flat=true'
         );
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
@@ -594,7 +712,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&rootKey=' . $category1->getKey()
+            '/admin/api/categories?locale=en&rootKey=' . $category1->getKey()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -630,7 +748,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey()
+            '/admin/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -668,7 +786,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey() .
+            '/admin/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey() .
             '&searchFields=name&search=Third'
         );
 
@@ -692,7 +810,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey() .
+            '/admin/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey() .
             '&searchFields=name&search=First'
         );
 
@@ -708,7 +826,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey() .
+            '/admin/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey() .
             '&searchFields=name&search=XXX'
         );
 
@@ -737,7 +855,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey()
+            '/admin/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey()
             . '&expandedIds=' . $category4->getId()
         );
 
@@ -778,7 +896,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey()
+            '/admin/api/categories?locale=en&flat=true&rootKey=' . $category1->getKey()
             . '&expandedIds=' . $category2->getId()
         );
 
@@ -803,7 +921,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&rootKey=101'
+            '/admin/api/categories?locale=en&rootKey=101'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -813,7 +931,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&rootKey=101'
+            '/admin/api/categories?locale=en&flat=true&rootKey=101'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -833,7 +951,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=en&flat=true&parentId=' . $category1->getId()
+            '/admin/api/categories?locale=en&flat=true&parentId=' . $category1->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -865,7 +983,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=de&flat=true&sortBy=name&sortOrder=desc'
+            '/admin/api/categories?locale=de&flat=true&sortBy=name&sortOrder=desc'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -893,7 +1011,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=de&flat=true'
+            '/admin/api/categories?locale=de&flat=true'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -924,7 +1042,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=de'
+            '/admin/api/categories?locale=de'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
@@ -948,7 +1066,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=de&rootKey=' . $category1->getKey()
+            '/admin/api/categories?locale=de&rootKey=' . $category1->getKey()
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
@@ -976,7 +1094,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=de&flat=true'
+            '/admin/api/categories?locale=de&flat=true'
         );
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
@@ -1000,7 +1118,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories?locale=de&flat=true&rootKey=' . $category1->getKey()
+            '/admin/api/categories?locale=de&flat=true&rootKey=' . $category1->getKey()
         );
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -1029,7 +1147,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/categories?locale=en',
+            '/admin/api/categories?locale=en',
             [
                 'name' => 'New Category',
                 'description' => 'Sulu is awesome',
@@ -1054,7 +1172,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $response->id . '?locale=en'
+            '/admin/api/categories/' . $response->id . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1068,7 +1186,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/categories?locale=en',
+            '/admin/api/categories?locale=en',
             [
                 'name' => 'New Category',
                 'medias' => null,
@@ -1086,7 +1204,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/categories',
+            '/admin/api/categories',
             [
                 'name' => 'New Category',
                 'key' => 'new-category-key',
@@ -1104,7 +1222,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/categories?locale=en',
+            '/admin/api/categories?locale=en',
             [
                 'name' => 'New Category',
                 'key' => 'first-category-key',
@@ -1118,7 +1236,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/categories?locale=en',
+            '/admin/api/categories?locale=en',
             [
                 'key' => 'new-category-key',
             ]
@@ -1139,7 +1257,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category1->getId() . '?locale=en'
+            '/admin/api/categories/' . $category1->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1148,7 +1266,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/categories?locale=en&parentId=' . $category1->getId(),
+            '/admin/api/categories?locale=en&parentId=' . $category1->getId(),
             [
                 'name' => 'New Category',
                 'key' => 'new-category-key',
@@ -1165,7 +1283,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category1->getId() . '?locale=en'
+            '/admin/api/categories/' . $category1->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1183,7 +1301,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $category1->getId() . '?locale=en',
+            '/admin/api/categories/' . $category1->getId() . '?locale=en',
             [
                 'name' => 'Modified Category',
             ]
@@ -1202,7 +1320,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category1->getId() . '?locale=en'
+            '/admin/api/categories/' . $category1->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1226,7 +1344,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category1->getId() . '?locale=en'
+            '/admin/api/categories/' . $category1->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1241,7 +1359,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $category1->getId() . '?locale=en',
+            '/admin/api/categories/' . $category1->getId() . '?locale=en',
             [
                 'name' => 'Modified Category',
                 'medias' => [
@@ -1264,7 +1382,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category1->getId() . '?locale=en'
+            '/admin/api/categories/' . $category1->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1287,7 +1405,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $category1->getId(),
+            '/admin/api/categories/' . $category1->getId(),
             [
                 'name' => 'Modified Category',
                 'key' => 'modified-category-key',
@@ -1307,7 +1425,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $category1->getId() . '?locale=cn',
+            '/admin/api/categories/' . $category1->getId() . '?locale=cn',
             [
                 'name' => 'Imagine this is chinese',
             ]
@@ -1319,7 +1437,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category1->getId() . '?locale=cn'
+            '/admin/api/categories/' . $category1->getId() . '?locale=cn'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1328,7 +1446,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category1->getId() . '?locale=en'
+            '/admin/api/categories/' . $category1->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1346,7 +1464,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $category1->getId() . '?locale=en',
+            '/admin/api/categories/' . $category1->getId() . '?locale=en',
             [
                 'meta' => [
                     [
@@ -1372,7 +1490,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/' . $category2->getId() . '?locale=en',
+            '/admin/api/categories/' . $category2->getId() . '?locale=en',
             [
                 'name' => 'New Category',
                 'key' => 'first-category-key',
@@ -1386,7 +1504,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/categories/101?locale=en',
+            '/admin/api/categories/101?locale=en',
             [
                 'name' => 'No existing Category',
                 'meta' => [
@@ -1411,7 +1529,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/categories/' . $category->getId() . '?locale=en',
+            '/admin/api/categories/' . $category->getId() . '?locale=en',
             [
                 'name' => 'Name changed through patch',
             ]
@@ -1425,7 +1543,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category->getId() . '?locale=en'
+            '/admin/api/categories/' . $category->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1447,7 +1565,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/categories/' . $category2->getId() . '?locale=en',
+            '/admin/api/categories/' . $category2->getId() . '?locale=en',
             [
                 'key' => 'first-category-key',
             ]
@@ -1460,7 +1578,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PATCH',
-            '/api/categories/101?locale=en',
+            '/admin/api/categories/101?locale=en',
             [
                 'name' => 'Not existing Category',
             ]
@@ -1481,7 +1599,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/categories/' . $categoryId
+            '/admin/api/categories/' . $categoryId
         );
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
@@ -1492,7 +1610,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $categoryId . '?locale=en'
+            '/admin/api/categories/' . $categoryId . '?locale=en'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -1502,7 +1620,7 @@ class CategoryControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'DELETE',
-            '/api/categories/101'
+            '/admin/api/categories/101'
         );
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
@@ -1532,7 +1650,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'DELETE',
-            '/api/categories/' . $category1Id
+            '/admin/api/categories/' . $category1Id
         );
 
         $response = $this->client->getResponse();
@@ -1588,7 +1706,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/categories/' . $category4->getId() . '?locale=en&action=move&destination=' . $category3->getId()
+            '/admin/api/categories/' . $category4->getId() . '?locale=en&action=move&destination=' . $category3->getId()
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1597,7 +1715,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category4->getId() . '?locale=en'
+            '/admin/api/categories/' . $category4->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1621,7 +1739,7 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'POST',
-            '/api/categories/' . $category4->getId() . '?locale=en&action=move&destination=root'
+            '/admin/api/categories/' . $category4->getId() . '?locale=en&action=move&destination=root'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1630,12 +1748,32 @@ class CategoryControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/categories/' . $category4->getId() . '?locale=en'
+            '/admin/api/categories/' . $category4->getId() . '?locale=en'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         $response = \json_decode($this->client->getResponse()->getContent() ?: '', true);
         $this->assertArrayNotHasKey('parent', $response);
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function getJson(string $url): array
+    {
+        $this->client->jsonRequest('GET', $url);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $response = \json_decode($this->client->getResponse()->getContent() ?: '', true);
+        $this->assertIsArray($response);
+
+        return $response;
+    }
+
+    private function getPath(CategoryInterface $category, string $locale): mixed
+    {
+        $this->em->clear();
+
+        return $this->getJson('/admin/api/categories/' . $category->getId() . '?locale=' . $locale)['path'];
     }
 
     private function createCategory(

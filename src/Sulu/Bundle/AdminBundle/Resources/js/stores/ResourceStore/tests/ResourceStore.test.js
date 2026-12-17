@@ -1,5 +1,5 @@
 // @flow
-import {observable, toJS, when} from 'mobx';
+import {autorun, observable, toJS, when} from 'mobx';
 import ResourceStore from '../ResourceStore';
 import ResourceRequester from '../../../services/ResourceRequester';
 import resourceRouteRegistry from '../../../services/ResourceRequester/registries/resourceRouteRegistry';
@@ -271,6 +271,77 @@ test('Should load the data with the ResourceRequester if a reload is requested',
 
         return promise2.then(() => {
             expect(resourceStore.data).toEqual({value: 'new Value'});
+        });
+    });
+});
+
+test('Should clear data missing in the response when loading another locale', () => {
+    const enPromise = Promise.resolve({title: 'Title', header: {title: 'Header'}, id: '3'});
+    ResourceRequester.get.mockReturnValue(enPromise);
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('snippets', '3', {locale});
+    const oldData = resourceStore.data;
+
+    return enPromise.then(() => {
+        expect(toJS(resourceStore.data)).toEqual({title: 'Title', header: {title: 'Header'}, id: '3'});
+
+        const dePromise = Promise.resolve({id: '3', title: 'Titel'});
+        ResourceRequester.get.mockReturnValue(dePromise);
+        locale.set('de');
+
+        return dePromise.then(() => {
+            expect(toJS(resourceStore.data)).toEqual({id: '3', title: 'Titel'});
+            expect(resourceStore.data).toHaveProperty('header', undefined);
+            expect(resourceStore.data).toBe(oldData);
+        });
+    });
+});
+
+test('Should keep cleared data observable when loading another locale', () => {
+    const enPromise = Promise.resolve({id: '3', title: 'Title', subtitle: 'Subtitle'});
+    ResourceRequester.get.mockReturnValue(enPromise);
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('snippets', '3', {locale});
+
+    return enPromise.then(() => {
+        const dePromise = Promise.resolve({id: '3', title: 'Titel'});
+        ResourceRequester.get.mockReturnValue(dePromise);
+        locale.set('de');
+
+        return dePromise.then(() => {
+            const subtitles = [];
+            autorun(() => subtitles.push(resourceStore.data.subtitle));
+
+            resourceStore.change('subtitle', 'Untertitel');
+
+            expect(subtitles).toEqual([undefined, 'Untertitel']);
+        });
+    });
+});
+
+test('Should set a nested value below data that was cleared by a reload', () => {
+    const enPromise = Promise.resolve({id: '3', title: 'Title'});
+    ResourceRequester.get.mockReturnValue(enPromise);
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('pages', '3', {locale});
+
+    return enPromise.then(() => {
+        resourceStore.change('seo/title', 'Seo title');
+
+        const dePromise = Promise.resolve({id: '3', title: 'Titel'});
+        ResourceRequester.get.mockReturnValue(dePromise);
+        locale.set('de');
+
+        return dePromise.then(() => {
+            expect(resourceStore.data).toHaveProperty('seo', undefined);
+
+            const descriptions = [];
+            autorun(() => descriptions.push(resourceStore.data.seo?.description));
+
+            resourceStore.change('seo/description', 'Seo description');
+
+            expect(toJS(resourceStore.data.seo)).toEqual({description: 'Seo description'});
+            expect(descriptions).toEqual([undefined, 'Seo description']);
         });
     });
 });

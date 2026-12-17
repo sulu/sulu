@@ -338,7 +338,7 @@ class ResettingControllerTest extends SuluTestCase
         $this->assertArrayHasKey(1, $regexMatches);
         $token = $regexMatches[1];
 
-        $this->client->jsonRequest('POST', '/security/reset', [
+        $this->client->jsonRequest('POST', '/admin/security/reset', [
             'token' => $token,
             'password' => $newPassword,
         ]);
@@ -376,7 +376,7 @@ class ResettingControllerTest extends SuluTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $this->client->jsonRequest('GET', '/security/reset/email', [
+        $this->client->jsonRequest('GET', '/admin/security/reset/email', [
             'user' => $this->users[2]->getUsername(),
         ]);
 
@@ -390,7 +390,7 @@ class ResettingControllerTest extends SuluTestCase
 
         static::ensureKernelShutdown();
         $client = static::createClient();
-        $client->jsonRequest('GET', '/security/reset', [
+        $client->jsonRequest('GET', '/admin/security/reset', [
             'token' => $token,
             'password' => 'anewpasswordishouldremeber',
         ]);
@@ -410,7 +410,7 @@ class ResettingControllerTest extends SuluTestCase
     {
         $passwordBefore = $this->users[2]->getPassword();
 
-        $this->client->jsonRequest('POST', '/security/reset', [
+        $this->client->jsonRequest('POST', '/admin/security/reset', [
             'password' => 'thispasswordshouldnotbeapplied',
         ]);
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -426,7 +426,7 @@ class ResettingControllerTest extends SuluTestCase
     {
         $passwordBefore = $this->users[2]->getPassword();
 
-        $this->client->jsonRequest('POST', '/security/reset', [
+        $this->client->jsonRequest('POST', '/admin/security/reset', [
             'token' => 'thistokendoesnotexist',
             'password' => 'thispasswordshouldnotbeapplied',
         ]);
@@ -483,6 +483,7 @@ class ResettingControllerTest extends SuluTestCase
         $body = $this->getContainer()->get('twig')->render($template, [
             'user' => $user,
             'reset_url' => $resetUrl . '#/?forgotPasswordToken=' . $token,
+            'ignore_hint' => 'sulu_security.reset_mail_ignore_hint',
             'translation_domain' => $this->getContainer()->getParameter('sulu_security.reset_password.mail.translation_domain'),
         ]);
 
@@ -547,7 +548,7 @@ class ResettingControllerTest extends SuluTestCase
         if ($email) {
             $parameters['user'] = $email;
         }
-        $this->client->jsonRequest('POST', '/security/reset/email', $parameters);
+        $this->client->jsonRequest('POST', '/admin/security/reset/email', $parameters);
 
         self::assertEquals(Response::HTTP_NO_CONTENT, $this->client->getResponse()->getStatusCode());
     }

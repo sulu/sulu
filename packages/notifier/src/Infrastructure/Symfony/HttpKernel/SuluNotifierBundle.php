@@ -18,8 +18,10 @@ use Sulu\Notifier\Application\Factory\DefaultNotificationDataFactory;
 use Sulu\Notifier\Application\Factory\EventNotificationFactoryInterface;
 use Sulu\Notifier\Application\Factory\NotificationDataFactoryInterface;
 use Sulu\Notifier\Application\Notifier\EventNotifier;
+use Sulu\Notifier\Application\Renderer\EmailNotificationRenderer;
 use Sulu\Notifier\Application\Renderer\NotificationRendererInterface;
 use Sulu\Notifier\Application\Renderer\PlaintextNotificationRenderer;
+use Sulu\Notifier\Application\Renderer\SlackNotificationRenderer;
 use Sulu\Notifier\Application\Subscriber\EventNotificationSubscriber;
 use Sulu\Notifier\Infrastructure\Sulu\Activity\DomainEventNotificationDataFactory;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -31,7 +33,9 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\Notifier\Bridge\Slack\SlackOptions;
 use Symfony\Component\Notifier\NotifierInterface;
+use Twig\Environment;
 
 /**
  * @codeCoverageIgnore
@@ -66,6 +70,25 @@ final class SuluNotifierBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('mailer')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('envelope')
+                            ->addDefaultsIfNotSet()
+                            ->children()
+                                ->arrayNode('recipients')
+                                    ->info('Addresses that receive the notifications of the "email" channel.')
+                                    ->scalarPrototype()
+                                        ->validate()
+                                            ->ifTrue(static fn ($value): bool => !\is_string($value) || false === \filter_var($value, \FILTER_VALIDATE_EMAIL))
+                                            ->thenInvalid('%s is not a valid email address.')
+                                        ->end()
+                                    ->end()
+                                ->end()
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -89,7 +112,12 @@ final class SuluNotifierBundle extends AbstractBundle
             }
         }
 
+        /** @var array{envelope?: array{recipients?: array<array-key, string>}} $mailerConfig */
+        $mailerConfig = $config['mailer'] ?? [];
+        $emailRecipients = $mailerConfig['envelope']['recipients'] ?? [];
+
         $builder->setParameter('sulu_notifier.event_channel_map', $eventChannelMap);
+        $builder->setParameter('sulu_notifier.email_recipients', \array_values($emailRecipients));
 
         $builder->registerForAutoconfiguration(EventNotificationFactoryInterface::class)
             ->addTag('sulu_notifier.notification_factory');
@@ -115,6 +143,22 @@ final class SuluNotifierBundle extends AbstractBundle
             ->args([service('translator'), param('kernel.default_locale')])
             ->tag('sulu_notifier.notification_data_factory', ['priority' => -1000]);
 
+        if (\class_exists(SlackOptions::class)) {
+            $services->set('sulu_notifier.renderer.slack', SlackNotificationRenderer::class)
+                ->args([service('translator'), param('kernel.default_locale')])
+                ->tag('sulu_notifier.notification_renderer', ['priority' => -500]);
+        }
+
+        /** @var array<string, class-string> $bundles */
+        $bundles = $builder->hasParameter('kernel.bundles') ? $builder->getParameter('kernel.bundles') : [];
+
+        // The html of the email comes from a Twig template, so the renderer needs the TwigBundle.
+        if (\class_exists(Environment::class) && isset($bundles['TwigBundle'])) {
+            $services->set('sulu_notifier.renderer.email', EmailNotificationRenderer::class)
+                ->args([service('translator'), param('kernel.default_locale'), service('twig')])
+                ->tag('sulu_notifier.notification_renderer', ['priority' => -500]);
+        }
+
         $services->set('sulu_notifier.renderer.plaintext', PlaintextNotificationRenderer::class)
             ->tag('sulu_notifier.notification_renderer', ['priority' => -1000]);
 
@@ -126,6 +170,7 @@ final class SuluNotifierBundle extends AbstractBundle
                 service('notifier'),
                 param('sulu_notifier.event_channel_map'),
                 service('logger'),
+                param('sulu_notifier.email_recipients'),
             ]);
 
         $eventSubscriber = $services->set('sulu_notifier.event_subscriber', EventNotificationSubscriber::class)

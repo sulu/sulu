@@ -215,7 +215,7 @@ class UserControllerTest extends SuluTestCase
 
     public function testList(): void
     {
-        $this->client->jsonRequest('GET', '/api/users?flat=true');
+        $this->client->jsonRequest('GET', '/admin/api/users?flat=true');
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -228,13 +228,17 @@ class UserControllerTest extends SuluTestCase
 
     public function testGetById(): void
     {
-        $this->client->jsonRequest('GET', '/api/users/' . $this->user1->getId());
+        $this->user1->setPrivateKey('private-key');
+        $this->em->flush();
+
+        $this->client->jsonRequest('GET', '/admin/api/users/' . $this->user1->getId());
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
         $this->assertEquals('admin', $response->username);
         $this->assertEquals('admin@test.com', $response->email);
         $this->assertFalse(\property_exists($response, 'password'));
+        $this->assertFalse(\property_exists($response, 'privateKey'));
         $this->assertEquals('de', $response->locale);
         $this->assertEquals('Role1', $response->userRoles[0]->role->name);
         $this->assertEquals('Role2', $response->userRoles[1]->role->name);
@@ -243,7 +247,7 @@ class UserControllerTest extends SuluTestCase
 
     public function testGetByNotExistingId(): void
     {
-        $this->client->jsonRequest('GET', '/api/users/1120');
+        $this->client->jsonRequest('GET', '/admin/api/users/1120');
 
         $response = \json_decode($this->client->getResponse()->getContent());
 
@@ -255,7 +259,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users?contactId=' . $this->contact1->getId(),
+            '/admin/api/users?contactId=' . $this->contact1->getId(),
             [
                 'username' => 'manager',
                 'email' => 'manager@test.com',
@@ -293,7 +297,7 @@ class UserControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/users/' . $response->id
+            '/admin/api/users/' . $response->id
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -317,7 +321,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users',
+            '/admin/api/users',
             [
                 'username' => 'manager',
                 'email' => 'manager@test.com',
@@ -338,7 +342,7 @@ class UserControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/users/' . $response->id
+            '/admin/api/users/' . $response->id
         );
 
         $this->assertResponseIsSuccessful();
@@ -354,7 +358,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users',
+            '/admin/api/users',
             [
                 'password' => 'verysecurepassword',
                 'locale' => 'en',
@@ -386,7 +390,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users',
+            '/admin/api/users',
             [
                 'username' => 'manager',
                 'locale' => 'en',
@@ -417,7 +421,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users',
+            '/admin/api/users',
             [
                 'username' => 'hikari',
                 'email' => 'admin@test.com', //already used by admin
@@ -449,7 +453,7 @@ class UserControllerTest extends SuluTestCase
         // so the controller should use the contact-email as the user-email as well
         $this->client->jsonRequest(
             'POST',
-            '/api/users',
+            '/admin/api/users',
             [
                 'username' => 'hikari',
                 'password' => 'verysecurepassword',
@@ -479,21 +483,21 @@ class UserControllerTest extends SuluTestCase
 
     public function testDelete(): void
     {
-        $this->client->jsonRequest('DELETE', '/api/users/' . $this->user1->getId());
+        $this->client->jsonRequest('DELETE', '/admin/api/users/' . $this->user1->getId());
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
         /** @var ActivityInterface $activity */
         $activity = $this->activityRepository->findOneBy(['type' => 'removed']);
         $this->assertSame((string) $this->user1->getId(), $activity->getResourceId());
 
-        $this->client->jsonRequest('GET', '/api/users/' . $this->user1->getId());
+        $this->client->jsonRequest('GET', '/admin/api/users/' . $this->user1->getId());
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
     public function testDeleteNotExisting(): void
     {
-        $this->client->jsonRequest('DELETE', '/api/users/11235');
+        $this->client->jsonRequest('DELETE', '/admin/api/users/11235');
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -502,7 +506,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'username' => 'manager',
                 'password' => 'verysecurepassword',
@@ -547,7 +551,7 @@ class UserControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/users/' . $this->user1->getId()
+            '/admin/api/users/' . $this->user1->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -566,7 +570,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users',
+            '/admin/api/users',
             [
                 'username' => 'admin',
                 'password' => 'verysecurepassword',
@@ -588,7 +592,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users',
+            '/admin/api/users',
             [
                 'username' => 'manager',
                 'password' => 'verysecurepassword',
@@ -601,7 +605,7 @@ class UserControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/users/' . $this->user2->getId(),
+            '/admin/api/users/' . $this->user2->getId(),
             [
                 'username' => 'admin',
                 'password' => 'verysecurepassword',
@@ -623,7 +627,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PATCH',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'locale' => 'en',
             ]
@@ -638,7 +642,7 @@ class UserControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'username' => 'newusername',
             ]
@@ -650,7 +654,7 @@ class UserControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'contact' => [
                     'id' => $this->contact1->getId(),
@@ -662,7 +666,7 @@ class UserControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/users/' . $this->user1->getId()
+            '/admin/api/users/' . $this->user1->getId()
         );
         $this->assertResponseIsSuccessful();
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -676,7 +680,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users',
+            '/admin/api/users',
             [
                 'username' => 'manager',
                 'password' => 'verysecurepassword',
@@ -689,7 +693,7 @@ class UserControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PATCH',
-            '/api/users/' . $this->user2->getId(),
+            '/admin/api/users/' . $this->user2->getId(),
             [
                 'username' => 'admin',
             ]
@@ -706,7 +710,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'password' => 'verysecurepassword',
                 'locale' => 'en',
@@ -739,7 +743,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'username' => 'manager',
                 'locale' => 'en',
@@ -778,7 +782,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/users?contactId=' . $this->contact2->getId()
+            '/admin/api/users?contactId=' . $this->contact2->getId()
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -800,7 +804,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/users?contactId=1234'
+            '/admin/api/users?contactId=1234'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -811,7 +815,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/users'
+            '/admin/api/users'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -838,7 +842,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'GET',
-            '/api/users'
+            '/admin/api/users'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -864,7 +868,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'username' => 'manager',
                 'password' => 'verysecurepassword',
@@ -904,7 +908,7 @@ class UserControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'username' => 'manager',
                 'password' => 'verysecurepassword',
@@ -940,7 +944,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users',
+            '/admin/api/users',
             [
                 'username' => 'manager',
                 'password' => '',
@@ -975,7 +979,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'username' => 'manager',
                 'locale' => 'en',
@@ -997,7 +1001,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'PUT',
-            '/api/users/' . $this->user1->getId(),
+            '/admin/api/users/' . $this->user1->getId(),
             [
                 'username' => 'manager',
                 'password' => '',
@@ -1044,7 +1048,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users/' . $this->user2->getId() . '?action=enable'
+            '/admin/api/users/' . $this->user2->getId() . '?action=enable'
         );
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
@@ -1062,7 +1066,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users/' . $this->user1->getId() . '?action=lock'
+            '/admin/api/users/' . $this->user1->getId() . '?action=lock'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());
@@ -1078,7 +1082,7 @@ class UserControllerTest extends SuluTestCase
     {
         $this->client->jsonRequest(
             'POST',
-            '/api/users/' . $this->user3->getId() . '?action=unlock'
+            '/admin/api/users/' . $this->user3->getId() . '?action=unlock'
         );
 
         $response = \json_decode($this->client->getResponse()->getContent());

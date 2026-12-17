@@ -203,6 +203,14 @@ test('Render with selected item', async() => {
     expect(screen.queryByRole('dialog', {name: 'selection overlay'})).not.toBeInTheDocument();
 });
 
+test('Show the full value of a column as title so a cropped value stays readable', async() => {
+    renderSingleSelection({displayProperties: ['path'], value: 3});
+
+    setStoreItem({id: 3, path: 'Shop > Shirts > Polo'});
+
+    expect(await screen.findByTitle('Shop > Shirts > Polo')).toBeInTheDocument();
+});
+
 test('Render with selected item in disabled state', async() => {
     renderSingleSelection({
         disabled: true,
@@ -278,6 +286,18 @@ test('Pass itemDisabledCondition to SingleListOverlay', () => {
     });
 
     expect(mockSingleListOverlayProps.itemDisabledCondition).toEqual('status == "inactive"');
+});
+
+test('Pass itemDisabledConditionData to SingleListOverlay', () => {
+    renderSingleSelection({
+        displayProperties: ['name', 'value'],
+        emptyText: 'Nothing',
+        icon: 'su-test',
+        itemDisabledConditionData: {mainCategory: 2},
+        value: 3,
+    });
+
+    expect(mockSingleListOverlayProps.itemDisabledConditionData).toEqual({mainCategory: 2});
 });
 
 test('Should open and close an overlay', async() => {
@@ -532,6 +552,36 @@ test(
         setStoreItem({
             id: 3,
             status: 'inactive',
+        });
+
+        await waitFor(() => expect(screen.getByLabelText('item')).toBeDisabled());
+    }
+);
+
+test(
+    'Evaluate itemDisabledCondition against itemDisabledConditionData and the item',
+    async() => {
+        renderSingleSelection({
+            emptyText: 'nothing',
+            itemDisabledCondition: 'status == "inactive" || id == mainCategory',
+            // the item wins on a name clash: status of the data must not disable an item with status active
+            itemDisabledConditionData: {mainCategory: 3, status: 'inactive'},
+            listKey: 'snippets',
+            overlayTitle: 'Selection',
+            resourceKey: 'snippets',
+            value: 4,
+        });
+
+        setStoreItem({
+            id: 4,
+            status: 'active',
+        });
+
+        await waitFor(() => expect(screen.getByLabelText('item')).toBeEnabled());
+
+        setStoreItem({
+            id: 3,
+            status: 'active',
         });
 
         await waitFor(() => expect(screen.getByLabelText('item')).toBeDisabled());

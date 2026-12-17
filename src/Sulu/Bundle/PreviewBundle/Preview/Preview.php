@@ -14,6 +14,7 @@ namespace Sulu\Bundle\PreviewBundle\Preview;
 use Psr\Cache\CacheItemPoolInterface;
 use Sulu\Bundle\PreviewBundle\Preview\Exception\ProviderNotFoundException;
 use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotFoundException;
+use Sulu\Bundle\PreviewBundle\Preview\Exception\TokenNotOwnedException;
 use Sulu\Bundle\PreviewBundle\Preview\Object\PreviewObjectProviderRegistryInterface;
 use Sulu\Bundle\PreviewBundle\Preview\Provider\CachablePreviewDefaultsProviderInterface;
 use Sulu\Bundle\PreviewBundle\Preview\Provider\PreviewDefaultsProviderInterface;
@@ -30,7 +31,8 @@ class Preview
         private PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry,
         private CacheItemPoolInterface $cache,
         private PreviewRendererInterface $renderer,
-        private int $cacheLifeTime = 3600
+        private string $secret,
+        private int $cacheLifeTime = 3600,
     ) {
     }
 
@@ -59,7 +61,7 @@ class Preview
             $object = $provider->updateValues($previewContext, $object, $data);
         }
 
-        $cacheItem = new PreviewCacheItem($id, $locale, $userId, $providerKey, $object);
+        $cacheItem = new PreviewCacheItem($id, $locale, $userId, $providerKey, $object, $this->secret);
         $this->save($cacheItem);
 
         return $cacheItem->getToken();
@@ -67,12 +69,16 @@ class Preview
 
     /**
      * Stops the preview-session and deletes the data.
+     *
+     * @throws TokenNotOwnedException
      */
-    public function stop(string $token): void
+    public function stop(string $token, int $userId): void
     {
         if (!$this->exists($token)) {
             return;
         }
+
+        $this->fetchData($token, $userId);
 
         $this->cache->deleteItem($token);
     }
@@ -95,12 +101,13 @@ class Preview
      */
     public function update(
         string $token,
+        int $userId,
         array $data,
         array $options = []
     ): string {
         /** @var string $locale */
         $locale = $options['locale'] ?? null; // TODO think we should add locale as required parameter not over options array
-        $cacheItem = $this->fetch($token);
+        $cacheItem = $this->fetch($token, $userId);
         $id = $cacheItem->getId();
 
         $provider = $this->getProvider($cacheItem->getProviderKey());
@@ -127,13 +134,14 @@ class Preview
      */
     public function updateContext(
         string $token,
+        int $userId,
         array $context,
         array $data,
         array $options = []
     ): string {
         /** @var string $locale */
         $locale = $options['locale'] ?? null; // TODO think we should add locale as required parameter not over options array
-        $cacheItem = $this->fetch($token);
+        $cacheItem = $this->fetch($token, $userId);
 
         $previewContext = new PreviewContext($cacheItem->getId(), $locale);
         $provider = $this->getProvider($cacheItem->getProviderKey());
@@ -180,9 +188,10 @@ class Preview
      */
     public function render(
         string $token,
+        int $userId,
         array $options = []
     ): string {
-        $cacheItem = $this->fetch($token);
+        $cacheItem = $this->fetch($token, $userId);
 
         $html = $this->renderer->render(
             $cacheItem->getObject(),
@@ -261,7 +270,50 @@ class Preview
         $this->cache->save($cacheItem);
     }
 
-    protected function fetch(string $token): PreviewCacheItem
+    protected function fetch(string $token, int $userId): PreviewCacheItem
+    {
+        $data = $this->fetchData($token, $userId);
+        $provider = $this->getProvider($data['providerKey']);
+
+        $previewContext = new PreviewContext($data['id'], $data['locale']);
+
+        if ($provider instanceof CachablePreviewDefaultsProviderInterface && \is_string($data['object'])) {
+            $object = $provider->deserialize($previewContext, $data['object']);
+        } else {
+            $object = $provider->getDefaults($previewContext);
+        }
+
+        $cacheItem = new PreviewCacheItem(
+            $data['id'],
+            $data['locale'],
+            $data['userId'],
+            $data['providerKey'],
+            $object,
+            $this->secret,
+        );
+
+        if ($data['html']) {
+            $cacheItem->setHtml($data['html']);
+        }
+
+        return $cacheItem;
+    }
+
+    /**
+     * @return array{
+     *     id: string,
+     *     locale: string,
+     *     userId: int,
+     *     providerKey: string,
+     *     html: string|null,
+     *     object: mixed,
+     *     objectClass: string,
+     * }
+     *
+     * @throws TokenNotFoundException
+     * @throws TokenNotOwnedException
+     */
+    private function fetchData(string $token, int $userId): array
     {
         if (!$this->exists($token)) {
             throw new TokenNotFoundException($token);
@@ -282,28 +334,11 @@ class Preview
          * } $data
          */
         $data = \json_decode($cachedContent, true);
-        $provider = $this->getProvider($data['providerKey']);
 
-        $previewContext = new PreviewContext($data['id'], $data['locale']);
-
-        if ($provider instanceof CachablePreviewDefaultsProviderInterface && \is_string($data['object'])) {
-            $object = $provider->deserialize($previewContext, $data['object']);
-        } else {
-            $object = $provider->getDefaults($previewContext);
+        if ($data['userId'] !== $userId) {
+            throw new TokenNotOwnedException($token, $data['userId'], $userId);
         }
 
-        $cacheItem = new PreviewCacheItem(
-            $data['id'],
-            $data['locale'],
-            $data['userId'],
-            $data['providerKey'],
-            $object,
-        );
-
-        if ($data['html']) {
-            $cacheItem->setHtml($data['html']);
-        }
-
-        return $cacheItem;
+        return $data;
     }
 }

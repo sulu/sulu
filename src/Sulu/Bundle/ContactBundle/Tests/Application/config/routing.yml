@@ -4,11 +4,11 @@ sulu_admin:
 
 sulu_contact_api:
     resource: "@SuluContactBundle/Resources/config/routing_api.yaml"
-    prefix: /api
+    prefix: /admin/api
 
 sulu_media:
     resource: "@SuluMediaBundle/Resources/config/routing.yaml"
-    prefix:
+    prefix: /admin/media
 
 sulu_route_api:
     resource: "@SuluRouteBundle/config/routing_admin_api.yaml"
@@ -20,15 +20,15 @@ sulu_route_admin:
 
 sulu_security_api:
     resource: "@SuluSecurityBundle/Resources/config/routing_api.yaml"
-    prefix: /admin
+    prefix: /admin/api
 
 sulu_website:
     resource: "@SuluWebsiteBundle/Resources/config/routing.yaml"
-    prefix: /admin
+    prefix: /admin/website
 
 sulu_preview:
     resource: "@SuluPreviewBundle/Resources/config/routing.yaml"
-    prefix: /admin
+    prefix: /admin/preview
 
 sulu_preview_api:
     resource: "@SuluPreviewBundle/Resources/config/routing_api.yaml"

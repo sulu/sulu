@@ -12,9 +12,7 @@
 namespace Sulu\Page\Tests\Application;
 
 use Sulu\Bundle\TestBundle\Kernel\SuluTestKernel;
-use Sulu\Component\HttpKernel\SuluKernel;
 use Sulu\Content\Tests\Application\ExampleTestBundle\ExampleTestBundle;
-use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 
 /**
@@ -22,35 +20,11 @@ use Symfony\Component\Config\Loader\LoaderInterface;
  */
 class Kernel extends SuluTestKernel
 {
-    /**
-     * @var string
-     */
-    private $appContext;
-
-    /**
-     * @var string|null
-     */
-    private $config = 'default';
-
-    public function __construct(string $environment, bool $debug, string $suluContext = SuluKernel::CONTEXT_ADMIN)
-    {
-        $environmentParts = \explode('_', $environment, 2);
-        $environment = $environmentParts[0];
-        $this->config = $environmentParts[1] ?? $this->config;
-        $this->appContext = $environmentParts[1] ?? '';
-
-        parent::__construct($environment, $debug, $suluContext);
-    }
-
     public function registerBundles(): iterable
     {
         $bundles = [...parent::registerBundles()];
 
         $bundles[] = new ExampleTestBundle(); // TODO currently required for test content bundle, everybody should setup database by its own
-
-        if ('with_security' === $this->appContext) {
-            $bundles[] = new SecurityBundle();
-        }
 
         return $bundles;
     }
@@ -64,15 +38,5 @@ class Kernel extends SuluTestKernel
         if (\file_exists(__DIR__ . '/config/config_' . $this->config . '.yml')) {
             $loader->load(__DIR__ . '/config/config_' . $this->config . '.yml');
         }
-    }
-
-    public function getCacheDir(): string
-    {
-        return parent::getCacheDir() . '/' . $this->config;
-    }
-
-    public function getShareDir(): string
-    {
-        return parent::getShareDir() . '/' . $this->config;
     }
 }

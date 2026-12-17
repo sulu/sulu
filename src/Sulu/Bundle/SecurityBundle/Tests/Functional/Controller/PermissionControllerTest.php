@@ -49,7 +49,7 @@ class PermissionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/permissions?resourceKey=secured_entity&id=2',
+            '/admin/api/permissions?resourceKey=secured_entity&id=2',
             [
                 'permissions' => [
                     $role1Id => ['view' => 'true', 'edit' => 'true'],
@@ -60,7 +60,7 @@ class PermissionControllerTest extends SuluTestCase
 
         $this->client->jsonRequest(
             'GET',
-            '/api/permissions?resourceKey=secured_entity&id=2'
+            '/admin/api/permissions?resourceKey=secured_entity&id=2'
         );
 
         $response = \json_decode((string) $this->client->getResponse()->getContent(), true);
@@ -98,7 +98,7 @@ class PermissionControllerTest extends SuluTestCase
 
         $this->client->request(
             'PUT',
-            '/api/permissions?resourceKey=secured_entity&id=2',
+            '/admin/api/permissions?resourceKey=secured_entity&id=2',
             [
                 'permissions' => [
                     $role1Id => ['view' => 'true', 'edit' => 'false'],
@@ -108,7 +108,7 @@ class PermissionControllerTest extends SuluTestCase
 
         $this->client->request(
             'GET',
-            '/api/permissions?resourceKey=secured_entity&id=2'
+            '/admin/api/permissions?resourceKey=secured_entity&id=2'
         );
 
         $response = \json_decode((string) $this->client->getResponse()->getContent(), true);

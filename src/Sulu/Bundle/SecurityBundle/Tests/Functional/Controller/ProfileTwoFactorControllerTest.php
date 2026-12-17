@@ -50,7 +50,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testTotpSetup(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'totp']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'totp']);
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         /** @var array{secret: non-empty-string, qrContent: string} $response */
@@ -70,14 +70,14 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testTotpConfirm(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'totp']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'totp']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         /** @var array{secret: non-empty-string} $setupResponse */
         $setupResponse = \json_decode((string) $this->client->getResponse()->getContent(), true);
 
         $code = $this->generateCode($setupResponse['secret']);
 
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'totp', 'code' => $code]);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'totp', 'code' => $code]);
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
@@ -90,10 +90,10 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testTotpConfirmInvalidCode(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'totp']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'totp']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'totp', 'code' => 'invalid']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'totp', 'code' => 'invalid']);
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
 
@@ -104,14 +104,14 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testTotpConfirmWithoutSetup(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'totp', 'code' => '123456']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'totp', 'code' => '123456']);
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
     }
 
     public function testGoogleSetup(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'google']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'google']);
 
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         /** @var array{secret: non-empty-string, qrContent: string} $response */
@@ -134,14 +134,14 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testGoogleConfirm(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'google']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'google']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         /** @var array{secret: non-empty-string} $setupResponse */
         $setupResponse = \json_decode((string) $this->client->getResponse()->getContent(), true);
 
         $code = $this->generateCode($setupResponse['secret']);
 
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'google', 'code' => $code]);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'google', 'code' => $code]);
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
@@ -157,10 +157,10 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testGoogleConfirmInvalidCode(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'google']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'google']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'google', 'code' => 'invalid']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'google', 'code' => 'invalid']);
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
 
@@ -171,16 +171,16 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testConfirmClearsAbandonedPendingSecretOfOtherMethod(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'totp']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'totp']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'google']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'google']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
         /** @var array{secret: non-empty-string} $setupResponse */
         $setupResponse = \json_decode((string) $this->client->getResponse()->getContent(), true);
 
         $code = $this->generateCode($setupResponse['secret']);
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'google', 'code' => $code]);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'google', 'code' => $code]);
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         $user = $this->refreshTestUser();
@@ -191,7 +191,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
         // the abandoned totp setup must not be confirmable anymore
         $client = $this->createLoggedInClient($user);
-        $client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'totp', 'code' => '123456']);
+        $client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'totp', 'code' => '123456']);
         $this->assertHttpStatusCode(400, $client->getResponse());
     }
 
@@ -199,14 +199,14 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
     {
         // trusting a device only skips the second factor of a later login, activating it as the
         // method would leave the user without any second factor at all
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'trusted_devices']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'trusted_devices']);
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
 
     public function testSetupUnknownMethod(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'carrier-pigeon']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'carrier-pigeon']);
 
         $this->assertHttpStatusCode(404, $this->client->getResponse());
     }
@@ -227,7 +227,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
         $entityManager->flush();
 
         $client = $this->createLoggedInClient($user);
-        $client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'totp']);
+        $client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'totp']);
 
         $this->assertHttpStatusCode(200, $client->getResponse());
     }
@@ -237,7 +237,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
         $user = $this->activateTwoFactor();
         $client = $this->createLoggedInClient($user);
 
-        $client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'totp']);
+        $client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'totp']);
 
         $this->assertHttpStatusCode(400, $client->getResponse());
         /** @var array{error: string} $response */
@@ -247,7 +247,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testEmailSetup(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'email']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'email']);
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
@@ -260,13 +260,13 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testEmailConfirm(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'email']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'email']);
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         $user = $this->refreshTestUser();
         $code = $user->getTwoFactor()?->getOptions()['authCode'] ?? null;
 
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'email', 'code' => $code]);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'email', 'code' => $code]);
 
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
@@ -276,10 +276,10 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testEmailConfirmInvalidCode(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'email']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'email']);
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'email', 'code' => 'invalid']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'email', 'code' => 'invalid']);
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
 
@@ -289,7 +289,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testEmailConfirmWithoutSetup(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'email', 'code' => '123456']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'email', 'code' => '123456']);
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
     }
@@ -307,7 +307,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
         $entityManager->flush();
 
         $client = $this->createLoggedInClient($user);
-        $client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'email']);
+        $client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'email']);
 
         $this->assertHttpStatusCode(400, $client->getResponse());
         /** @var array{error: string} $response */
@@ -317,16 +317,16 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testEmailConfirmClearsAbandonedAuthenticatorSecret(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'totp']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'totp']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'email']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'email']);
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         $user = $this->refreshTestUser();
         $code = $user->getTwoFactor()?->getOptions()['authCode'] ?? null;
 
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/confirm', ['method' => 'email', 'code' => $code]);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/confirm', ['method' => 'email', 'code' => $code]);
         $this->assertHttpStatusCode(204, $this->client->getResponse());
 
         $user = $this->refreshTestUser();
@@ -341,7 +341,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
         $user = $this->activateTwoFactor();
         $client = $this->createLoggedInClient($user);
 
-        $client->jsonRequest('POST', '/api/profile/two-factor/backup-codes');
+        $client->jsonRequest('POST', '/admin/api/profile/two-factor/backup-codes');
 
         $this->assertHttpStatusCode(200, $client->getResponse());
         /** @var array{backupCodes: string[]} $response */
@@ -356,7 +356,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
         $this->assertFalse($user->isBackupCode('11111111'));
         $this->assertTrue($user->isBackupCode($response['backupCodes'][0]));
 
-        $client->jsonRequest('GET', '/api/profile');
+        $client->jsonRequest('GET', '/admin/api/profile');
 
         $this->assertHttpStatusCode(200, $client->getResponse());
         /** @var array{twoFactor: array{hasBackupCodes: bool}} $profileResponse */
@@ -379,7 +379,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
         $client = $this->createLoggedInClient($user);
 
-        $client->jsonRequest('POST', '/api/profile/two-factor/backup-codes');
+        $client->jsonRequest('POST', '/admin/api/profile/two-factor/backup-codes');
 
         $this->assertHttpStatusCode(200, $client->getResponse());
         /** @var array{backupCodes: string[]} $response */
@@ -390,7 +390,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testBackupCodesWithoutTwoFactor(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/backup-codes');
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/backup-codes');
 
         $this->assertHttpStatusCode(400, $this->client->getResponse());
     }
@@ -400,7 +400,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
         $user = $this->activateTwoFactor();
         $client = $this->createLoggedInClient($user);
 
-        $client->jsonRequest('DELETE', '/api/profile/two-factor');
+        $client->jsonRequest('DELETE', '/admin/api/profile/two-factor');
 
         $this->assertHttpStatusCode(204, $client->getResponse());
 
@@ -410,7 +410,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testPutProfileTotpMethodWithoutSetup(): void
     {
-        $this->client->jsonRequest('PUT', '/api/profile', [
+        $this->client->jsonRequest('PUT', '/admin/api/profile', [
             'firstName' => 'Max',
             'lastName' => 'Mustermann',
             'username' => 'test',
@@ -427,10 +427,10 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testPutProfileTotpMethodAfterUnconfirmedSetup(): void
     {
-        $this->client->jsonRequest('POST', '/api/profile/two-factor/setup', ['method' => 'totp']);
+        $this->client->jsonRequest('POST', '/admin/api/profile/two-factor/setup', ['method' => 'totp']);
         $this->assertHttpStatusCode(200, $this->client->getResponse());
 
-        $this->client->jsonRequest('PUT', '/api/profile', [
+        $this->client->jsonRequest('PUT', '/admin/api/profile', [
             'firstName' => 'Max',
             'lastName' => 'Mustermann',
             'username' => 'test',
@@ -451,7 +451,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
         $user = $this->activateTwoFactor();
         $client = $this->createLoggedInClient($user);
 
-        $client->jsonRequest('PUT', '/api/profile', [
+        $client->jsonRequest('PUT', '/admin/api/profile', [
             'firstName' => 'Max',
             'lastName' => 'Mustermann',
             'username' => 'test',
@@ -468,7 +468,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
 
     public function testPutProfileGoogleMethodWithoutSetup(): void
     {
-        $this->client->jsonRequest('PUT', '/api/profile', [
+        $this->client->jsonRequest('PUT', '/admin/api/profile', [
             'firstName' => 'Max',
             'lastName' => 'Mustermann',
             'username' => 'test',
@@ -488,7 +488,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
         $user = $this->activateTwoFactor();
         $client = $this->createLoggedInClient($user);
 
-        $client->jsonRequest('PUT', '/api/profile', [
+        $client->jsonRequest('PUT', '/admin/api/profile', [
             'firstName' => 'Max',
             'lastName' => 'Mustermann',
             'username' => 'test',
@@ -504,7 +504,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
         $this->assertArrayNotHasKey('totpSecret', $user->getTwoFactor()->getOptions() ?? []);
 
         // switching back requires a fresh guided setup because the old secret was cleared
-        $client->jsonRequest('PUT', '/api/profile', [
+        $client->jsonRequest('PUT', '/admin/api/profile', [
             'firstName' => 'Max',
             'lastName' => 'Mustermann',
             'username' => 'test',
@@ -540,7 +540,7 @@ class ProfileTwoFactorControllerTest extends SuluTestCase
     {
         static::ensureKernelShutdown();
         $client = static::createClient();
-        $client->loginUser($user, 'test');
+        $client->loginUser($user, 'admin');
 
         return $client;
     }

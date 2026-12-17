@@ -127,7 +127,6 @@ class ContentViewBuilderFactory implements ContentViewBuilderFactoryInterface
             'bypass_review_publish' => new ToolbarAction(
                 'sulu_admin.publish',
                 [
-                    'label' => 'sulu_content.workflow_transition_request.bypass_review_publish',
                     'visible_condition' => '(' . $publishVisibleCondition . ') && ' . $workflowEnabled . ' && ' . $noActiveRequest,
                 ]
             ),

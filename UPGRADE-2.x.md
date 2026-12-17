@@ -2,6 +2,88 @@
 
 For every update follow the [Upgrade Documentation](https://docs.sulu.io/2.x/upgrades/upgrade-2.x.html) steps.
 
+## 2.6.30
+
+### CKEditor upgrade to 49
+
+Sulu now requires CKEditor ^49.3 for security reasons, as CKEditor 48 is not a 
+longer supported version and no longer receives security fixes. If you do not 
+have any custom admin JavaScript, you only need to run:
+
+```bash
+bin/adminconsole sulu:admin:update-build
+```
+
+If your `assets/admin/package.json` requires additional CKEditor packages, raise them to `^49.3.1`, because all
+`@ckeditor/ckeditor5-*` packages must have the same version.
+
+Custom CKEditor plugins need to be adjusted if they use one of these APIs:
+
+* `@ckeditor/ckeditor5-watchdog` was removed, use `Editor.onEditorError()` instead.
+* `new TooltipManager(editor)` was replaced by `TooltipManager.for(locale)`, `destroy(editor)` by `release()`.
+* `BodyCollection#detachFromDom()` was renamed to `BodyCollection#destroy()`.
+* `clickOutsideHandler()` no longer accepts `listenerOptions`.
+
+CKEditor 49 also ships a refreshed default theme, so overridden `--ck-*` CSS variables should be reviewed.
+See the official [Update to CKEditor 5 v49.x](https://ckeditor.com/docs/ckeditor5/latest/updating/guides/update-to-49.html)
+guide for all changes.
+
+### Preview without the token storage or the secret is deprecated
+
+Instantiating `Preview` without the new `$tokenStorage` and `$secret` arguments, or `PreviewCacheItem` without
+`$secret`, is deprecated. Without them, `Preview` does not check that a preview session belongs to the current user,
+and its token stays an md5 hash anybody can compute. Pass `security.token_storage` and `%kernel.secret%` to `Preview`,
+and `%kernel.secret%` to `PreviewCacheItem`, when you create them yourself.
+
+### Trusted hosts are required for the password reset
+
+The password reset of the admin answers with `501 Not Implemented` and the "Forgot password" link is hidden as long
+as no trusted hosts are configured, because the reset link is built from the `Host` header of the request. Configure
+every domain the admin is reached with in the `TRUSTED_HOSTS` environment variable, for example in `.env.local` or
+the environment of the server. It takes exactly one regular expression, not a comma-separated list, so multiple domains
+are combined with `|`:
+
+```dotenv
+TRUSTED_HOSTS='^(example\.localhost|stage\.example\.org|www\.example\.org)$'
+```
+
+The `public/index.php` of the skeleton passes this value to `Request::setTrustedHosts()`. If your `public/index.php`
+does not contain the following lines, add them before the kernel is created:
+
+```php
+if ($trustedHosts = $_SERVER['TRUSTED_HOSTS'] ?? false) {
+    Request::setTrustedHosts([$trustedHosts]);
+}
+```
+
+Alternatively, configure the hosts in `config/packages/framework.yaml`:
+
+```yaml
+framework:
+    trusted_hosts: '%env(TRUSTED_HOSTS)%'
+```
+
+Additional routes that need trusted hosts can be blocked the same way with
+`sulu_security.trusted_host_required_routes`.
+
+### Replace css-minimizer-webpack-plugin with minimizer-webpack-plugin
+
+The admin build minifies its CSS with `minimizer-webpack-plugin` and webpack's own CSS minimizer instead of
+`css-minimizer-webpack-plugin`, to avoid installing insecure npm packages. As with every Sulu update, run:
+
+```bash
+bin/adminconsole sulu:admin:update-build
+```
+
+It updates the `assets/admin/package.json` of your project:
+
+- removes `css-minimizer-webpack-plugin`
+- adds `minimizer-webpack-plugin`: `^5.16.0`
+- updates `webpack` to `^5.112.0`
+
+If you have custom admin JavaScript, still run the command, let it overwrite `assets/admin/package.json` and add your
+own dependencies again afterwards.
+
 ## 2.6.29
 
 ### `__parent` in the visibleCondition of a section is relative to the block

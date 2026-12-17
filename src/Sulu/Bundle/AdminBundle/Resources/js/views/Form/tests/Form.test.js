@@ -1272,6 +1272,7 @@ test('Should save form when submitted', () => {
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -1326,6 +1327,7 @@ test('Should save form when submitted with mapped router attributes', () => {
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -1379,6 +1381,7 @@ test('Should save form when submitted with given requestParameters', () => {
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -1432,6 +1435,7 @@ test('Should save form when submitted with mapped router attributes and given re
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -1485,6 +1489,7 @@ test('Should save form when submitted with mapped named router attributes and gi
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -1536,6 +1541,7 @@ test('Should show warning when form is submitted but already changed on the serv
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -1605,6 +1611,7 @@ test('Should show warning when form is submitted but already changed on the serv
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -1678,6 +1685,7 @@ async function setUpContinuationForm(routeOptions = {}) {
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -1827,6 +1835,7 @@ test('Should set showSuccess flag after form submission', (done) => {
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -2012,6 +2021,7 @@ test('Should display generic error message if form submission fails', (done) => 
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -2061,6 +2071,7 @@ test('Should display error message from server if server returns error message w
     };
     renderFormElement(<Form resourceStore={resourceStore} route={route} router={router} />);
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -2217,6 +2228,7 @@ test('Should restore previous view to backView after MissingTypeOverlay has been
         <Form resourceStore={resourceStore} route={route} router={router} />
     );
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;
@@ -2267,6 +2279,7 @@ test('Should not restore previous view if no backView is given after MissingType
         <Form resourceStore={resourceStore} route={route} router={router} />
     );
 
+    ResourceRequester.get.mockReturnValueOnce(Promise.resolve({value: 'Value'}));
     resourceStore.locale.set('en');
     resourceStore.data = {value: 'Value'};
     resourceStore.loading = false;

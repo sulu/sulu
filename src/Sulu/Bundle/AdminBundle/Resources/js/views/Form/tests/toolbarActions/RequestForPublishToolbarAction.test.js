@@ -102,6 +102,7 @@ function createRequestForPublishToolbarAction(options = {}, id = 'saved-id') {
 
 beforeEach(() => {
     jest.clearAllMocks();
+    RequestForPublishToolbarAction.requestIdToOpen = undefined;
     mockSchema = {};
     mockUser.mockReturnValue({id: 5});
 });
@@ -131,6 +132,12 @@ function showCreatedRequest(toolbarAction, request = createdRequest) {
     set(toolbarAction.resourceFormStore.resourceStore.data, 'activeWorkflowTransitionRequest', request);
 }
 
+// The save of the click returns the content, which carries the request it created.
+function createRequestByClick(toolbarAction, request = createdRequest) {
+    showCreatedRequest(toolbarAction, request);
+    toolbarAction.handleRequestCreated({activeWorkflowTransitionRequest: request});
+}
+
 test.each([
     ['unpublished', 'request_for_review'],
     ['draft', 'request_for_review_draft'],
@@ -150,7 +157,7 @@ test.each([
     toolbarItemConfig.onClick();
 
     expect(toolbarAction.resourceFormStore.change).not.toHaveBeenCalled();
-    expect(toolbarAction.form.submit).toHaveBeenCalledWith({action: transition});
+    expect(toolbarAction.form.submitAndContinue).toHaveBeenCalledWith({action: transition}, expect.any(Function));
 });
 
 test.each([
@@ -177,7 +184,8 @@ test('Request the review of what the create form will save, which is unpublished
 
     toolbarItemConfig.onClick();
 
-    expect(toolbarAction.form.submit).toHaveBeenCalledWith({action: 'request_for_review'});
+    expect(toolbarAction.form.submitAndContinue)
+        .toHaveBeenCalledWith({action: 'request_for_review'}, expect.any(Function));
 });
 
 test('Open the overlay with its own width instead of one of the sizes of the overlay', () => {
@@ -253,7 +261,8 @@ test('Request the review on a create form without a template picker when the def
 
     toolbarItemConfig.onClick();
 
-    expect(toolbarAction.form.submit).toHaveBeenCalledWith({action: 'request_for_review'});
+    expect(toolbarAction.form.submitAndContinue)
+        .toHaveBeenCalledWith({action: 'request_for_review'}, expect.any(Function));
 });
 
 test('Offer nothing on a create form without a template picker when the default template is not covered', () => {
@@ -285,17 +294,23 @@ test('Offer nothing for saved content that no workflow covers', () => {
     expect(toolbarAction.getToolbarItemConfig()).toBeUndefined();
 });
 
-test('Save without data on click and open the overlay only once the content carries a created request', () => {
+test('Save without data on click and open the overlay only once the save returned the created request', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
 
     getItemConfig(toolbarAction).onClick();
 
-    expect(toolbarAction.form.submit).toHaveBeenCalledWith({action: 'request_for_review_draft'});
+    expect(toolbarAction.form.submitAndContinue)
+        .toHaveBeenCalledWith({action: 'request_for_review_draft'}, expect.any(Function));
     expect(toolbarAction.resourceFormStore.change).not.toHaveBeenCalled();
     expect(toolbarAction.open).toBe(false);
 
     showCreatedRequest(toolbarAction);
+
+    expect(toolbarAction.open).toBe(false);
+
+    const continuation = (toolbarAction.form.submitAndContinue: any).mock.calls[0][1];
+    continuation({activeWorkflowTransitionRequest: createdRequest});
 
     expect(toolbarAction.open).toBe(true);
 });
@@ -309,7 +324,7 @@ test('Show the button as loading while the save runs and ignore a second click',
 
     toolbarItemConfig.onClick();
 
-    expect(toolbarAction.form.submit).not.toHaveBeenCalled();
+    expect(toolbarAction.form.submitAndContinue).not.toHaveBeenCalled();
 });
 
 test('Submit once when clicked twice while the first save runs', () => {
@@ -320,7 +335,7 @@ test('Submit once when clicked twice while the first save runs', () => {
     toolbarAction.resourceFormStore.resourceStore.saving = true;
     toolbarItemConfig.onClick();
 
-    expect(toolbarAction.form.submit).toHaveBeenCalledTimes(1);
+    expect(toolbarAction.form.submitAndContinue).toHaveBeenCalledTimes(1);
 });
 
 test('Open no overlay when the checks are red, because no request was created', () => {
@@ -337,7 +352,7 @@ test('Submit at once without an overlay when the request form has no fields', ()
     ResourceRequester.post.mockReturnValue(new Promise(() => {}));
     const toolbarAction = createToolbarActionForDraft();
 
-    showCreatedRequest(toolbarAction);
+    createRequestByClick(toolbarAction);
 
     expect(toolbarAction.open).toBe(false);
     expect(ResourceRequester.post)
@@ -348,7 +363,7 @@ test('Tell the user when the submit without an overlay fails', async() => {
     ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(403, {detail: 'Not allowed.'})));
     const toolbarAction = createToolbarActionForDraft();
 
-    showCreatedRequest(toolbarAction);
+    createRequestByClick(toolbarAction);
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(snackbarStore.add).toHaveBeenCalledWith({text: 'Not allowed.', type: 'error'}, 4000);
@@ -358,12 +373,11 @@ test('Reload, reset and tell the user once when the request was handed over mean
     ResourceRequester.post.mockReturnValue(Promise.reject(createResponse(409, {detail: 'Already handed over.'})));
     const toolbarAction = createToolbarActionForDraft();
 
-    showCreatedRequest(toolbarAction);
+    createRequestByClick(toolbarAction);
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(toolbarAction.open).toBe(false);
     expect(toolbarAction.requestId).toBeUndefined();
-    expect(toolbarAction.dismissedRequestId).toBe('request-1');
     expect(toolbarAction.resourceFormStore.resourceStore.reload).toHaveBeenCalledTimes(1);
     expect(snackbarStore.add).toHaveBeenCalledTimes(1);
     expect(snackbarStore.add).toHaveBeenCalledWith({text: 'Already handed over.', type: 'error'}, 4000);
@@ -382,7 +396,7 @@ function createActionWithOverlay(data = {message: 'Please check'}) {
     memoryFormStoreFactory.createFromFormKey.mockReturnValueOnce({data, loading: false, schema: {message: {}}});
 
     const toolbarAction = createToolbarActionForDraft();
-    showCreatedRequest(toolbarAction);
+    createRequestByClick(toolbarAction);
 
     return toolbarAction;
 }
@@ -462,7 +476,6 @@ test('Close the overlay, reload and tell the user once when a newer click delete
     expect(toolbarAction.open).toBe(false);
     expect(toolbarAction.submitting).toBe(false);
     expect(toolbarAction.requestId).toBeUndefined();
-    expect(toolbarAction.dismissedRequestId).toBe('request-1');
     expect(toolbarAction.requestFormStore.data).toEqual({});
     expect(toolbarAction.resourceFormStore.resourceStore.reload).toHaveBeenCalledTimes(1);
     expect(snackbarStore.add).toHaveBeenCalledTimes(1);
@@ -483,7 +496,6 @@ test('Hand the checks of a refused submit to the form and close the overlay', as
     expect(toolbarAction.open).toBe(false);
     expect(toolbarAction.submitting).toBe(false);
     expect(toolbarAction.requestId).toBeUndefined();
-    expect(toolbarAction.dismissedRequestId).toBe('request-1');
     expect(toolbarAction.requestFormStore.data).toEqual({});
     expect(snackbarStore.add).not.toHaveBeenCalled();
 });
@@ -582,7 +594,7 @@ test('Open the overlay for another request of the same content after the first o
     const toolbarAction = createActionWithOverlay();
     toolbarAction.handleClose();
 
-    showCreatedRequest(toolbarAction, {...createdRequest, id: 'request-2'});
+    createRequestByClick(toolbarAction, {...createdRequest, id: 'request-2'});
 
     expect(toolbarAction.open).toBe(true);
 });
@@ -593,21 +605,22 @@ test('Open the overlay of a request on another content after one was closed', ()
     toolbarAction.handleClose();
 
     const otherAction = createToolbarActionForDraft({}, 'other-id');
-    showCreatedRequest(otherAction);
+    createRequestByClick(otherAction);
 
     expect(otherAction.open).toBe(true);
 });
 
-test('Open the overlay on the edit view for the creator of a created request', () => {
+test('Open the overlay on the edit view for the creator of a request handed over by the click', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
-    showCreatedRequest(toolbarAction);
+    createRequestByClick(toolbarAction);
 
     expect(toolbarAction.open).toBe(true);
 });
 
-test('Open the overlay when the edit view loads content that already carries the created request', () => {
+test('Open the overlay when the edit view loads the content of the request the create form handed over', () => {
     mockSchema = {message: {}};
+    RequestForPublishToolbarAction.requestIdToOpen = 'request-1';
     const resourceStore = new ResourceStore('test');
     resourceStore.id = 'saved-id';
     set(resourceStore.data, 'activeWorkflowTransitionRequest', createdRequest);
@@ -624,7 +637,7 @@ test('Do not open the overlay for a user who did not create the request', () => 
     mockSchema = {message: {}};
     mockUser.mockReturnValue({id: 6});
     const toolbarAction = createToolbarActionForDraft();
-    showCreatedRequest(toolbarAction);
+    createRequestByClick(toolbarAction);
 
     expect(toolbarAction.open).toBe(false);
     expect(ResourceRequester.post).not.toHaveBeenCalled();
@@ -633,7 +646,7 @@ test('Do not open the overlay for a user who did not create the request', () => 
 test('Do not open the overlay when the request carries no creator', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
-    showCreatedRequest(toolbarAction, {id: 'request-1', place: 'created', status: 'pending'});
+    createRequestByClick(toolbarAction, {id: 'request-1', place: 'created', status: 'pending'});
 
     expect(toolbarAction.open).toBe(false);
 });
@@ -642,7 +655,7 @@ test('Do not open the overlay while the user has unsaved changes', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
     toolbarAction.resourceFormStore.resourceStore.dirty = true;
-    showCreatedRequest(toolbarAction);
+    createRequestByClick(toolbarAction);
 
     expect(toolbarAction.open).toBe(false);
 });
@@ -650,26 +663,110 @@ test('Do not open the overlay while the user has unsaved changes', () => {
 test('Do not open the overlay for an open request', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
-    showCreatedRequest(toolbarAction, {...createdRequest, place: 'open'});
+    createRequestByClick(toolbarAction, {...createdRequest, place: 'open'});
 
     expect(toolbarAction.open).toBe(false);
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBeUndefined();
 });
 
 test('Leave the opening to the edit view on the create form, which navigates away after the save', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
     (toolbarAction.router: any).route = {options: {editView: 'sulu_page.edit_form'}};
-    showCreatedRequest(toolbarAction);
+    createRequestByClick(toolbarAction);
 
     expect(toolbarAction.open).toBe(false);
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBe('request-1');
 });
 
-test('Open the overlay once when the same created request is seen twice', () => {
+function createEditViewActionLoading(request) {
+    const resourceStore = new ResourceStore('test');
+    resourceStore.id = 'saved-id';
+    set(resourceStore.data, 'activeWorkflowTransitionRequest', request);
+    const resourceFormStore = new ResourceFormStore(resourceStore, 'test');
+    const router = new Router({});
+    const form = new Form({locales: [], resourceStore, route: router.route, router});
+
+    return new RequestForPublishToolbarAction(resourceFormStore, form, router, [], {}, resourceStore);
+}
+
+test('Do not open a created request the click did not just create, as after a reload', () => {
+    mockSchema = {message: {}};
+
+    const toolbarAction = createEditViewActionLoading(createdRequest);
+
+    expect(toolbarAction.open).toBe(false);
+    expect(ResourceRequester.post).not.toHaveBeenCalled();
+});
+
+test('Do not open the overlay again on the next view after the request was opened once', () => {
     mockSchema = {message: {}};
     const toolbarAction = createToolbarActionForDraft();
-    showCreatedRequest(toolbarAction);
-    showCreatedRequest(toolbarAction, {...createdRequest});
+    createRequestByClick(toolbarAction);
+    toolbarAction.handleClose();
 
-    expect(toolbarAction.open).toBe(true);
-    expect(toolbarAction.pendingRequestId).toBe('request-1');
+    const nextViewAction = createEditViewActionLoading(createdRequest);
+
+    expect(nextViewAction.open).toBe(false);
+});
+
+test('Open the request of the create form on the edit view that follows', () => {
+    mockSchema = {message: {}};
+    const createFormAction = createToolbarActionForDraft();
+    (createFormAction.router: any).route = {options: {editView: 'sulu_page.edit_form'}};
+    createRequestByClick(createFormAction);
+    expect(createFormAction.open).toBe(false);
+
+    const editViewAction = createEditViewActionLoading(createdRequest);
+
+    expect(editViewAction.open).toBe(true);
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBeUndefined();
+});
+
+test('Remember nothing when the save returned no created request', () => {
+    const toolbarAction = createToolbarActionForDraft();
+
+    toolbarAction.handleRequestCreated({});
+
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBeUndefined();
+});
+
+test('Forget the request of the click when the user changed the form right after the save', () => {
+    mockSchema = {message: {}};
+    const toolbarAction = createToolbarActionForDraft();
+    toolbarAction.resourceFormStore.resourceStore.dirty = true;
+    createRequestByClick(toolbarAction);
+
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBeUndefined();
+
+    toolbarAction.resourceFormStore.resourceStore.dirty = false;
+    const nextViewAction = createEditViewActionLoading(createdRequest);
+
+    expect(nextViewAction.open).toBe(false);
+});
+
+test('Forget the request of the click when the view is destroyed while the request form loads', () => {
+    mockSchema = {message: {}};
+    memoryFormStoreFactory.createFromFormKey.mockReturnValueOnce({data: {}, loading: true, schema: {message: {}}});
+    const toolbarAction = createToolbarActionForDraft();
+    createRequestByClick(toolbarAction);
+
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBe('request-1');
+
+    toolbarAction.destroy();
+
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBeUndefined();
+    expect(createEditViewActionLoading(createdRequest).open).toBe(false);
+});
+
+test('Keep the request of the click when the create form is destroyed for the edit view', () => {
+    mockSchema = {message: {}};
+    const createFormAction = createToolbarActionForDraft();
+    (createFormAction.router: any).route = {options: {editView: 'sulu_page.edit_form'}};
+    createRequestByClick(createFormAction);
+
+    createFormAction.destroy();
+
+    expect(RequestForPublishToolbarAction.requestIdToOpen).toBe('request-1');
+    expect(createEditViewActionLoading(createdRequest).open).toBe(true);
 });

@@ -33,12 +33,14 @@ use Sulu\Bundle\SecurityBundle\EventListener\ForceTwoFactorSetupSubscriber;
 use Sulu\Bundle\SecurityBundle\EventListener\LogoutEventSubscriber;
 use Sulu\Bundle\SecurityBundle\EventListener\PermissionInheritanceSubscriber;
 use Sulu\Bundle\SecurityBundle\EventListener\SystemListener;
+use Sulu\Bundle\SecurityBundle\EventListener\TrustedHostRequestListener;
 use Sulu\Bundle\SecurityBundle\EventListener\UserLocaleListener;
 use Sulu\Bundle\SecurityBundle\Metadata\PasswordPolicyFormMetadataVisitor;
 use Sulu\Bundle\SecurityBundle\Metadata\TwoFactorFormMetadataVisitor;
 use Sulu\Bundle\SecurityBundle\Routing\Loader\TwoFactorRouteLoader;
 use Sulu\Bundle\SecurityBundle\Security\AuthenticationEntryPoint;
 use Sulu\Bundle\SecurityBundle\Security\AuthenticationHandler;
+use Sulu\Bundle\SecurityBundle\SuluSecurityBundle;
 use Sulu\Bundle\SecurityBundle\System\SystemStore;
 use Sulu\Bundle\SecurityBundle\System\SystemStoreInterface;
 use Sulu\Bundle\SecurityBundle\Twig\UserTwigExtension;
@@ -72,6 +74,12 @@ return static function(ContainerConfigurator $container): void {
         'security' => 1,
     ]);
     $parameters->set('sulu_security.entity.user_setting', UserSetting::class);
+
+    $services->set('sulu_security.trusted_host_request_listener', TrustedHostRequestListener::class)
+        ->args([
+            '%sulu_security.trusted_host_required_routes%',
+        ])
+        ->tag('kernel.event_listener', ['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => 10]);
 
     $services->set('sulu_security.resetting_controller', ResettingController::class)
         ->public()
@@ -224,6 +232,7 @@ return static function(ContainerConfigurator $container): void {
         ->args([
             new Reference('security.token_storage'),
             new Reference('sulu_security.two_factor_force_checker'),
+            new Reference('security.helper'),
         ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
@@ -331,6 +340,7 @@ return static function(ContainerConfigurator $container): void {
         ->args([
             new Reference('security.token_storage'),
             new Reference('translator'),
+            new Reference('security.helper'),
         ])
         ->tag('kernel.event_subscriber')
         ->tag('sulu.context', ['context' => 'admin']);
@@ -352,7 +362,7 @@ return static function(ContainerConfigurator $container): void {
 
     $services->set('sulu_security.logout_event_subscriber', LogoutEventSubscriber::class)
         ->args([new Reference('router')])
-        ->tag('kernel.event_subscriber')
+        ->tag('kernel.event_subscriber', ['dispatcher' => 'security.event_dispatcher.' . SuluSecurityBundle::ADMIN_FIREWALL_NAME])
         ->tag('sulu.context', ['context' => 'admin']);
 
     $services->set('sulu_security.access_control_query_enhancer', AccessControlQueryEnhancer::class)

@@ -13,6 +13,24 @@ parameters:
 			path: bin/console.php
 
 		-
+			message: '#^Type alias ConfigType contains unknown class Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\SuluArticleConfig\.$#'
+			identifier: class.notFound
+			count: 6
+			path: config/reference.php
+
+		-
+			message: '#^Type alias ConfigType contains unknown class Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\SuluSnippetConfig\.$#'
+			identifier: class.notFound
+			count: 6
+			path: config/reference.php
+
+		-
+			message: '#^Type alias ConfigType contains unknown class Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\WebProfilerConfig\.$#'
+			identifier: class.notFound
+			count: 2
+			path: config/reference.php
+
+		-
 			message: '#^Binary operation "\." between ''/''\|''\\\\'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
@@ -67,6 +85,12 @@ parameters:
 			path: packages/content/tests/Application/AppCache.php
 
 		-
+			message: '#^Type alias ConfigType contains unknown class Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\SuluSnippetConfig\.$#'
+			identifier: class.notFound
+			count: 1
+			path: packages/content/tests/Application/config/reference.php
+
+		-
 			message: '#^Parameter \#1 \$environment of class Sulu\\Content\\Tests\\Application\\Kernel constructor expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -103,48 +127,6 @@ parameters:
 			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
 
 		-
-			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:appendCustomUrls\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:appendNavigations\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:appendPermissions\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:appendPortalInformation\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:appendResourceLocatorStrategy\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:appendSegments\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:appendUrls\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
-
-		-
 			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:getCustomUrlsForEnvironment\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -153,12 +135,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:getSubscribedEvents\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Page\\Infrastructure\\JMS\\Serializer\\WebspaceSerializeEventSubscriber\:\:onPostSerialize\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: packages/page/src/Infrastructure/JMS/Serializer/WebspaceSerializeEventSubscriber.php
 
@@ -1443,12 +1419,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Bundle\\AdminBundle\\DependencyInjection\\SuluAdminExtension\:\:loadFieldTypeOptions\(\) has parameter \$fieldTypeOptionsConfig with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/DependencyInjection/SuluAdminExtension.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AdminBundle\\DependencyInjection\\SuluAdminExtension\:\:registerPropertyMetadataMappers\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/AdminBundle/DependencyInjection/SuluAdminExtension.php
 
@@ -3019,12 +2989,6 @@ parameters:
 			path: src/Sulu/Bundle/AdminBundle/Tests/Functional/Controller/CollaborationControllerTest.php
 
 		-
-			message: '#^Result of method Symfony\\Component\\HttpKernel\\CacheClearer\\Psr6CacheClearer\:\:clear\(\) \(void\) is used\.$#'
-			identifier: method.void
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Tests/Functional/Controller/CollaborationControllerTest.php
-
-		-
 			message: '#^Parameter \#1 \$array of function array_keys expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -4157,12 +4121,6 @@ parameters:
 			identifier: ternary.alwaysTrue
 			count: 1
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Controller/TargetGroupEvaluationController.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\DependencyInjection\\Configuration\:\:addObjectsSection\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/DependencyInjection/Configuration.php
 
 		-
 			message: '#^Cannot access offset ''headers'' on mixed\.$#'
@@ -5443,7 +5401,7 @@ parameters:
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Controller/TargetGroupControllerTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Controller/TargetGroupControllerTest.php
@@ -6691,12 +6649,6 @@ parameters:
 			path: src/Sulu/Bundle/CategoryBundle/Command/RecoverCommand.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\CategoryBundle\\Command\\RecoverCommand\:\:fixCategoriesWithoutParents\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/CategoryBundle/Command/RecoverCommand.php
-
-		-
 			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -7291,7 +7243,7 @@ parameters:
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/categories/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/CategoryControllerTest.php
@@ -7489,7 +7441,7 @@ parameters:
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/CategoryControllerTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 2
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/CategoryControllerTest.php
@@ -7501,7 +7453,7 @@ parameters:
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/CategoryControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/categories/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/CategoryBundle/Tests/Functional/Controller/KeywordControllerTest.php
@@ -10837,12 +10789,6 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Command/AccountRecoverCommand.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\ContactBundle\\Command\\AccountRecoverCommand\:\:fixNodesWithoutParents\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Command/AccountRecoverCommand.php
-
-		-
 			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -12271,12 +12217,6 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Contact/ContactManager.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\ContactBundle\\Contact\\ContactManager\:\:setAvatar\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Contact/ContactManager.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\ContactBundle\\Contact\\ContactManager\:\:setAvatar\(\) has parameter \$avatar with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -12291,12 +12231,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Bundle\\ContactBundle\\Contact\\ContactManager\:\:setMainAccount\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Contact/ContactManager.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\ContactBundle\\Contact\\ContactManager\:\:setMedias\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/ContactBundle/Contact/ContactManager.php
 
@@ -13195,12 +13129,6 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Controller/ContactController.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\ContactBundle\\Controller\\ContactController\:\:checkArguments\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Controller/ContactController.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\ContactBundle\\Controller\\ContactController\:\:getAccountContactFieldDescriptors\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -13208,12 +13136,6 @@ parameters:
 
 		-
 			message: '#^Method Sulu\\Bundle\\ContactBundle\\Controller\\ContactController\:\:getFieldDescriptors\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Controller/ContactController.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\ContactBundle\\Controller\\ContactController\:\:initFieldDescriptors\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/ContactBundle/Controller/ContactController.php
@@ -13511,12 +13433,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: src/Sulu/Bundle/ContactBundle/DataFixtures/ORM/LoadDefaultTypes.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\ContactBundle\\DependencyInjection\\Configuration\:\:addObjectsSection\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/DependencyInjection/Configuration.php
 
 		-
 			message: '#^Cannot access offset ''account'' on mixed\.$#'
@@ -13819,7 +13735,7 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/AccountControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/accounts/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/accounts/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/AccountControllerTest.php
@@ -14665,13 +14581,13 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/contacts/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/contacts/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 24
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/ContactControllerTest.php
@@ -15505,7 +15421,7 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/ContactMediaControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/contact\-titles…'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/contact…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/ContactTitleControllerTest.php
@@ -15583,7 +15499,7 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/ContactTitleControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/contact…'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/contact…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Controller/PositionControllerTest.php
@@ -17269,36 +17185,6 @@ parameters:
 			path: src/Sulu/Bundle/CoreBundle/DependencyInjection/Compiler/RemoveForeignContextServicesPass.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\CoreBundle\\DependencyInjection\\Configuration\:\:getCacheConfiguration\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/CoreBundle/DependencyInjection/Configuration.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\CoreBundle\\DependencyInjection\\Configuration\:\:getCoreConfiguration\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/CoreBundle/DependencyInjection/Configuration.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\CoreBundle\\DependencyInjection\\Configuration\:\:getFieldsConfiguration\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/CoreBundle/DependencyInjection/Configuration.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\CoreBundle\\DependencyInjection\\Configuration\:\:getLocaleConfiguration\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/CoreBundle/DependencyInjection/Configuration.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\CoreBundle\\DependencyInjection\\Configuration\:\:getWebspaceConfiguration\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/CoreBundle/DependencyInjection/Configuration.php
-
-		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 2
@@ -18067,7 +17953,7 @@ parameters:
 			path: src/Sulu/Bundle/LocationBundle/Tests/Unit/Geolocator/Service/GoogleGeolocatorTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/LocationBundle/Tests/Unit/Geolocator/Service/GoogleGeolocatorTest.php
@@ -18103,7 +17989,7 @@ parameters:
 			path: src/Sulu/Bundle/LocationBundle/Tests/Unit/Geolocator/Service/NominatimGeolocatorTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/LocationBundle/Tests/Unit/Geolocator/Service/NominatimGeolocatorTest.php
@@ -19387,12 +19273,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManagerInterface.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Command\\FormatCacheCleanupCommand\:\:mediaExists\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Command/FormatCacheCleanupCommand.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\Command\\FormatCacheCleanupCommand\:\:mediaExists\(\) has parameter \$mediaId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -19687,12 +19567,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/DependencyInjection/AbstractImageFormatCompilerPass.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\DependencyInjection\\AbstractImageFormatCompilerPass\:\:loadFormatsFromFile\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/DependencyInjection/AbstractImageFormatCompilerPass.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\DependencyInjection\\AbstractImageFormatCompilerPass\:\:loadFormatsFromFile\(\) has parameter \$formats with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -19715,12 +19589,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/DependencyInjection/AbstractImageFormatCompilerPass.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\DependencyInjection\\Configuration\:\:addObjectsSection\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/DependencyInjection/Configuration.php
 
 		-
 			message: '#^Binary operation "\." between ''flysystem\.adapter\.'' and mixed results in an error\.$#'
@@ -20437,12 +20305,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Media/FormatLoader/BaseXmlFormatLoader.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Media\\FormatLoader\\BaseXmlFormatLoader\:\:addFormatFromFormatNode\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Media/FormatLoader/BaseXmlFormatLoader.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\Media\\FormatLoader\\BaseXmlFormatLoader\:\:addFormatFromFormatNode\(\) has parameter \$formats with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -20901,12 +20763,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\Media\\ImageConverter\\Cropper\\Cropper\:\:crop\(\) has parameter \$height with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Media/ImageConverter/Cropper/Cropper.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Media\\ImageConverter\\Cropper\\Cropper\:\:isMaxSizeForImage\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Media/ImageConverter/Cropper/Cropper.php
 
@@ -22015,9 +21871,15 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 2
+			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/AdminControllerTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, non\-empty\-array\|ArrayAccess given\.$#'
+			identifier: argument.type
+			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
@@ -22051,7 +21913,7 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/collections/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 11
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
@@ -22477,12 +22339,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
 
 		-
-			message: '#^Property Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Controller\\CollectionControllerTest\:\:\$systemCollectionCache \(Sulu\\Component\\Cache\\CacheInterface\) does not accept object\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
 			message: '#^Property Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Controller\\CollectionControllerTest\:\:\$systemCollectionConfig type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -22579,21 +22435,21 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/admin/media/'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
-
-		-
-			message: '#^Binary operation "\." between ''/api/media/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/media/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 23
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/media\?locale…'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/media…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
+			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
+
+		-
+			message: '#^Binary operation "\." between ''/admin/media/'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
 
 		-
@@ -23137,12 +22993,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
 
 		-
-			message: '#^Property Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Controller\\MediaControllerTest\:\:\$systemCollectionType is unused\.$#'
-			identifier: property.unused
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaControllerTest.php
-
-		-
 			message: '#^You should use assertNull\(\) instead of assertSame\(null, \$actual\)\.$#'
 			identifier: phpunit.assertNull
 			count: 3
@@ -23263,15 +23113,15 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaRedirectControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/media/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/media…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 1
+			count: 2
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaRedirectControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/redirect/media/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/media/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/MediaRedirectControllerTest.php
 
 		-
@@ -25321,7 +25171,7 @@ parameters:
 			path: src/Sulu/Bundle/PreviewBundle/Tests/Unit/Infrastructure/Symfony/DependencyInjection/Compiler/RegisterPreviewWebspaceClassPassTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\PreviewBundle\\Preview\\Provider\\PreviewDefaultsProviderInterface@anonymous/src/Sulu/Bundle/PreviewBundle/Tests/Unit/Preview/PreviewTest\.php\:79\:\:getSecurityContext\(\) never returns null so it can be removed from the return type\.$#'
+			message: '#^Method Sulu\\Bundle\\PreviewBundle\\Preview\\Provider\\PreviewDefaultsProviderInterface@anonymous/src/Sulu/Bundle/PreviewBundle/Tests/Unit/Preview/PreviewTest\.php\:80\:\:getSecurityContext\(\) never returns null so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
 			path: src/Sulu/Bundle/PreviewBundle/Tests/Unit/Preview/PreviewTest.php
@@ -25819,12 +25669,6 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Controller/ProfileController.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\ProfileController\:\:checkArguments\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/ProfileController.php
-
-		-
 			message: '#^Parameter \#1 \$entity of class Sulu\\Component\\Rest\\Exception\\MissingArgumentException constructor expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -25885,18 +25729,6 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Controller/ResettingController.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\ResettingController\:\:changePassword\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/ResettingController.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\ResettingController\:\:deleteToken\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/ResettingController.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\ResettingController\:\:generateTokenForUser\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -25909,24 +25741,6 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Controller/ResettingController.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\ResettingController\:\:loginUser\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/ResettingController.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\ResettingController\:\:loginUser\(\) has parameter \$request with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/ResettingController.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\ResettingController\:\:sendTokenEmail\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/ResettingController.php
-
-		-
 			message: '#^Parameter \#1 \$limit of class Sulu\\Bundle\\SecurityBundle\\Security\\Exception\\TokenEmailsLimitReachedException constructor expects int, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -25934,12 +25748,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$name of method Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface\:\:generate\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/ResettingController.php
-
-		-
-			message: '#^Parameter \#1 \$request of class Symfony\\Component\\Security\\Http\\Event\\InteractiveLoginEvent constructor expects Symfony\\Component\\HttpFoundation\\Request, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Controller/ResettingController.php
@@ -26000,12 +25808,6 @@ parameters:
 
 		-
 			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\RoleController\:\:getFieldDescriptors\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/RoleController.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\RoleController\:\:initFieldDescriptors\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Controller/RoleController.php
@@ -26095,12 +25897,6 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Controller/UserController.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\UserController\:\:addSerializationGroups\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/UserController.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\UserController\:\:addSerializationGroups\(\) has parameter \$view with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -26108,12 +25904,6 @@ parameters:
 
 		-
 			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\UserController\:\:getFieldDescriptors\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Controller/UserController.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Controller\\UserController\:\:initFieldDescriptors\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Controller/UserController.php
@@ -26965,7 +26755,7 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/ResettingControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/roles/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/roles/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/RoleControllerTest.php
@@ -27133,7 +26923,7 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/UserControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/users/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/users/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/UserControllerTest.php
@@ -27297,7 +27087,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$object_or_class of function property_exists expects object\|string, mixed given\.$#'
 			identifier: argument.type
-			count: 17
+			count: 18
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/UserControllerTest.php
 
 		-
@@ -28039,12 +27829,6 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/UserManager/UserManager.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\UserManager\\UserManager\:\:processEmail\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/UserManager/UserManager.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\SecurityBundle\\UserManager\\UserManager\:\:processEmail\(\) has parameter \$contact with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -28645,13 +28429,13 @@ parameters:
 			path: src/Sulu/Bundle/TagBundle/Tests/Functional/Controller/AdminControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/tags/'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/tags/'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 12
 			path: src/Sulu/Bundle/TagBundle/Tests/Functional/Controller/TagControllerTest.php
 
 		-
-			message: '#^Binary operation "\." between ''/api/tags\?flat\=true…'' and mixed results in an error\.$#'
+			message: '#^Binary operation "\." between ''/admin/api/tags…'' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
 			path: src/Sulu/Bundle/TagBundle/Tests/Functional/Controller/TagControllerTest.php
@@ -29233,7 +29017,7 @@ parameters:
 			path: src/Sulu/Bundle/TrashBundle/Tests/Functional/UserInterface/Controller/Admin/TrashItemControllerTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/TrashBundle/Tests/Functional/UserInterface/Controller/Admin/TrashItemControllerTest.php
@@ -29360,12 +29144,6 @@ parameters:
 
 		-
 			message: '#^Method Sulu\\Bundle\\WebsiteBundle\\Analytics\\AnalyticsManager\:\:removeMultiple\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/WebsiteBundle/Analytics/AnalyticsManager.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\WebsiteBundle\\Analytics\\AnalyticsManager\:\:setData\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/WebsiteBundle/Analytics/AnalyticsManager.php
@@ -30157,19 +29935,7 @@ parameters:
 			path: src/Sulu/Bundle/WebsiteBundle/Sitemap/WebspaceSitemapInterface.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\WebsiteBundle\\Sitemap\\XmlSitemapDumper\:\:dumpFile\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/WebsiteBundle/Sitemap/XmlSitemapDumper.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\WebsiteBundle\\Sitemap\\XmlSitemapDumper\:\:dumpHost\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/WebsiteBundle/Sitemap/XmlSitemapDumper.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\WebsiteBundle\\Sitemap\\XmlSitemapDumper\:\:dumpProviderSitemap\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/WebsiteBundle/Sitemap/XmlSitemapDumper.php
@@ -30649,7 +30415,7 @@ parameters:
 			path: src/Sulu/Bundle/WebsiteBundle/Tests/Unit/Routing/PortalLoaderTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 6
 			path: src/Sulu/Bundle/WebsiteBundle/Tests/Unit/Routing/PortalLoaderTest.php
@@ -31687,12 +31453,6 @@ parameters:
 			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
 
 		-
-			message: '#^Method Sulu\\Component\\Media\\Tests\\Unit\\SystemCollections\\SystemCollectionManagerTest\:\:appendExistingCollection\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
-
-		-
 			message: '#^Method Sulu\\Component\\Media\\Tests\\Unit\\SystemCollections\\SystemCollectionManagerTest\:\:appendExistingCollection\(\) has parameter \$collectionManager with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -31731,12 +31491,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Component\\Media\\Tests\\Unit\\SystemCollections\\SystemCollectionManagerTest\:\:appendExistingCollection\(\) has parameter \$title with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Media\\Tests\\Unit\\SystemCollections\\SystemCollectionManagerTest\:\:appendNotExistingCollection\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
 
@@ -31999,12 +31753,6 @@ parameters:
 			path: src/Sulu/Component/Persistence/EventSubscriber/ORM/TimestampableSubscriber.php
 
 		-
-			message: '#^Method Sulu\\Component\\Persistence\\EventSubscriber\\ORM\\TimestampableSubscriber\:\:handleTimestamp\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Persistence/EventSubscriber/ORM/TimestampableSubscriber.php
-
-		-
 			message: '#^Method Sulu\\Component\\Persistence\\EventSubscriber\\ORM\\TimestampableSubscriber\:\:handleTimestamp\(\) has parameter \$event with generic class Doctrine\\Persistence\\Event\\LifecycleEventArgs but does not specify its types\: TObjectManager$#'
 			identifier: missingType.generics
 			count: 1
@@ -32067,12 +31815,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Component\\Persistence\\EventSubscriber\\ORM\\UserBlameSubscriber\:\:getUser\(\) should return Sulu\\Component\\Security\\Authentication\\UserInterface but empty return statement found\.$#'
 			identifier: return.empty
-			count: 1
-			path: src/Sulu/Component/Persistence/EventSubscriber/ORM/UserBlameSubscriber.php
-
-		-
-			message: '#^Method Sulu\\Component\\Persistence\\EventSubscriber\\ORM\\UserBlameSubscriber\:\:handleUserBlame\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Persistence/EventSubscriber/ORM/UserBlameSubscriber.php
 
@@ -32720,12 +32462,6 @@ parameters:
 
 		-
 			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\DoctrineListBuilder\:\:assignJoins\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Doctrine/DoctrineListBuilder.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\DoctrineListBuilder\:\:assignParameters\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Rest/ListBuilder/Doctrine/DoctrineListBuilder.php
@@ -33751,12 +33487,6 @@ parameters:
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/ListXmlLoader.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\ListXmlLoader\:\:getJoinsMetadata\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/ListXmlLoader.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\ListXmlLoader\:\:getParameters\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -34237,20 +33967,8 @@ parameters:
 			path: src/Sulu/Component/Rest/Tests/Functional/ListBuilder/Metadata/FieldDescriptorFactoryTest.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Functional\\ListBuilder\\Metadata\\FieldDescriptorFactoryTest\:\:assertFieldDescriptor\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Functional/ListBuilder/Metadata/FieldDescriptorFactoryTest.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\Tests\\Functional\\ListBuilder\\Metadata\\FieldDescriptorFactoryTest\:\:assertFieldDescriptor\(\) has parameter \$expected with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Functional/ListBuilder/Metadata/FieldDescriptorFactoryTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Functional\\ListBuilder\\Metadata\\FieldDescriptorFactoryTest\:\:assertFieldDescriptors\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Rest/Tests/Functional/ListBuilder/Metadata/FieldDescriptorFactoryTest.php
 
@@ -34263,12 +33981,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Component\\Rest\\Tests\\Functional\\ListBuilder\\Metadata\\FieldDescriptorFactoryTest\:\:assertFieldDescriptors\(\) has parameter \$fieldDescriptors with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Functional/ListBuilder/Metadata/FieldDescriptorFactoryTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Functional\\ListBuilder\\Metadata\\FieldDescriptorFactoryTest\:\:assertJoin\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Rest/Tests/Functional/ListBuilder/Metadata/FieldDescriptorFactoryTest.php
 
@@ -34319,18 +34031,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Component/Rest/Tests/Unit/Csv/CsvHandlerTest.php
-
-		-
-			message: '#^Property Sulu\\Component\\Rest\\Tests\\Unit\\DoctrineRestHelperTest\:\:\$listRestHelper \(PHPUnit\\Framework\\MockObject_MockObject\) does not accept PHPUnit\\Framework\\MockObject\\MockObject&Sulu\\Component\\Rest\\ListBuilder\\ListRestHelper\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/DoctrineRestHelperTest.php
-
-		-
-			message: '#^Property Sulu\\Component\\Rest\\Tests\\Unit\\DoctrineRestHelperTest\:\:\$listRestHelper has unknown class PHPUnit\\Framework\\MockObject_MockObject as its type\.$#'
-			identifier: class.notFound
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/DoctrineRestHelperTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<int\|string, mixed\> will always evaluate to true\.$#'
@@ -34927,20 +34627,8 @@ parameters:
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertConcatenationMetadata\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertConcatenationMetadata\(\) has parameter \$expected with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertCountMetadata\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
 
@@ -34951,20 +34639,8 @@ parameters:
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertFieldMetadata\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertFieldMetadata\(\) has parameter \$expected with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertGroupConcatMetadata\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
 
@@ -34975,20 +34651,8 @@ parameters:
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertIdentityMetadata\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertIdentityMetadata\(\) has parameter \$expected with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertJoin\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
 
@@ -34999,20 +34663,8 @@ parameters:
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertPropertyMetadata\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertPropertyMetadata\(\) has parameter \$expected with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertSingleMetadata\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
 
@@ -36223,12 +35875,6 @@ parameters:
 			path: src/Sulu/Component/Webspace/Analyzer/RequestAnalyzer.php
 
 		-
-			message: '#^Method Sulu\\Component\\Webspace\\Analyzer\\RequestAnalyzer\:\:setAttributes\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Webspace/Analyzer/RequestAnalyzer.php
-
-		-
 			message: '#^Parameter \#1 \$attributes of method Sulu\\Component\\Webspace\\Analyzer\\Attributes\\RequestProcessorInterface\:\:validate\(\) expects Sulu\\Component\\Webspace\\Analyzer\\Attributes\\RequestAttributes, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -36290,12 +35936,6 @@ parameters:
 
 		-
 			message: '#^Method Sulu\\Component\\Webspace\\Environment\:\:setCustomUrls\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Webspace/Environment.php
-
-		-
-			message: '#^Method Sulu\\Component\\Webspace\\Environment\:\:setMainUrl\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Webspace/Environment.php
