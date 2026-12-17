@@ -12,11 +12,14 @@
 namespace Sulu\Bundle\SecurityBundle\Tests\Unit\EventListener;
 
 use PHPUnit\Framework\TestCase;
+use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Bundle\SecurityBundle\Entity\UserTwoFactor;
 use Sulu\Bundle\SecurityBundle\EventListener\ForceTwoFactorSetupSubscriber;
 use Sulu\Bundle\SecurityBundle\TwoFactor\TwoFactorForceChecker;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -83,6 +86,20 @@ class ForceTwoFactorSetupSubscriberTest extends TestCase
         $this->assertNull($event->getResponse());
     }
 
+    public function testIgnoresRequestsOfOtherFirewalls(): void
+    {
+        $event = $this->handle('sulu_page.get_pages', $this->createUser(), firewall: 'website');
+
+        $this->assertNull($event->getResponse());
+    }
+
+    public function testIgnoresRequestsWithoutFirewall(): void
+    {
+        $event = $this->handle('sulu_page.get_pages', $this->createUser(), firewall: null);
+
+        $this->assertNull($event->getResponse());
+    }
+
     private function createUser(): User
     {
         $user = new User();
@@ -95,15 +112,21 @@ class ForceTwoFactorSetupSubscriberTest extends TestCase
         string $route,
         ?User $user,
         int $requestType = HttpKernelInterface::MAIN_REQUEST,
+        ?string $firewall = 'admin',
     ): RequestEvent {
         $tokenStorage = new TokenStorage();
         if ($user) {
             $tokenStorage->setToken(new UsernamePasswordToken($user, 'admin'));
         }
 
+        $security = $this->prophesize(Security::class);
+        $security->getFirewallConfig(Argument::type(Request::class))
+            ->willReturn($firewall ? new FirewallConfig($firewall, 'security.user_checker') : null);
+
         $subscriber = new ForceTwoFactorSetupSubscriber(
             $tokenStorage,
             new TwoFactorForceChecker('/(.+)/', true, ['totp']),
+            $security->reveal(),
         );
 
         $request = new Request();

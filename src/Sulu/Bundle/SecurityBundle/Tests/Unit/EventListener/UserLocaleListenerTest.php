@@ -11,12 +11,15 @@
 
 namespace Sulu\Bundle\SecurityBundle\Tests\Unit\EventListener;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\SecurityBundle\EventListener\UserLocaleListener;
 use Sulu\Component\Security\Authentication\UserInterface;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
@@ -63,6 +66,11 @@ class UserLocaleListenerTest extends TestCase
      */
     private $kernel;
 
+    /**
+     * @var ObjectProphecy<Security>
+     */
+    private ObjectProphecy $security;
+
     public function setUp(): void
     {
         $this->kernel = $this->prophesize(HttpKernelInterface::class);
@@ -81,7 +89,15 @@ class UserLocaleListenerTest extends TestCase
 
         $this->translator = $this->prophesize(Translator::class);
 
-        $this->userLocaleListener = new UserLocaleListener($this->tokenStorage->reveal(), $this->translator->reveal());
+        $this->security = $this->prophesize(Security::class);
+        $this->security->getFirewallConfig($this->request->reveal())
+            ->willReturn(new FirewallConfig('admin', 'security.user_checker'));
+
+        $this->userLocaleListener = new UserLocaleListener(
+            $this->tokenStorage->reveal(),
+            $this->translator->reveal(),
+            $this->security->reveal(),
+        );
     }
 
     public function testCopyUserLocaleToRequestWithoutUser(): void
@@ -100,5 +116,28 @@ class UserLocaleListenerTest extends TestCase
         $this->request->setLocale('de')->shouldBeCalled();
         $this->translator->setLocale('de')->shouldBeCalled();
         $this->userLocaleListener->copyUserLocaleToRequest($this->event);
+    }
+
+    #[DataProvider('provideOtherFirewalls')]
+    public function testDoesNotCopyUserLocaleOutsideOfAdminFirewall(?FirewallConfig $firewallConfig): void
+    {
+        $user = $this->prophesize(UserInterface::class);
+        $user->getLocale()->willReturn('de');
+        $this->token->getUser()->willReturn($user);
+        $this->security->getFirewallConfig($this->request->reveal())->willReturn($firewallConfig);
+
+        $this->request->setLocale(Argument::any())->shouldNotBeCalled();
+        $this->translator->setLocale(Argument::any())->shouldNotBeCalled();
+
+        $this->userLocaleListener->copyUserLocaleToRequest($this->event);
+    }
+
+    /**
+     * @return iterable<string, array{FirewallConfig|null}>
+     */
+    public static function provideOtherFirewalls(): iterable
+    {
+        yield 'website firewall' => [new FirewallConfig('website', 'security.user_checker')];
+        yield 'no firewall' => [null];
     }
 }

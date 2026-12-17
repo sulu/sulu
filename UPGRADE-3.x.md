@@ -2,6 +2,19 @@
 
 ## 3.1.0
 
+### The admin firewall must be named `admin`
+
+Rename the admin firewall in `config/packages/security.yaml` to `admin`. With another name the admin container fails to build
+with `You have requested a non-existent service "security.event_dispatcher.admin"`.
+
+Avoid context based security configuration. Merge `config/packages/security_admin.yaml` and
+`config/packages/security_website.yaml` into a single `config/packages/security.yaml` with all firewalls, so both
+contexts know the `admin` firewall.
+
+### `UserLocaleListener` constructor changed
+
+Instantiating `UserLocaleListener` without the `$security` argument is deprecated.
+
 ### `SuluTestKernel` registers `SecurityBundle` in all contexts
 
 This only affects test kernels which extend `SuluTestKernel`:
