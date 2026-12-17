@@ -23,29 +23,11 @@ use Sulu\Component\Webspace\Analyzer\RequestAnalyzerInterface;
  */
 class TargetGroupEvaluator implements TargetGroupEvaluatorInterface
 {
-    /**
-     * @var TargetGroupRepositoryInterface
-     */
-    private $targetGroupRepository;
-
-    /**
-     * @var RuleCollectionInterface
-     */
-    private $ruleCollection;
-
-    /**
-     * @var RequestAnalyzerInterface
-     */
-    private $requestAnalyzer;
-
     public function __construct(
-        RuleCollectionInterface $ruleCollection,
-        TargetGroupRepositoryInterface $targetGroupRepository,
-        RequestAnalyzerInterface $requestAnalyzer
+        private RuleCollectionInterface $ruleCollection,
+        private TargetGroupRepositoryInterface $targetGroupRepository,
+        private RequestAnalyzerInterface $requestAnalyzer,
     ) {
-        $this->ruleCollection = $ruleCollection;
-        $this->targetGroupRepository = $targetGroupRepository;
-        $this->requestAnalyzer = $requestAnalyzer;
     }
 
     public function evaluate(

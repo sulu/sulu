@@ -17,37 +17,17 @@ namespace Sulu\Bundle\MarkupBundle\Markup\Link;
 class LinkItem
 {
     /**
-     * @var string
-     */
-    private $id;
-
-    /**
-     * @var string
-     */
-    private $title;
-
-    /**
-     * @var string
-     */
-    private $url;
-
-    /**
-     * @var bool
-     */
-    private $published;
-
-    /**
      * @param string $id
      * @param string $url
      * @param string $title
      * @param bool $published
      */
-    public function __construct($id, $title, $url, $published)
-    {
-        $this->id = $id;
-        $this->title = $title;
-        $this->url = $url;
-        $this->published = $published;
+    public function __construct(
+        private $id,
+        private $title,
+        private $url,
+        private $published,
+    ) {
     }
 
     /**

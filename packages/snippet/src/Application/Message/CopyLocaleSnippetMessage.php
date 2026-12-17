@@ -14,26 +14,15 @@ namespace Sulu\Snippet\Application\Message;
 class CopyLocaleSnippetMessage
 {
     /**
-     * @var array{
-     *     uuid?: string
-     * }
-     */
-    private array $identifier;
-
-    private string $sourceLocale;
-
-    private string $targetLocale;
-
-    /**
      * @param array{
      *     uuid?: string
      * } $identifier
      */
-    public function __construct(array $identifier, string $sourceLocale, string $targetLocale)
-    {
-        $this->identifier = $identifier;
-        $this->sourceLocale = $sourceLocale;
-        $this->targetLocale = $targetLocale;
+    public function __construct(
+        private array $identifier,
+        private string $sourceLocale,
+        private string $targetLocale,
+    ) {
     }
 
     /**
