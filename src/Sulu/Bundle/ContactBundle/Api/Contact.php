@@ -381,6 +381,10 @@ class Contact extends ApiWrapper
      */
     public function setChanger(?UserInterface $changer = null)
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->entity->setChanger($changer);
 
         return $this;
@@ -393,6 +397,10 @@ class Contact extends ApiWrapper
      */
     public function setCreator(?UserInterface $creator = null)
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->entity->setCreator($creator);
 
         return $this;
