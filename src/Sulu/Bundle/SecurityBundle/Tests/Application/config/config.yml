@@ -1,5 +1,4 @@
 framework:
-    trusted_hosts: ['^localhost$']
     profiler:
         enabled: true
 
