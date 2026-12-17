@@ -13,6 +13,7 @@ namespace Sulu\Bundle\MediaBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use FOS\RestBundle\View\ViewHandlerInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ResourceViewParameterProviderInterface;
 use Sulu\Bundle\MediaBundle\Admin\MediaAdmin;
 use Sulu\Bundle\MediaBundle\Entity\Collection;
 use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
@@ -50,6 +51,7 @@ class MediaController extends AbstractMediaController implements
 {
     /**
      * @param class-string $mediaClass
+     * @param iterable<ResourceViewParameterProviderInterface> $viewParameterProviders sorted by tag priority desc
      */
     public function __construct(
         ViewHandlerInterface $viewHandler,
@@ -64,6 +66,7 @@ class MediaController extends AbstractMediaController implements
         private MediaListRepresentationFactory $mediaListRepresentationFactory,
         private ?ReferenceRepositoryInterface $referenceRepository = null,
         private ?RequestStack $requestStack = null,
+        private iterable $viewParameterProviders = [],
     ) {
         parent::__construct($viewHandler, $tokenStorage);
 
@@ -219,7 +222,7 @@ class MediaController extends AbstractMediaController implements
         $request = $this->requestStack?->getCurrentRequest();
 
         if (null !== $request && !$request->query->getBoolean('force', false)) {
-            $referencingResources = $this->getReferencingResources($id);
+            $referencingResources = $this->getReferencingResources($id, $this->getRequestLocale($request));
 
             if (\count($referencingResources) > 0) {
                 throw new ReferencingResourcesFoundException(
@@ -252,9 +255,9 @@ class MediaController extends AbstractMediaController implements
      */
     private function getMediaTitle($id, Request $request): ?string
     {
-        $locale = $request->query->getString('locale');
+        $locale = $this->getRequestLocale($request);
 
-        if (!$locale) {
+        if (null === $locale) {
             return null;
         }
 
@@ -267,12 +270,17 @@ class MediaController extends AbstractMediaController implements
         return $media->getTitle() ?: $media->getName();
     }
 
+    private function getRequestLocale(Request $request): ?string
+    {
+        return $request->query->getString('locale') ?: null;
+    }
+
     /**
      * @param int|string $id
      *
-     * @return array<array{id: int|string, resourceKey: string, title: string|null}>
+     * @return array<array{id: int|string, resourceKey: string, title: string|null, resourceViewAttributes: array<string, int|string>}>
      */
-    private function getReferencingResources($id): array
+    private function getReferencingResources($id, ?string $locale): array
     {
         if (null === $this->referenceRepository) {
             return [];
@@ -284,8 +292,8 @@ class MediaController extends AbstractMediaController implements
                 'resourceKey' => MediaInterface::RESOURCE_KEY,
                 'resourceId' => (string) $id,
             ],
-            [],
-            ['referenceResourceKey', 'referenceResourceId', 'referenceTitle'],
+            ['referenceTitle' => 'asc', 'referenceLocale' => 'asc'],
+            ['referenceResourceKey', 'referenceResourceId', 'referenceTitle', 'referenceLocale', 'referenceRouterAttributes'],
             true
         );
 
@@ -294,20 +302,47 @@ class MediaController extends AbstractMediaController implements
                 continue;
             }
 
-            // one reference per locale
+            // one reference per resource, the one in the current locale is preferred
             $key = $reference['referenceResourceKey'] . '::' . $reference['referenceResourceId'];
-            if (isset($referencingResources[$key])) {
+            if (isset($referencingResources[$key]) && $locale !== ($reference['referenceLocale'] ?? null)) {
                 continue;
             }
 
+            // the list keeps the order of the titles it shows
+            unset($referencingResources[$key]);
             $referencingResources[$key] = [
                 'id' => $reference['referenceResourceId'],
                 'resourceKey' => $reference['referenceResourceKey'],
                 'title' => $reference['referenceTitle'],
+                'resourceViewAttributes' => $this->getResourceViewAttributes($reference),
             ];
         }
 
         return \array_values($referencingResources);
+    }
+
+    /**
+     * @param array{referenceResourceKey: string, referenceResourceId: string, referenceRouterAttributes?: array<string, string>} $reference
+     *
+     * @return array<string, int|string>
+     */
+    private function getResourceViewAttributes(array $reference): array
+    {
+        $attributes = $reference['referenceRouterAttributes'] ?? [];
+
+        $providedAttributes = [];
+        foreach ($this->viewParameterProviders as $viewParameterProvider) {
+            if ($viewParameterProvider::getResourceKey() !== $reference['referenceResourceKey']) {
+                continue;
+            }
+
+            $providedAttributes += $viewParameterProvider->getViewParameters(
+                'detail',
+                ['id' => $reference['referenceResourceId'], ...$attributes],
+            );
+        }
+
+        return \array_merge($providedAttributes, $attributes);
     }
 
     /**
