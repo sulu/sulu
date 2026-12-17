@@ -6,6 +6,7 @@
 
 $textEditorFontSize: $baseFontSize;
 $textEditorFontFamily: $baseFontFamily;
+$textEditorTextColor: #333;
 $textEditorButtonMinSize: 20px;
 $textEditorBorderRadius: 3px;
 $textEditorBackgroundColor: $silver;
@@ -28,6 +29,27 @@ $textEditorUnpublishedLinkColor: $gold;
         --ck-icon-size: $textEditorFontSize;
         --ck-content-font-family: $textEditorFontFamily;
         --ck-content-font-size: $textEditorFontSize;
+        --ck-font-size-control: $textEditorFontSize;
+        --ck-button-font-size: $textEditorFontSize;
+        --ck-tooltip-text-font-size: calc($textEditorFontSize * .9);
+        --ck-line-height-base: 1.8461;
+        --ck-color-base-text: $textEditorTextColor;
+
+        /* spacing, CKEditor 49 switched to fixed pixel values */
+        --ck-spacing-unit: .6em;
+        --ck-spacing-extra-large: calc(var(--ck-spacing-unit) * 2);
+        --ck-spacing-large: calc(var(--ck-spacing-unit) * 1.5);
+        --ck-spacing-standard: var(--ck-spacing-unit);
+        --ck-spacing-medium: calc(var(--ck-spacing-unit) * .8);
+        --ck-spacing-medium-small: calc(var(--ck-spacing-unit) * .667);
+        --ck-spacing-small: calc(var(--ck-spacing-unit) * .5);
+        --ck-spacing-tiny: calc(var(--ck-spacing-unit) * .3);
+        --ck-spacing-control-padding-block: var(--ck-spacing-tiny);
+        --ck-button-with-text-padding: var(--ck-spacing-tiny) var(--ck-spacing-standard);
+        --ck-editor-editable-padding: 0 var(--ck-spacing-standard);
+        --ck-list-padding: var(--ck-spacing-small) 0;
+        --ck-list-item-outer-padding: 0;
+        --ck-tooltip-padding: 0 var(--ck-spacing-medium);
 
         /* z-index */
         --ck-z-default: 0;
@@ -38,6 +60,7 @@ $textEditorUnpublishedLinkColor: $gold;
         /* shadows */
         --ck-color-shadow-inner: none;
         --ck-color-shadow-drop: none;
+        --ck-drop-shadow: none;
         --ck-color-button-default-active-shadow: none;
         --ck-color-button-on-active-shadow: none;
 
@@ -48,6 +71,8 @@ $textEditorUnpublishedLinkColor: $gold;
 
         /* borders */
         --ck-border-radius: $textEditorBorderRadius;
+        --ck-border-radius-control: $textEditorBorderRadius;
+        --ck-tooltip-border-radius: $textEditorBorderRadius;
         --ck-color-base-border: $textEditorBorderColor;
         --ck-color-focus-border: $textEditorAccentColor;
 
@@ -56,14 +81,16 @@ $textEditorUnpublishedLinkColor: $gold;
         --ck-color-button-default-hover-background: var(--ck-color-button-default-background);
         --ck-color-button-default-active-background: var(--ck-color-button-default-background);
         --ck-color-button-on-background: $textEditorDarkBackgroundColor;
-        --ck-color-button-on-color: inherit;
+
+        /* "inherit" would fall back to the blue default of CKEditor 49 */
+        --ck-color-button-on-color: var(--ck-color-text);
         --ck-color-button-on-hover-background: var(--ck-color-button-on-background);
         --ck-color-button-on-active-background: var(--ck-color-button-on-background);
         --ck-color-split-button-hover-background: transparent;
         --ck-color-split-button-hover-border: transparent;
 
-        /* panel */
-        --ck-color-panel-background: $textEditorPanelBackground;
+        /* panel, not --ck-color-panel-background, because CKEditor 49 also uses it as tooltip background */
+        --ck-dropdown-panel-background-color: $textEditorPanelBackground;
         --ck-color-panel-border: $textEditorDarkBorderColor;
         --ck-color-base-foreground: $textEditorBackgroundColor;
 
