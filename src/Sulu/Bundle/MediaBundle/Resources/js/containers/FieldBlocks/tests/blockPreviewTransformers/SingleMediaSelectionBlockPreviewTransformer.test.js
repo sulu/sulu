@@ -1,5 +1,7 @@
 // @flow
-import {render, waitFor} from '@testing-library/react';
+import React from 'react';
+import {Observer} from 'mobx-react';
+import {render, screen} from '@testing-library/react';
 import {ResourceRequester} from 'sulu-admin-bundle/services';
 import SingleMediaSelectionBlockPreviewTransformer
     from '../../blockPreviewTransformers/SingleMediaSelectionBlockPreviewTransformer';
@@ -10,56 +12,68 @@ jest.mock('sulu-admin-bundle/services', () => ({
     },
 }));
 
+jest.mock('sulu-admin-bundle/stores/userStore', () => ({
+    contentLocale: 'en',
+}));
+
+const SCHEMA = {type: 'single_media_selection'};
 const MEDIA_URL = '/admin/media/redirect/media/:id';
 
-const mockFetch = (status: number) => {
-    // eslint-disable-next-line no-undef
-    global.fetch = jest.fn(() =>
-        Promise.resolve({
-            status,
-            json: () => Promise.resolve({}),
-        })
-    );
-};
+const fetchMock = jest.fn();
 
 beforeEach(() => {
+    // eslint-disable-next-line no-undef
+    global.fetch = fetchMock;
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({status: 200});
     ResourceRequester.get.mockReset();
 });
 
-test('Render a single image if an id is given', () => {
-    const singleMediaSelectionBlockPreviewTransformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
-    mockFetch(200);
+test('Render a thumbnail for the selected media item', () => {
+    const transformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
 
-    expect(singleMediaSelectionBlockPreviewTransformer.transform({id: 5})).toMatchSnapshot();
+    expect(transformer.transform({id: 5}, SCHEMA, 'en')).toMatchSnapshot();
 });
 
-test('Render nothing if no id is given', () => {
-    const singleMediaSelectionBlockPreviewTransformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
-    mockFetch(200);
+test('Update the thumbnail when the form locale changes for the same media item', () => {
+    const transformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
+    const value = {id: 5};
+    const {rerender} = render(transformer.transform(value, SCHEMA, 'en'));
+    expect(screen.getByRole('img')).toHaveAttribute('src', '/admin/media/redirect/media/5?locale=en&format=sulu-50x50');
 
-    expect(singleMediaSelectionBlockPreviewTransformer.transform({})).toMatchSnapshot();
+    rerender(transformer.transform(value, SCHEMA, 'de'));
+
+    const url = '/admin/media/redirect/media/5?locale=de&format=sulu-50x50';
+    expect(screen.getByRole('img')).toHaveAttribute('src', url);
+    expect(fetchMock).toHaveBeenCalledWith(url);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
-test('Render nothing if a wrong type of value is given', () => {
-    const singleMediaSelectionBlockPreviewTransformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
-    mockFetch(200);
+test('Render nothing for an empty selection', () => {
+    const transformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
 
-    expect(singleMediaSelectionBlockPreviewTransformer.transform('')).toMatchSnapshot();
+    expect(transformer.transform({})).toMatchSnapshot();
 });
 
-test('Render MimeTypeIndicator if image isn\'t available', async() => {
-    const singleMediaSelectionBlockPreviewTransformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
-    mockFetch(404);
+test('Render nothing for an invalid selection', () => {
+    const transformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
+
+    expect(transformer.transform('')).toMatchSnapshot();
+});
+
+test('Render the MIME type indicator when the thumbnail is unavailable', async() => {
+    const transformer = new SingleMediaSelectionBlockPreviewTransformer(MEDIA_URL);
+    fetchMock.mockResolvedValue({status: 404});
     ResourceRequester.get.mockResolvedValue({id: 123, mimeType: 'application/vnd.ms-excel'});
 
-    const {container, rerender} = render(singleMediaSelectionBlockPreviewTransformer.transform({id: 123}));
-    await waitFor(() => {
-        rerender(singleMediaSelectionBlockPreviewTransformer.transform({id: 123}));
-        //eslint-disable-next-line testing-library/no-container
-        expect(container.querySelector('.mimeTypeIndicator')).toBeInTheDocument();
-    });
+    const value = {id: 123};
+    const {container} = render(<Observer>{() => transformer.transform(value, SCHEMA, 'de')}</Observer>);
 
-    //eslint-disable-next-line testing-library/no-container
+    const url = '/admin/media/redirect/media/123?locale=de&format=sulu-50x50';
+    expect(screen.getByRole('img')).toHaveAttribute('src', url);
+    expect(fetchMock).toHaveBeenCalledWith(url);
+    expect(await screen.findByLabelText('fa-file-excel-o')).toBeInTheDocument();
+    // eslint-disable-next-line testing-library/no-container
     expect(container.querySelector('.mimeTypeIndicator')).toMatchSnapshot();
-    expect(ResourceRequester.get).toHaveBeenCalledWith('media', {id: 123, locale: 'en'});
+    expect(ResourceRequester.get).toHaveBeenCalledWith('media', {id: 123, locale: 'de'});
 });

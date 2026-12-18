@@ -1,6 +1,17 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`Render MimeTypeIndicator if image isn't available 1`] = `
+exports[`Render a thumbnail for the selected media item 1`] = `
+<img
+  className="image"
+  src="/admin/media/redirect/media/5?locale=en&format=sulu-50x50"
+/>
+`;
+
+exports[`Render nothing for an empty selection 1`] = `null`;
+
+exports[`Render nothing for an invalid selection 1`] = `null`;
+
+exports[`Render the MIME type indicator when the thumbnail is unavailable 1`] = `
 <div
   class="mimeTypeIndicator"
   style="color: rgb(255, 255, 255); font-size: 16px; background-color: rgb(0, 114, 58); width: 25px; height: 25px;"
@@ -11,14 +22,3 @@ exports[`Render MimeTypeIndicator if image isn't available 1`] = `
   />
 </div>
 `;
-
-exports[`Render a single image if an id is given 1`] = `
-<img
-  className="image"
-  src="/admin/media/redirect/media/5?locale=en&format=sulu-50x50"
-/>
-`;
-
-exports[`Render nothing if a wrong type of value is given 1`] = `null`;
-
-exports[`Render nothing if no id is given 1`] = `null`;

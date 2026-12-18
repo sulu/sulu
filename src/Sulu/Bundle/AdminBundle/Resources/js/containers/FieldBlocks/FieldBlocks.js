@@ -433,7 +433,11 @@ class FieldBlocks extends React.Component<FieldTypeProps<Array<BlockEntry>>> {
                         <Fragment key={previewPropertyName}>
                             {blockPreviewTransformerRegistry
                                 .get(blockSchemaTypeForm[previewPropertyName].type)
-                                .transform(value[previewPropertyName], blockSchemaTypeForm[previewPropertyName])
+                                .transform(
+                                    value[previewPropertyName],
+                                    blockSchemaTypeForm[previewPropertyName],
+                                    this.props.formInspector.locale?.get()
+                                )
                             }
                         </Fragment>
                     )

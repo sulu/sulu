@@ -10,5 +10,5 @@ export type BlockEntry = {
 export type BlockPreviewTransformerMap = {[string]: BlockPreviewTransformer};
 
 export interface BlockPreviewTransformer {
-    transform(value: *, schema: SchemaEntry): Node,
+    transform(value: *, schema: SchemaEntry, locale?: string): Node,
 }
