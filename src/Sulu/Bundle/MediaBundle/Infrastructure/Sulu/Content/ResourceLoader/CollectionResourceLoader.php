@@ -39,7 +39,7 @@ class CollectionResourceLoader implements ResourceLoaderInterface
 
         $mappedResult = [];
         foreach ($ids as $id) {
-            if (!\is_integer($id)) {
+            if (!\is_int($id)) {
                 continue;
             }
 
