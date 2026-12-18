@@ -15,14 +15,19 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
+use Sulu\Bundle\HttpCacheBundle\Cache\SuluHttpCache;
 use Sulu\Bundle\WebsiteBundle\Controller\ErrorController;
 use Sulu\Bundle\WebsiteBundle\Resolver\TemplateAttributeResolverInterface;
 use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
 use Sulu\Component\Webspace\Webspace;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ErrorController as SymfonyErrorController;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
@@ -175,6 +180,76 @@ class ErrorControllerTest extends TestCase
         $response = $errorController->__invoke($request, $exception);
         $this->assertSame($code, $response->getStatusCode());
         $this->assertSame('Error Fallback Template', $response->getContent());
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideSuspiciousOperationExceptions')]
+    public function testSuspiciousOperationException(\Throwable $exception): void
+    {
+        $webspace = new Webspace();
+        $webspace->addTemplate('error', 'error/error');
+        $request = $this->createRequest($webspace);
+        $errorController = $this->createErrorController();
+
+        $this->templateAttributeResolver->resolve(Argument::any())->willReturnArgument(0);
+        $this->twig->getLoader()->willReturn($this->loader->reveal());
+        $this->loader->exists('error/error.html.twig')->willReturn(true);
+
+        $this->twig->render(Argument::cetera())->shouldNotBeCalled();
+        $this->symfonyErrorController->__invoke(Argument::any())->shouldNotBeCalled();
+
+        $response = $errorController->__invoke($request, $exception);
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Untrusted Host "nope.example".', $response->getContent());
+        $this->assertSame('text/plain; charset=UTF-8', $response->headers->get('Content-Type'));
+    }
+
+    /**
+     * @return iterable<string, array{\Throwable}>
+     */
+    public static function provideSuspiciousOperationExceptions(): iterable
+    {
+        $exception = new SuspiciousOperationException('Untrusted Host "nope.example".');
+
+        yield 'direct' => [$exception];
+        yield 'wrapped by the HttpKernel' => [new BadRequestHttpException($exception->getMessage(), $exception)];
+        yield 'wrapped with another message' => [new \RuntimeException('Error in "base.html.twig".', 0, $exception)];
+    }
+
+    #[\PHPUnit\Framework\Attributes\TestWith(['nope.example'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['<b>invalid'])]
+    public function testSuspiciousHostResponseIsConsistentWithHttpCache(string $host): void
+    {
+        $cacheDir = \sys_get_temp_dir() . '/' . \uniqid('sulu_http_cache_');
+        $kernel = $this->prophesize(KernelInterface::class);
+        $kernel->isDebug()->willReturn(false);
+        $httpCache = new SuluHttpCache($kernel->reveal(), $cacheDir, false);
+        $server = ['HTTP_HOST' => $host];
+
+        Request::setTrustedHosts(['^sulu\.localhost$']);
+
+        try {
+            $cacheResponse = $httpCache->handle(new Request(server: $server));
+
+            try {
+                (new Request(server: $server))->getHost();
+                $this->fail('Expected a SuspiciousOperationException.');
+            } catch (SuspiciousOperationException $exception) {
+                $errorResponse = $this->createErrorController()->__invoke(
+                    $this->createRequest(new Webspace()),
+                    new BadRequestHttpException($exception->getMessage(), $exception)
+                );
+            }
+        } finally {
+            Request::setTrustedHosts([]);
+            (new Filesystem())->remove($cacheDir);
+        }
+
+        $cacheResponse->headers->remove('Date');
+        $errorResponse->headers->remove('Date');
+
+        $this->assertSame($errorResponse->getStatusCode(), $cacheResponse->getStatusCode());
+        $this->assertSame($errorResponse->getContent(), $cacheResponse->getContent());
+        $this->assertSame($errorResponse->headers->all(), $cacheResponse->headers->all());
     }
 
     private function createErrorController(bool $debug = false): ErrorController
