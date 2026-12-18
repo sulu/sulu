@@ -192,9 +192,7 @@ class ErrorControllerTest extends TestCase
         $this->loader->exists('error/error.html.twig')->willReturn(true);
 
         $this->twig->render(Argument::cetera())->shouldNotBeCalled();
-        $this->symfonyErrorController->__invoke($exception)
-            ->shouldBeCalled()
-            ->willReturn(new Response('Bad Request', 400));
+        $this->symfonyErrorController->__invoke(Argument::any())->shouldNotBeCalled();
 
         $response = $errorController->__invoke($request, $exception);
         $this->assertSame(400, $response->getStatusCode());

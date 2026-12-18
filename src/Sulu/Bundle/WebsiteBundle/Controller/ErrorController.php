@@ -61,11 +61,11 @@ class ErrorController
             return $this->symfonyErrorController->__invoke($exception);
         }
 
-        // never forward suspicious requests to a theme error page, the HttpKernel wraps the exception in a BadRequestHttpException
+        // never forward suspicious requests to any error template, the HttpKernel wraps the exception in a BadRequestHttpException
         if ($exception instanceof SuspiciousOperationException
             || $exception->getPrevious() instanceof SuspiciousOperationException
         ) {
-            return $this->symfonyErrorController->__invoke($exception);
+            return new Response('Bad Request', Response::HTTP_BAD_REQUEST);
         }
 
         $flattenException = FlattenException::createFromThrowable($exception);
