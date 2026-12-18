@@ -54,7 +54,9 @@ class MediaCollection extends React.Component<Props> {
 
         when(
             () => !mediaListStore.loading,
-            (): void => media.forEach((mediaItem) => mediaListStore.select(mediaItem))
+            (): void => media
+                .filter((mediaItem) => mediaListStore.findById(mediaItem.id))
+                .forEach((mediaItem) => mediaListStore.select(mediaItem))
         );
     };
 
