@@ -56,6 +56,10 @@ if ($trustedHosts = $_SERVER['SYMFONY_TRUSTED_HOSTS'] ?? false) {
 }
 ```
 
+Previous versions of the skeleton used the `TRUSTED_HOSTS` environment variable instead. It is recommended to switch to
+`SYMFONY_TRUSTED_HOSTS`, which Symfony itself uses since version 7.2. Rename it in your `public/index.php` and in your
+environment together.
+
 Alternatively, configure the hosts in `config/packages/framework.yaml`:
 
 ```yaml
