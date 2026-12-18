@@ -90,7 +90,6 @@ class SuluHttpCache extends HttpCache implements CacheInvalidation
             $request->getHost();
         } catch (SuspiciousOperationException $exception) {
             // the cache lookup runs before the HttpKernel, which would convert the exception to a 400 response
-            // keep this response consistent with the ErrorController of the WebsiteBundle, the message contains user input and must not be sent as html
             return new Response($exception->getMessage(), Response::HTTP_BAD_REQUEST, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
 

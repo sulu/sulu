@@ -64,7 +64,6 @@ class ErrorController
         // never forward suspicious requests to any error template, the HttpKernel wraps the exception in a BadRequestHttpException
         $suspiciousException = $exception instanceof SuspiciousOperationException ? $exception : $exception->getPrevious();
         if ($suspiciousException instanceof SuspiciousOperationException) {
-            // keep this response consistent with the SuluHttpCache, the message contains user input and must not be sent as html
             return new Response($suspiciousException->getMessage(), Response::HTTP_BAD_REQUEST, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
 
