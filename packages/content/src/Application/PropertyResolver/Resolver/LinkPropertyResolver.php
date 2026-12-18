@@ -38,7 +38,7 @@ class LinkPropertyResolver implements PropertyResolverInterface
             !\is_array($data)
             || !\array_key_exists('href', $data)
             || !\array_key_exists('provider', $data)
-            || !(\is_string($data['href']) || \is_integer($data['href']))
+            || !(\is_string($data['href']) || \is_int($data['href']))
             || !\is_string($data['provider'])
         ) {
             return ContentView::create(null, [...$params]);
