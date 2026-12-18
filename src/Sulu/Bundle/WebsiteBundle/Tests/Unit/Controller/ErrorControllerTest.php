@@ -196,7 +196,8 @@ class ErrorControllerTest extends TestCase
 
         $response = $errorController->__invoke($request, $exception);
         $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame('Bad Request', $response->getContent());
+        $this->assertSame('Untrusted Host "nope.example".', $response->getContent());
+        $this->assertSame('text/plain; charset=UTF-8', $response->headers->get('Content-Type'));
     }
 
     /**
@@ -208,6 +209,7 @@ class ErrorControllerTest extends TestCase
 
         yield 'direct' => [$exception];
         yield 'wrapped by the HttpKernel' => [new BadRequestHttpException($exception->getMessage(), $exception)];
+        yield 'wrapped with another message' => [new \RuntimeException('Error in "base.html.twig".', 0, $exception)];
     }
 
     private function createErrorController(bool $debug = false): ErrorController

@@ -62,7 +62,8 @@ class SuluHttpCacheTest extends TestCase
         $response = $this->httpCache->handle(Request::create('http://nope.example/'));
 
         $this->assertSame(400, $response->getStatusCode());
-        $this->assertSame('Bad Request', $response->getContent());
+        $this->assertSame('Untrusted Host "nope.example".', $response->getContent());
+        $this->assertSame('text/plain; charset=UTF-8', $response->headers->get('Content-Type'));
     }
 
     public function testHandleTrustedHost(): void
