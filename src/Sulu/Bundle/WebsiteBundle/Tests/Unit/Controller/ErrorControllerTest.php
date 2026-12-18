@@ -19,9 +19,11 @@ use Sulu\Bundle\WebsiteBundle\Controller\ErrorController;
 use Sulu\Bundle\WebsiteBundle\Resolver\TemplateAttributeResolverInterface;
 use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
 use Sulu\Component\Webspace\Webspace;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ErrorController as SymfonyErrorController;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -175,6 +177,39 @@ class ErrorControllerTest extends TestCase
         $response = $errorController->__invoke($request, $exception);
         $this->assertSame($code, $response->getStatusCode());
         $this->assertSame('Error Fallback Template', $response->getContent());
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideSuspiciousOperationExceptions')]
+    public function testSuspiciousOperationException(\Throwable $exception): void
+    {
+        $webspace = new Webspace();
+        $webspace->addTemplate('error', 'error/error');
+        $request = $this->createRequest($webspace);
+        $errorController = $this->createErrorController();
+
+        $this->templateAttributeResolver->resolve(Argument::any())->willReturnArgument(0);
+        $this->twig->getLoader()->willReturn($this->loader->reveal());
+        $this->loader->exists('error/error.html.twig')->willReturn(true);
+
+        $this->twig->render(Argument::cetera())->shouldNotBeCalled();
+        $this->symfonyErrorController->__invoke($exception)
+            ->shouldBeCalled()
+            ->willReturn(new Response('Bad Request', 400));
+
+        $response = $errorController->__invoke($request, $exception);
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Bad Request', $response->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{\Throwable}>
+     */
+    public static function provideSuspiciousOperationExceptions(): iterable
+    {
+        $exception = new SuspiciousOperationException('Untrusted Host "nope.example".');
+
+        yield 'direct' => [$exception];
+        yield 'wrapped by the HttpKernel' => [new BadRequestHttpException($exception->getMessage(), $exception)];
     }
 
     private function createErrorController(bool $debug = false): ErrorController
