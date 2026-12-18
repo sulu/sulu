@@ -61,7 +61,7 @@ Previous versions of the skeleton used the `TRUSTED_HOSTS` environment variable 
 environment together. The lines in `public/index.php` are still required, because the HTTP cache of the website handles
 a request before the kernel is booted and Symfony applies the variable.
 
-Alternatively, configure the hosts in `config/packages/framework.yaml`:
+Additionally, configure the hosts in `config/packages/framework.yaml`:
 
 ```yaml
 framework:
