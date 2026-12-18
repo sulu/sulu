@@ -14,15 +14,26 @@ declare(strict_types=1);
 namespace Sulu\Bundle\SnippetBundle\EventListener;
 
 use Sulu\Bundle\HttpCacheBundle\Cache\CacheManager;
+use Sulu\Bundle\SnippetBundle\Document\SnippetDocument;
 use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetModifiedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetRemovedEvent;
+use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetTranslationAddedEvent;
+use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetTranslationCopiedEvent;
+use Sulu\Bundle\SnippetBundle\Domain\Event\SnippetTranslationRemovedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\WebspaceDefaultSnippetModifiedEvent;
 use Sulu\Bundle\SnippetBundle\Domain\Event\WebspaceDefaultSnippetRemovedEvent;
 use Sulu\Bundle\SnippetBundle\Snippet\DefaultSnippetManagerInterface;
+use Sulu\Component\DocumentManager\Event\RemoveEvent;
+use Sulu\Component\DocumentManager\Events;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class CacheInvalidationSubscriber implements EventSubscriberInterface
 {
+    /**
+     * @var array<string, string[]>
+     */
+    private array $removedSnippetAreaKeys = [];
+
     /**
      * @param array<int, array{
      *     key: string,
@@ -43,46 +54,76 @@ class CacheInvalidationSubscriber implements EventSubscriberInterface
             WebspaceDefaultSnippetRemovedEvent::class => 'invalidateSnippetAreaOnAreaRemoved',
             SnippetModifiedEvent::class => 'invalidateSnippetAreaOnModified',
             SnippetRemovedEvent::class => 'invalidateSnippetAreaOnRemoved',
+            SnippetTranslationAddedEvent::class => 'invalidateSnippetAreaOnModified',
+            SnippetTranslationCopiedEvent::class => 'invalidateSnippetAreaOnModified',
+            SnippetTranslationRemovedEvent::class => 'invalidateSnippetAreaOnModified',
+            Events::REMOVE => ['collectAreasOfRemovedSnippet', 1024],
         ];
     }
 
-    public function invalidateSnippetAreaOnModified(SnippetModifiedEvent $event): void
-    {
-        $this->invalidateSnippetArea($event->getResourceId());
-    }
-
-    public function invalidateSnippetAreaOnRemoved(SnippetRemovedEvent $event): void
-    {
-        $this->invalidateSnippetArea($event->getResourceId());
-    }
-
-    public function invalidateSnippetAreaOnAreaRemoved(WebspaceDefaultSnippetRemovedEvent $event): void
-    {
-        $this->invalidateSnippetArea($event->getResourceId(), $event->getSnippetAreaKey());
-    }
-
-    public function invalidateSnippetAreaOnAreaModified(WebspaceDefaultSnippetModifiedEvent $event): void
-    {
-        $this->invalidateSnippetArea($event->getResourceId(), $event->getSnippetAreaKey());
-    }
-
-    private function invalidateSnippetArea(string $snippetUuid, ?string $areaKey = null): void
+    public function invalidateSnippetAreaOnModified(SnippetModifiedEvent|SnippetTranslationAddedEvent|SnippetTranslationCopiedEvent|SnippetTranslationRemovedEvent $event): void
     {
         if (!$this->cacheManager) {
             return;
         }
 
-        if (null === $areaKey) {
-            $areaKey = $this->defaultSnippetManager->loadType($snippetUuid);
+        $this->invalidateAreaKeys($this->loadAreaKeys($event->getResourceId()));
+    }
+
+    /**
+     * The areas have to be read before the removal, which also removes the snippet from them.
+     */
+    public function collectAreasOfRemovedSnippet(RemoveEvent $event): void
+    {
+        $document = $event->getDocument();
+
+        if (!$this->cacheManager || !$document instanceof SnippetDocument) {
+            return;
+        }
+
+        $this->removedSnippetAreaKeys[$document->getUuid()] = $this->loadAreaKeys($document->getUuid());
+    }
+
+    public function invalidateSnippetAreaOnRemoved(SnippetRemovedEvent $event): void
+    {
+        $snippetUuid = $event->getResourceId();
+        $this->invalidateAreaKeys($this->removedSnippetAreaKeys[$snippetUuid] ?? []);
+        unset($this->removedSnippetAreaKeys[$snippetUuid]);
+    }
+
+    public function invalidateSnippetAreaOnAreaRemoved(WebspaceDefaultSnippetRemovedEvent $event): void
+    {
+        $this->invalidateAreaKeys([$event->getSnippetAreaKey()]);
+    }
+
+    public function invalidateSnippetAreaOnAreaModified(WebspaceDefaultSnippetModifiedEvent $event): void
+    {
+        $this->invalidateAreaKeys([$event->getSnippetAreaKey()]);
+    }
+
+    /**
+     * @param string[] $areaKeys
+     */
+    private function invalidateAreaKeys(array $areaKeys): void
+    {
+        if (!$this->cacheManager) {
+            return;
         }
 
         foreach ($this->areas as $area) {
-            if ($area['key'] !== $areaKey || 'false' === $area['cache-invalidation']) {
+            if (!\in_array($area['key'], $areaKeys, true) || 'false' === $area['cache-invalidation']) {
                 continue;
             }
 
-            $this->cacheManager->invalidateReference('snippet_area', $areaKey);
-            break;
+            $this->cacheManager->invalidateReference('snippet_area', $area['key']);
         }
+    }
+
+    /**
+     * @return string[]
+     */
+    private function loadAreaKeys(string $snippetUuid): array
+    {
+        return \array_merge([], ...\array_values($this->defaultSnippetManager->loadWebspacesWithAreas($snippetUuid)));
     }
 }
