@@ -380,9 +380,7 @@ class StructureBridge implements StructureInterface
                 $result['ext'] = $document->getExtensionsData();
             }
 
-            $result = \array_merge($this->getDocument()->getStructure()->toArray(), $result);
-
-            return $result;
+            return \array_merge($this->getDocument()->getStructure()->toArray(), $result);
         }
 
         return $result;

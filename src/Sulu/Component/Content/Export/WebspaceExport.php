@@ -111,7 +111,7 @@ class WebspaceExport extends Export implements WebspaceExportInterface
         $progress = new ProgressBar($this->output, \count($documents));
         $progress->start();
 
-        foreach ($documents as $key => $document) {
+        foreach ($documents as $document) {
             $contentData = $this->getContentData($document, $this->exportLocale);
             $extensionData = $this->getExtensionData($document);
             $settingData = $this->getSettingData($document);
@@ -329,7 +329,7 @@ class WebspaceExport extends Export implements WebspaceExportInterface
             $paths = $this->getPathsByUuids($nodes);
 
             $wheres = [];
-            foreach ($nodes as $key => $uuid) {
+            foreach ($nodes as $uuid) {
                 if (isset($paths[$uuid])) {
                     $wheres[] = \sprintf('ISDESCENDANTNODE("%s")', $paths[$uuid]);
                 }
