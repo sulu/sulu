@@ -30,71 +30,6 @@ use Twig\Environment;
 class TargetGroupSubscriber implements EventSubscriberInterface
 {
     /**
-     * @var Environment
-     */
-    private $twig;
-
-    /**
-     * @var bool
-     */
-    private $preview;
-
-    /**
-     * @var TargetGroupStoreInterface
-     */
-    private $targetGroupStore;
-
-    /**
-     * @var TargetGroupEvaluatorInterface
-     */
-    private $targetGroupEvaluator;
-
-    /**
-     * @var TargetGroupRepositoryInterface
-     */
-    private $targetGroupRepository;
-
-    /**
-     * @var string
-     */
-    private $targetGroupUrl;
-
-    /**
-     * @var string
-     */
-    private $targetGroupHitUrl;
-
-    /**
-     * @var string
-     */
-    private $urlHeader;
-
-    /**
-     * @var string
-     */
-    private $referrerHeader;
-
-    /**
-     * @var string
-     */
-    private $uuidHeader;
-
-    /**
-     * @var string
-     */
-    private $targetGroupHeader;
-
-    /**
-     * @var string
-     */
-    private $targetGroupCookie;
-
-    /**
-     * @var string
-     */
-    private $visitorSessionCookie;
-
-    /**
      * @param bool $preview
      * @param string $targetGroupUrl
      * @param string $targetGroupHitUrl
@@ -106,33 +41,20 @@ class TargetGroupSubscriber implements EventSubscriberInterface
      * @param string $visitorSessionCookie
      */
     public function __construct(
-        Environment $twig,
-        $preview,
-        TargetGroupStoreInterface $targetGroupStore,
-        TargetGroupEvaluatorInterface $targetGroupEvaluator,
-        TargetGroupRepositoryInterface $targetGroupRepository,
-        $targetGroupUrl,
-        $targetGroupHitUrl,
-        $urlHeader,
-        $referrerHeader,
-        $uuidHeader,
-        $targetGroupHeader,
-        $targetGroupCookie,
-        $visitorSessionCookie
+        private Environment $twig,
+        private $preview,
+        private TargetGroupStoreInterface $targetGroupStore,
+        private TargetGroupEvaluatorInterface $targetGroupEvaluator,
+        private TargetGroupRepositoryInterface $targetGroupRepository,
+        private $targetGroupUrl,
+        private $targetGroupHitUrl,
+        private $urlHeader,
+        private $referrerHeader,
+        private $uuidHeader,
+        private $targetGroupHeader,
+        private $targetGroupCookie,
+        private $visitorSessionCookie,
     ) {
-        $this->twig = $twig;
-        $this->preview = $preview;
-        $this->targetGroupStore = $targetGroupStore;
-        $this->targetGroupEvaluator = $targetGroupEvaluator;
-        $this->targetGroupRepository = $targetGroupRepository;
-        $this->targetGroupUrl = $targetGroupUrl;
-        $this->targetGroupHitUrl = $targetGroupHitUrl;
-        $this->urlHeader = $urlHeader;
-        $this->referrerHeader = $referrerHeader;
-        $this->uuidHeader = $uuidHeader;
-        $this->targetGroupHeader = $targetGroupHeader;
-        $this->targetGroupCookie = $targetGroupCookie;
-        $this->visitorSessionCookie = $visitorSessionCookie;
     }
 
     public static function getSubscribedEvents(): array

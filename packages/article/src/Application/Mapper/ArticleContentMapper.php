@@ -24,14 +24,9 @@ use Webmozart\Assert\Assert;
  */
 final class ArticleContentMapper implements ArticleMapperInterface
 {
-    /**
-     * @var ContentPersisterInterface
-     */
-    private $contentPersister;
-
-    public function __construct(ContentPersisterInterface $contentPersister)
-    {
-        $this->contentPersister = $contentPersister;
+    public function __construct(
+        private ContentPersisterInterface $contentPersister,
+    ) {
     }
 
     public function mapArticleData(ArticleInterface $article, array $data): void

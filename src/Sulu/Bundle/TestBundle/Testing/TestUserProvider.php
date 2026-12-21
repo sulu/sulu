@@ -33,43 +33,13 @@ class TestUserProvider implements UserProviderInterface, ResetInterface
      */
     private $user;
 
-    /**
-     * @var EntityManagerInterface
-     */
-    private $entityManager;
-
-    /**
-     * @var ContactRepositoryInterface
-     */
-    private $contactRepository;
-
-    /**
-     * @var UserRepositoryInterface
-     */
-    private $userRepository;
-
-    /**
-     * @var PasswordHasherFactoryInterface
-     */
-    private $passwordHasherFactory;
-
-    /**
-     * @var UserProviderInterface
-     */
-    private $userProvider;
-
     public function __construct(
-        EntityManagerInterface $entityManager,
-        ContactRepositoryInterface $contactRepository,
-        UserRepositoryInterface $userRepository,
-        PasswordHasherFactoryInterface $passwordHasherFactory,
-        UserProviderInterface $userProvider
+        private EntityManagerInterface $entityManager,
+        private ContactRepositoryInterface $contactRepository,
+        private UserRepositoryInterface $userRepository,
+        private PasswordHasherFactoryInterface $passwordHasherFactory,
+        private UserProviderInterface $userProvider,
     ) {
-        $this->entityManager = $entityManager;
-        $this->contactRepository = $contactRepository;
-        $this->userRepository = $userRepository;
-        $this->passwordHasherFactory = $passwordHasherFactory;
-        $this->userProvider = $userProvider;
     }
 
     public function getUser()
