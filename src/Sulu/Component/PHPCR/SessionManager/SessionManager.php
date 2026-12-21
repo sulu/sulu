@@ -37,7 +37,7 @@ class SessionManager implements SessionManagerInterface
 
     public function getRoutePath($webspaceKey, $languageCode, $segment = null)
     {
-        $path = \sprintf(
+        return \sprintf(
             '/%s/%s/%s/%s%s',
             $this->nodeNames['base'],
             $webspaceKey,
@@ -45,8 +45,6 @@ class SessionManager implements SessionManagerInterface
             $languageCode,
             null !== $segment ? '/' . $segment : ''
         );
-
-        return $path;
     }
 
     public function getContentNode($webspaceKey)
@@ -56,14 +54,12 @@ class SessionManager implements SessionManagerInterface
 
     public function getContentPath($webspaceKey)
     {
-        $path = \sprintf(
+        return \sprintf(
             '/%s/%s/%s',
             $this->nodeNames['base'],
             $webspaceKey,
             $this->nodeNames['content']
         );
-
-        return $path;
     }
 
     public function getWebspaceNode($webspaceKey)
