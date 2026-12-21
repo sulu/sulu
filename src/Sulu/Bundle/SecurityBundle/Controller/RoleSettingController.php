@@ -82,6 +82,6 @@ class RoleSettingController implements SecuredControllerInterface
 
     public function getLocale(Request $request)
     {
-        return $request->query->get('locale');
+        return null;
     }
 }
