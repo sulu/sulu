@@ -268,8 +268,6 @@ abstract class SuluKernel extends Kernel
     }
 
     /**
-     * Set context.
-     *
      * @return $this
      *
      * @internal only for internal use, do not use in your code, might be removed in the future

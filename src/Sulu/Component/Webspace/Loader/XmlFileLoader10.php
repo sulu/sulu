@@ -615,8 +615,6 @@ class XmlFileLoader10 extends BaseXmlFileLoader
     }
 
     /**
-     * Validate webspace default segment.
-     *
      * @throws WebspaceDefaultSegmentNotFoundException
      * @throws InvalidWebspaceDefaultSegmentException
      */
