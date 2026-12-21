@@ -158,7 +158,9 @@ class Login extends React.Component<Props> {
                                 mode={userStore.hasSingleSignOn() ? (
                                     userStore.loginMethod === 'json_login' ? 'password_only' : 'username_only'
                                 ) : 'username_password'}
-                                onChangeForm={this.handleChangeToForgotPasswordForm}
+                                onChangeForm={
+                                    userStore.hasForgotPassword() ? this.handleChangeToForgotPasswordForm : undefined
+                                }
                                 onSubmit={this.handleLoginFormSubmit}
                             />
                         }

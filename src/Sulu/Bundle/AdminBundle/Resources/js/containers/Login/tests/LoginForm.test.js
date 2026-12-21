@@ -56,6 +56,12 @@ test('Should trigger onChangeForm correctly', async() => {
     expect(onChangeForm).toHaveBeenCalled();
 });
 
+test('Should not render forgot password button without onChangeForm', () => {
+    render(<LoginForm onSubmit={jest.fn()} />);
+
+    expect(screen.queryByRole('button', {name: 'sulu_admin.forgot_password'})).not.toBeInTheDocument();
+});
+
 test('Should not trigger onSubmit if password or user is missing', async() => {
     const user = userEvent.setup();
     const onSubmit = jest.fn();

@@ -1,5 +1,6 @@
 // @flow
 import userStore from '../userStore';
+import Config from '../../../services/Config';
 import Requester from '../../../services/Requester';
 import initializer from '../../../services/initializer';
 import localizationStore from '../../../stores/localizationStore';
@@ -414,6 +415,19 @@ test('Should send an email when the password is forgotten', () => {
         expect(userStore.loggedIn).toBe(false);
         expect(userStore.loading).toBe(false);
     });
+});
+
+test('Should have forgot password if the endpoint is configured', () => {
+    expect(userStore.hasForgotPassword()).toBe(true);
+});
+
+test('Should not have forgot password if the endpoint is not configured', () => {
+    const {forgotPasswordReset} = Config.endpoints;
+    delete Config.endpoints.forgotPasswordReset;
+
+    expect(userStore.hasForgotPassword()).toBe(false);
+
+    Config.endpoints.forgotPasswordReset = forgotPasswordReset;
 });
 
 test('Should logout', () => {
