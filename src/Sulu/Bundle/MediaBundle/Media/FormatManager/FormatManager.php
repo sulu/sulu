@@ -63,7 +63,7 @@ class FormatManager implements FormatManagerInterface
         private $formats,
         ?LoggerInterface $logger = null
     ) {
-        $this->saveImage = 'true' == $saveImage ? true : false;
+        $this->saveImage = 'true' == $saveImage;
         $this->fileSystem = new Filesystem();
         $this->logger = $logger ?: new NullLogger();
     }

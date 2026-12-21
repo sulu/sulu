@@ -23,8 +23,7 @@ class RegisterPreviewWebspaceClassPass implements CompilerPassInterface
     {
         if ($container->hasExtension('sulu_core')) {
             $isPreview = $container->hasParameter('sulu.preview')
-                ? true === $container->getParameter('sulu.preview')
-                : false;
+                && true === $container->getParameter('sulu.preview');
 
             if ($isPreview) {
                 $container->setParameter(
