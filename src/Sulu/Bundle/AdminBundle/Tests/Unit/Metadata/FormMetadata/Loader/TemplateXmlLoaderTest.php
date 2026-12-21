@@ -25,6 +25,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TagMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapper\BlockPropertyMetadataMapper;
 use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegistry;
+use Sulu\Content\UserInterface\Controller\Website\ContentController;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -74,7 +75,7 @@ class TemplateXmlLoaderTest extends TestCase
 
         $this->assertSame([
             'template' => [
-                'controller' => 'Sulu\Content\UserInterface\Controller\Website\ContentController::indexAction',
+                'controller' => ContentController::class . '::indexAction',
                 'view' => 'pages/animals',
                 'cacheLifetime' => [
                     'type' => 'seconds',
@@ -275,7 +276,7 @@ class TemplateXmlLoaderTest extends TestCase
 
         $this->assertSame([
             'template' => [
-                'controller' => 'Sulu\Content\UserInterface\Controller\Website\ContentController::indexAction',
+                'controller' => ContentController::class . '::indexAction',
                 'view' => 'pages/overview',
                 'cacheLifetime' => [
                     'type' => 'expression',
