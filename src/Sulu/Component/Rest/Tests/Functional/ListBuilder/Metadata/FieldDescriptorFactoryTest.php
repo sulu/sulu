@@ -14,6 +14,9 @@ namespace Sulu\Component\Rest\Tests\Functional\ListBuilder\Metadata;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
+use Sulu\Bundle\ContactBundle\Entity\Contact;
+use Sulu\Bundle\ContactBundle\Entity\ContactAddress;
+use Sulu\Bundle\SecurityBundle\Entity\User;
 use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineCaseFieldDescriptor;
 use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineConcatenationFieldDescriptor;
 use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineCountFieldDescriptor;
@@ -56,13 +59,13 @@ class FieldDescriptorFactoryTest extends TestCase
     public function setup(): void
     {
         $parameterBag = $this->prophesize(ParameterBagInterface::class);
-        $parameterBag->resolveValue('%sulu.model.contact.class%')->willReturn('Sulu\Bundle\ContactBundle\Entity\Contact');
-        $parameterBag->resolveValue('%sulu.model.contact.class%.avatar')->willReturn(
-            'Sulu\Bundle\ContactBundle\Entity\Contact.avatar'
-        );
-        $parameterBag->resolveValue('%sulu.model.contact.class%.contactAddresses')->willReturn(
-            'Sulu\Bundle\ContactBundle\Entity\Contact.contactAddresses'
-        );
+        $parameterBag->resolveValue('%sulu.model.contact.class%')->willReturn(Contact::class);
+        $parameterBag->resolveValue('%sulu.model.contact.class%.avatar')
+            ->willReturn(Contact::class . '.avatar')
+        ;
+        $parameterBag->resolveValue('%sulu.model.contact.class%.contactAddresses')
+            ->willReturn(Contact::class . '.contactAddresses')
+        ;
         $parameterBag->resolveValue(Argument::any())->willReturnArgument(0);
 
         $filesystem = new Filesystem();
@@ -216,15 +219,15 @@ class FieldDescriptorFactoryTest extends TestCase
                 'translation' => 'City',
                 'disabled' => true,
                 'joins' => [
-                    'Sulu\Bundle\ContactBundle\Entity\ContactAddress' => [
-                        'entity-name' => 'Sulu\Bundle\ContactBundle\Entity\ContactAddress',
+                    ContactAddress::class => [
+                        'entity-name' => ContactAddress::class,
                         'field-name' => 'Sulu_Bundle_ContactBundle_Entity_Contact.contactAddresses',
                         'method' => 'LEFT',
                         'condition' => 'Sulu_Bundle_ContactBundle_Entity_ContactAddress.locale = :locale',
                     ],
                     'user' => [
                         'entity-name' => 'user',
-                        'field-name' => 'Sulu\Bundle\SecurityBundle\Entity\User',
+                        'field-name' => User::class,
                         'method' => 'LEFT',
                         'condition' => 'user.idContacts = contact.id',
                     ],
