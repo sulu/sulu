@@ -277,6 +277,41 @@ class DefaultSnippetManagerTest extends TestCase
         $this->assertFalse($manager->isDefault('321-123-123'));
     }
 
+    public function testLoadWebspacesWithAreas(): void
+    {
+        $settingsManager = $this->prophesize(SettingsManagerInterface::class);
+        $documentManager = $this->prophesize(DocumentManagerInterface::class);
+        $webspaceManager = $this->prophesize(WebspaceManagerInterface::class);
+        $registry = $this->prophesize(DocumentRegistry::class);
+        $domainEventCollector = $this->prophesize(DomainEventCollectorInterface::class);
+
+        $manager = new DefaultSnippetManager(
+            $settingsManager->reveal(),
+            $documentManager->reveal(),
+            $webspaceManager->reveal(),
+            $registry->reveal(),
+            $domainEventCollector->reveal(),
+            []
+        );
+
+        $webspace1 = new Webspace();
+        $webspace1->setKey('test-1');
+        $webspace2 = new Webspace();
+        $webspace2->setKey('test-2');
+
+        $webspaceManager->getWebspaceCollection()
+            ->willReturn(new WebspaceCollection(['test-1' => $webspace1, 'test-2' => $webspace2]));
+        $settingsManager->loadStringByWildcard('test-1', 'snippets-*')->willReturn(
+            ['snippets-header' => '123', 'snippets-footer' => '123', 'snippets-teaser' => '456']
+        );
+        $settingsManager->loadStringByWildcard('test-2', 'snippets-*')->willReturn(
+            ['snippets-header' => '456', 'snippets-footer' => '123']
+        );
+
+        $this->assertSame(['test-1' => ['header', 'footer'], 'test-2' => ['footer']], $manager->loadWebspacesWithAreas('123'));
+        $this->assertSame([], $manager->loadWebspacesWithAreas('321'));
+    }
+
     public function testLoadType(): void
     {
         $settingsManager = $this->prophesize(SettingsManagerInterface::class);
