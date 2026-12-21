@@ -91,6 +91,13 @@
         var right = Math.min(rect.right + padding, document.documentElement.clientWidth);
         var bottom = rect.bottom + padding;
 
+        // The browser ignores a negative width or height and would keep showing the previous size.
+        if (right <= left || bottom <= top) {
+            hide(overlay);
+
+            return;
+        }
+
         overlay.outline.style.top = top + 'px';
         overlay.outline.style.left = left + 'px';
         overlay.outline.style.width = right - left + 'px';
