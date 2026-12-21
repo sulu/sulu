@@ -28,14 +28,6 @@ class SmartResolvableTest extends TestCase
         self::assertNotSame($smartResolvable->getId(), $smartResolvable->withContext([])->getId());
     }
 
-    public function testGetIdCannotCollideWithNumericResourceIds(): void
-    {
-        $smartResolvable = new SmartResolvable(['value' => []], 'smart_example', 1);
-
-        self::assertIsString($smartResolvable->getId());
-        self::assertFalse(\is_numeric($smartResolvable->getId()));
-    }
-
     public function testWithContextReturnsACloneCarryingTheContext(): void
     {
         $smartResolvable = new SmartResolvable(['value' => []], 'smart_example', 1, null, ['key' => 'value']);

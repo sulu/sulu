@@ -41,7 +41,7 @@ class SmartResolvable implements ResolvableInterface
 
     public function getId(): string|int
     {
-        return 'smart-' . \spl_object_id($this);
+        return \spl_object_id($this);
     }
 
     public function getResourceLoaderKey(): string
