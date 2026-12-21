@@ -156,7 +156,7 @@ abstract class Structure implements StructureInterface
     /**
      * @var StructureType
      */
-    #[Type('Sulu\Component\Content\Compat\StructureType')]
+    #[Type(StructureType::class)]
     private $type;
 
     /**
@@ -216,7 +216,7 @@ abstract class Structure implements StructureInterface
     /**
      * @var Metadata
      */
-    #[Type('Sulu\Component\Content\Compat\Metadata')]
+    #[Type(Metadata::class)]
     private $metaData;
 
     /**

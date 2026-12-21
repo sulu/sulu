@@ -11,6 +11,8 @@
 
 namespace Sulu\Bundle\WebsiteBundle\Twig\Core;
 
+use Sulu\Component\Util\ArrayUtils;
+use Sulu\Component\Util\SortUtils;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -24,8 +26,8 @@ class UtilTwigExtension extends AbstractExtension
     public function getFilters()
     {
         return [
-            new TwigFilter('sulu_util_multisort', 'Sulu\Component\Util\SortUtils::multisort'),
-            new TwigFilter('sulu_util_filter', 'Sulu\Component\Util\ArrayUtils::filter'),
+            new TwigFilter('sulu_util_multisort', SortUtils::class . '::multisort'),
+            new TwigFilter('sulu_util_filter', ArrayUtils::class . '::filter'),
             new TwigFilter(
                 'sulu_util_domain_info',
                 [$this, 'extract'],

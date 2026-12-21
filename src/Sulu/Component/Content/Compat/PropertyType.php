@@ -25,7 +25,7 @@ class PropertyType
     /**
      * @var Metadata
      */
-    #[Type('Sulu\Component\Content\Compat\Metadata')]
+    #[Type(Metadata::class)]
     private $metadata;
 
     /**
