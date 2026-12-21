@@ -25,7 +25,7 @@ class CustomUrlRouteRepository implements CustomUrlRouteRepositoryInterface
 
     public function findBy(array $filters = [], array $sortBy = []): iterable
     {
-        $queryBuilder = $this->createQueryBuilder($filters, $sortBy);
+        $queryBuilder = $this->createQueryBuilder($filters);
 
         /** @var iterable<CustomUrlRouteInterface> $result */
         $result = $queryBuilder->getQuery()->getResult();
@@ -35,7 +35,7 @@ class CustomUrlRouteRepository implements CustomUrlRouteRepositoryInterface
 
     public function findOneBy(array $filters): ?CustomUrlRouteInterface
     {
-        $queryBuilder = $this->createQueryBuilder($filters, []);
+        $queryBuilder = $this->createQueryBuilder($filters);
         $queryBuilder->setMaxResults(1);
 
         /** @var CustomUrlRouteInterface|null $result */
@@ -56,9 +56,8 @@ class CustomUrlRouteRepository implements CustomUrlRouteRepositoryInterface
      *     history?: bool,
      *     customUrl?: string,
      * } $filters
-     * @param array{} $sortBy
      */
-    private function createQueryBuilder(array $filters, array $sortBy): QueryBuilder
+    private function createQueryBuilder(array $filters): QueryBuilder
     {
         $queryBuilder = $this->entityManager->createQueryBuilder()
             ->select('route')

@@ -22,7 +22,7 @@ class MissingParameterChoiceException extends RestException
      */
     public function __construct(private $controller, private $names)
     {
-        parent::__construct(\sprintf('Missing parameter "%s" in %s', \implode('" or "', $names), $controller), 0);
+        parent::__construct(\sprintf('Missing parameter "%s" in %s', \implode('" or "', $names), $controller));
     }
 
     /**

@@ -79,7 +79,7 @@ class ViewDebugCommand extends Command
                 ResourceTabViewBuilder::TYPE => $this->handleResourceTab($view, $tableRows),
                 ListViewBuilder::TYPE, FormOverlayListViewBuilder::TYPE => $this->handleList($view, $tableRows),
                 FormViewBuilder::TYPE, PreviewFormViewBuilder::TYPE => $this->handleFormView($view, $tableRows),
-                default => $this->default($view, $tableRows),
+                default => $this->default($tableRows),
             };
 
             $table = new Table($output);
@@ -161,7 +161,7 @@ class ViewDebugCommand extends Command
         return $tableRows;
     }
 
-    private function default(View $view, array $tableRows): array
+    private function default(array $tableRows): array
     {
         return $tableRows;
     }

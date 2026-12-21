@@ -92,16 +92,6 @@ class ResettingController
     }
 
     /**
-     * The interval in which only one token can be generated.
-     *
-     * @return \DateInterval
-     */
-    private static function getRequestInterval()
-    {
-        return new \DateInterval('PT10M');
-    }
-
-    /**
      * Generates a token for a user and sends an email with
      * a link to the resetting route.
      *
