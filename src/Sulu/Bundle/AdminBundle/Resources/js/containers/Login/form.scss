@@ -16,6 +16,10 @@ $errorColor: $roman;
     justify-content: space-between;
     margin-top: 30px;
     width: 100%;
+
+    > :last-child {
+        margin-left: auto;
+    }
 }
 
 .input-field {

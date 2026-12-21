@@ -15,7 +15,7 @@ type Props = {|
     error: boolean,
     loading: boolean,
     mode: string,
-    onChangeForm: () => void,
+    onChangeForm?: () => void,
     onSubmit: (data: LoginFormData) => void,
 |};
 
@@ -137,9 +137,11 @@ class LoginForm extends React.Component<Props> {
                             </label>
                         )}
                         <div className={formStyles.buttons}>
-                            <Button onClick={this.props.onChangeForm} skin="link">
-                                {translate('sulu_admin.forgot_password')}
-                            </Button>
+                            {this.props.onChangeForm &&
+                                <Button onClick={this.props.onChangeForm} skin="link">
+                                    {translate('sulu_admin.forgot_password')}
+                                </Button>
+                            }
                             <Button
                                 disabled={this.submitButtonDisabled}
                                 loading={this.props.loading}

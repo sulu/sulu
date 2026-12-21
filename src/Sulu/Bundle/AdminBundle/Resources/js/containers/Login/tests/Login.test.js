@@ -28,6 +28,7 @@ const mockUserStoreLoginMethod = jest.fn().mockReturnValue(false);
 const mockUserStoreSetLoginMethod = jest.fn();
 const mockUserStoreGetTwoFactorMethods = jest.fn().mockReturnValue([]);
 const mockUserStoreHasSingleSignOn = jest.fn();
+const mockUserStoreHasForgotPassword = jest.fn();
 const mockUserStoreRedirectUrl = jest.fn().mockReturnValue('');
 
 jest.mock('../../../stores/userStore', () => {
@@ -84,6 +85,10 @@ jest.mock('../../../stores/userStore', () => {
             return mockUserStoreHasSingleSignOn();
         }
 
+        hasForgotPassword() {
+            return mockUserStoreHasForgotPassword();
+        }
+
         get redirectUrl() {
             return mockUserStoreRedirectUrl();
         }
@@ -107,6 +112,7 @@ beforeEach(() => {
     mockUserStoreForgotPasswordSuccess.mockReturnValue(false);
     mockUserStoreLoginMethod.mockReturnValue(false);
     mockUserStoreHasSingleSignOn.mockReturnValue(false);
+    mockUserStoreHasForgotPassword.mockReturnValue(true);
     mockUserStoreRedirectUrl.mockReturnValue('');
     userStore.clear();
 });
@@ -134,6 +140,15 @@ test('Should render the LoginForm component with error', () => {
     const {asFragment} = render(<Login initialized={true} onLoginSuccess={jest.fn()} router={router} />);
 
     expect(asFragment()).toMatchSnapshot();
+});
+
+test('Should not render forgot password button if forgot password is not available', () => {
+    const router = new Router();
+    mockUserStoreHasForgotPassword.mockReturnValue(false);
+
+    render(<Login initialized={true} onLoginSuccess={jest.fn()} router={router} />);
+
+    expect(screen.queryByRole('button', {name: 'sulu_admin.forgot_password'})).not.toBeInTheDocument();
 });
 
 test('Should render the Login with forgot password view', async() => {
