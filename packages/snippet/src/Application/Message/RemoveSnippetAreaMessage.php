@@ -21,9 +21,9 @@ namespace Sulu\Snippet\Application\Message;
  */
 class RemoveSnippetAreaMessage
 {
-    private string $webspaceKey;
-    private string $areaKey;
-    private string $locale;
+    private readonly string $webspaceKey;
+    private readonly string $areaKey;
+    private readonly string $locale;
 
     /**
      * @param array{webspaceKey: string, areaKey: string, locale: string} $data

@@ -17,8 +17,8 @@ use Sulu\Component\Webspace\Analyzer\RequestAnalyzerInterface;
 class ScheduleBlockVisitor implements BlockVisitorInterface
 {
     public function __construct(
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private CacheLifetimeRequestStore $cacheLifetimeRequestStore,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly CacheLifetimeRequestStore $cacheLifetimeRequestStore,
     ) {
     }
 

@@ -27,9 +27,9 @@ use Sulu\Page\Domain\Repository\PageRepositoryInterface;
 class RestorePageVersionMessageHandler
 {
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private ContentCopierInterface $contentCopier,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly ContentCopierInterface $contentCopier,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

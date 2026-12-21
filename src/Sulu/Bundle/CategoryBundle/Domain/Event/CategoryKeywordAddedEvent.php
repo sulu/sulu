@@ -20,8 +20,8 @@ use Sulu\Bundle\CategoryBundle\Entity\KeywordInterface;
 class CategoryKeywordAddedEvent extends DomainEvent
 {
     public function __construct(
-        private CategoryInterface $category,
-        private KeywordInterface $keyword
+        private readonly CategoryInterface $category,
+        private readonly KeywordInterface $keyword
     ) {
         parent::__construct();
     }

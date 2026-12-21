@@ -30,7 +30,7 @@ class SnippetResourceLoader implements ResourceLoaderContentViewEnhancementInter
     public const RESOURCE_LOADER_KEY = 'snippet';
 
     public function __construct(
-        private SnippetRepositoryInterface $snippetRepository,
+        private readonly SnippetRepositoryInterface $snippetRepository,
     ) {
     }
 

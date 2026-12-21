@@ -38,9 +38,9 @@ final class RouteHistoryController
 
     public function __construct(
         private MessageBusInterface $messageBus, // @phpstan-ignore property.onlyWritten
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelperInterface $restHelper,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelperInterface $restHelper,
     ) {
     }
 

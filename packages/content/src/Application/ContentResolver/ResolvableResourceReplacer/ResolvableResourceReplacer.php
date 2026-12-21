@@ -25,7 +25,7 @@ use Sulu\Content\Application\ContentResolver\Value\ResolvableResource;
 class ResolvableResourceReplacer implements ResolvableResourceReplacerInterface
 {
     public function __construct(
-        private ReferenceStoreInterface $referenceStore
+        private readonly ReferenceStoreInterface $referenceStore
     ) {
     }
 

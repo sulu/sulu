@@ -59,11 +59,11 @@ final class CustomUrlTrashItemHandler implements
      * @param iterable<CustomUrlMapperInterface> $customUrlMappers
      */
     public function __construct(
-        private CustomUrlRepositoryInterface $customUrlRepository,
+        private readonly CustomUrlRepositoryInterface $customUrlRepository,
         private readonly iterable $customUrlMappers,
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private EntityManagerInterface $entityManager,
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 

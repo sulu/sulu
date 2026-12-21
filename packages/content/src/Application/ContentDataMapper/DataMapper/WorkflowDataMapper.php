@@ -19,7 +19,7 @@ use Sulu\Content\Domain\Model\WorkflowInterface;
 
 class WorkflowDataMapper implements DataMapperInterface
 {
-    public function __construct(private ContentWorkflowInterface $contentWorkflow)
+    public function __construct(private readonly ContentWorkflowInterface $contentWorkflow)
     {
     }
 

@@ -52,14 +52,14 @@ class TagController extends AbstractRestController implements SecuredControllerI
      */
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private RestHelperInterface $restHelper,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private TagManagerInterface $tagManager,
-        private TagRepositoryInterface $tagRepository,
-        private EntityManagerInterface $entityManager,
-        private UrlGeneratorInterface $router,
-        private string $tagClass
+        private readonly RestHelperInterface $restHelper,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly TagManagerInterface $tagManager,
+        private readonly TagRepositoryInterface $tagRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly UrlGeneratorInterface $router,
+        private readonly string $tagClass
     ) {
         parent::__construct($viewHandler);
     }

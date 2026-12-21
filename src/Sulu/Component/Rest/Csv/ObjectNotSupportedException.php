@@ -18,7 +18,7 @@ use FOS\RestBundle\View\View;
  */
 class ObjectNotSupportedException extends \Exception
 {
-    public function __construct(private View $view)
+    public function __construct(private readonly View $view)
     {
         parent::__construct('The view is not supported to create a csv-response.');
     }

@@ -37,9 +37,9 @@ use Symfony\Component\Workflow\Event\TransitionEvent;
 class PublishTransitionSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private ContentCopierInterface $contentCopier,
-        private ContentAggregatorInterface $contentAggregator,
-        private ContentNormalizerInterface $contentNormalizer,
+        private readonly ContentCopierInterface $contentCopier,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly ContentNormalizerInterface $contentNormalizer,
     ) {
     }
 

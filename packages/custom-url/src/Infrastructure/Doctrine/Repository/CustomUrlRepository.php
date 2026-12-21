@@ -23,12 +23,12 @@ class CustomUrlRepository implements CustomUrlRepositoryInterface
     /**
      * @var EntityRepository<CustomUrlInterface>
      */
-    private EntityRepository $entityRepository;
+    private readonly EntityRepository $entityRepository;
 
     /**
      * @var class-string<CustomUrlInterface>
      */
-    private string $customUrlClassName;
+    private readonly string $customUrlClassName;
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,

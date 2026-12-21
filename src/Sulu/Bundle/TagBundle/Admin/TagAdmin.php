@@ -32,8 +32,8 @@ class TagAdmin extends Admin
     public const EDIT_FORM_VIEW = 'sulu_tag.edit_form';
 
     public function __construct(
-        private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private SecurityCheckerInterface $securityChecker,
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
     ) {
     }
 

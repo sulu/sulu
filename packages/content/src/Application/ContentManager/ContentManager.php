@@ -24,11 +24,11 @@ use Sulu\Content\Domain\Model\DimensionContentInterface;
 class ContentManager implements ContentManagerInterface
 {
     public function __construct(
-        private ContentAggregatorInterface $contentAggregator,
-        private ContentPersisterInterface $contentPersister,
-        private ContentNormalizerInterface $contentNormalizer,
-        private ContentCopierInterface $contentCopier,
-        private ContentWorkflowInterface $contentWorkflow
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly ContentPersisterInterface $contentPersister,
+        private readonly ContentNormalizerInterface $contentNormalizer,
+        private readonly ContentCopierInterface $contentCopier,
+        private readonly ContentWorkflowInterface $contentWorkflow
     ) {
     }
 

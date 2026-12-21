@@ -28,11 +28,11 @@ class Preview
     public const CONTENT_REPLACER = '<!-- CONTENT-REPLACER -->';
 
     public function __construct(
-        private PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry,
-        private CacheItemPoolInterface $cache,
-        private PreviewRendererInterface $renderer,
-        private string $secret,
-        private int $cacheLifeTime = 3600,
+        private readonly PreviewObjectProviderRegistryInterface $previewObjectProviderRegistry,
+        private readonly CacheItemPoolInterface $cache,
+        private readonly PreviewRendererInterface $renderer,
+        private readonly string $secret,
+        private readonly int $cacheLifeTime = 3600,
     ) {
     }
 

@@ -20,11 +20,11 @@ use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
 class PageRouteRemovedEvent extends DomainEvent
 {
     public function __construct(
-        private string $pageId,
-        private string $webspaceKey,
-        private string $pageTitle,
-        private string $pageTitleLocale,
-        private string $route
+        private readonly string $pageId,
+        private readonly string $webspaceKey,
+        private readonly string $pageTitle,
+        private readonly string $pageTitleLocale,
+        private readonly string $route
     ) {
         parent::__construct();
     }

@@ -17,7 +17,7 @@ use Sulu\Component\Security\Authentication\RoleInterface;
 
 class RoleRemovedEvent extends DomainEvent
 {
-    public function __construct(private int $roleId, private string $roleName)
+    public function __construct(private readonly int $roleId, private readonly string $roleName)
     {
         parent::__construct();
     }

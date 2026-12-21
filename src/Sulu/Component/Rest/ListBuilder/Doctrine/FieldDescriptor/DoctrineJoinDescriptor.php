@@ -35,11 +35,11 @@ class DoctrineJoinDescriptor
      * @param 'ON'|'WITH' $joinConditionMethod
      */
     public function __construct(
-        private string $entityName,
-        private ?string $join = null,
-        private ?string $joinCondition = null,
-        private string $joinMethod = self::JOIN_METHOD_LEFT,
-        private string $joinConditionMethod = self::JOIN_CONDITION_METHOD_WITH
+        private readonly string $entityName,
+        private readonly ?string $join = null,
+        private readonly ?string $joinCondition = null,
+        private readonly string $joinMethod = self::JOIN_METHOD_LEFT,
+        private readonly string $joinConditionMethod = self::JOIN_CONDITION_METHOD_WITH
     ) {
     }
 

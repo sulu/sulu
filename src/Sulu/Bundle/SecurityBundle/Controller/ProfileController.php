@@ -38,14 +38,14 @@ class ProfileController
     protected static $entityNameUserSetting = UserSetting::class;
 
     public function __construct(
-        private TokenStorageInterface $tokenStorage,
-        private ObjectManager $objectManager,
-        private ViewHandlerInterface $viewHandler,
-        private UserSettingRepositoryInterface $userSettingRepository,
-        private UserManagerInterface $userManager,
-        private string $userClass,
-        private string $contactClass,
-        private ?TwoFactorForceChecker $twoFactorForceChecker = null,
+        private readonly TokenStorageInterface $tokenStorage,
+        private readonly ObjectManager $objectManager,
+        private readonly ViewHandlerInterface $viewHandler,
+        private readonly UserSettingRepositoryInterface $userSettingRepository,
+        private readonly UserManagerInterface $userManager,
+        private readonly string $userClass,
+        private readonly string $contactClass,
+        private readonly ?TwoFactorForceChecker $twoFactorForceChecker = null,
     ) {
     }
 

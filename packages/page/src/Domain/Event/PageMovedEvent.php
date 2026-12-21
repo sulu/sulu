@@ -22,11 +22,11 @@ use Sulu\Page\Infrastructure\Sulu\Admin\PageAdmin;
 class PageMovedEvent extends DomainEvent
 {
     public function __construct(
-        private PageInterface $page,
-        private string $locale,
-        private ?string $previousParentId,
-        private ?string $previousParentWebspaceKey,
-        private ?string $previousParentTitle,
+        private readonly PageInterface $page,
+        private readonly string $locale,
+        private readonly ?string $previousParentId,
+        private readonly ?string $previousParentWebspaceKey,
+        private readonly ?string $previousParentTitle,
     ) {
         parent::__construct();
     }

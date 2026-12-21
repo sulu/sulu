@@ -38,9 +38,9 @@ class PositionController extends AbstractRestController implements SecuredContro
 
     public function __construct(
         ViewHandlerInterface $viewHandler,
-        private PositionRepository $positionRepository,
-        private EntityManagerInterface $entityManager,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly PositionRepository $positionRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
         parent::__construct($viewHandler);
     }

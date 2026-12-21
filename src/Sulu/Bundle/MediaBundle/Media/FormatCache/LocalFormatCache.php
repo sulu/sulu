@@ -29,7 +29,7 @@ class LocalFormatCache implements FormatCacheInterface
      * @param int|float|numeric-string $segments
      */
     public function __construct(
-        private Filesystem $filesystem,
+        private readonly Filesystem $filesystem,
         protected $path,
         protected $pathUrl,
         $segments,

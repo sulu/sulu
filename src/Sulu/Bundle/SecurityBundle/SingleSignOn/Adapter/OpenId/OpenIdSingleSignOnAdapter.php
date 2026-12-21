@@ -38,18 +38,18 @@ class OpenIdSingleSignOnAdapter implements SingleSignOnAdapterInterface
      * @param array<string> $translations
      */
     public function __construct(
-        private HttpClientInterface $httpClient,
-        private UserRepositoryInterface $userRepository,
-        private EntityManagerInterface $entityManager,
-        private ContactRepositoryInterface $contactRepository,
-        private RoleRepositoryInterface $roleRepository,
-        private UrlGeneratorInterface $urlGenerator,
-        private string $endpoint,
-        private string $clientId,
+        private readonly HttpClientInterface $httpClient,
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ContactRepositoryInterface $contactRepository,
+        private readonly RoleRepositoryInterface $roleRepository,
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly string $endpoint,
+        private readonly string $clientId,
         #[\SensitiveParameter]
-        private string $clientSecret,
-        private string $defaultRoleKey,
-        private array $translations,
+        private readonly string $clientSecret,
+        private readonly string $defaultRoleKey,
+        private readonly array $translations,
     ) {
     }
 

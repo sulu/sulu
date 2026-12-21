@@ -21,8 +21,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 class SystemListener implements EventSubscriberInterface
 {
     public function __construct(
-        private SystemStoreInterface $systemStore,
-        private string $context
+        private readonly SystemStoreInterface $systemStore,
+        private readonly string $context
     ) {
     }
 

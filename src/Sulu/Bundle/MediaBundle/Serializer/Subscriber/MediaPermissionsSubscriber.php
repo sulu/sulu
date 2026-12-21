@@ -24,8 +24,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 class MediaPermissionsSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private AccessControlManagerInterface $accessControlManager,
-        private TokenStorageInterface $tokenStorage,
+        private readonly AccessControlManagerInterface $accessControlManager,
+        private readonly TokenStorageInterface $tokenStorage,
     ) {
     }
 

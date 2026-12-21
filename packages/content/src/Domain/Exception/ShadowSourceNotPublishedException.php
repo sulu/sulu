@@ -20,8 +20,8 @@ class ShadowSourceNotPublishedException extends \Exception implements Translatio
     public const EXCEPTION_CODE_SHADOW_SOURCE_NOT_PUBLISHED = 1107;
 
     public function __construct(
-        private string $locale,
-        private string $shadowLocale,
+        private readonly string $locale,
+        private readonly string $shadowLocale,
         ?\Throwable $previous = null,
     ) {
         parent::__construct(

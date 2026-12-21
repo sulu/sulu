@@ -20,7 +20,7 @@ class TeaserResourceLoader implements ResourceLoaderInterface
     public const RESOURCE_LOADER_KEY = 'teaser';
 
     public function __construct(
-        private TeaserManagerInterface $teaserManager
+        private readonly TeaserManagerInterface $teaserManager
     ) {
     }
 

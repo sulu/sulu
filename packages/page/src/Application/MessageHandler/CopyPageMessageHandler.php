@@ -34,12 +34,12 @@ use Sulu\Route\Domain\Repository\RouteRepositoryInterface;
 final class CopyPageMessageHandler
 {
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private ContentCopierInterface $contentCopier,
-        private LocalizationManagerInterface $localizationManager,
-        private RouteRepositoryInterface $routeRepository,
-        private ResourceLocatorGeneratorInterface $resourceLocatorGenerator,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly ContentCopierInterface $contentCopier,
+        private readonly LocalizationManagerInterface $localizationManager,
+        private readonly RouteRepositoryInterface $routeRepository,
+        private readonly ResourceLocatorGeneratorInterface $resourceLocatorGenerator,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

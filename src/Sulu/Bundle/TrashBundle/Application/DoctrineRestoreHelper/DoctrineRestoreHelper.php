@@ -23,7 +23,7 @@ use Doctrine\ORM\Mapping\PropertyAccessors\PropertyAccessor;
  */
 final class DoctrineRestoreHelper implements DoctrineRestoreHelperInterface
 {
-    public function __construct(private EntityManagerInterface $entityManager)
+    public function __construct(private readonly EntityManagerInterface $entityManager)
     {
     }
 

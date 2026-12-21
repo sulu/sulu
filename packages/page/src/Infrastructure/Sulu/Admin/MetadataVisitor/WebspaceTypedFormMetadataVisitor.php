@@ -22,7 +22,7 @@ use Sulu\Page\Domain\Model\PageInterface;
  */
 final class WebspaceTypedFormMetadataVisitor implements TypedFormMetadataVisitorInterface
 {
-    public function __construct(private WebspaceManagerInterface $webspaceManager)
+    public function __construct(private readonly WebspaceManagerInterface $webspaceManager)
     {
     }
 

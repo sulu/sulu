@@ -42,13 +42,13 @@ class UserManager implements UserManagerInterface
 
     public function __construct(
         protected ObjectManager $em,
-        private ?PasswordHasherFactoryInterface $passwordHasherFactory,
-        private RoleRepositoryInterface $roleRepository,
+        private readonly ?PasswordHasherFactoryInterface $passwordHasherFactory,
+        private readonly RoleRepositoryInterface $roleRepository,
         protected ContactManager $contactManager,
-        private SaltGenerator $saltGenerator,
+        private readonly SaltGenerator $saltGenerator,
         protected UserRepositoryInterface $userRepository,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?string $passwordPattern = null
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?string $passwordPattern = null
     ) {
     }
 

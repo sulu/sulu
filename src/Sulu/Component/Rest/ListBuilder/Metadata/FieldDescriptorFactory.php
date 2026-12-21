@@ -35,10 +35,10 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
      * @param string[] $listDirectories
      */
     public function __construct(
-        private ListXmlLoader $listXmlLoader,
-        private array $listDirectories,
-        private string $cachePath,
-        private bool $debug,
+        private readonly ListXmlLoader $listXmlLoader,
+        private readonly array $listDirectories,
+        private readonly string $cachePath,
+        private readonly bool $debug,
     ) {
     }
 

@@ -59,8 +59,8 @@ class ForceTwoFactorSetupSubscriber implements EventSubscriberInterface
     private const INTERNAL_ROUTE_PREFIX = '_';
 
     public function __construct(
-        private TokenStorageInterface $tokenStorage,
-        private TwoFactorForceChecker $twoFactorForceChecker,
+        private readonly TokenStorageInterface $tokenStorage,
+        private readonly TwoFactorForceChecker $twoFactorForceChecker,
     ) {
     }
 

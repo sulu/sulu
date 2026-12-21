@@ -24,7 +24,7 @@ class MarkupListener implements EventSubscriberInterface
     /**
      * @var array<string, MarkupParserInterface>
      */
-    private array $markupParser;
+    private readonly array $markupParser;
 
     /**
      * @param iterable<string, MarkupParserInterface> $parsers

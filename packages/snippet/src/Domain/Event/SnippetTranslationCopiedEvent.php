@@ -25,10 +25,10 @@ class SnippetTranslationCopiedEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private SnippetInterface $snippet,
-        private string $locale,
-        private string $sourceLocale,
-        private array $payload
+        private readonly SnippetInterface $snippet,
+        private readonly string $locale,
+        private readonly string $sourceLocale,
+        private readonly array $payload
     ) {
         parent::__construct();
     }

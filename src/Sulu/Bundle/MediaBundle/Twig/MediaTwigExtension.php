@@ -23,7 +23,7 @@ use Twig\TwigFunction;
  */
 class MediaTwigExtension extends AbstractExtension
 {
-    public function __construct(private MediaManagerInterface $mediaManager)
+    public function __construct(private readonly MediaManagerInterface $mediaManager)
     {
     }
 

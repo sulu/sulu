@@ -54,17 +54,17 @@ final class ArticleController implements SecuredControllerInterface
     use HandleTrait;
 
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
+        private readonly ArticleRepositoryInterface $articleRepository,
         MessageBusInterface $messageBus,
-        private NormalizerInterface $normalizer,
-        private GroupProviderInterface $groupProvider,
+        private readonly NormalizerInterface $normalizer,
+        private readonly GroupProviderInterface $groupProvider,
         // TODO controller should not need more then Repository, MessageBus, Serializer
-        private ContentManagerInterface $contentManager,
-        private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private RestHelperInterface $restHelper,
-        private TemplateGroupPermissionChecker $permissionChecker,
-        private bool $isSingleLocale = false,
+        private readonly ContentManagerInterface $contentManager,
+        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
+        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
+        private readonly RestHelperInterface $restHelper,
+        private readonly TemplateGroupPermissionChecker $permissionChecker,
+        private readonly bool $isSingleLocale = false,
     ) {
         $this->messageBus = $messageBus;
     }

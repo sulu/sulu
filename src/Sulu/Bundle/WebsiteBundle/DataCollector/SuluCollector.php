@@ -32,7 +32,7 @@ use Symfony\Component\HttpKernel\DataCollector\DataCollector;
 class SuluCollector extends DataCollector
 {
     public function __construct(
-        private string $kernelEnvironment = 'dev'
+        private readonly string $kernelEnvironment = 'dev'
     ) {
     }
 

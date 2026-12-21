@@ -47,12 +47,12 @@ final class PageTrashItemHandler implements
      * @param iterable<PageMapperInterface> $pageMappers
      */
     public function __construct(
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private PageRepositoryInterface $pageRepository,
-        private ContentNormalizerInterface $contentNormalizer,
-        private ContentMergerInterface $contentMerger,
-        private iterable $pageMappers,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly ContentNormalizerInterface $contentNormalizer,
+        private readonly ContentMergerInterface $contentMerger,
+        private readonly iterable $pageMappers,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

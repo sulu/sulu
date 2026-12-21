@@ -26,7 +26,7 @@ class SecurityContextVoter implements VoterInterface
      * @param mixed[] $permissions
      */
     public function __construct(
-        private AccessControlManagerInterface $accessControlManager,
+        private readonly AccessControlManagerInterface $accessControlManager,
         /**
          * The permissions available, defined by config.
          */

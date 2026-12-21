@@ -26,8 +26,8 @@ use Sulu\Route\Domain\Repository\RouteRepositoryInterface;
 class RoutableDataMapper implements DataMapperInterface
 {
     public function __construct(
-        private RouteRepositoryInterface $routeRepository,
-        private MetadataProviderRegistry $metadataProviderRegistry,
+        private readonly RouteRepositoryInterface $routeRepository,
+        private readonly MetadataProviderRegistry $metadataProviderRegistry,
     ) {
     }
 

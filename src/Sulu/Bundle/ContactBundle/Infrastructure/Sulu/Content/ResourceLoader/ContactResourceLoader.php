@@ -32,7 +32,7 @@ class ContactResourceLoader implements ResourceLoaderInterface
      * @param ContactManagerInterface<ContactInterface, ContactApi, ContactAddress> $contactManager
      */
     public function __construct(
-        private ContactManagerInterface $contactManager,
+        private readonly ContactManagerInterface $contactManager,
     ) {
     }
 

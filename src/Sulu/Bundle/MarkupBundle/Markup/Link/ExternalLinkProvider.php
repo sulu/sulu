@@ -22,7 +22,7 @@ final class ExternalLinkProvider implements LinkProviderInterface
     public const ALIAS = 'external';
 
     public function __construct(
-        private TranslatorInterface $translator,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 

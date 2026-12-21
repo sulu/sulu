@@ -29,10 +29,10 @@ class AuthCodeMailer implements AuthCodeMailerInterface
     private Address|string|null $senderAddress = null;
 
     public function __construct(
-        private MailerInterface $mailer,
-        private Environment $twig,
-        private TranslatorInterface $translator,
-        private string $templateName,
+        private readonly MailerInterface $mailer,
+        private readonly Environment $twig,
+        private readonly TranslatorInterface $translator,
+        private readonly string $templateName,
         ?string $senderEmail,
         ?string $senderName,
     ) {

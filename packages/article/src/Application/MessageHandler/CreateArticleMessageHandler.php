@@ -27,11 +27,11 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 final class CreateArticleMessageHandler
 {
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
+        private readonly ArticleRepositoryInterface $articleRepository,
         /** @var iterable<ArticleMapperInterface> */
-        private iterable $articleMappers,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TokenStorageInterface $tokenStorage = null,
+        private readonly iterable $articleMappers,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TokenStorageInterface $tokenStorage = null,
     ) {
     }
 

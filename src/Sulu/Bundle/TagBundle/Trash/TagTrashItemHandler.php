@@ -37,11 +37,11 @@ final class TagTrashItemHandler implements
     RestoreConfigurationProviderInterface
 {
     public function __construct(
-        private TrashItemRepositoryInterface $trashItemRepository,
-        private TagRepositoryInterface $tagRepository,
-        private DoctrineRestoreHelperInterface $doctrineRestoreHelper,
-        private EntityManagerInterface $entityManager,
-        private DomainEventCollectorInterface $domainEventCollector,
+        private readonly TrashItemRepositoryInterface $trashItemRepository,
+        private readonly TagRepositoryInterface $tagRepository,
+        private readonly DoctrineRestoreHelperInterface $doctrineRestoreHelper,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
     ) {
     }
 

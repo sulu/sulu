@@ -29,12 +29,12 @@ use Twig\TwigFunction;
 class ArticleTwigExtension extends AbstractExtension
 {
     public function __construct(
-        private ArticleRepositoryInterface $articleRepository,
-        private ContentAggregatorInterface $contentAggregator,
-        private RequestAnalyzerInterface $requestAnalyzer,
-        private ReferenceStoreInterface $referenceStore,
-        private ContentResolverInterface $contentResolver,
-        private ?RequestStack $requestStack = null,
+        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly ContentAggregatorInterface $contentAggregator,
+        private readonly RequestAnalyzerInterface $requestAnalyzer,
+        private readonly ReferenceStoreInterface $referenceStore,
+        private readonly ContentResolverInterface $contentResolver,
+        private readonly ?RequestStack $requestStack = null,
     ) {
         if (null === $requestStack) {
             @trigger_deprecation('sulu/sulu', '3.0.12', 'Instantiating ArticleTwigExtension without the $requestStack argument is deprecated.');

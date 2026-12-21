@@ -24,9 +24,9 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 final class RemoveCustomUrlMessageHandler
 {
     public function __construct(
-        private CustomUrlRepositoryInterface $customUrlRepository,
-        private TrashManagerInterface $trashManager,
-        private DomainEventCollectorInterface $documentDomainEventCollector,
+        private readonly CustomUrlRepositoryInterface $customUrlRepository,
+        private readonly TrashManagerInterface $trashManager,
+        private readonly DomainEventCollectorInterface $documentDomainEventCollector,
     ) {
     }
 

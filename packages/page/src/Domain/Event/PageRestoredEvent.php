@@ -26,10 +26,10 @@ class PageRestoredEvent extends DomainEvent
      * @param mixed[] $payload
      */
     public function __construct(
-        private PageInterface $page,
-        private ?string $pageTitle,
-        private array $context,
-        private array $payload,
+        private readonly PageInterface $page,
+        private readonly ?string $pageTitle,
+        private readonly array $context,
+        private readonly array $payload,
     ) {
         parent::__construct();
     }

@@ -26,9 +26,9 @@ use Sulu\Page\Domain\Repository\PageRepositoryInterface;
 final class RemovePageTranslationMessageHandler
 {
     public function __construct(
-        private PageRepositoryInterface $pageRepository,
-        private DomainEventCollectorInterface $domainEventCollector,
-        private ?TrashManagerInterface $trashManager = null,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly DomainEventCollectorInterface $domainEventCollector,
+        private readonly ?TrashManagerInterface $trashManager = null,
     ) {
     }
 
