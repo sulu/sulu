@@ -23,6 +23,7 @@ use Sulu\Bundle\WebsiteBundle\EventListener\SegmentCacheListener;
 use Sulu\Component\HttpKernel\SuluKernel;
 use Symfony\Bundle\FrameworkBundle\HttpCache\HttpCache;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpCache\StoreInterface;
@@ -35,7 +36,9 @@ use Toflar\Psr6HttpCacheStore\Psr6Store;
  */
 class SuluHttpCache extends HttpCache implements CacheInvalidation
 {
-    use EventDispatchingHttpCache;
+    use EventDispatchingHttpCache {
+        handle as private handleWithEvents;
+    }
 
     public const HEADER_REVERSE_PROXY_TTL = 'X-Reverse-Proxy-TTL';
 
@@ -79,6 +82,18 @@ class SuluHttpCache extends HttpCache implements CacheInvalidation
         }
 
         return $subscribers;
+    }
+
+    public function handle(Request $request, int $type = HttpKernelInterface::MAIN_REQUEST, bool $catch = true): Response
+    {
+        try {
+            $request->getHost();
+        } catch (SuspiciousOperationException $exception) {
+            // the cache lookup runs before the HttpKernel, which would convert the exception to a 400 response
+            return new Response($exception->getMessage(), Response::HTTP_BAD_REQUEST, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        return $this->handleWithEvents($request, $type, $catch);
     }
 
     /**

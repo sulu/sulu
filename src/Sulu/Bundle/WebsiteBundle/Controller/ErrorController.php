@@ -15,6 +15,7 @@ use Sulu\Bundle\WebsiteBundle\Resolver\TemplateAttributeResolverInterface;
 use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
 use Sulu\Component\Webspace\Webspace;
 use Symfony\Component\ErrorHandler\Exception\FlattenException;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ErrorController as SymfonyErrorController;
@@ -40,6 +41,12 @@ class ErrorController
     {
         if ($this->debug && $request->attributes->getBoolean('showException', true)) {
             return $this->symfonyErrorController->__invoke($exception);
+        }
+
+        // never forward suspicious requests to any error template, the HttpKernel wraps the exception in a BadRequestHttpException
+        $suspiciousException = $exception instanceof SuspiciousOperationException ? $exception : $exception->getPrevious();
+        if ($suspiciousException instanceof SuspiciousOperationException) {
+            return new Response($suspiciousException->getMessage(), Response::HTTP_BAD_REQUEST, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
 
         $flattenException = FlattenException::createFromThrowable($exception);
