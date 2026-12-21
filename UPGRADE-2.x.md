@@ -39,28 +39,33 @@ and `%kernel.secret%` to `PreviewCacheItem`, when you create them yourself.
 
 The password reset of the admin answers with `501 Not Implemented` and the "Forgot password" link is hidden as long
 as no trusted hosts are configured, because the reset link is built from the `Host` header of the request. Configure
-every domain the admin is reached with in the `TRUSTED_HOSTS` environment variable, for example in `.env.local` or
+every domain the admin is reached with in the `SYMFONY_TRUSTED_HOSTS` environment variable, for example in `.env.local` or
 the environment of the server. It takes exactly one regular expression, not a comma-separated list, so multiple domains
 are combined with `|`:
 
 ```dotenv
-TRUSTED_HOSTS='^(example\.localhost|stage\.example\.org|www\.example\.org)$'
+SYMFONY_TRUSTED_HOSTS='^(example\.localhost|stage\.example\.org|www\.example\.org)$'
 ```
 
 The `public/index.php` of the skeleton passes this value to `Request::setTrustedHosts()`. If your `public/index.php`
 does not contain the following lines, add them before the kernel is created:
 
 ```php
-if ($trustedHosts = $_SERVER['TRUSTED_HOSTS'] ?? false) {
+if ($trustedHosts = $_SERVER['SYMFONY_TRUSTED_HOSTS'] ?? false) {
     Request::setTrustedHosts([$trustedHosts]);
 }
 ```
 
-Alternatively, configure the hosts in `config/packages/framework.yaml`:
+Previous versions of the skeleton used the `TRUSTED_HOSTS` environment variable instead. It is recommended to switch to
+`SYMFONY_TRUSTED_HOSTS`, which Symfony itself uses since version 7.2. Rename it in your `public/index.php` and in your
+environment together. The lines in `public/index.php` are still required, because the HTTP cache of the website handles
+a request before the kernel is booted and Symfony applies the variable.
+
+Additionally, configure the hosts in `config/packages/framework.yaml`:
 
 ```yaml
 framework:
-    trusted_hosts: '%env(TRUSTED_HOSTS)%'
+    trusted_hosts: '%env(SYMFONY_TRUSTED_HOSTS)%'
 ```
 
 Additional routes that need trusted hosts can be blocked the same way with
