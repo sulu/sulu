@@ -45,7 +45,7 @@ class FormMetadata extends AbstractMetadata
      * @var string|null
      */
     #[Exclude(if: "'admin_form_metadata_keys_only' in context.getAttribute('groups')")]
-    private $group = null;
+    private $group;
 
     /**
      * @var TagMetadata[]

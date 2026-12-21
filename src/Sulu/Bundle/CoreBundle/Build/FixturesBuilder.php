@@ -19,7 +19,7 @@ class FixturesBuilder extends SuluBuilder
     /**
      * @var string[]
      */
-    private array $additionalDependencies = [];
+    private array $additionalDependencies;
 
     /**
      * Fixtures often require data which is created by builders of optional bundles. As the core bundle can not
