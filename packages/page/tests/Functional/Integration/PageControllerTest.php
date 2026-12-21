@@ -958,6 +958,10 @@ class PageControllerTest extends SuluTestCase
         $this->client->request('POST', '/admin/api/trash-items/' . $trashItemId . '?action=restore');
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(200, $response);
+        $this->assertSame(
+            ['id' => $trashItem->getResourceId(), 'webspace' => 'sulu-io', 'locale' => 'en'],
+            \json_decode((string) $response->getContent(), true),
+        );
 
         $pageId = $trashItem->getResourceId();
         $pageRepository = $this->getContainer()->get('sulu_page.page_repository');

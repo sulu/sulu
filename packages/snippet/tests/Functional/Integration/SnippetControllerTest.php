@@ -449,6 +449,10 @@ class SnippetControllerTest extends SuluTestCase
         $this->client->request('POST', '/admin/api/trash-items/' . $trashItemId . '?action=restore');
         $response = $this->client->getResponse();
         $this->assertHttpStatusCode(200, $response);
+        /** @var array{id: string, locale: string} $content */
+        $content = \json_decode((string) $response->getContent(), true);
+        $this->assertSame($trashItem->getResourceId(), $content['id']);
+        $this->assertSame('en', $content['locale']);
 
         $this->client->request('GET', '/admin/api/snippets/' . $trashItem->getResourceId() . '?locale=en');
         $response = $this->client->getResponse();

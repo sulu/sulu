@@ -188,7 +188,9 @@ final class SnippetTrashItemHandler implements
             }
         }
 
-        $context = $allLocales ? ['locales' => $allLocales] : [];
+        Assert::notEmpty($allLocales, 'Expected to find at least one restored locale for the snippet.');
+        $context = ['locales' => $allLocales];
+        $result = new SnippetRestoreResult($snippet->getUuid(), $allLocales[0]);
 
         if ('translation' === $trashItem->getRestoreType()) {
             foreach ($allLocales as $locale) {
@@ -199,7 +201,7 @@ final class SnippetTrashItemHandler implements
                 ));
             }
 
-            return $snippet;
+            return $result;
         }
 
         $this->domainEventCollector->collect(new SnippetRestoredEvent(
@@ -209,7 +211,7 @@ final class SnippetTrashItemHandler implements
             $restoreData,
         ));
 
-        return $snippet;
+        return $result;
     }
 
     public function getConfiguration(): RestoreConfiguration
@@ -217,8 +219,7 @@ final class SnippetTrashItemHandler implements
         return new RestoreConfiguration(
             null,
             SnippetAdmin::EDIT_TABS_VIEW,
-            ['id' => 'id'],
-            null, // TODO serialization group?
+            ['id' => 'id', 'locale' => 'locale'],
         );
     }
 }
