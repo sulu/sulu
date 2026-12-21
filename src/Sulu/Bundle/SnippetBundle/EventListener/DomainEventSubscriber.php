@@ -47,12 +47,12 @@ class DomainEventSubscriber implements EventSubscriberInterface
     private $eventsToBeDispatchedAfterFlush = [];
 
     /**
-     * @var array<string, bool>
+     * @var array<int, bool>
      */
     private $persistEventsWithNewDocument = [];
 
     /**
-     * @var array<string, bool>
+     * @var array<int, bool>
      */
     private $persistEventsWithNewLocale = [];
 
@@ -147,7 +147,7 @@ class DomainEventSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $eventHash = \spl_object_hash($event);
+        $eventHash = \spl_object_id($event);
 
         if ($this->isNewNode($node)) {
             $this->persistEventsWithNewDocument[$eventHash] = true;
@@ -176,7 +176,7 @@ class DomainEventSubscriber implements EventSubscriberInterface
 
         $payload = $this->getPayloadFromSnippetDocument($document);
 
-        $eventHash = \spl_object_hash($event);
+        $eventHash = \spl_object_id($event);
 
         if (true === ($this->persistEventsWithNewDocument[$eventHash] ?? null)) {
             unset($this->persistEventsWithNewDocument[$eventHash]);

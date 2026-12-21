@@ -65,17 +65,17 @@ class DomainEventSubscriber implements EventSubscriberInterface
     private $eventsToBeDispatchedAfterFlush = [];
 
     /**
-     * @var array<string, bool>
+     * @var array<int, bool>
      */
     private $persistEventsWithNewDocument = [];
 
     /**
-     * @var array<string, bool>
+     * @var array<int, bool>
      */
     private $persistEventsWithNewLocale = [];
 
     /**
-     * @var array<string, array<string, mixed>>
+     * @var array<int, array<string, mixed>>
      */
     private $moveEventsWithPreviousParentDocument = [];
 
@@ -198,7 +198,7 @@ class DomainEventSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $eventHash = \spl_object_hash($event);
+        $eventHash = \spl_object_id($event);
 
         if ($this->isNewNode($node)) {
             $this->persistEventsWithNewDocument[$eventHash] = true;
@@ -227,7 +227,7 @@ class DomainEventSubscriber implements EventSubscriberInterface
 
         $payload = $this->getPayloadFromPageDocument($document);
 
-        $eventHash = \spl_object_hash($event);
+        $eventHash = \spl_object_id($event);
 
         if (true === ($this->persistEventsWithNewDocument[$eventHash] ?? null)) {
             unset($this->persistEventsWithNewDocument[$eventHash]);
@@ -376,7 +376,7 @@ class DomainEventSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $eventHash = \spl_object_hash($event);
+        $eventHash = \spl_object_id($event);
 
         /** @var BasePageDocument $parent */
         $parent = $document->getParent();
@@ -397,7 +397,7 @@ class DomainEventSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $eventHash = \spl_object_hash($event);
+        $eventHash = \spl_object_id($event);
         $previousParentData = $this->moveEventsWithPreviousParentDocument[$eventHash] ?? [];
         unset($this->moveEventsWithPreviousParentDocument[$eventHash]);
 
