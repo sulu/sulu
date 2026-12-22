@@ -73,6 +73,28 @@ class ResourceLocator extends React.Component<FieldTypeProps<?string>> {
             && !formInspector.getValueByPath('/published');
     }
 
+    /** The resource owning the route, which differs from the one of the form if the form has its own resource key. */
+    @computed get resourceKey(): ?string {
+        const {
+            formInspector,
+            schemaOptions: {
+                resource_key: {
+                    value: resourceKey,
+                } = {},
+            } = {},
+        } = this.props;
+
+        if (resourceKey === undefined || resourceKey === null) {
+            return formInspector.resourceKey;
+        }
+
+        if (typeof resourceKey !== 'string') {
+            throw new Error('The "resource_key" schema option must be a string!');
+        }
+
+        return resourceKey;
+    }
+
     @computed get webspaces(): Array<string> {
         const {formInspector} = this.props;
 
@@ -185,7 +207,7 @@ class ResourceLocator extends React.Component<FieldTypeProps<?string>> {
             generationUrl,
             {
                 parts: this.parts,
-                resourceKey: formInspector.resourceKey,
+                resourceKey: this.resourceKey,
                 locale: formInspector.locale ? formInspector.locale.get() : userStore.contentLocale,
                 resourceId: formInspector.id,
                 routeSchema,
@@ -280,7 +302,7 @@ class ResourceLocator extends React.Component<FieldTypeProps<?string>> {
                             disabled={!formInspector.id}
                             options={{
                                 locale: formInspector.locale ? formInspector.locale.get() : userStore.contentLocale,
-                                resourceKey: formInspector.resourceKey,
+                                resourceKey: this.resourceKey,
                                 resourceId: formInspector.id,
                                 webspace: formInspector.options.webspace,
                                 ...options,
@@ -295,7 +317,7 @@ class ResourceLocator extends React.Component<FieldTypeProps<?string>> {
                             disabled={this.nothingPublished}
                             locale={formInspector.locale ? formInspector.locale.get() : userStore.contentLocale}
                             resourceId={formInspector.id}
-                            resourceKey={formInspector.resourceKey}
+                            resourceKey={this.resourceKey}
                             url={routeUrl}
                             webspaces={this.webspaces}
                         />

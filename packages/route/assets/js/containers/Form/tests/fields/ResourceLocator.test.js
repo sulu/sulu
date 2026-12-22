@@ -216,6 +216,42 @@ test('Pass resource and webspaces to ResourceLocatorOpenUrl', async() => {
     expect(mockResourceLocatorOpenUrlProps.disabled).toBe(false);
 });
 
+test('Use the resource_key schemaOption for the generation, the history and the open url button', async() => {
+    const formInspector = new FormInspector(
+        new ResourceFormStore(new ResourceStore('test', 1, {locale: observable.box('en')}), 'test', {webspace: 'sulu'})
+    );
+    formInspector.getPathsByTag.mockReturnValue(['/title']);
+    formInspector.getValueByPath.mockImplementation((path) => path === '/title' ? 'title-value' : undefined);
+    Requester.post.mockReturnValue(Promise.resolve({resourceLocator: '/title-value'}));
+
+    render(
+        <ResourceLocator
+            {...fieldTypeDefaultProps}
+            fieldTypeOptions={{
+                defaultMode: 'tree_leaf_edit',
+                generationUrl: '/admin/api/resource-locators',
+                historyResourceKey: 'route_histories',
+                options: {history: true},
+                routeUrl: '/admin/route-url',
+            }}
+            formInspector={formInspector}
+            schemaOptions={{resource_key: {name: 'resource_key', value: 'route_owner'}}}
+            value="/url"
+        />
+    );
+
+    await waitFor(() => expect(mockResourceLocatorOpenUrlProps.resourceKey).toBe('route_owner'));
+    expect(mockResourceLocatorHistoryProps.options.resourceKey).toBe('route_owner');
+
+    await userEvent.type(screen.getByRole('textbox'), 'x');
+    await userEvent.click(screen.getByText('sulu_admin.refresh_url'));
+
+    expect(Requester.post).toHaveBeenCalledWith(
+        '/admin/api/resource-locators',
+        expect.objectContaining({resourceId: 1, resourceKey: 'route_owner'})
+    );
+});
+
 test('Disable ResourceLocatorOpenUrl if the content has a workflow but nothing has been published', async() => {
     renderWithOpenUrl({'/workflowPlace': 'unpublished'});
 
