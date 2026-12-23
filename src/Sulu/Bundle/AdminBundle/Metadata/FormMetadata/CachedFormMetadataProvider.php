@@ -70,7 +70,7 @@ final class CachedFormMetadataProvider implements MetadataProviderInterface, Res
         }
 
         if (\is_object($value)) {
-            return \spl_object_hash($value);
+            return (string) \spl_object_id($value);
         }
 
         \assert(\is_scalar($value) || null === $value, 'Expected a scalar value here got: ' . \get_debug_type($value));

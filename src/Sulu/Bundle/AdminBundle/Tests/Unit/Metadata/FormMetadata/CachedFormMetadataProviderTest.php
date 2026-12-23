@@ -84,6 +84,20 @@ class CachedFormMetadataProviderTest extends TestCase
         $this->assertSame(2, $callCount);
     }
 
+    public function testGetMetadataKeysObjectOptionsByInstance(): void
+    {
+        $callCount = 0;
+        $inner = $this->createInnerProvider(['page' => ['en' => $this->createMetadata()]], $callCount);
+        $cached = new CachedFormMetadataProvider($inner);
+        $option = new \stdClass();
+
+        $cached->getMetadata('page', 'en', ['option' => $option]);
+        $cached->getMetadata('page', 'en', ['option' => $option]);
+        $cached->getMetadata('page', 'en', ['option' => new \stdClass()]);
+
+        $this->assertSame(2, $callCount);
+    }
+
     public function testGetMetadataCachesNonCacheableResult(): void
     {
         $metadata = new class() implements MetadataInterface {

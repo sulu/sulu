@@ -18,6 +18,16 @@ use Sulu\Content\Application\ContentResolver\Value\SmartResolvable;
 
 class SmartResolvableTest extends TestCase
 {
+    public function testGetIdIsStablePerInstanceAndUniqueBetweenInstances(): void
+    {
+        $smartResolvable = new SmartResolvable(['value' => []], 'smart_example', 1);
+        $other = new SmartResolvable(['value' => []], 'smart_example', 1);
+
+        self::assertSame($smartResolvable->getId(), $smartResolvable->getId());
+        self::assertNotSame($smartResolvable->getId(), $other->getId());
+        self::assertNotSame($smartResolvable->getId(), $smartResolvable->withContext([])->getId());
+    }
+
     public function testWithContextReturnsACloneCarryingTheContext(): void
     {
         $smartResolvable = new SmartResolvable(['value' => []], 'smart_example', 1, null, ['key' => 'value']);
