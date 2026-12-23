@@ -37,6 +37,9 @@ class PreviewFormViewBuilderTest extends TestCase
             ->getView();
     }
 
+    /**
+     * @return array<int, array<array<int|string, string>|bool|int|string|null>>
+     */
     public static function provideBuildPreviewFormView()
     {
         return [

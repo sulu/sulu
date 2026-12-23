@@ -39,6 +39,9 @@ class DateFilterTypeTest extends TestCase
         $this->listBuilder = $this->prophesize(ListBuilderInterface::class);
     }
 
+    /**
+     * @return array<int, array<array<int|string, string>|string>>
+     */
     public static function provideFilter()
     {
         return [
@@ -63,6 +66,9 @@ class DateFilterTypeTest extends TestCase
             ->shouldBeCalled();
     }
 
+    /**
+     * @return array<int, array<array<string, string>|string>>
+     */
     public static function provideFilterFromOnly()
     {
         return [
@@ -82,6 +88,9 @@ class DateFilterTypeTest extends TestCase
             ->shouldBeCalled();
     }
 
+    /**
+     * @return array<int, array<array<string, string>|string>>
+     */
     public static function provideFilterToOnly()
     {
         return [
@@ -102,6 +111,9 @@ class DateFilterTypeTest extends TestCase
             ->shouldBeCalled();
     }
 
+    /**
+     * @return array<int, array<int, never[]|string>>
+     */
     public static function provideFilterWithInvalidOptions()
     {
         return [

@@ -90,6 +90,9 @@ class WebsiteAdmin extends Admin
         ];
     }
 
+    /**
+     * @return array<int, string>
+     */
     private function getSecurityContextPermissions()
     {
         return [

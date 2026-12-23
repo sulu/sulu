@@ -127,6 +127,9 @@ trait DimensionContentTrait
         $this->version = $version;
     }
 
+    /**
+     * @return array<string, int|string|null>
+     */
     public static function getDefaultDimensionAttributes(): array
     {
         return [

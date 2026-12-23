@@ -86,6 +86,9 @@ class TimestampableSubscriberTest extends TestCase
         $this->subscriber->loadClassMetadata($this->loadClassMetadataEvent->reveal());
     }
 
+    /**
+     * @return array<int, \DateTimeImmutable[]|null[]>
+     */
     public static function provideOnPreUpdate()
     {
         return [

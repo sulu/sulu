@@ -23,6 +23,9 @@ class TabViewBuilderTest extends TestCase
         $this->assertNotSame($viewBuilder->getView(), $viewBuilder->getView());
     }
 
+    /**
+     * @return array<int, string[][]|string[]|null[]>
+     */
     public static function provideBuildTabView()
     {
         return [

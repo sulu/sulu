@@ -771,7 +771,7 @@ class Contact extends ApiEntity implements ContactInterface
     }
 
     /**
-     * @return mixed[]
+     * @return array<string, \DateTime|\DateTimeImmutable|int|string|\Sulu\Bundle\ContactBundle\Entity\ContactTitle|\Sulu\Bundle\ContactBundle\Entity\Position|null>
      */
     public function toArray(): array
     {

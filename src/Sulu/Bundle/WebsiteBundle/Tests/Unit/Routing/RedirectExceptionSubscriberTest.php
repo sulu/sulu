@@ -528,7 +528,7 @@ class RedirectExceptionSubscriberTest extends TestCase
     }
 
     /**
-     * @return mixed[]
+     * @return array<int, string[]|null[]>
      */
     public static function provideResolveData(): array
     {

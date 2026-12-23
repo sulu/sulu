@@ -1569,7 +1569,7 @@ class CollectionControllerTest extends SuluTestCase
     }
 
     /**
-     * @return mixed[]
+     * @return array<int, mixed[]|string[]>
      */
     private function prepareTree(): array
     {

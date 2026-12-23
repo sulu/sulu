@@ -16,6 +16,9 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\ConstMetadata;
 
 class ConstMetadataTest extends TestCase
 {
+    /**
+     * @return array<int, array<array<string, null>|null>|array<array<string, string>|string>>
+     */
     public static function provideToJsonSchema()
     {
         return [

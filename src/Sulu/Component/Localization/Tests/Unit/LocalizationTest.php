@@ -49,6 +49,9 @@ class LocalizationTest extends TestCase
         $this->assertEquals('de_AT', $this->localization->getLocale(Localization::LCID));
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function formatProvider()
     {
         return [

@@ -18,6 +18,9 @@ use Symfony\Component\PropertyAccess\PropertyAccess;
 
 class SortUtilsTest extends TestCase
 {
+    /**
+     * @return array<int, mixed[]>
+     */
     public static function provideSortObjects()
     {
         return [

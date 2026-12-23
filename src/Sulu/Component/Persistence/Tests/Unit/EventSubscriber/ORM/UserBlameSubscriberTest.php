@@ -125,6 +125,9 @@ class UserBlameSubscriberTest extends TestCase
         $this->subscriber->loadClassMetadata($this->loadClassMetadataEvent->reveal());
     }
 
+    /**
+     * @return array<int, mixed[]>
+     */
     public static function provideLifecycle()
     {
         return [

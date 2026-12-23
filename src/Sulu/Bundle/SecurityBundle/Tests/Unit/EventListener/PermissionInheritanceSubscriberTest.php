@@ -47,6 +47,9 @@ class PermissionInheritanceSubscriberTest extends TestCase
         );
     }
 
+    /**
+     * @return array<int, array<array<int, array<string, bool>>|int>>
+     */
     public static function providePostPersist()
     {
         return [

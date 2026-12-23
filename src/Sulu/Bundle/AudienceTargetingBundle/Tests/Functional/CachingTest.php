@@ -68,6 +68,9 @@ class CachingTest extends SuluTestCase
         return [$client, $cookieJar];
     }
 
+    /**
+     * @return array<int, mixed>
+     */
     #[\PHPUnit\Framework\Attributes\Depends('testFirstRequestIsACacheMiss')]
     public function testSecondRequestIsACacheHit($arguments)
     {
@@ -83,6 +86,9 @@ class CachingTest extends SuluTestCase
         return [$client, $cookieJar];
     }
 
+    /**
+     * @return array<int, mixed>
+     */
     #[\PHPUnit\Framework\Attributes\Depends('testSecondRequestIsACacheHit')]
     public function testRequestFromOtherClientIsACacheMiss($arguments)
     {

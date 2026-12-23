@@ -411,6 +411,9 @@ class AdminControllerTest extends TestCase
         $this->adminController->metadataAction('form', 'pages', $request);
     }
 
+    /**
+     * @return array<int, array<array<string, string>|string>|string[][]|string[]|never[][]>
+     */
     public static function provideTranslationsAction()
     {
         return [

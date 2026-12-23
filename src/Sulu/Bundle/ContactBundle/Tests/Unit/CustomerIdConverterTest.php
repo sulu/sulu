@@ -16,6 +16,9 @@ use Sulu\Bundle\ContactBundle\Util\CustomerIdConverter;
 
 class CustomerIdConverterTest extends TestCase
 {
+    /**
+     * @return array<int, int[][][]|string[][]>
+     */
     public static function convertIdsToGroupedIdsProvider()
     {
         return [
@@ -39,6 +42,9 @@ class CustomerIdConverterTest extends TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @return array<int, never[][][]|array<int|string, int[]|string>[]>
+     */
     public static function convertGroupedIdsToIdsProvider()
     {
         return [

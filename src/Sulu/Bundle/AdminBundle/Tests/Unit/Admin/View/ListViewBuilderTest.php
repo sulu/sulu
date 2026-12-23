@@ -52,6 +52,9 @@ class ListViewBuilderTest extends TestCase
             ->getView();
     }
 
+    /**
+     * @return array<int, string[][]|string[]|null[]>
+     */
     public static function provideBuildListView()
     {
         return [

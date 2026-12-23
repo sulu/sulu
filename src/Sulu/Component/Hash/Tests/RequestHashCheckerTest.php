@@ -39,6 +39,9 @@ class RequestHashCheckerTest extends TestCase
         $this->requestHashChecker = new RequestHashChecker($this->hasher->reveal());
     }
 
+    /**
+     * @return array<int, bool[]|string[]|null[]>
+     */
     public static function provideCheckHash()
     {
         return [

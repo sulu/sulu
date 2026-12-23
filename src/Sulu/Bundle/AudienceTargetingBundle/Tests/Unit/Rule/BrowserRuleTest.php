@@ -51,6 +51,9 @@ class BrowserRuleTest extends TestCase
         $this->assertEquals($result, $this->browserRule->evaluate($options));
     }
 
+    /**
+     * @return array<int, mixed[]>
+     */
     public static function provideEvaluate()
     {
         return [

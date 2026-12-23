@@ -243,6 +243,9 @@ class SuluSecurityListenerTest extends TestCase
         $this->securityChecker->checkPermission(Argument::any(), Argument::any())->shouldNotBeCalled();
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function provideMethodActionMapping()
     {
         return [
@@ -255,6 +258,9 @@ class SuluSecurityListenerTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function provideInvokeMethodActionMapping()
     {
         return [

@@ -51,6 +51,9 @@ class FormOverlayListViewBuilderTest extends TestCase
             ->getView();
     }
 
+    /**
+     * @return array<int, array<array<int|string, string>|string>>
+     */
     public static function provideBuildFormOverlayListView()
     {
         return [

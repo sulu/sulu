@@ -17,7 +17,7 @@ use Sulu\Bundle\ContactBundle\Util\IndexComparator;
 class IndexComparatorTest extends TestCase
 {
     /**
-     * @return array
+     * @return array<int, int[][]|string[][]>
      */
     public static function usortProvider()
     {

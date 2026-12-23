@@ -112,6 +112,8 @@ class Collection extends ApiWrapper
 
     /**
      * @internal
+     *
+     * @return array<string, mixed[]|\Sulu\Bundle\MediaBundle\Api\Collection>
      */
     #[VirtualProperty]
     #[SerializedName('_embedded')]

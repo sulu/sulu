@@ -84,6 +84,9 @@ class PermissionControllerTest extends TestCase
         );
     }
 
+    /**
+     * @return array<int, array<int, array<string, bool|string>|string>>
+     */
     public static function providePermissionData()
     {
         return [
@@ -156,6 +159,9 @@ class PermissionControllerTest extends TestCase
         $this->permissionController->cputAction($request);
     }
 
+    /**
+     * @return array<int, never[][]|string[]|null[]>
+     */
     public static function provideWrongPermissionData()
     {
         return [

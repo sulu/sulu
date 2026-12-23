@@ -185,6 +185,9 @@ class PortalInformationRequestProcessorTest extends TestCase
         $this->assertTrue($this->portalInformationRequestProcessor->validate(new RequestAttributes()));
     }
 
+    /**
+     * @return array<int, array<string, int|string|null>[]>
+     */
     public static function provideProcess()
     {
         return [
@@ -227,6 +230,9 @@ class PortalInformationRequestProcessorTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<int, array<string, int|string|null>[]>
+     */
     public static function provideProcessWithFormat()
     {
         return [

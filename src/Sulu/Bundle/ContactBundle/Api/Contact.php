@@ -455,6 +455,9 @@ class Contact extends ApiWrapper
         return $entities;
     }
 
+    /**
+     * @return array<string, mixed[]>
+     */
     #[VirtualProperty]
     #[SerializedName('contactDetails')]
     #[Groups(['fullContact'])]
@@ -1119,7 +1122,7 @@ class Contact extends ApiWrapper
     }
 
     /**
-     * @return array
+     * @return array<string, \DateTime|int|string>
      */
     public function toArray()
     {

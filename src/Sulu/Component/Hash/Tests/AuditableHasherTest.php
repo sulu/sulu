@@ -51,6 +51,9 @@ class AuditableHasherTest extends TestCase
         $this->assertSame($this->hasher->hash($object->reveal()), $this->hasher->hash($object->reveal()));
     }
 
+    /**
+     * @return array<int, array<int, \DateTimeImmutable|int>>
+     */
     public static function provideDifferentObjects()
     {
         return [

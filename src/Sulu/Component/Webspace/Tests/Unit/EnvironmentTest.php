@@ -48,6 +48,9 @@ class EnvironmentTest extends TestCase
         $this->assertEquals($expected, $environment->toArray());
     }
 
+    /**
+     * @return array<int, array<int, \Sulu\Component\Webspace\Url[]|\Sulu\Component\Webspace\Url>>
+     */
     public static function addUrlProvider()
     {
         $urls = [

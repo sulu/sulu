@@ -185,6 +185,9 @@ class RequestAnalyzerTest extends TestCase
         $this->assertEquals('https', $requestAnalyzer->getAttribute('scheme'));
     }
 
+    /**
+     * @return array<int, int[][]|\Sulu\Component\Localization\Localization[][]|bool[]|int[]|string[]|\Sulu\Component\Localization\Localization[]|null[]>
+     */
     public static function provideGetter()
     {
         $localization = new Localization('de', 'at');

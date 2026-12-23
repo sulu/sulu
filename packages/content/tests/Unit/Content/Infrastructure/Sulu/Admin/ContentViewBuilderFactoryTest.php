@@ -209,7 +209,7 @@ class ContentViewBuilderFactoryTest extends TestCase
     }
 
     /**
-     * @return mixed[]
+     * @return array<int, array<int|string, string[]|bool>[]|array<int|string, string[]|true>[]>
      */
     public static function getSecurityContextData(): array
     {

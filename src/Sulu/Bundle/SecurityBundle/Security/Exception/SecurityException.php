@@ -17,6 +17,9 @@ namespace Sulu\Bundle\SecurityBundle\Security\Exception;
  */
 class SecurityException extends \Exception
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray()
     {
         return [

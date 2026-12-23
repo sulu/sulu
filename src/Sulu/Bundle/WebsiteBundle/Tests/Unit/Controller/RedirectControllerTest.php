@@ -39,6 +39,9 @@ class RedirectControllerTest extends TestCase
         $this->controller = new RedirectController($router->reveal());
     }
 
+    /**
+     * @return array<int, int[][]|bool[]|int[]|string[]>
+     */
     public static function provideRedirectToRouteAction()
     {
         return [

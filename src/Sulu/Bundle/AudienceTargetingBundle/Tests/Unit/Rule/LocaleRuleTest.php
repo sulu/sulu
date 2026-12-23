@@ -60,6 +60,9 @@ class LocaleRuleTest extends TestCase
         $this->assertEquals($result, $this->localeRule->evaluate($options));
     }
 
+    /**
+     * @return array<int, string[][]|bool[]>
+     */
     public static function provideEvaluationData()
     {
         return [

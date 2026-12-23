@@ -32,6 +32,9 @@ class AppendAnalyticsListenerTest extends TestCase
 {
     use ProphecyTrait;
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function formatProvider()
     {
         return [['json'], ['xml']];

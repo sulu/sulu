@@ -27,6 +27,9 @@ class SystemCollectionManagerTest extends TestCase
 {
     use ProphecyTrait;
 
+    /**
+     * @return array<int, array<int|string, mixed>[]>
+     */
     public static function configProvider()
     {
         return [
@@ -291,6 +294,9 @@ class SystemCollectionManagerTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<int, array<array<string, int>|int|string|null>>
+     */
     public static function getProvider()
     {
         return [
@@ -313,6 +319,9 @@ class SystemCollectionManagerTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<int, array<array<string, int>|bool|int>>
+     */
     public static function isProvider()
     {
         return [

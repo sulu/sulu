@@ -191,6 +191,9 @@ class MediaException extends \Exception
      */
     public const EXCEPTION_FORMAT_OPTIONS_MISSING_PARAMETER = 5029;
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray()
     {
         return [

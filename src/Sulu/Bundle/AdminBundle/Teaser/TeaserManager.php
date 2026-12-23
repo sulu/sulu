@@ -67,7 +67,7 @@ class TeaserManager implements TeaserManagerInterface
      *
      * @param array $items
      *
-     * @return array
+     * @return array<int, int[]|non-empty-list[]>
      */
     private function sortItems($items)
     {

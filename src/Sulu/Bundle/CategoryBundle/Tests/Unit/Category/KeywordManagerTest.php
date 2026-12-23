@@ -31,6 +31,9 @@ class KeywordManagerTest extends TestCase
 {
     use ProphecyTrait;
 
+    /**
+     * @return array<int, never[]|bool[]>
+     */
     public static function provideSaveData()
     {
         return [
@@ -160,6 +163,9 @@ class KeywordManagerTest extends TestCase
         $this->assertEquals($keyword->reveal(), $result);
     }
 
+    /**
+     * @return array<int, true[]>
+     */
     public static function provideDeleteData()
     {
         return [

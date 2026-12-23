@@ -39,6 +39,9 @@ class SelectionFilterTypeTest extends TestCase
         $this->listBuilder = $this->prophesize(ListBuilderInterface::class);
     }
 
+    /**
+     * @return array<int, int[][]|string[]>
+     */
     public static function provideFilter()
     {
         return [

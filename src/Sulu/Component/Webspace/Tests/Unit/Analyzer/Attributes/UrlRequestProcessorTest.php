@@ -39,6 +39,9 @@ class UrlRequestProcessorTest extends TestCase
         $this->assertEquals($path, $requestAttributes->getAttribute('path'));
     }
 
+    /**
+     * @return array<int, int[]|string[]>
+     */
     public static function provideProcess()
     {
         return [

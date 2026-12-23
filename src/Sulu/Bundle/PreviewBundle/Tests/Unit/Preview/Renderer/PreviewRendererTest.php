@@ -104,6 +104,9 @@ class PreviewRendererTest extends TestCase
         );
     }
 
+    /**
+     * @return array<int, array<int, string>>
+     */
     public static function portalDataProvider()
     {
         return [
@@ -118,6 +121,9 @@ class PreviewRendererTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<int, array<int, string>>
+     */
     public function portalWithoutRequestDataProvider()
     {
         return [

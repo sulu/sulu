@@ -22,6 +22,9 @@ class OrderByTraitTest extends TestCase
     use ProphecyTrait;
     use OrderByTrait;
 
+    /**
+     * @return array<int, array<array<string, string>|string>|never[][]|string[]>
+     */
     public static function orderByProvider()
     {
         return [
