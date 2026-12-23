@@ -79,6 +79,12 @@ parameters:
 			path: packages/content/src/Application/PropertyResolver/Resolver/BlockPropertyResolver.php
 
 		-
+			message: '#^Instanceof between Sulu\\Content\\Domain\\Model\\DimensionContentInterface and Sulu\\Content\\Domain\\Model\\DimensionContentInterface will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: packages/content/src/Infrastructure/Doctrine/DimensionContentQueryEnhancer.php
+
+		-
 			message: '#^Method Sulu\\Content\\Tests\\Application\\AppCache\:\:getLogDir\(\) should return string but returns string\|null\.$#'
 			identifier: return.type
 			count: 1
