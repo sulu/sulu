@@ -150,8 +150,6 @@ class Teaser
 
     /**
      * Returns array-value by name or default value.
-     *
-     * @param string $name
      */
     private function getValue(string $name, array $item, $default)
     {

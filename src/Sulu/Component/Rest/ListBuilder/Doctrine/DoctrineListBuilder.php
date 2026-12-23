@@ -1096,8 +1096,6 @@ class DoctrineListBuilder extends AbstractListBuilder
     /**
      * Get select as from doctrine field descriptor.
      *
-     * @param bool $hidden
-     *
      * @return string
      */
     private function getSelectAs(DoctrineFieldDescriptorInterface $field, bool $hidden = false)

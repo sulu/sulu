@@ -76,8 +76,6 @@ final class Configuration implements ConfigurationInterface
     }
 
     /**
-     * @param string $name
-     *
      * @return NodeDefinition<null>
      */
     private function addBasicProviderNode(string $name)

@@ -361,7 +361,6 @@ class CategoryManager implements CategoryManagerInterface
      * If the given key does not exist, the given default value is returned.
      *
      * @param array $data
-     * @param string $key
      * @param string $default
      *
      * @return string|null

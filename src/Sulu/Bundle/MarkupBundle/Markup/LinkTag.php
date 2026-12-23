@@ -142,9 +142,7 @@ class LinkTag implements TagInterface
     /**
      * Return items for given attributes.
      *
-     * @param array $attributesByTag
      * @param string $locale
-     * @param bool $published
      *
      * @return LinkItem[]
      */
@@ -182,8 +180,6 @@ class LinkTag implements TagInterface
 
     /**
      * Returns attribute identified by name or default if not exists.
-     *
-     * @param string $name
      */
     private function getValue(array $attributes, string $name, $default = null)
     {

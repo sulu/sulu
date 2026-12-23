@@ -303,7 +303,6 @@ class CollectionRepository extends NestedTreeRepository implements CollectionRep
      * @param int $depth
      * @param array $filter
      * @param array $sortBy
-     * @param string $select
      *
      * @return Query
      */

@@ -315,7 +315,6 @@ class MediaRepository extends EntityRepository implements MediaRepositoryInterfa
      * @param string $orderSort
      * @param int $limit
      * @param int $offset
-     * @param string $select
      *
      * @return Query
      */

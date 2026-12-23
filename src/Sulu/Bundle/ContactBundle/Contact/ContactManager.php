@@ -668,7 +668,6 @@ class ContactManager extends AbstractContactManager
      * Return property for key or given default value.
      *
      * @param array $data
-     * @param string $key
      * @param string $default
      *
      * @return string|null

@@ -911,8 +911,6 @@ class Media extends ApiWrapper
     }
 
     /**
-     * @param bool $create
-     *
      * @return ($create is true ? FileVersionMeta : FileVersionMeta|null)
      */
     private function getMeta(bool $create = false)

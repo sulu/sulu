@@ -95,8 +95,6 @@ class EnvironmentTest extends TestCase
     /**
      * Return url with given to-array result.
      *
-     * @param bool $isMain
-     *
      * @return Url
      */
     private static function getUrl(bool $isMain = false)
