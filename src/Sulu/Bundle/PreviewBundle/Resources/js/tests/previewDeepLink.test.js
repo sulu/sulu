@@ -64,13 +64,17 @@ test.each([
     expect(button.style.display).toEqual('none');
 });
 
-test('Should adjust the overlay when the size of the block or the page changes', () => {
+test('Should adjust the overlay when the size of the block or one of its ancestors changes', () => {
+    const container = document.createElement('main');
+    (document.body: any).appendChild(container);
+    container.appendChild(anchor);
+
     setRect(100, 800, 200, 100);
     anchor.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
 
     const outline = root.querySelector('.outline');
     const initialHeight = parseFloat(outline.style.height);
-    expect(observedElements).toEqual(new Set([anchor, document.body]));
+    expect([...observedElements]).toEqual([anchor, container, document.body, document.documentElement]);
 
     setRect(100, 800, 350, 100);
     notifyResize();
@@ -80,18 +84,23 @@ test('Should adjust the overlay when the size of the block or the page changes',
 
 test('Should only observe the block the overlay is shown for', () => {
     jest.useFakeTimers();
-    (document: any).elementFromPoint = jest.fn().mockReturnValue(null);
 
-    const child = document.createElement('div');
-    child.setAttribute('data-sulu-preview-id', 'block-2');
-    anchor.appendChild(child);
+    const otherAnchor = document.createElement('section');
+    otherAnchor.setAttribute('data-sulu-preview-id', 'block-2');
+    (document.body: any).appendChild(otherAnchor);
+    (document: any).elementFromPoint = jest.fn().mockReturnValue(otherAnchor);
 
     setRect(100, 800, 200, 100);
     anchor.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
-    child.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
-    expect(observedElements).toEqual(new Set([child, document.body]));
+    expect(observedElements.has(anchor)).toEqual(true);
 
-    child.dispatchEvent(new MouseEvent('mouseout', {bubbles: true}));
+    otherAnchor.dispatchEvent(new MouseEvent('mouseover', {bubbles: true, clientX: 500}));
+    jest.runAllTimers();
+    expect(observedElements.has(anchor)).toEqual(false);
+    expect(observedElements.has(otherAnchor)).toEqual(true);
+
+    otherAnchor.dispatchEvent(new MouseEvent('mouseout', {bubbles: true}));
+    (document: any).elementFromPoint.mockReturnValue(null);
     jest.runAllTimers();
     expect(observedElements.size).toEqual(0);
 

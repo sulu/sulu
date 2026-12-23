@@ -134,10 +134,11 @@
         state.activeAnchor = anchor;
         positionAt(state.overlay, anchor);
 
-        // The body is observed too, because content changing above the anchor moves it without resizing it.
+        // The ancestors are observed too, because content changing above the anchor moves it without resizing it.
         state.resizeObserver.disconnect();
-        state.resizeObserver.observe(anchor);
-        state.resizeObserver.observe(document.body);
+        for (var element = anchor; element; element = element.parentElement) {
+            state.resizeObserver.observe(element);
+        }
     }
 
     function deactivate(state) {
