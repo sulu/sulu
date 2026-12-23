@@ -50,6 +50,9 @@ class VideoThumbnailService implements VideoThumbnailServiceInterface
         return \file_exists($destination);
     }
 
+    /**
+     * @return string[]
+     */
     public function batchGenerate(
         $video,
         array $times,
