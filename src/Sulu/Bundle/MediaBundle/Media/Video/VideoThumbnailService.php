@@ -51,7 +51,7 @@ class VideoThumbnailService implements VideoThumbnailServiceInterface
     }
 
     /**
-     * @return string[]
+     * @return string[]|false
      */
     public function batchGenerate(
         $video,

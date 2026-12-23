@@ -96,7 +96,7 @@ class TemplateAttributeResolver implements TemplateAttributeResolverInterface
     }
 
     /**
-     * @return array<string, never[]|array<string, never[]>|null>
+     * @return array<string, mixed>
      */
     protected function getDefaultParameters()
     {
