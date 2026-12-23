@@ -87,6 +87,24 @@ class ExcerptDataMapperTest extends TestCase
         $this->assertNull($localizedDimensionContent->getExcerptImage());
     }
 
+    public function testMapNullData(): void
+    {
+        $data = [
+            'excerpt' => null,
+        ];
+
+        $example = new Example();
+        $unlocalizedDimensionContent = new ExampleDimensionContent($example);
+        $localizedDimensionContent = new ExampleDimensionContent($example);
+        $localizedDimensionContent->setLocale('en');
+        $localizedDimensionContent->setExcerptData(['title' => 'Excerpt Title']);
+
+        $excerptMapper = $this->createExcerptDataMapperInstance();
+        $excerptMapper->map($unlocalizedDimensionContent, $localizedDimensionContent, $data);
+
+        $this->assertSame([], $localizedDimensionContent->getExcerptData());
+    }
+
     public function testMapUnlocalizedExcerpt(): void
     {
         $data = [

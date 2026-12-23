@@ -91,6 +91,24 @@ class SeoDataMapperTest extends TestCase
         $this->assertFalse($localizedDimensionContent->getSeoNoIndex());
     }
 
+    public function testMapNullData(): void
+    {
+        $data = [
+            'seo' => null,
+        ];
+
+        $example = new Example();
+        $unlocalizedDimensionContent = new ExampleDimensionContent($example);
+        $localizedDimensionContent = new ExampleDimensionContent($example);
+        $localizedDimensionContent->setLocale('en');
+        $localizedDimensionContent->setSeoData(['title' => 'Seo Title']);
+
+        $seoMapper = $this->createSeoDataMapperInstance();
+        $seoMapper->map($unlocalizedDimensionContent, $localizedDimensionContent, $data);
+
+        $this->assertSame([], $localizedDimensionContent->getSeoData());
+    }
+
     public function testMapData(): void
     {
         $data = [
