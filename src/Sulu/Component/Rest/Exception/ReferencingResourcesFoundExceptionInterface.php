@@ -21,7 +21,7 @@ interface ReferencingResourcesFoundExceptionInterface extends RestExceptionInter
     public function getResource(): array;
 
     /**
-     * @return array<array{id: int|string, resourceKey: string, title: string|null}>
+     * @return array<array{id: int|string, resourceKey: string, title: string|null, resourceViewAttributes?: array<string, int|string>}>
      */
     public function getReferencingResources(): array;
 

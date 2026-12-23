@@ -1,8 +1,10 @@
 // @flow
 import React from 'react';
+import {resourceViewRegistry} from '../../services/Router';
 import {translate} from '../../utils';
 import styles from './referencingResources.scss';
-import type {ReferencingResourcesData} from '../../types';
+import type {Node} from 'react';
+import type {ReferencingResource, ReferencingResourcesData} from '../../types';
 
 type Props = {|
     allowDeletion: boolean,
@@ -10,6 +12,7 @@ type Props = {|
 |};
 
 const MAX_TITLE_LENGTH = 60;
+const MAX_REFERENCING_RESOURCES = 5;
 
 // a title without spaces would make the dialog scroll sideways
 const truncateTitle = (title: string): string => {
@@ -27,23 +30,43 @@ const getResourceTypeLabel = (resourceKey: string): ?string => {
     return label === translationKey ? undefined : label;
 };
 
-const getReferencingResourceLabels = (referencingResourcesData: ReferencingResourcesData): Array<string> => {
-    return referencingResourcesData.referencingResources.flatMap(({resourceKey, title = null}) => {
-        if (!title) {
-            return [];
-        }
-
-        const type = getResourceTypeLabel(resourceKey);
-
-        return [type ? `${title} (${type})` : title];
-    });
+const getResourceUrl = ({id, resourceKey, resourceViewAttributes}: ReferencingResource): ?string => {
+    try {
+        return resourceViewRegistry.getUrl('detail', resourceKey, {id, ...resourceViewAttributes});
+    } catch (e) {
+        // not every resource has a detail view, and older references can miss attributes of it
+        return undefined;
+    }
 };
 
-const renderLabels = (labels: Array<string>) => (
-    <ul>
-        {labels.map((label, index) => <li key={index}>{label}</li>)}
-    </ul>
-);
+const renderReferencingResource = (referencingResource: ReferencingResource): Node => {
+    const {resourceKey, title = null} = referencingResource;
+    const type = getResourceTypeLabel(resourceKey);
+    const url = getResourceUrl(referencingResource);
+    // the dialog stays open behind the new tab, so the pending delete is not lost
+    const name = url
+        ? <a className={styles.link} href={url} rel="noopener noreferrer" target="_blank">{title}</a>
+        : title;
+
+    return type ? <React.Fragment>{name} ({type})</React.Fragment> : name;
+};
+
+const getReferencingResourceItems = (referencingResourcesData: ReferencingResourcesData): Array<Node> => {
+    return referencingResourcesData.referencingResources
+        .filter(({title}) => !!title)
+        .map(renderReferencingResource);
+};
+
+const renderItems = (items: Array<Node>) => {
+    const hiddenCount = items.length - MAX_REFERENCING_RESOURCES;
+
+    return (
+        <ul>
+            {items.slice(0, MAX_REFERENCING_RESOURCES).map((item, index) => <li key={index}>{item}</li>)}
+            {hiddenCount > 0 && <li>{translate('sulu_admin.delete_linked_more_text', {count: hiddenCount})}</li>}
+        </ul>
+    );
+};
 
 const renderResourceHeading = (title: string) => {
     const shownTitle = truncateTitle(title);
@@ -79,18 +102,18 @@ const ReferencingResources = ({allowDeletion, referencingResourcesData}: Props) 
                 <div className={styles.items}>
                     {referencingResourcesData.map((data, index) => {
                         const {title} = data.resource;
-                        const labels = getReferencingResourceLabels(data);
-                        const inline = !!title && labels.length === 1;
+                        const items = getReferencingResourceItems(data);
+                        const inline = !!title && items.length === 1;
 
                         return (
                             <React.Fragment key={index}>
                                 {title && (
                                     <p>
                                         {renderResourceHeading(title)}
-                                        {inline && <span className={styles.inline}>{' ' + labels[0]}</span>}
+                                        {inline && <span className={styles.inline}>{' '}{items[0]}</span>}
                                     </p>
                                 )}
-                                {!inline && renderLabels(labels)}
+                                {!inline && renderItems(items)}
                             </React.Fragment>
                         );
                     })}
@@ -111,7 +134,7 @@ const ReferencingResources = ({allowDeletion, referencingResourcesData}: Props) 
                 : translate('sulu_admin.delete_linked_abort_text')
             }
 
-            {renderLabels(getReferencingResourceLabels(data))}
+            {renderItems(getReferencingResourceItems(data))}
         </React.Fragment>
     );
 };
