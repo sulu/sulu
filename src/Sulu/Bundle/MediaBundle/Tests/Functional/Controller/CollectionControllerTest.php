@@ -151,6 +151,9 @@ class CollectionControllerTest extends SuluTestCase
         );
     }
 
+    /**
+     * @param array<string, string> $title
+     */
     private function createCollection(
         CollectionType $collectionType,
         array $title = [],

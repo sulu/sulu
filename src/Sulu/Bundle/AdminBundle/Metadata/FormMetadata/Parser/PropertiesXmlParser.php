@@ -538,6 +538,9 @@ class PropertiesXmlParser
         }
     }
 
+    /**
+     * @param mixed[] $data
+     */
     private function normalizePropertyData(array $data): array
     {
         return \array_replace_recursive(
@@ -564,6 +567,9 @@ class PropertiesXmlParser
         return $data;
     }
 
+    /**
+     * @param mixed[] $data
+     */
     private function normalizeItem(array $data): array
     {
         return \array_merge_recursive(

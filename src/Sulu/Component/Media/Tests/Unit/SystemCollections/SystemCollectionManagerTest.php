@@ -14,6 +14,7 @@ namespace Sulu\Component\Media\Tests\Unit\SystemCollections;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
+use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\MediaBundle\Api\Collection;
 use Sulu\Bundle\MediaBundle\Collection\Manager\CollectionManagerInterface;
 use Sulu\Component\Cache\CacheInterface;
@@ -473,7 +474,10 @@ class SystemCollectionManagerTest extends TestCase
         return $collection->reveal();
     }
 
-    private function appendExistingCollection(\Prophecy\Prophecy\ObjectProphecy $collectionManager, $id, $key, $title, $locale, $setTitle, $parent): void
+    /**
+     * @param ObjectProphecy<CollectionManagerInterface> $collectionManager
+     */
+    private function appendExistingCollection(ObjectProphecy $collectionManager, $id, $key, $title, $locale, $setTitle, $parent): void
     {
         $data = [
             'id' => $id,
@@ -492,8 +496,11 @@ class SystemCollectionManagerTest extends TestCase
         $collectionManager->save($data, 1)->willReturn($collection);
     }
 
+    /**
+     * @param ObjectProphecy<CollectionManagerInterface> $collectionManager
+     */
     private function appendNotExistingCollection(
-        \Prophecy\Prophecy\ObjectProphecy $collectionManager,
+        ObjectProphecy $collectionManager,
         $id,
         $key,
         $title,

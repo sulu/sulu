@@ -266,7 +266,10 @@ class SuluSecurityListenerTest extends TestCase
         ];
     }
 
-    private function createControllerEvent(array|\Sulu\Bundle\SecurityBundle\Tests\Unit\EventListener\TestCallableClass $controller, Request $request): ControllerEvent
+    /**
+     * @param array{object, string}|TestCallableClass $controller
+     */
+    private function createControllerEvent(array|TestCallableClass $controller, Request $request): ControllerEvent
     {
         return new ControllerEvent(
             $this->kernel->reveal(),

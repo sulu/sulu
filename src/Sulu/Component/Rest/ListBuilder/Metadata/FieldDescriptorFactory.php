@@ -167,6 +167,9 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
         return $this->getFieldDescriptor($propertyMetadata, $propertyMetadata->getField(), $options);
     }
 
+    /**
+     * @param array<string, string> $options
+     */
     private function getFieldDescriptor(
         AbstractPropertyMetadata $propertyMetadata,
         ?FieldMetadata $fieldMetadata,

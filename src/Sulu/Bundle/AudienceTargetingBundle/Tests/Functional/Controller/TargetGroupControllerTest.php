@@ -497,6 +497,7 @@ class TargetGroupControllerTest extends SuluTestCase
      * Returns value from data array with given key. If none found, given default is returned.
      *
      * @param array $data
+     * @param string|int|bool|mixed[] $default
      */
     private function getProperty($data, string $key, string|int|bool|array $default)
     {

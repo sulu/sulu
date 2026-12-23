@@ -56,4 +56,10 @@ return RectorConfig::configure()
     ->withConfiguredRule(RenameMethodRector::class, [
         new MethodCallRename(Uuid::class, '__toString', 'toRfc4122'),
     ])
+    ->withSkip([
+        // the located file path is a string, but the locator declares string|array
+        AddMethodCallBasedStrictParamTypeRector::class => [
+            __DIR__ . '/src/Sulu/Bundle/MediaBundle/Media/FormatLoader/BaseXmlFormatLoader.php',
+        ],
+    ])
 ;
