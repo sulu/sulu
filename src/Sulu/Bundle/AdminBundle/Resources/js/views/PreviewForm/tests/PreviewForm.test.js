@@ -42,8 +42,9 @@ beforeEach(() => {
     jest.clearAllMocks();
 });
 
-function renderPreviewForm(previewCondition) {
+function renderPreviewForm(previewCondition, parentData) {
     const resourceStore = new ResourceStore('snippet', 1);
+    resourceStore.data = parentData;
     const route = {
         options: previewCondition ? {previewCondition} : {},
     };
@@ -104,6 +105,17 @@ test('Should initialize preview sidebar when previewCondition evaluates to true'
 
     const jexl = require('jexl');
     expect(jexl.evalSync).toHaveBeenCalledWith('nodeType == 1', {
+        __routeAttributes: {},
+        testKey: 'test-value',
+    });
+});
+
+test('Should pass the data of the parent resource store as __parent to the previewCondition', () => {
+    renderPreviewForm('nodeType == 1', {linkOn: true});
+
+    const jexl = require('jexl');
+    expect(jexl.evalSync).toHaveBeenCalledWith('nodeType == 1', {
+        __parent: {linkOn: true},
         __routeAttributes: {},
         testKey: 'test-value',
     });

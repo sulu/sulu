@@ -308,6 +308,8 @@ class PageAdmin extends Admin
                     ->setFormKey('permission_details')
                     ->addRequestParameters(['resourceKey' => PageInterface::RESOURCE_KEY])
                     ->setTabCondition('_permissions.security && ' . $localePersistedCondition)
+                    // The form holds only the permissions, the page is available as parent
+                    ->setPreviewCondition('!__parent.linkOn')
                     ->setTabTitle('sulu_security.permissions')
                     ->addToolbarActions([
                         new SaveWithFormDialogToolbarAction(
