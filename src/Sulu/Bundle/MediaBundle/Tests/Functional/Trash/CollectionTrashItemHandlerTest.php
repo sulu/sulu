@@ -279,7 +279,7 @@ class CollectionTrashItemHandlerTest extends TestCase
     }
 
     /**
-     * @return mixed[]
+     * @return array<string, array<string, array<string, string>>|int|string>
      */
     private function getMinimalCollectionData(): array
     {
@@ -336,7 +336,7 @@ class CollectionTrashItemHandlerTest extends TestCase
     }
 
     /**
-     * @return mixed[]
+     * @return array<string, array<string, array<string, string>>|int|string>
      */
     private function getComplexCollectionData(): array
     {
