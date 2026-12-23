@@ -362,7 +362,7 @@ class CollectionManager implements CollectionManagerInterface
         return $collection;
     }
 
-    private function modifyCollection($data, $user, $breadcrumb): Collection
+    private function modifyCollection(array $data, $user, bool $breadcrumb): Collection
     {
         $locale = $data['locale'];
         $collection = $this->getById($data['id'], $locale);
@@ -407,7 +407,7 @@ class CollectionManager implements CollectionManagerInterface
         return $collection;
     }
 
-    private function createCollection($data, $user, $breadcrumb): Collection
+    private function createCollection(array $data, $user, bool $breadcrumb): Collection
     {
         $data['changer'] = $user;
         $data['creator'] = $user;

@@ -51,7 +51,7 @@ class CreateRoleCommandTest extends SuluTestCase
         $this->assertEquals('Role "foo" already exists.' . \PHP_EOL, $this->tester->getDisplay());
     }
 
-    private function createRole($name): void
+    private function createRole(string $name): void
     {
         $this->tester->execute(
             [

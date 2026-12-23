@@ -69,7 +69,7 @@ class TeaserManager implements TeaserManagerInterface
      *
      * @return array
      */
-    private function sortItems($items)
+    private function sortItems(array $items)
     {
         $ids = [];
         $positions = [];

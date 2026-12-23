@@ -148,7 +148,7 @@ class LinkTag implements TagInterface
      *
      * @return LinkItem[]
      */
-    private function preload($attributesByTag, $locale, $published = true)
+    private function preload(array $attributesByTag, $locale, bool $published = true)
     {
         $uuidsByType = [];
         foreach ($attributesByTag as $attributes) {
@@ -185,7 +185,7 @@ class LinkTag implements TagInterface
      *
      * @param string $name
      */
-    private function getValue(array $attributes, $name, $default = null)
+    private function getValue(array $attributes, string $name, $default = null)
     {
         if (\array_key_exists($name, $attributes) && !empty($attributes[$name])) {
             return $attributes[$name];

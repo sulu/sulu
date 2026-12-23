@@ -426,7 +426,7 @@ class PropertiesXmlParser
         return $property;
     }
 
-    private function createSection($propertyName, $data): SectionMetadata
+    private function createSection(string $propertyName, array $data): SectionMetadata
     {
         $section = new SectionMetadata($propertyName);
         if (isset($data['colspan'])) {
@@ -456,7 +456,7 @@ class PropertiesXmlParser
         return $section;
     }
 
-    private function mapProperty(FieldMetadata $property, $data): void
+    private function mapProperty(FieldMetadata $property, array $data): void
     {
         $data = $this->normalizePropertyData($data);
 

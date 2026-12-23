@@ -421,7 +421,7 @@ class TargetGroupControllerTest extends SuluTestCase
      *
      * @return TargetGroupInterface
      */
-    private function createTargetGroup($data)
+    private function createTargetGroup(array $data)
     {
         /** @var TargetGroupInterface $targetGroup */
         $targetGroup = $this->getTargetGroupRepository()->createNew();
@@ -501,7 +501,7 @@ class TargetGroupControllerTest extends SuluTestCase
      * @param array $data
      * @param string $key
      */
-    private function getProperty($data, $key, $default)
+    private function getProperty($data, string $key, $default)
     {
         if (\array_key_exists($key, $data)) {
             return $data[$key];

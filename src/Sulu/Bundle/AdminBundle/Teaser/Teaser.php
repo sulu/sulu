@@ -153,7 +153,7 @@ class Teaser
      *
      * @param string $name
      */
-    private function getValue($name, array $item, $default)
+    private function getValue(string $name, array $item, $default)
     {
         if (!\array_key_exists($name, $item)) {
             return $default;

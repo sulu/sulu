@@ -159,7 +159,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
         return $fieldDescriptor;
     }
 
-    private function getSingleFieldDescriptor(AbstractPropertyMetadata $propertyMetadata, $options)
+    private function getSingleFieldDescriptor(AbstractPropertyMetadata $propertyMetadata, array $options)
     {
         return $this->getFieldDescriptor($propertyMetadata, $propertyMetadata->getField(), $options);
     }
@@ -219,7 +219,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
 
     private function getCountFieldDescriptor(
         AbstractPropertyMetadata $propertyMetadata,
-        $options
+        array $options
     ) {
         $joins = [];
         foreach ($propertyMetadata->getField()->getJoins() as $joinMetadata) {
@@ -249,7 +249,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
 
     private function getConcatenationFieldDescriptor(
         ConcatenationPropertyMetadata $propertyMetadata,
-        $options
+        array $options
     ): DoctrineConcatenationFieldDescriptor {
         return new DoctrineConcatenationFieldDescriptor(
             \array_map(
@@ -271,7 +271,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
 
     private function getGroupConcatenationFieldDescriptor(
         GroupConcatPropertyMetadata $propertyMetadata,
-        $options
+        array $options
     ): DoctrineGroupConcatFieldDescriptor {
         return new DoctrineGroupConcatFieldDescriptor(
             $this->getFieldDescriptor($propertyMetadata, $propertyMetadata->getField(), $options),
@@ -289,7 +289,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
 
     private function getIdentityFieldDescriptor(
         IdentityPropertyMetadata $propertyMetadata,
-        $options
+        array $options
     ) {
         $fieldMetadata = $propertyMetadata->getField();
 
@@ -309,7 +309,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
 
     private function getCaseFieldDescriptor(
         CasePropertyMetadata $propertyMetadata,
-        $options
+        array $options
     ): DoctrineCaseFieldDescriptor {
         $case1 = $propertyMetadata->getCase(0);
         $case2 = $propertyMetadata->getCase(1);

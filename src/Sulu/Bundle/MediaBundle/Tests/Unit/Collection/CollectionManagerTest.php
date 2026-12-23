@@ -98,7 +98,7 @@ class CollectionManagerTest extends TestCase
         );
     }
 
-    private function createEntity($id, $locale, $parent = null)
+    private function createEntity(int $id, string $locale, $parent = null)
     {
         $entity = $this->prophesize(Collection::class);
         $entityMeta = $this->prophesize(CollectionMeta::class);

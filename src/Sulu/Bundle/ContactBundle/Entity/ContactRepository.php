@@ -294,7 +294,7 @@ class ContactRepository extends EntityRepository implements ContactRepositoryInt
      *
      * @return QueryBuilder
      */
-    private function addSorting($qb, $sorting, $prefix = 'u')
+    private function addSorting($qb, $sorting, string $prefix = 'u')
     {
         // Add order by
         foreach ($sorting ?? [] as $k => $d) {
@@ -330,7 +330,7 @@ class ContactRepository extends EntityRepository implements ContactRepositoryInt
      *
      * @return QueryBuilder
      */
-    private function addWhere($qb, $where, $prefix = '')
+    private function addWhere($qb, $where, string $prefix = '')
     {
         $prefix = '' !== $prefix ? $prefix . '.' : '';
         $and = $qb->expr()->andX();

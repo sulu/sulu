@@ -1100,7 +1100,7 @@ class DoctrineListBuilder extends AbstractListBuilder
      *
      * @return string
      */
-    private function getSelectAs(DoctrineFieldDescriptorInterface $field, $hidden = false)
+    private function getSelectAs(DoctrineFieldDescriptorInterface $field, bool $hidden = false)
     {
         $select = $field->getSelect() . ' AS ';
 

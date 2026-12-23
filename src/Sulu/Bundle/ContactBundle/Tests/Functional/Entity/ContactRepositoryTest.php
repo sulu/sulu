@@ -173,7 +173,7 @@ class ContactRepositoryTest extends SuluTestCase
         $this->assertEquals('Anne', $result[0]['firstName']);
     }
 
-    private function createContact($firstName, $lastName, $tags = [], $categories = [])
+    private function createContact(string $firstName, string $lastName, $tags = [], $categories = [])
     {
         $contact = new Contact();
         $contact->setFirstName($firstName);

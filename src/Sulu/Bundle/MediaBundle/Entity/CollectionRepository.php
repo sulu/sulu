@@ -312,7 +312,7 @@ class CollectionRepository extends NestedTreeRepository implements CollectionRep
         $filter = [],
         $sortBy = [],
         ?CollectionInterface $collection = null,
-        $select = 'collection.id'
+        string $select = 'collection.id'
     ) {
         $queryBuilder = $this->createQueryBuilder('collection')
             ->select($select)

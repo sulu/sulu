@@ -415,7 +415,7 @@ class Category extends ApiEntityWrapper
      *
      * @return CategoryTranslationInterface
      */
-    private function getTranslation($withDefault = false)
+    private function getTranslation(bool $withDefault = false)
     {
         $translation = $this->getTranslationByLocale($this->locale);
 

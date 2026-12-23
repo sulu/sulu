@@ -99,7 +99,7 @@ class EnvironmentTest extends TestCase
      *
      * @return Url
      */
-    private static function getUrl($isMain = false)
+    private static function getUrl(bool $isMain = false)
     {
         $url = new Url('test', 'test');
         $url->setMain($isMain);

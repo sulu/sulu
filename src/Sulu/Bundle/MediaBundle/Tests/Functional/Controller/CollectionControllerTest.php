@@ -156,7 +156,7 @@ class CollectionControllerTest extends SuluTestCase
         $title = [],
         $parent = null,
         $key = null,
-        $numberOfMedia = 0
+        int $numberOfMedia = 0
     ) {
         // Collection
         $collection = new Collection();

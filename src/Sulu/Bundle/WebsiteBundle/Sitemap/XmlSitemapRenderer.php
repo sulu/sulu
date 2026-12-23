@@ -67,7 +67,7 @@ class XmlSitemapRenderer implements XmlSitemapRendererInterface
      *
      * @return string
      */
-    private function render($view, array $parameters = [])
+    private function render(string $view, array $parameters = [])
     {
         return $this->engine->render($view, $parameters);
     }

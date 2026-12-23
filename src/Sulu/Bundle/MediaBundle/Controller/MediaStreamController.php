@@ -285,7 +285,7 @@ class MediaStreamController
      *
      * @return string
      */
-    private function cleanUpFileName($fileName, $locale, $extension)
+    private function cleanUpFileName($fileName, string $locale, $extension)
     {
         $pathInfo = \pathinfo($fileName);
         $cleanedFileName = $this->pathCleanup->cleanup($pathInfo['filename'], $locale);

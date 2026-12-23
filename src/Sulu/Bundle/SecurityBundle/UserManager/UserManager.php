@@ -546,7 +546,7 @@ class UserManager implements UserManagerInterface
      *
      * @return string|null
      */
-    private function getProperty($data, $key, $default = null)
+    private function getProperty($data, string $key, $default = null)
     {
         if (\array_key_exists($key, $data)) {
             return $data[$key];

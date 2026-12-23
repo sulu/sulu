@@ -366,7 +366,7 @@ class CategoryManager implements CategoryManagerInterface
      *
      * @return string|null
      */
-    private function getProperty($data, $key, $default = null)
+    private function getProperty($data, string $key, $default = null)
     {
         return (\array_key_exists($key, $data) && null !== $data[$key]) ? $data[$key] : $default;
     }

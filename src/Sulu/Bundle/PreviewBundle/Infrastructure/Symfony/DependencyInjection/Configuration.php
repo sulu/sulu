@@ -80,7 +80,7 @@ final class Configuration implements ConfigurationInterface
      *
      * @return NodeDefinition<null>
      */
-    private function addBasicProviderNode($name)
+    private function addBasicProviderNode(string $name)
     {
         $builder = new TreeBuilder($name);
 

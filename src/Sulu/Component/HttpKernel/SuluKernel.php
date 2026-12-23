@@ -200,7 +200,7 @@ abstract class SuluKernel extends Kernel
         }
     }
 
-    private function glob($confDir, $pattern)
+    private function glob($confDir, string $pattern)
     {
         $resources = new GlobResource($confDir, $pattern, false);
 
