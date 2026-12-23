@@ -60,6 +60,10 @@ class RoleSetting implements RoleSettingInterface
 
     public function setRole(?RoleInterface $role = null): static
     {
+        if (0 === \func_num_args()) {
+            @trigger_deprecation('sulu/sulu', '3.1', \sprintf('Calling %s() without an argument is deprecated, pass null explicitly instead.', __METHOD__));
+        }
+
         $this->role = $role;
 
         return $this;
