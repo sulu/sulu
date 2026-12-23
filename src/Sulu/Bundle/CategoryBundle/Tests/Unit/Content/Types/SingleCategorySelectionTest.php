@@ -18,6 +18,7 @@ use Sulu\Bundle\CategoryBundle\Api\Category;
 use Sulu\Bundle\CategoryBundle\Category\CategoryManagerInterface;
 use Sulu\Bundle\CategoryBundle\Content\Types\SingleCategorySelection;
 use Sulu\Bundle\CategoryBundle\Entity\CategoryInterface;
+use Sulu\Bundle\ReferenceBundle\Application\Collector\ReferenceCollectorInterface;
 use Sulu\Component\Content\Compat\Property;
 use Sulu\Component\Content\Compat\StructureInterface;
 
@@ -63,5 +64,27 @@ class SingleCategorySelectionTest extends TestCase
         $result = $categoryList->getContentData($property->reveal());
 
         $this->assertNull($result);
+    }
+
+    public function testGetReferences(): void
+    {
+        $property = new Property('category', [], 'single_category_selection');
+        $property->setValue(1);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference('categories', '1', 'block.category')->shouldBeCalledOnce();
+
+        (new SingleCategorySelection($this->prophesize(CategoryManagerInterface::class)->reveal()))->getReferences($property, $referenceCollector->reveal(), 'block.');
+    }
+
+    public function testGetReferencesWithoutValue(): void
+    {
+        $property = new Property('category', [], 'single_category_selection');
+        $property->setValue(null);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference(Argument::cetera())->shouldNotBeCalled();
+
+        (new SingleCategorySelection($this->prophesize(CategoryManagerInterface::class)->reveal()))->getReferences($property, $referenceCollector->reveal());
     }
 }

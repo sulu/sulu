@@ -19,6 +19,7 @@ use Sulu\Bundle\MediaBundle\Api\Collection;
 use Sulu\Bundle\MediaBundle\Collection\Manager\CollectionManagerInterface;
 use Sulu\Bundle\MediaBundle\Content\Types\CollectionSelection;
 use Sulu\Bundle\MediaBundle\Media\Exception\CollectionNotFoundException;
+use Sulu\Bundle\ReferenceBundle\Application\Collector\ReferenceCollectorInterface;
 use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStoreInterface;
 use Sulu\Component\Content\Compat\Property;
 use Sulu\Component\Content\Compat\StructureInterface;
@@ -157,5 +158,28 @@ class CollectionSelectionTest extends TestCase
         $this->collectionReferenceStore->add(22)->shouldBeCalled();
 
         $this->collectionSelection->preResolve($property);
+    }
+
+    public function testGetReferences(): void
+    {
+        $property = new Property('collections', [], 'collection_selection');
+        $property->setValue([1, 2]);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference('collections', '1', 'block.collections')->shouldBeCalledOnce();
+        $referenceCollector->addReference('collections', '2', 'block.collections')->shouldBeCalledOnce();
+
+        $this->collectionSelection->getReferences($property, $referenceCollector->reveal(), 'block.');
+    }
+
+    public function testGetReferencesWithoutValue(): void
+    {
+        $property = new Property('collections', [], 'collection_selection');
+        $property->setValue([]);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference(Argument::cetera())->shouldNotBeCalled();
+
+        $this->collectionSelection->getReferences($property, $referenceCollector->reveal());
     }
 }
