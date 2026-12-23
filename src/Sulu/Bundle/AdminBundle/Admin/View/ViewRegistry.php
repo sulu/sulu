@@ -118,6 +118,9 @@ class ViewRegistry implements ResetInterface
         }
     }
 
+    /**
+     * @param View[] $views
+     */
     private function mergeViewOptions(array $views, ?string $parent = null): array
     {
         /** @var View[] $childViews */
