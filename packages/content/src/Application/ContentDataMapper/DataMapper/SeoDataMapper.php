@@ -48,7 +48,7 @@ readonly class SeoDataMapper implements DataMapperInterface
         }
 
         if (\array_key_exists('seo', $data)) {
-            $seoData = $data['seo'];
+            $seoData = $data['seo'] ?? [];
             Assert::isArray($seoData);
 
             $validSeoProperties = $this->getSeoProperties($dimensionContent); // add support of unlocalized seo data in future

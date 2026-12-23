@@ -36,7 +36,7 @@ readonly class ExcerptDataMapper implements DataMapperInterface
         }
 
         if (\array_key_exists('excerpt', $data)) {
-            $excerptData = $data['excerpt'];
+            $excerptData = $data['excerpt'] ?? [];
             Assert::isArray($excerptData);
 
             $validExcerptProperties = $this->getExcerptProperties($localizedDimensionContent); // add support of unlocalized excerpt data in future
