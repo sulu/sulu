@@ -75589,7 +75589,7 @@ parameters:
 			path: src/Sulu/Component/DocumentManager/DocumentRegistry.php
 
 		-
-			message: '#^Parameter \#1 \$object of function spl_object_hash expects object, mixed given\.$#'
+			message: '#^Parameter \#1 \$object of function spl_object_id expects object, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Component/DocumentManager/DocumentRegistry.php

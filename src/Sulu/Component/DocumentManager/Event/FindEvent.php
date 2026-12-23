@@ -39,7 +39,7 @@ class FindEvent extends AbstractEvent
         return \sprintf(
             'i:%s d:%s l:%s',
             $this->identifier,
-            $this->document ? \spl_object_hash($this->document) : '<no document>',
+            $this->document ? \spl_object_id($this->document) : '<no document>',
             $this->locale ?: '<no locale>'
         );
     }
