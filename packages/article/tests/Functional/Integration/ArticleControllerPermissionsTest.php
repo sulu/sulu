@@ -231,7 +231,104 @@ class ArticleControllerPermissionsTest extends SuluTestCase
         $this->assertHttpStatusCode(200, $limitedClient->getResponse());
     }
 
-    private function createUserWithPermissions(string $username, int $permissions): void
+    public function testPostTriggerActionCopyLocaleIntoLocaleWithoutPermissionIsForbidden(): void
+    {
+        self::purgeDatabase();
+
+        $this->createUserWithPermissions('viewedituser', 80); // VIEW and EDIT, only for "en"
+
+        self::ensureKernelShutdown();
+
+        $entity = $this->createArticle([
+            'en' => [
+                'draft' => [
+                    'template' => 'article',
+                    'title' => 'Article',
+                    'url' => '/article',
+                ],
+            ],
+        ]);
+
+        self::ensureKernelShutdown();
+
+        $limitedClient = $this->createClientForUser('viewedituser');
+        $limitedClient->request(
+            'POST',
+            \sprintf('/admin/api/articles/%s?locale=en&action=copy_locale&src=en&dest=de', $entity->getUuid()),
+        );
+
+        $this->assertHttpStatusCode(403, $limitedClient->getResponse());
+    }
+
+    public function testPostTriggerActionCopyLocaleFromLocaleWithoutPermissionIsForbidden(): void
+    {
+        self::purgeDatabase();
+
+        $this->createUserWithPermissions('viewedituser', 80); // VIEW and EDIT, only for "en"
+
+        self::ensureKernelShutdown();
+
+        $entity = $this->createArticle([
+            'en' => [
+                'draft' => [
+                    'template' => 'article',
+                    'title' => 'Article',
+                    'url' => '/article',
+                ],
+            ],
+            'de' => [
+                'draft' => [
+                    'template' => 'article',
+                    'title' => 'Artikel',
+                    'url' => '/artikel',
+                ],
+            ],
+        ]);
+
+        self::ensureKernelShutdown();
+
+        $limitedClient = $this->createClientForUser('viewedituser');
+        $limitedClient->request(
+            'POST',
+            \sprintf('/admin/api/articles/%s?locale=en&action=copy_locale&src=de&dest=en', $entity->getUuid()),
+        );
+
+        $this->assertHttpStatusCode(403, $limitedClient->getResponse());
+    }
+
+    public function testPostTriggerActionCopyLocaleWithPermissionForAllLocalesIsAllowed(): void
+    {
+        self::purgeDatabase();
+
+        $this->createUserWithPermissions('viewedituser', 80, ['en', 'de']); // VIEW and EDIT
+
+        self::ensureKernelShutdown();
+
+        $entity = $this->createArticle([
+            'en' => [
+                'draft' => [
+                    'template' => 'article',
+                    'title' => 'Article',
+                    'url' => '/article',
+                ],
+            ],
+        ]);
+
+        self::ensureKernelShutdown();
+
+        $limitedClient = $this->createClientForUser('viewedituser');
+        $limitedClient->request(
+            'POST',
+            \sprintf('/admin/api/articles/%s?locale=en&action=copy_locale&src=en&dest=de', $entity->getUuid()),
+        );
+
+        $this->assertHttpStatusCode(200, $limitedClient->getResponse());
+    }
+
+    /**
+     * @param string[] $locales
+     */
+    private function createUserWithPermissions(string $username, int $permissions, array $locales = ['en']): void
     {
         $entityManager = self::getEntityManager();
 
@@ -267,7 +364,7 @@ class ArticleControllerPermissionsTest extends SuluTestCase
         $userRole = new UserRole();
         $userRole->setRole($role);
         $userRole->setUser($user);
-        $userRole->setLocale((string) \json_encode(['en']));
+        $userRole->setLocale((string) \json_encode($locales));
         $user->addUserRole($userRole);
         $entityManager->persist($userRole);
 
