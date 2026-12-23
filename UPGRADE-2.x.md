@@ -2,6 +2,21 @@
 
 For every update follow the [Upgrade Documentation](https://docs.sulu.io/2.x/upgrades/upgrade-2.x.html) steps.
 
+## 2.6.31
+
+### Reference tracking for contact, category and collection selections
+
+The `single_contact_selection`, `contact_selection`, `single_account_selection`, `account_selection`,
+`contact_account_selection`, `single_category_selection`, `category_selection`, `single_collection_selection` and
+`collection_selection` content types now register their targets in the reference table, like the snippet, media and
+page selections already do. Content that uses these types only gets reference rows when it is saved or published
+again, so refresh existing content once after upgrading:
+
+```bash
+bin/adminconsole sulu:reference:refresh
+bin/websiteconsole sulu:reference:refresh
+```
+
 ## 2.6.30
 
 ### CKEditor upgrade to 49

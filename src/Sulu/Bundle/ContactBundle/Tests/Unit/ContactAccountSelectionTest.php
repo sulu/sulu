@@ -23,7 +23,9 @@ use Sulu\Bundle\ContactBundle\Contact\ContactManagerInterface;
 use Sulu\Bundle\ContactBundle\Content\Types\ContactAccountSelection;
 use Sulu\Bundle\ContactBundle\Util\CustomerIdConverter;
 use Sulu\Bundle\ContactBundle\Util\IndexComparator;
+use Sulu\Bundle\ReferenceBundle\Application\Collector\ReferenceCollectorInterface;
 use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStoreInterface;
+use Sulu\Component\Content\Compat\Property;
 use Sulu\Component\Content\Compat\PropertyInterface;
 use Sulu\Component\Content\Compat\PropertyParameter;
 use Sulu\Component\Content\Compat\StructureInterface;
@@ -568,5 +570,45 @@ class ContactAccountSelectionTest extends TestCase
         $this->accountReferenceStore->add(1)->shouldBeCalled();
         $this->accountReferenceStore->add(3)->shouldBeCalled();
         $this->contactReferenceStore->add(1)->shouldBeCalled();
+    }
+
+    public function testGetReferences(): void
+    {
+        $property = new Property('customers', [], 'contact_account_selection');
+        $property->setValue(['a3', 'c1', 'c2']);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference('accounts', '3', 'block.customers')->shouldBeCalledOnce();
+        $referenceCollector->addReference('contacts', '1', 'block.customers')->shouldBeCalledOnce();
+        $referenceCollector->addReference('contacts', '2', 'block.customers')->shouldBeCalledOnce();
+
+        (new ContactAccountSelection(
+            $this->contactManager->reveal(),
+            $this->accountManager->reveal(),
+            $this->serializer->reveal(),
+            new CustomerIdConverter(),
+            new IndexComparator(),
+            $this->accountReferenceStore->reveal(),
+            $this->contactReferenceStore->reveal()
+        ))->getReferences($property, $referenceCollector->reveal(), 'block.');
+    }
+
+    public function testGetReferencesWithoutValue(): void
+    {
+        $property = new Property('customers', [], 'contact_account_selection');
+        $property->setValue([]);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference(Argument::cetera())->shouldNotBeCalled();
+
+        (new ContactAccountSelection(
+            $this->contactManager->reveal(),
+            $this->accountManager->reveal(),
+            $this->serializer->reveal(),
+            new CustomerIdConverter(),
+            new IndexComparator(),
+            $this->accountReferenceStore->reveal(),
+            $this->contactReferenceStore->reveal()
+        ))->getReferences($property, $referenceCollector->reveal());
     }
 }

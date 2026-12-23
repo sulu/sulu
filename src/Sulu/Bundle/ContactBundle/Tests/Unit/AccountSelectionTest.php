@@ -20,6 +20,7 @@ use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\ContactBundle\Api\Account;
 use Sulu\Bundle\ContactBundle\Contact\AccountManager;
 use Sulu\Bundle\ContactBundle\Content\Types\AccountSelection;
+use Sulu\Bundle\ReferenceBundle\Application\Collector\ReferenceCollectorInterface;
 use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStore;
 use Sulu\Component\Content\Compat\Property;
 use Sulu\Component\Content\Compat\StructureInterface;
@@ -219,5 +220,28 @@ class AccountSelectionTest extends TestCase
         $this->accountReferenceStore->add(789)->shouldBeCalled();
 
         $this->accountSelection->preResolve($property);
+    }
+
+    public function testGetReferences(): void
+    {
+        $property = new Property('accounts', [], 'account_selection');
+        $property->setValue([123, 789]);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference('accounts', '123', 'block.accounts')->shouldBeCalledOnce();
+        $referenceCollector->addReference('accounts', '789', 'block.accounts')->shouldBeCalledOnce();
+
+        $this->accountSelection->getReferences($property, $referenceCollector->reveal(), 'block.');
+    }
+
+    public function testGetReferencesWithoutValue(): void
+    {
+        $property = new Property('accounts', [], 'account_selection');
+        $property->setValue([]);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference(Argument::cetera())->shouldNotBeCalled();
+
+        $this->accountSelection->getReferences($property, $referenceCollector->reveal());
     }
 }

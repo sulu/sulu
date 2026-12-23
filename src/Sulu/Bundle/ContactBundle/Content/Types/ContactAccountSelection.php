@@ -16,8 +16,12 @@ use PHPCR\NodeInterface;
 use Sulu\Bundle\ContactBundle\Api\Account;
 use Sulu\Bundle\ContactBundle\Api\Contact;
 use Sulu\Bundle\ContactBundle\Contact\ContactManagerInterface;
+use Sulu\Bundle\ContactBundle\Entity\AccountInterface;
+use Sulu\Bundle\ContactBundle\Entity\ContactInterface;
 use Sulu\Bundle\ContactBundle\Util\IdConverterInterface;
 use Sulu\Bundle\ContactBundle\Util\IndexComparatorInterface;
+use Sulu\Bundle\ReferenceBundle\Application\Collector\ReferenceCollectorInterface;
+use Sulu\Bundle\ReferenceBundle\Infrastructure\Sulu\ContentType\ReferenceContentTypeInterface;
 use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStoreInterface;
 use Sulu\Component\Content\Compat\PropertyInterface;
 use Sulu\Component\Content\Compat\PropertyParameter;
@@ -29,7 +33,7 @@ use Sulu\Component\Serializer\ArraySerializerInterface;
 /**
  * ContentType for Contact.
  */
-class ContactAccountSelection extends ComplexContentType implements ContentTypeExportInterface, PreResolvableContentTypeInterface
+class ContactAccountSelection extends ComplexContentType implements ContentTypeExportInterface, PreResolvableContentTypeInterface, ReferenceContentTypeInterface
 {
     public const PREFIX_CONTACT = 'c';
 
@@ -209,6 +213,43 @@ class ContactAccountSelection extends ComplexContentType implements ContentTypeE
 
         foreach ($ids[self::PREFIX_CONTACT] as $contact) {
             $this->contactReferenceStore->add($contact);
+        }
+    }
+
+    public function getReferences(PropertyInterface $property, ReferenceCollectorInterface $referenceCollector, string $propertyPrefix = ''): void
+    {
+        $value = $property->getValue();
+        if (!\is_array($value) || 0 === \count($value)) {
+            return;
+        }
+
+        $groupedIds = $this->converter->convertIdsToGroupedIds(
+            $value,
+            [self::PREFIX_ACCOUNT => [], self::PREFIX_CONTACT => []]
+        );
+
+        $resourceKeys = [
+            self::PREFIX_ACCOUNT => AccountInterface::RESOURCE_KEY,
+            self::PREFIX_CONTACT => ContactInterface::RESOURCE_KEY,
+        ];
+
+        foreach ($resourceKeys as $prefix => $resourceKey) {
+            $ids = $groupedIds[$prefix];
+            if (!\is_array($ids)) {
+                continue;
+            }
+
+            foreach ($ids as $id) {
+                if (!\is_string($id) || '' === $id) {
+                    continue;
+                }
+
+                $referenceCollector->addReference(
+                    $resourceKey,
+                    $id,
+                    $propertyPrefix . $property->getName()
+                );
+            }
         }
     }
 }
