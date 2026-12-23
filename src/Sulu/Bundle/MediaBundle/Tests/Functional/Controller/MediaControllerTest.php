@@ -1652,7 +1652,7 @@ class MediaControllerTest extends SuluTestCase
         $this->createMediaReference($mediaId, 'Team', 'page-uuid-1', 'en', ['locale' => 'en', 'webspace' => 'sulu_io']);
         $this->createMediaReference($mediaId, 'Team (Deutsch)', 'page-uuid-1', 'de', ['locale' => 'de', 'webspace' => 'sulu_io']);
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId . '?locale=de');
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $mediaId . '?locale=de');
 
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
@@ -1675,7 +1675,7 @@ class MediaControllerTest extends SuluTestCase
             $this->createMediaReference($mediaId, 'Team ' . $i, 'page-uuid-' . $i);
         }
 
-        $this->client->jsonRequest('DELETE', '/api/media/' . $mediaId);
+        $this->client->jsonRequest('DELETE', '/admin/api/media/' . $mediaId);
 
         $this->assertHttpStatusCode(409, $this->client->getResponse());
 
