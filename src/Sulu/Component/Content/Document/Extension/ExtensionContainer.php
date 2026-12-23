@@ -15,6 +15,8 @@ namespace Sulu\Component\Content\Document\Extension;
  * Container for extension data.
  *
  * See documentation for ManagedExtensionContainer.
+ *
+ * @implements \ArrayAccess<string, mixed>
  */
 class ExtensionContainer implements \ArrayAccess, \Iterator
 {
