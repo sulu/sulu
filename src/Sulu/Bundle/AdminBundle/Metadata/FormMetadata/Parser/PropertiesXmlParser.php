@@ -426,6 +426,9 @@ class PropertiesXmlParser
         return $property;
     }
 
+    /**
+     * @param mixed[] $data
+     */
     private function createSection(string $propertyName, array $data): SectionMetadata
     {
         $section = new SectionMetadata($propertyName);
@@ -456,6 +459,9 @@ class PropertiesXmlParser
         return $section;
     }
 
+    /**
+     * @param mixed[] $data
+     */
     private function mapProperty(FieldMetadata $property, array $data): void
     {
         $data = $this->normalizePropertyData($data);

@@ -159,6 +159,9 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
         return $fieldDescriptor;
     }
 
+    /**
+     * @param array<string, string> $options
+     */
     private function getSingleFieldDescriptor(AbstractPropertyMetadata $propertyMetadata, array $options)
     {
         return $this->getFieldDescriptor($propertyMetadata, $propertyMetadata->getField(), $options);
@@ -217,6 +220,9 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
         );
     }
 
+    /**
+     * @param array<string, string> $options
+     */
     private function getCountFieldDescriptor(
         AbstractPropertyMetadata $propertyMetadata,
         array $options
@@ -247,6 +253,9 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
         );
     }
 
+    /**
+     * @param array<string, string> $options
+     */
     private function getConcatenationFieldDescriptor(
         ConcatenationPropertyMetadata $propertyMetadata,
         array $options
@@ -269,6 +278,9 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
         );
     }
 
+    /**
+     * @param array<string, string> $options
+     */
     private function getGroupConcatenationFieldDescriptor(
         GroupConcatPropertyMetadata $propertyMetadata,
         array $options
@@ -287,6 +299,9 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
         );
     }
 
+    /**
+     * @param array<string, string> $options
+     */
     private function getIdentityFieldDescriptor(
         IdentityPropertyMetadata $propertyMetadata,
         array $options
@@ -307,6 +322,9 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
         );
     }
 
+    /**
+     * @param array<string, string> $options
+     */
     private function getCaseFieldDescriptor(
         CasePropertyMetadata $propertyMetadata,
         array $options

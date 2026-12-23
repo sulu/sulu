@@ -163,6 +163,8 @@ class CachingTest extends SuluTestCase
     }
 
     /**
+     * @param array<string, string> $condition
+     *
      * @return TargetGroupInterface
      */
     private function createTargetGroup(int $priority, string $rule, array $condition, $frequency)

@@ -362,6 +362,9 @@ class CollectionManager implements CollectionManagerInterface
         return $collection;
     }
 
+    /**
+     * @param mixed[] $data
+     */
     private function modifyCollection(array $data, $user, bool $breadcrumb): Collection
     {
         $locale = $data['locale'];
@@ -407,6 +410,9 @@ class CollectionManager implements CollectionManagerInterface
         return $collection;
     }
 
+    /**
+     * @param mixed[] $data
+     */
     private function createCollection(array $data, $user, bool $breadcrumb): Collection
     {
         $data['changer'] = $user;
