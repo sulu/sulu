@@ -518,8 +518,7 @@ class DimensionContentQueryEnhancer
             foreach ((array) $effectiveAttributes['stage'] as $stage) {
                 foreach ((array) $effectiveAttributes['version'] as $version) {
                     $hasDimensionContent = $dimensionContents->exists(
-                        static fn (int|string $key, mixed $dimensionContent): bool => $dimensionContent instanceof DimensionContentInterface
-                            && $locale === $dimensionContent->getLocale()
+                        static fn (int|string $key, DimensionContentInterface $dimensionContent): bool => $locale === $dimensionContent->getLocale()
                             && $stage === $dimensionContent->getStage()
                             && $version === $dimensionContent->getVersion(),
                     );
