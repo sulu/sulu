@@ -53,6 +53,9 @@ class TagTwigExtensionTest extends TestCase
         return new Memoize(new ArrayAdapter(), 0);
     }
 
+    /**
+     * @return array<int, array<int, array<string, string>[]>>
+     */
     public static function getProvider()
     {
         return [
@@ -90,6 +93,9 @@ class TagTwigExtensionTest extends TestCase
         $this->assertEquals($tagData, $tagExtension->getTagsFunction());
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function appendProvider()
     {
         return [
@@ -135,6 +141,9 @@ class TagTwigExtensionTest extends TestCase
         $this->assertEquals($url . '?' . $tagsParameter . '=' . \urlencode($expected), $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function setProvider()
     {
         return [
@@ -180,6 +189,9 @@ class TagTwigExtensionTest extends TestCase
         $this->assertEquals($url . '?' . $tagsParameter . '=' . \urlencode($expected), $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function clearProvider()
     {
         return [

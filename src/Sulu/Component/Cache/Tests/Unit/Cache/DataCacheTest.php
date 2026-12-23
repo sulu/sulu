@@ -18,6 +18,9 @@ use Symfony\Component\Filesystem\Filesystem;
 
 class DataCacheTest extends TestCase
 {
+    /**
+     * @return array<int, bool[]|string[]>
+     */
     public static function provideIsFreshData()
     {
         $tmpFile = \tempnam(\sys_get_temp_dir(), 'sulu-test');

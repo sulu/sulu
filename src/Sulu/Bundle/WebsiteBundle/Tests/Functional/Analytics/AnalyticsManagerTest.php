@@ -126,6 +126,9 @@ class AnalyticsManagerTest extends BaseFunctional
         $this->assertEquals('www.sulu.io/{localization}', $domains[0]);
     }
 
+    /**
+     * @return array<int, array<array<string, string[]|bool|string|null>|string>>
+     */
     public static function dataProvider()
     {
         return [

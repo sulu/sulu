@@ -21,6 +21,9 @@ class CategoryRequestHandlerTest extends TestCase
 {
     use ProphecyTrait;
 
+    /**
+     * @return array<int, string[][]|string[]>
+     */
     public static function getProvider()
     {
         return [
@@ -52,6 +55,9 @@ class CategoryRequestHandlerTest extends TestCase
         $this->assertEquals($expected, $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function appendProvider()
     {
         return [
@@ -88,6 +94,9 @@ class CategoryRequestHandlerTest extends TestCase
         $this->assertEquals($url . '?' . $parameter . '=' . \urlencode($expected), $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function removeSingleProvider()
     {
         return [
@@ -124,6 +133,9 @@ class CategoryRequestHandlerTest extends TestCase
         $this->assertEquals($url . '?' . $parameter . '=' . \urlencode($expected), $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function toggleProvider()
     {
         return [
@@ -160,6 +172,9 @@ class CategoryRequestHandlerTest extends TestCase
         $this->assertEquals($url . '?' . $parameter . '=' . \urlencode($expected), $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function setProvider()
     {
         return [
@@ -196,6 +211,9 @@ class CategoryRequestHandlerTest extends TestCase
         $this->assertEquals($url . '?' . $parameter . '=' . \urlencode($expected), $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function removeProvider()
     {
         return [

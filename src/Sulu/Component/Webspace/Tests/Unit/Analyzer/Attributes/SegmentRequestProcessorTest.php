@@ -80,6 +80,9 @@ class SegmentRequestProcessorTest extends TestCase
         $this->assertNull($attributes->getAttribute('segment'));
     }
 
+    /**
+     * @return array<int, string[]|null[]>
+     */
     public static function provideProcessWithDefaultSegmentValue()
     {
         return [

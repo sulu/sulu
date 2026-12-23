@@ -18,6 +18,9 @@ class EncodeAliasTraitTest extends TestCase
 {
     use EncodeAliasTrait;
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function encodeAliasDataProvider()
     {
         return [

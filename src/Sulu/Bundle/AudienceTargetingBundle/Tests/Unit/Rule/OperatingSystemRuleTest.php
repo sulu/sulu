@@ -51,6 +51,9 @@ class OperatingSystemRuleTest extends TestCase
         $this->assertEquals($result, $this->operatingSystemRule->evaluate($options));
     }
 
+    /**
+     * @return array<int, mixed[]>
+     */
     public static function provideEvaluate()
     {
         return [

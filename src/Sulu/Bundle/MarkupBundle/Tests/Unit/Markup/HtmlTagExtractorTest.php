@@ -16,6 +16,9 @@ use Sulu\Bundle\MarkupBundle\Markup\HtmlTagExtractor;
 
 class HtmlTagExtractorTest extends TestCase
 {
+    /**
+     * @return array<int, array<array<string, string>|string>|never[][]|string[]>
+     */
     public static function provideTags()
     {
         return [
@@ -48,6 +51,9 @@ class HtmlTagExtractorTest extends TestCase
         $this->assertEquals($result[0]->getTags()[$tag], $attributes);
     }
 
+    /**
+     * @return array<int, array<int, array<string, int>|int|string>>
+     */
     public static function provideMultipleTags()
     {
         $tags = [

@@ -62,6 +62,9 @@ class ScheduleBlockVisitorTest extends TestCase
         $this->assertEquals($block, $this->scheduleBlockVisitor->visit($block));
     }
 
+    /**
+     * @return array<int, array<int, mixed>>
+     */
     public static function provideVisit(): array
     {
         return [

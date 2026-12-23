@@ -84,7 +84,7 @@ class PortalInformationRequestProcessor implements RequestProcessorInterface
      *
      * @param string $path
      *
-     * @return array
+     * @return array<int, string|null>
      */
     private function getResourceLocatorFromRequest(PortalInformation $portalInformation, Request $request, $path)
     {

@@ -17,6 +17,9 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilder;
 
 class ViewBuilderTest extends TestCase
 {
+    /**
+     * @return array<int, array<array<int|string, string>|string|null>>
+     */
     public static function provideBuildView()
     {
         return [

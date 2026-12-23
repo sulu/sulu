@@ -16,6 +16,9 @@ use Sulu\Component\Webspace\Url;
 
 class UrlTest extends TestCase
 {
+    /**
+     * @return array<int, bool[]|string[]|null[]>
+     */
     public static function provideIsValidLocale()
     {
         return [

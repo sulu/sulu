@@ -65,6 +65,9 @@ class ReferrerRuleTest extends TestCase
         $this->assertEquals($result, $referrerRule->evaluate($options));
     }
 
+    /**
+     * @return array<int, mixed[]>
+     */
     public static function provideEvaluationData()
     {
         return [

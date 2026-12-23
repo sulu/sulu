@@ -16,6 +16,9 @@ use Sulu\Component\Util\ArrayUtils;
 
 class ArrayUtilsTest extends TestCase
 {
+    /**
+     * @return array<int, string[][]|string[]|array<array<string, string>|string>>
+     */
     public static function provideData()
     {
         return [

@@ -16,6 +16,9 @@ use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
 
 class RequestAttributesTest extends TestCase
 {
+    /**
+     * @return array<int, array<array<string, int>|int|string|null>>
+     */
     public static function provideData()
     {
         return [

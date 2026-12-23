@@ -38,6 +38,9 @@ class CacheLifetimeRequestStoreTest extends TestCase
         $this->cacheLifetimeRequestStore = new CacheLifetimeRequestStore($this->requestStack->reveal());
     }
 
+    /**
+     * @return array<int, int[]|null[]>
+     */
     public static function provideSetCacheLifetime()
     {
         return [

@@ -16,6 +16,9 @@ use Sulu\Component\Util\TextUtils;
 
 class TextUtilsTest extends TestCase
 {
+    /**
+     * @return array<int, int[]|string[]|null[]>
+     */
     public static function provideTruncate()
     {
         return [

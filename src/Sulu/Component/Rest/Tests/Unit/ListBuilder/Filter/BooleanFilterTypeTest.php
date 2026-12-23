@@ -39,6 +39,9 @@ class BooleanFilterTypeTest extends TestCase
         $this->listBuilder = $this->prophesize(ListBuilderInterface::class);
     }
 
+    /**
+     * @return array<int, bool[]|string[]>
+     */
     public static function provideFilter()
     {
         return [

@@ -86,6 +86,9 @@ class RequestAnalyzerTest extends TestCase
         $this->webspaceManager->getPortalInformations(Argument::any())->willReturn([]);
     }
 
+    /**
+     * @return array<int, array<string, int|string|null>[]>
+     */
     public static function provideAnalyze()
     {
         return [
@@ -120,6 +123,9 @@ class RequestAnalyzerTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<int, array<string, int|string|null>[]>
+     */
     public static function provideAnalyzeWithFormat()
     {
         return [

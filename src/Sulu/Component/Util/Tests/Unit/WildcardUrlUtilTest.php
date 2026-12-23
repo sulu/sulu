@@ -16,6 +16,9 @@ use Sulu\Component\Util\WildcardUrlUtil;
 
 class WildcardUrlUtilTest extends TestCase
 {
+    /**
+     * @return array<int, bool[]|string[]>
+     */
     public static function provideMatchData()
     {
         return [
@@ -35,6 +38,9 @@ class WildcardUrlUtilTest extends TestCase
         $this->assertEquals($expected, WildcardUrlUtil::match($url, $portalUrl));
     }
 
+    /**
+     * @return array<int, string[]|null[]>
+     */
     public static function provideResolveData()
     {
         return [

@@ -22,6 +22,9 @@ class TagRequestHandlerTest extends TestCase
 {
     use ProphecyTrait;
 
+    /**
+     * @return array<int, string[][]|string[]>
+     */
     public static function getProvider()
     {
         return [
@@ -57,6 +60,9 @@ class TagRequestHandlerTest extends TestCase
         $this->assertEquals($expected, $tags);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function appendProvider()
     {
         return [
@@ -96,6 +102,9 @@ class TagRequestHandlerTest extends TestCase
         $this->assertEquals($url . '?' . $tagsParameter . '=' . \urlencode($expected), $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function setProvider()
     {
         return [
@@ -134,6 +143,9 @@ class TagRequestHandlerTest extends TestCase
         $this->assertEquals($url . '?' . $tagsParameter . '=' . \urlencode($expected), $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function removeProvider()
     {
         return [

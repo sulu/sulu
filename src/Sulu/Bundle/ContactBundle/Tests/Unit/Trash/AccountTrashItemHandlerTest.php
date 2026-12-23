@@ -294,7 +294,7 @@ class AccountTrashItemHandlerTest extends TestCase
     }
 
     /**
-     * @return mixed[]
+     * @return array<string, int|string>
      */
     private function getMinimalAccountData(): array
     {
@@ -546,7 +546,7 @@ class AccountTrashItemHandlerTest extends TestCase
     }
 
     /**
-     * @return mixed[]
+     * @return array<string, array<array<string, bool|float|int|string|null>|int>|int|string>
      */
     private function getComplexAccountData(): array
     {

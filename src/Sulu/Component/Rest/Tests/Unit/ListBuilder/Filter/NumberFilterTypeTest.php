@@ -39,6 +39,9 @@ class NumberFilterTypeTest extends TestCase
         $this->listBuilder = $this->prophesize(ListBuilderInterface::class);
     }
 
+    /**
+     * @return array<int, array<array<string, int>|int|string>>
+     */
     public static function provideFilter()
     {
         return [
@@ -57,6 +60,9 @@ class NumberFilterTypeTest extends TestCase
         $this->listBuilder->where($fieldDescriptor->reveal(), $expectedValue, $expectedOperator)->shouldBeCalled();
     }
 
+    /**
+     * @return array<int, array<int, array<string, int|string>|string>>
+     */
     public static function provideFilterWithInvalidOptions()
     {
         return [

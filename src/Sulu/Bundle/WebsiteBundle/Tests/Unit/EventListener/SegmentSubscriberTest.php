@@ -68,6 +68,9 @@ class SegmentSubscriberTest extends TestCase
         $this->assertEquals([], $response->getVary());
     }
 
+    /**
+     * @return array<int, string[][]|int[]|string[]|null[]>
+     */
     public static function provideAddCookieHeader()
     {
         return [

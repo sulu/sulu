@@ -24,6 +24,9 @@ class AdminRequestProcessorTest extends TestCase
 {
     use ProphecyTrait;
 
+    /**
+     * @return array<int, mixed[]>
+     */
     public static function provideData()
     {
         return [

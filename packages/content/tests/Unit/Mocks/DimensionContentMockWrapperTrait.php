@@ -119,6 +119,9 @@ trait DimensionContentMockWrapperTrait
         $this->instance->setVersion($version);
     }
 
+    /**
+     * @return array<string, string|null>
+     */
     public static function getDefaultDimensionAttributes(): array
     {
         return [

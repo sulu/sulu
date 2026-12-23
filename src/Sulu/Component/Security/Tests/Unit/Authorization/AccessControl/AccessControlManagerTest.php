@@ -641,6 +641,9 @@ class AccessControlManagerTest extends TestCase
         );
     }
 
+    /**
+     * @return array<int, array<array<array<string, bool>|bool|string>|int|string|null>>
+     */
     public static function provideUserPermission()
     {
         return [

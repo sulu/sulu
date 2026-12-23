@@ -80,6 +80,9 @@ class FormatCacheRegenerateCommand extends Command
         return 0;
     }
 
+    /**
+     * @return array<string, int|string>
+     */
     private function getFileInformationArrayFromPath($path): array
     {
         $pathParts = \explode(\DIRECTORY_SEPARATOR, $path);

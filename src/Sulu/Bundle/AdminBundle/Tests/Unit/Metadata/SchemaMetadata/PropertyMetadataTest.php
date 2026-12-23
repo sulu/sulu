@@ -18,6 +18,9 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\StringMetadata;
 
 class PropertyMetadataTest extends TestCase
 {
+    /**
+     * @return array<int, bool[]|string[]>
+     */
     public static function provideGetter()
     {
         return [
@@ -34,6 +37,9 @@ class PropertyMetadataTest extends TestCase
         $this->assertEquals($mandatory, $property->isMandatory());
     }
 
+    /**
+     * @return array<int, mixed[]>
+     */
     public static function provideToJsonSchema()
     {
         return [

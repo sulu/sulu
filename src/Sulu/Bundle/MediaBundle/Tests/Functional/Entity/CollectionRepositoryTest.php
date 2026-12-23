@@ -136,6 +136,9 @@ class CollectionRepositoryTest extends SuluTestCase
         }
     }
 
+    /**
+     * @return array<int, int[][]|int[]>
+     */
     public static function provideTreeData()
     {
         return [

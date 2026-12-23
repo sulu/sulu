@@ -34,6 +34,9 @@ class CustomerIdConverter implements IdConverterInterface
         return $result;
     }
 
+    /**
+     * @return string[]
+     */
     public function convertGroupedIdsToIds(array $groupedIds)
     {
         $result = [];

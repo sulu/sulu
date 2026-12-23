@@ -50,6 +50,9 @@ class QueryStringRuleTest extends TestCase
         $this->assertEquals($result, $queryStringRule->evaluate($options));
     }
 
+    /**
+     * @return array<int, mixed[]>
+     */
     public static function provideEvaluate()
     {
         return [

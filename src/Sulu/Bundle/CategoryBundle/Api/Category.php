@@ -390,7 +390,7 @@ class Category extends ApiEntityWrapper
     /**
      * Returns an array representation of the object.
      *
-     * @return array
+     * @return array<string, string[]|\DateTimeInterface|int|string|null>
      */
     public function toArray()
     {

@@ -43,6 +43,9 @@ class FocusTest extends TestCase
         $this->focus->focus($image->reveal(), $x, $y, $width, $height);
     }
 
+    /**
+     * @return array<int, int[]|null[]>
+     */
     public static function provideFocus()
     {
         return [

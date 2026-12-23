@@ -18,6 +18,9 @@ use Symfony\Component\DependencyInjection\Definition;
 
 class RemoveForeignContextServicesPassTest extends AbstractCompilerPassTestCase
 {
+    /**
+     * @return array<int, array<int, array<int, array<string, bool|string>>>>
+     */
     public static function provideWebsiteServices()
     {
         return [

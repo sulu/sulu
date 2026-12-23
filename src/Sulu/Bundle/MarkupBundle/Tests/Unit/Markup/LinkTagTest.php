@@ -68,7 +68,7 @@ class LinkTagTest extends TestCase
     }
 
     /**
-     * @return mixed[]
+     * @return array<int, bool[][]|string[][]|string[]|array<array<int|string, string|\Sulu\Bundle\MarkupBundle\Markup\Link\LinkItem>|string>>
      */
     public static function provideParseData(): array
     {

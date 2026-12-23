@@ -125,6 +125,9 @@ class TargetGroupEvaluationControllerTest extends TestCase
         $targetGroupEvaluationController->targetGroupHitAction();
     }
 
+    /**
+     * @return array<int, int[]|\Sulu\Bundle\AudienceTargetingBundle\Entity\TargetGroup[]|null[]>
+     */
     public static function provideTargetGroupHit()
     {
         $oldTargetGroup1 = new TargetGroup();

@@ -18,6 +18,9 @@ use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineJoinDescrip
 
 class DoctrineCaseFieldDescriptorTest extends TestCase
 {
+    /**
+     * @return array<int, \Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineJoinDescriptor[][]|string[]|\Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineDescriptor[]|never[][]>
+     */
     public static function dataProvider()
     {
         return [

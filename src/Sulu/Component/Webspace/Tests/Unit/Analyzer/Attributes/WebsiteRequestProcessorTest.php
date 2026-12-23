@@ -191,6 +191,9 @@ class WebsiteRequestProcessorTest extends TestCase
         $this->assertEquals($portalInformation1, $attributes->getAttribute('portalInformation'));
     }
 
+    /**
+     * @return array<int, string[][]|\Sulu\Component\Webspace\PortalInformation[][]|string[]>
+     */
     public static function provideValidateData()
     {
         $portalInformationReflection = new \ReflectionClass(PortalInformation::class);

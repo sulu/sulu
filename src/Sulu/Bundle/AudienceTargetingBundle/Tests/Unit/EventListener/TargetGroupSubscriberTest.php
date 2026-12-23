@@ -141,6 +141,9 @@ class TargetGroupSubscriberTest extends TestCase
         $targetGroupSubscriber->setTargetGroup($event);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function provideSetTargetGroupFromHeader()
     {
         return [
@@ -207,6 +210,9 @@ class TargetGroupSubscriberTest extends TestCase
         $targetGroupSubscriber->setTargetGroup($event);
     }
 
+    /**
+     * @return array<int, bool[]|string[]|null[]>
+     */
     public static function provideSetTargetGroupFromCookie()
     {
         return [
@@ -249,6 +255,9 @@ class TargetGroupSubscriberTest extends TestCase
         $this->assertCount(0, $request->headers->all());
     }
 
+    /**
+     * @return array<int, int[]|\Sulu\Bundle\AudienceTargetingBundle\Entity\TargetGroup[]|null[]>
+     */
     public static function provideSetTargetGroupFromEvaluation()
     {
         $targetGroup1 = new TargetGroup();

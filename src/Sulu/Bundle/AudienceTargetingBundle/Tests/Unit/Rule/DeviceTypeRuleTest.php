@@ -54,6 +54,9 @@ class DeviceTypeRuleTest extends TestCase
         $this->assertSame($result, $this->deviceTypeRule->evaluate($options));
     }
 
+    /**
+     * @return array<int, mixed[]>
+     */
     public static function provideEvaluate()
     {
         return [

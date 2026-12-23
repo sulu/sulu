@@ -64,6 +64,9 @@ class DoctrineWhereExpressionTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function nullProvider()
     {
         return [
@@ -102,6 +105,9 @@ class DoctrineWhereExpressionTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function andOrProvider()
     {
         return [

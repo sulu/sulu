@@ -99,6 +99,9 @@ class CollaborationRepositoryTest extends TestCase
         $this->assertNull($result);
     }
 
+    /**
+     * @return array<int, int[]|string[]>
+     */
     public static function provideUpdate()
     {
         return [
