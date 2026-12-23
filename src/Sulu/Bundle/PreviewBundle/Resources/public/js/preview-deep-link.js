@@ -133,6 +133,23 @@
     function activate(state, anchor) {
         state.activeAnchor = anchor;
         positionAt(state.overlay, anchor);
+
+        // The body is observed too, because content changing above the anchor moves it without resizing it.
+        state.resizeObserver.disconnect();
+        state.resizeObserver.observe(anchor);
+        state.resizeObserver.observe(document.body);
+    }
+
+    function deactivate(state) {
+        state.activeAnchor = null;
+        state.resizeObserver.disconnect();
+        hide(state.overlay);
+    }
+
+    function reposition(state) {
+        if (state.activeAnchor && state.overlay) {
+            positionAt(state.overlay, state.activeAnchor);
+        }
     }
 
     // The button often sits over a neighbour, so apart from entering a child the overlay only follows the pointer
@@ -155,8 +172,7 @@
                 return;
             }
 
-            state.activeAnchor = null;
-            hide(state.overlay);
+            deactivate(state);
         }, HIDE_DELAY);
     }
 
@@ -218,14 +234,16 @@
         }, true);
 
         window.addEventListener('scroll', function () {
-            if (state.activeAnchor && state.overlay) {
-                positionAt(state.overlay, state.activeAnchor);
-            }
+            reposition(state);
         }, true);
     }
 
     function run() {
-        var state = {overlay: null, activeAnchor: null, settleTimer: null, pointer: null};
+        var state = {overlay: null, activeAnchor: null, settleTimer: null, pointer: null, resizeObserver: null};
+
+        state.resizeObserver = new ResizeObserver(function () {
+            reposition(state);
+        });
 
         bindGlobalListeners(state);
         rebuildOverlay(state);

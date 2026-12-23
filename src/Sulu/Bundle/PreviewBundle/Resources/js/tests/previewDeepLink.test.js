@@ -4,6 +4,8 @@
 
 let root: any;
 let anchor: any;
+let observedElements: Set<Element>;
+let notifyResize: () => void;
 
 const setRect = (top: number, right: number, bottom: number, left: number) => {
     anchor.getBoundingClientRect = () => ({top, right, bottom, left, width: right - left, height: bottom - top});
@@ -20,6 +22,13 @@ beforeEach(() => {
         return root;
     });
 
+    observedElements = new Set();
+    window.ResizeObserver = jest.fn(function(callback) {
+        notifyResize = callback;
+        this.observe = (element) => observedElements.add(element);
+        this.disconnect = () => observedElements.clear();
+    });
+
     anchor = document.createElement('section');
     anchor.setAttribute('data-sulu-preview-id', 'block-1');
     (document.body: any).appendChild(anchor);
@@ -30,7 +39,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    jest.useRealTimers();
     jest.restoreAllMocks();
+    delete window.ResizeObserver;
     (document.body: any).innerHTML = '';
 });
 
@@ -51,4 +62,38 @@ test.each([
 
     expect(outline.style.display).toEqual('none');
     expect(button.style.display).toEqual('none');
+});
+
+test('Should adjust the overlay when the size of the block or the page changes', () => {
+    setRect(100, 800, 200, 100);
+    anchor.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+
+    const outline = root.querySelector('.outline');
+    const initialHeight = parseFloat(outline.style.height);
+    expect(observedElements).toEqual(new Set([anchor, document.body]));
+
+    setRect(100, 800, 350, 100);
+    notifyResize();
+
+    expect(parseFloat(outline.style.height)).toEqual(initialHeight + 150);
+});
+
+test('Should only observe the block the overlay is shown for', () => {
+    jest.useFakeTimers();
+    (document: any).elementFromPoint = jest.fn().mockReturnValue(null);
+
+    const child = document.createElement('div');
+    child.setAttribute('data-sulu-preview-id', 'block-2');
+    anchor.appendChild(child);
+
+    setRect(100, 800, 200, 100);
+    anchor.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+    child.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+    expect(observedElements).toEqual(new Set([child, document.body]));
+
+    child.dispatchEvent(new MouseEvent('mouseout', {bubbles: true}));
+    jest.runAllTimers();
+    expect(observedElements.size).toEqual(0);
+
+    delete (document: any).elementFromPoint;
 });
