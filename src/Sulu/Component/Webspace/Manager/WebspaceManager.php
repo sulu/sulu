@@ -540,12 +540,10 @@ class WebspaceManager implements WebspaceManagerInterface, ResetInterface
      * Return a valid resource locator url.
      *
      * @param string $portalUrl
-     * @param string $resourceLocator
-     * @param string|null $scheme
      *
      * @return string
      */
-    private function createResourceLocatorUrl($portalUrl, $resourceLocator, $scheme = null)
+    private function createResourceLocatorUrl($portalUrl, string $resourceLocator, ?string $scheme = null)
     {
         $currentRequest = $this->requestStack->getCurrentRequest();
 

@@ -254,14 +254,12 @@ class ResettingController
     /**
      * Finds a user with an identifier (username or email).
      *
-     * @param string $identifier
-     *
      * @return UserInterface
      *
      * @throws EntityNotFoundException
      * @throws UserNotInSystemException
      */
-    private function findUser($identifier)
+    private function findUser(string $identifier)
     {
         try {
             $user = $this->userRepository->findUserByIdentifier($identifier);
@@ -279,13 +277,11 @@ class ResettingController
     /**
      * Returns a user for a given token and checks if the token is still valid.
      *
-     * @param string $token
-     *
      * @return UserInterface
      *
      * @throws InvalidTokenException
      */
-    private function findUserByValidToken($token)
+    private function findUserByValidToken(string $token)
     {
         try {
             /** @var UserInterface $user */
@@ -334,11 +330,9 @@ class ResettingController
     /**
      * Changes the password of a user.
      *
-     * @param string $password
-     *
      * @throws MissingPasswordException
      */
-    private function changePassword(User $user, $password): void
+    private function changePassword(User $user, string $password): void
     {
         if ('' === $password) {
             throw new MissingPasswordException();

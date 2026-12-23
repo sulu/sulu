@@ -147,7 +147,7 @@ class AccessControlRepositoryTest extends SuluTestCase
         $this->assertCount(0, $this->accessControlRepository->findByTypeAndId(\stdClass::class, '1'));
     }
 
-    private function createAccessControl($entityId, string $entityClass, Role $role): AccessControl
+    private function createAccessControl(int|string $entityId, string $entityClass, Role $role): AccessControl
     {
         $accessControl = new AccessControl();
         $accessControl->setPermissions(127);

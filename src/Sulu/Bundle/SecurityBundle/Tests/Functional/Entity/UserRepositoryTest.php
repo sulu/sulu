@@ -215,7 +215,7 @@ class UserRepositoryTest extends SuluTestCase
         $this->assertEquals('client', $clientUsers[0]->getUsername());
     }
 
-    private function prepareUser($roleName, $username, $password, $enabled = true, $locked = false, $system = 'Sulu')
+    private function prepareUser(string $roleName, string $username, string $password, bool $enabled = true, bool $locked = false, string $system = 'Sulu')
     {
         $emailType = new EmailType();
         $emailType->setName('Private');

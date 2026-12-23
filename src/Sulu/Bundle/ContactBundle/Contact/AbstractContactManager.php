@@ -1751,12 +1751,11 @@ abstract class AbstractContactManager implements ContactManagerInterface
      * Return property for key or given default value.
      *
      * @param array $data
-     * @param string $key
      * @param string $default
      *
      * @return string|null
      */
-    private function getProperty($data, $key, $default = null)
+    private function getProperty($data, string $key, $default = null)
     {
         if (\array_key_exists($key, $data)) {
             return $data[$key];

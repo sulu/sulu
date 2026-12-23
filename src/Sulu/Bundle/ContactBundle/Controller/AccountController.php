@@ -593,11 +593,9 @@ class AccountController extends AbstractRestController implements SecuredControl
     /**
      * Set parent to account.
      *
-     * @param mixed $parentData
-     *
      * @throws EntityNotFoundException
      */
-    private function setParent($parentData, AccountInterface $account): void
+    private function setParent(string|int|float|bool|null $parentData, AccountInterface $account): void
     {
         if (null === $parentData) {
             $account->setParent(null);

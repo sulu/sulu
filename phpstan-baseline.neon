@@ -79,6 +79,12 @@ parameters:
 			path: packages/content/src/Application/PropertyResolver/Resolver/BlockPropertyResolver.php
 
 		-
+			message: '#^Instanceof between Sulu\\Content\\Domain\\Model\\DimensionContentInterface and Sulu\\Content\\Domain\\Model\\DimensionContentInterface will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: packages/content/src/Infrastructure/Doctrine/DimensionContentQueryEnhancer.php
+
+		-
 			message: '#^Method Sulu\\Content\\Tests\\Application\\AppCache\:\:getLogDir\(\) should return string but returns string\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -1705,21 +1711,9 @@ parameters:
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
 
 		-
-			message: '#^Cannot access offset ''colspan'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
 			message: '#^Cannot access offset ''default\-type'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
-			message: '#^Cannot access offset ''disabledCondition'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
 
 		-
@@ -1737,7 +1731,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''meta'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 6
+			count: 4
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
 
 		-
@@ -1767,7 +1761,7 @@ parameters:
 		-
 			message: '#^Cannot access offset ''properties'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
+			count: 3
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
 
 		-
@@ -1807,12 +1801,6 @@ parameters:
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
 
 		-
-			message: '#^Cannot access offset ''visibleCondition'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
 			message: '#^Cannot call method item\(\) on DOMNodeList\<DOMNameSpaceNode\|DOMNode\>\|false\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -1827,18 +1815,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\Parser\\PropertiesXmlParser\:\:createProperty\(\) has parameter \$propertyData with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\Parser\\PropertiesXmlParser\:\:createSection\(\) has parameter \$data with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\Parser\\PropertiesXmlParser\:\:createSection\(\) has parameter \$propertyName with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
 
@@ -1885,12 +1861,6 @@ parameters:
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\Parser\\PropertiesXmlParser\:\:mapProperty\(\) has parameter \$data with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\Parser\\PropertiesXmlParser\:\:normalizeConditionData\(\) has parameter \$data with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -1903,20 +1873,8 @@ parameters:
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\Parser\\PropertiesXmlParser\:\:normalizeItem\(\) has parameter \$data with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\Parser\\PropertiesXmlParser\:\:normalizeItem\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\Parser\\PropertiesXmlParser\:\:normalizePropertyData\(\) has parameter \$data with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
 
@@ -1976,12 +1934,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$multilingual of method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\FieldMetadata\:\:setMultilingual\(\) expects bool, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
-			message: '#^Parameter \#1 \$name of class Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\SectionMetadata constructor expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
@@ -2096,12 +2048,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$tagNodes of method Sulu\\Bundle\\AdminBundle\\Metadata\\FormMetadata\\Parser\\TagXmlParser\:\:load\(\) expects iterable\<DOMNode\>, DOMNodeList\<DOMNameSpaceNode\|DOMNode\>\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$arrays of function array_merge_recursive expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/AdminBundle/Metadata/FormMetadata/Parser/PropertiesXmlParser.php
@@ -4879,30 +4825,6 @@ parameters:
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\CachingTest\:\:createTargetGroup\(\) has parameter \$condition with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\CachingTest\:\:createTargetGroup\(\) has parameter \$frequency with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\CachingTest\:\:createTargetGroup\(\) has parameter \$priority with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\CachingTest\:\:createTargetGroup\(\) has parameter \$rule with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\CachingTest\:\:testFirstRequestIsACacheMiss\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -4947,30 +4869,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\CachingTest\:\:testSecondRequestIsACacheHit\(\) has parameter \$arguments with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
-
-		-
-			message: '#^Parameter \#1 \$condition of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroupConditionInterface\:\:setCondition\(\) expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
-
-		-
-			message: '#^Parameter \#1 \$frequency of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroupRuleInterface\:\:setFrequency\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
-
-		-
-			message: '#^Parameter \#1 \$priority of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroupInterface\:\:setPriority\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
-
-		-
-			message: '#^Parameter \#1 \$type of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroupConditionInterface\:\:setType\(\) expects string, mixed given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/CachingTest.php
 
@@ -5317,12 +5215,6 @@ parameters:
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Controller/TargetGroupControllerTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Controller\\TargetGroupControllerTest\:\:getProperty\(\) has parameter \$default with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Controller/TargetGroupControllerTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Controller\\TargetGroupControllerTest\:\:getTargetGroupConditionRepository\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -5419,44 +5311,8 @@ parameters:
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Controller/TargetGroupControllerTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Entity\\TargetGroupRepositoryTest\:\:createTargetGroup\(\) has parameter \$active with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Entity\\TargetGroupRepositoryTest\:\:createTargetGroup\(\) has parameter \$allWebspaces with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Entity\\TargetGroupRepositoryTest\:\:createTargetGroup\(\) has parameter \$name with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Entity\\TargetGroupRepositoryTest\:\:createTargetGroup\(\) has parameter \$priority with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Entity\\TargetGroupRepositoryTest\:\:createTargetGroupCondition\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Entity\\TargetGroupRepositoryTest\:\:createTargetGroupRule\(\) has parameter \$frequency with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Entity\\TargetGroupRepositoryTest\:\:createTargetGroupRule\(\) has parameter \$name with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
 
@@ -5473,55 +5329,7 @@ parameters:
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\AudienceTargetingBundle\\Tests\\Functional\\Entity\\TargetGroupRepositoryTest\:\:createTargetgroupWebspace\(\) has parameter \$webspaceKey with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$active of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroup\:\:setActive\(\) expects bool, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$allWebspaces of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroup\:\:setAllWebspaces\(\) expects bool, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$frequency of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroupRule\:\:setFrequency\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$priority of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroup\:\:setPriority\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
 			message: '#^Parameter \#1 \$targetGroup of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroupWebspace\:\:setTargetGroup\(\) expects Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroupInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$title of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroup\:\:setTitle\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$title of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroupRule\:\:setTitle\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$webspaceKey of method Sulu\\Bundle\\AudienceTargetingBundle\\Entity\\TargetGroupWebspace\:\:setWebspaceKey\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/AudienceTargetingBundle/Tests/Functional/Entity/TargetGroupRepositoryTest.php
@@ -12793,12 +12601,6 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Controller/AccountController.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Sulu\\Bundle\\ContactBundle\\Entity\\AccountRepositoryInterface\:\:findAccountById\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Controller/AccountController.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Sulu\\Bundle\\ContactBundle\\Entity\\AccountRepositoryInterface\:\:findAccountByIdAndDelete\(\) expects int, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -12921,7 +12723,7 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$id of class Sulu\\Component\\Rest\\Exception\\EntityNotFoundException constructor expects int\|string, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: src/Sulu/Bundle/ContactBundle/Controller/AccountController.php
 
 		-
@@ -15589,12 +15391,6 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/AccountRepositoryTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\ContactBundle\\Tests\\Functional\\Entity\\AccountRepositoryTest\:\:createAccount\(\) has parameter \$name with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/AccountRepositoryTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\ContactBundle\\Tests\\Functional\\Entity\\AccountRepositoryTest\:\:createAccount\(\) has parameter \$tags with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -15602,12 +15398,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$category of method Sulu\\Bundle\\ContactBundle\\Entity\\Account\:\:addCategory\(\) expects Sulu\\Bundle\\CategoryBundle\\Entity\\CategoryInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/AccountRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$name of method Sulu\\Bundle\\ContactBundle\\Entity\\Account\:\:setName\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/AccountRepositoryTest.php
@@ -15655,18 +15445,6 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/ContactRepositoryTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\ContactBundle\\Tests\\Functional\\Entity\\ContactRepositoryTest\:\:createContact\(\) has parameter \$firstName with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/ContactRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\ContactBundle\\Tests\\Functional\\Entity\\ContactRepositoryTest\:\:createContact\(\) has parameter \$lastName with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/ContactRepositoryTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\ContactBundle\\Tests\\Functional\\Entity\\ContactRepositoryTest\:\:createContact\(\) has parameter \$tags with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -15679,19 +15457,7 @@ parameters:
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/ContactRepositoryTest.php
 
 		-
-			message: '#^Parameter \#1 \$firstName of method Sulu\\Bundle\\ContactBundle\\Entity\\Contact\:\:setFirstName\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/ContactRepositoryTest.php
-
-		-
 			message: '#^Parameter \#1 \$ids of method Sulu\\Bundle\\ContactBundle\\Entity\\ContactRepository\:\:findByIds\(\) expects array\<int\>, array\<int, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/ContactRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$lastName of method Sulu\\Bundle\\ContactBundle\\Entity\\Contact\:\:setLastName\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/ContactBundle/Tests/Functional/Entity/ContactRepositoryTest.php
@@ -18871,56 +18637,14 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
 
 		-
-			message: '#^Cannot access offset ''changed'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Cannot access offset ''changer'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Cannot access offset ''created'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Cannot access offset ''creator'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
 			message: '#^Cannot access offset ''id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Cannot access offset ''locale'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
+			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
 
 		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Collection\\Manager\\CollectionManager\:\:createCollection\(\) has parameter \$breadcrumb with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Collection\\Manager\\CollectionManager\:\:createCollection\(\) has parameter \$data with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
 
@@ -19017,18 +18741,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\Collection\\Manager\\CollectionManager\:\:getTree\(\) has parameter \$sortBy with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Collection\\Manager\\CollectionManager\:\:modifyCollection\(\) has parameter \$breadcrumb with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Collection\\Manager\\CollectionManager\:\:modifyCollection\(\) has parameter \$data with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
 
@@ -19153,12 +18865,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
 
 		-
-			message: '#^Parameter \#2 \$data of method Sulu\\Bundle\\MediaBundle\\Collection\\Manager\\CollectionManager\:\:setDataToCollection\(\) expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
 			message: '#^Parameter \#2 \$locale of class Sulu\\Bundle\\MediaBundle\\Domain\\Event\\CollectionCreatedEvent constructor expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -19190,24 +18896,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$locale of method Sulu\\Bundle\\MediaBundle\\Collection\\Manager\\CollectionManager\:\:getPreview\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Parameter \#3 \$payload of class Sulu\\Bundle\\MediaBundle\\Domain\\Event\\CollectionCreatedEvent constructor expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Parameter \#3 \$payload of class Sulu\\Bundle\\MediaBundle\\Domain\\Event\\CollectionModifiedEvent constructor expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
-
-		-
-			message: '#^Parameter \#3 \$payload of class Sulu\\Bundle\\MediaBundle\\Domain\\Event\\CollectionTranslationAddedEvent constructor expects array\<mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManager.php
@@ -19271,12 +18959,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Collection/Manager/CollectionManagerInterface.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Command\\FormatCacheCleanupCommand\:\:mediaExists\(\) has parameter \$mediaId with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Command/FormatCacheCleanupCommand.php
 
 		-
 			message: '#^Parameter \#1 \$dirs of method Symfony\\Component\\Finder\\Finder\:\:in\(\) expects array\<string\>\|string, string\|false given\.$#'
@@ -19526,12 +19208,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$values of method Symfony\\Component\\HttpFoundation\\ResponseHeaderBag\:\:set\(\) expects array\<string\>\|string\|null, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Controller/MediaStreamController.php
-
-		-
-			message: '#^Parameter \#3 \$extension of method Sulu\\Bundle\\MediaBundle\\Controller\\MediaStreamController\:\:cleanUpFileName\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Controller/MediaStreamController.php
@@ -21943,18 +21619,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
 
 		-
-			message: '#^Cannot access offset ''de'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
-			message: '#^Cannot access offset ''en\-gb'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
 			message: '#^Cannot access offset ''id'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
@@ -22165,37 +21829,13 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Controller\\CollectionControllerTest\:\:addMedia\(\) has parameter \$numberOfMedia with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Controller\\CollectionControllerTest\:\:createCollection\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Controller\\CollectionControllerTest\:\:createCollection\(\) has parameter \$key with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Controller\\CollectionControllerTest\:\:createCollection\(\) has parameter \$numberOfMedia with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Controller\\CollectionControllerTest\:\:createCollection\(\) has parameter \$parent with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Controller\\CollectionControllerTest\:\:createCollection\(\) has parameter \$title with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
@@ -22261,12 +21901,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
 
 		-
-			message: '#^Parameter \#1 \$key of method Sulu\\Bundle\\MediaBundle\\Entity\\Collection\:\:setKey\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
 			message: '#^Parameter \#1 \$parent of method Sulu\\Bundle\\MediaBundle\\Entity\\Collection\:\:setParent\(\) expects Sulu\\Bundle\\MediaBundle\\Entity\\CollectionInterface\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -22276,12 +21910,6 @@ parameters:
 			message: '#^Parameter \#1 \$role of method Sulu\\Bundle\\SecurityBundle\\Entity\\UserRole\:\:setRole\(\) expects Sulu\\Component\\Security\\Authentication\\RoleInterface, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
-
-		-
-			message: '#^Parameter \#1 \$title of method Sulu\\Bundle\\MediaBundle\\Entity\\CollectionMeta\:\:setTitle\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Controller/CollectionControllerTest.php
 
 		-
@@ -23443,12 +23071,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/CollectionRepositoryTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Entity\\CollectionRepositoryTest\:\:createCollection\(\) has parameter \$collectionType with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/CollectionRepositoryTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Entity\\CollectionRepositoryTest\:\:createCollection\(\) has parameter \$name with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -23491,12 +23113,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/CollectionRepositoryTest.php
 
 		-
-			message: '#^Parameter \#1 \$type of method Sulu\\Bundle\\MediaBundle\\Entity\\Collection\:\:setType\(\) expects Sulu\\Bundle\\MediaBundle\\Entity\\CollectionType, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/CollectionRepositoryTest.php
-
-		-
 			message: '#^Possibly invalid array key type mixed\.$#'
 			identifier: offsetAccess.invalidOffset
 			count: 4
@@ -23509,55 +23125,13 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/CollectionRepositoryTest.php
 
 		-
-			message: '#^Binary operation "\." between mixed and ''\.png'' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/FileVersionMetaRepositoryTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Entity\\FileVersionMetaRepositoryTest\:\:createFile\(\) has parameter \$collection with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/FileVersionMetaRepositoryTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Entity\\FileVersionMetaRepositoryTest\:\:createFile\(\) has parameter \$newTitle with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/FileVersionMetaRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Entity\\FileVersionMetaRepositoryTest\:\:createFile\(\) has parameter \$oldTitle with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/FileVersionMetaRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Entity\\FileVersionMetaRepositoryTest\:\:createFileVersion\(\) has parameter \$title with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/FileVersionMetaRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Functional\\Entity\\FileVersionMetaRepositoryTest\:\:createFileVersion\(\) has parameter \$version with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/FileVersionMetaRepositoryTest.php
-
-		-
 			message: '#^Parameter \#1 \$collection of method Sulu\\Bundle\\MediaBundle\\Entity\\Media\:\:setCollection\(\) expects Sulu\\Bundle\\MediaBundle\\Entity\\CollectionInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/FileVersionMetaRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$title of method Sulu\\Bundle\\MediaBundle\\Entity\\FileVersionMeta\:\:setTitle\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/FileVersionMetaRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$version of method Sulu\\Bundle\\MediaBundle\\Entity\\FileVersion\:\:setVersion\(\) expects int, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Entity/FileVersionMetaRepositoryTest.php
@@ -23875,12 +23449,6 @@ parameters:
 			path: src/Sulu/Bundle/MediaBundle/Tests/Functional/Trash/CollectionTrashItemHandlerTest.php
 
 		-
-			message: '#^Binary operation "\." between mixed and '''' results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Unit/Collection/CollectionManagerTest.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with array\<Sulu\\Bundle\\MediaBundle\\Api\\Collection\> will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 4
@@ -23889,18 +23457,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Unit\\Collection\\CollectionManagerTest\:\:createEntity\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Unit/Collection/CollectionManagerTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Unit\\Collection\\CollectionManagerTest\:\:createEntity\(\) has parameter \$id with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/MediaBundle/Tests/Unit/Collection/CollectionManagerTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\MediaBundle\\Tests\\Unit\\Collection\\CollectionManagerTest\:\:createEntity\(\) has parameter \$locale with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Bundle/MediaBundle/Tests/Unit/Collection/CollectionManagerTest.php
 
@@ -25016,12 +24572,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$webspaceKey of method Sulu\\Component\\Webspace\\Manager\\WebspaceManagerInterface\:\:findPortalInformationsByWebspaceKeyAndLocale\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/PreviewBundle/Preview/Renderer/PreviewRenderer.php
-
-		-
-			message: '#^Parameter \#2 \$id of method Sulu\\Bundle\\PreviewBundle\\Preview\\Renderer\\PreviewRenderer\:\:createPortalInformation\(\) expects int, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/PreviewBundle/Preview/Renderer/PreviewRenderer.php
@@ -26581,42 +26131,6 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/AdminControllerTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Command\\CreateRoleCommandTest\:\:createRole\(\) has parameter \$name with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Command/CreateRoleCommandTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Command\\CreateUserCommandTest\:\:createRole\(\) has parameter \$roleName with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Command/CreateUserCommandTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Command\\CreateUserCommandTest\:\:createUser\(\) has parameter \$locale with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Command/CreateUserCommandTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Command\\CreateUserCommandTest\:\:createUser\(\) has parameter \$role with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Command/CreateUserCommandTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Command\\CreateUserCommandTest\:\:createUser\(\) has parameter \$username with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Command/CreateUserCommandTest.php
-
-		-
-			message: '#^Parameter \#1 \$name of method Sulu\\Bundle\\SecurityBundle\\Entity\\Role\:\:setName\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Command/CreateUserCommandTest.php
-
-		-
 			message: '#^Parameter \#1 \$kernel of class Symfony\\Bundle\\FrameworkBundle\\Console\\Application constructor expects Symfony\\Component\\HttpKernel\\KernelInterface, Symfony\\Component\\HttpKernel\\KernelInterface\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -27109,18 +26623,6 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Controller/UserControllerTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\AccessControlRepositoryTest\:\:createAccessControl\(\) has parameter \$entityId with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/AccessControlRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$entityId of method Sulu\\Bundle\\SecurityBundle\\Entity\\AccessControl\:\:setEntityId\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/AccessControlRepositoryTest.php
-
-		-
 			message: '#^Cannot call method getId\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 3
@@ -27151,81 +26653,9 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\UserRepositoryTest\:\:prepareUser\(\) has parameter \$enabled with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\UserRepositoryTest\:\:prepareUser\(\) has parameter \$locked with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\UserRepositoryTest\:\:prepareUser\(\) has parameter \$password with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\UserRepositoryTest\:\:prepareUser\(\) has parameter \$roleName with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\UserRepositoryTest\:\:prepareUser\(\) has parameter \$system with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Functional\\Entity\\UserRepositoryTest\:\:prepareUser\(\) has parameter \$username with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$enabled of method Sulu\\Bundle\\SecurityBundle\\Entity\\User\:\:setEnabled\(\) expects bool, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
 			message: '#^Parameter \#1 \$locale of method Sulu\\Bundle\\SecurityBundle\\Entity\\UserRole\:\:setLocale\(\) expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 2
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$locked of method Sulu\\Bundle\\SecurityBundle\\Entity\\User\:\:setLocked\(\) expects bool, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$name of method Sulu\\Bundle\\SecurityBundle\\Entity\\Role\:\:setName\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$password of method Sulu\\Bundle\\SecurityBundle\\Entity\\User\:\:setPassword\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$system of method Sulu\\Bundle\\SecurityBundle\\Entity\\Role\:\:setSystem\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
-
-		-
-			message: '#^Parameter \#1 \$username of method Sulu\\Bundle\\SecurityBundle\\Entity\\User\:\:setUsername\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Functional/Entity/UserRepositoryTest.php
 
 		-
@@ -27373,12 +26803,6 @@ parameters:
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Unit/EventListener/PermissionInheritanceSubscriberTest.php
 
 		-
-			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Unit\\EventListener\\SuluSecurityListenerTest\:\:createControllerEvent\(\) has parameter \$controller with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Unit/EventListener/SuluSecurityListenerTest.php
-
-		-
 			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Unit\\EventListener\\SuluSecurityListenerTest\:\:provideInvokeMethodActionMapping\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -27417,12 +26841,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Bundle\\SecurityBundle\\Tests\\Unit\\EventListener\\SuluSecurityListenerTest\:\:testMethodPermissionMapping\(\) has parameter \$permission with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Bundle/SecurityBundle/Tests/Unit/EventListener/SuluSecurityListenerTest.php
-
-		-
-			message: '#^Parameter \#2 \$controller of class Symfony\\Component\\HttpKernel\\Event\\ControllerEvent constructor expects callable\(\)\: mixed, mixed given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Sulu/Bundle/SecurityBundle/Tests/Unit/EventListener/SuluSecurityListenerTest.php
 
@@ -31069,12 +30487,6 @@ parameters:
 			path: src/Sulu/Component/HttpKernel/SuluKernel.php
 
 		-
-			message: '#^Method Sulu\\Component\\HttpKernel\\SuluKernel\:\:glob\(\) has parameter \$pattern with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/HttpKernel/SuluKernel.php
-
-		-
 			message: '#^Method Sulu\\Component\\HttpKernel\\SuluKernel\:\:import\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -31126,12 +30538,6 @@ parameters:
 			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: src/Sulu/Component/HttpKernel/SuluKernel.php
-
-		-
-			message: '#^Parameter \#2 \$pattern of class Symfony\\Component\\Config\\Resource\\GlobResource constructor expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
 			path: src/Sulu/Component/HttpKernel/SuluKernel.php
 
 		-
@@ -31411,39 +30817,9 @@ parameters:
 			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
 
 		-
-			message: '#^Cannot call method getByKey\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
-
-		-
 			message: '#^Cannot call method reveal\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 6
-			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
-
-		-
-			message: '#^Cannot call method save\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
-
-		-
-			message: '#^Cannot call method shouldBeCalled\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
-
-		-
-			message: '#^Cannot call method willReturn\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Media\\Tests\\Unit\\SystemCollections\\SystemCollectionManagerTest\:\:appendExistingCollection\(\) has parameter \$collectionManager with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
 			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
 
 		-
@@ -31478,12 +30854,6 @@ parameters:
 
 		-
 			message: '#^Method Sulu\\Component\\Media\\Tests\\Unit\\SystemCollections\\SystemCollectionManagerTest\:\:appendExistingCollection\(\) has parameter \$title with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Media\\Tests\\Unit\\SystemCollections\\SystemCollectionManagerTest\:\:appendNotExistingCollection\(\) has parameter \$collectionManager with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Component/Media/Tests/Unit/SystemCollections/SystemCollectionManagerTest.php
@@ -33145,38 +32515,14 @@ parameters:
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getCaseFieldDescriptor\(\) has parameter \$options with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getConcatenationFieldDescriptor\(\) has parameter \$options with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getConfigCache\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getConfigCache\(\) has parameter \$listKey with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getCountFieldDescriptor\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getCountFieldDescriptor\(\) has parameter \$options with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
@@ -33199,38 +32545,14 @@ parameters:
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getFieldDescriptor\(\) has parameter \$options with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getGroupConcatenationFieldDescriptor\(\) has parameter \$options with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getIdentityFieldDescriptor\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getIdentityFieldDescriptor\(\) has parameter \$options with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getSingleFieldDescriptor\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
-			message: '#^Method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getSingleFieldDescriptor\(\) has parameter \$options with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
@@ -33319,18 +32641,6 @@ parameters:
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
 		-
-			message: '#^Parameter \#2 \$options of method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:getDoctrineJoins\(\) expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
-			message: '#^Parameter \#2 \$options of method Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldDescriptorFactory\:\:resolveOptions\(\) expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 16
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
 			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -33358,12 +32668,6 @@ parameters:
 			message: '#^Parameter \#4 \$joinMethod of class Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineJoinDescriptor constructor expects ''INNER''\|''LEFT''\|''RIGHT'', mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
 			path: src/Sulu/Component/Rest/ListBuilder/Metadata/FieldDescriptorFactory.php
 
 		-
@@ -34615,12 +33919,6 @@ parameters:
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
 
 		-
-			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertConcatenationMetadata\(\) has parameter \$expected with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
 			message: '#^Method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertCountMetadata\(\) has parameter \$expected with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -34682,12 +33980,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$fieldMetadata of method Sulu\\Component\\Rest\\Tests\\Unit\\ListBuilder\\Metadata\\ListXmlLoaderTest\:\:assertFieldMetadata\(\) expects Sulu\\Component\\Rest\\ListBuilder\\Metadata\\FieldMetadata, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Sulu/Component/Rest/Tests/Unit/ListBuilder/Metadata/ListXmlLoaderTest.php
@@ -38279,3 +37571,27 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/phpstan/object-manager.php
+
+		-
+			message: '#^Parameter \#2 \$controller of class Symfony\\Component\\HttpKernel\\Event\\ControllerEvent constructor expects callable\(\)\: mixed, array\{object, string\}\|Sulu\\Bundle\\SecurityBundle\\Tests\\Unit\\EventListener\\TestCallableClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Sulu/Bundle/SecurityBundle/Tests/Unit/EventListener/SuluSecurityListenerTest.php
+
+		-
+			message: '#^Parameter \#1 \$controller of method Sulu\\Bundle\\SecurityBundle\\Tests\\Unit\\EventListener\\SuluSecurityListenerTest\:\:createControllerEvent\(\) expects array\{object, string\}\|Sulu\\Bundle\\SecurityBundle\\Tests\\Unit\\EventListener\\TestCallableClass, array\{Sulu\\Component\\Security\\SecuredControllerInterface, mixed\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Sulu/Bundle/SecurityBundle/Tests/Unit/EventListener/SuluSecurityListenerTest.php
+
+		-
+			message: '#^Parameter \#2 \$id of class Sulu\\Component\\Rest\\Exception\\EntityNotFoundException constructor expects int\|string, bool\|float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Sulu/Bundle/ContactBundle/Controller/AccountController.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Sulu\\Bundle\\ContactBundle\\Entity\\AccountRepositoryInterface\:\:findAccountById\(\) expects int, bool\|float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Sulu/Bundle/ContactBundle/Controller/AccountController.php

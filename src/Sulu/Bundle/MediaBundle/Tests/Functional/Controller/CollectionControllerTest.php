@@ -151,12 +151,15 @@ class CollectionControllerTest extends SuluTestCase
         );
     }
 
+    /**
+     * @param array<string, string> $title
+     */
     private function createCollection(
         CollectionType $collectionType,
-        $title = [],
+        array $title = [],
         $parent = null,
-        $key = null,
-        $numberOfMedia = 0
+        null $key = null,
+        int $numberOfMedia = 0
     ) {
         // Collection
         $collection = new Collection();
@@ -203,7 +206,7 @@ class CollectionControllerTest extends SuluTestCase
         return $collection;
     }
 
-    private function addMedia(Collection $collection, $numberOfMedia): void
+    private function addMedia(Collection $collection, int $numberOfMedia): void
     {
         for ($i = 0; $i < $numberOfMedia; ++$i) {
             $media = new Media();

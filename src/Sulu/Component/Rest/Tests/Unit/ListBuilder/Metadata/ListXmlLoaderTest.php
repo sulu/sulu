@@ -536,7 +536,10 @@ class ListXmlLoaderTest extends TestCase
         $this->assertEquals($expected['method'], $metadata->getMethod());
     }
 
-    private function assertConcatenationMetadata($expected, AbstractPropertyMetadata $metadata): void
+    /**
+     * @param array<string, mixed> $expected
+     */
+    private function assertConcatenationMetadata(array $expected, AbstractPropertyMetadata $metadata): void
     {
         $expected = \array_merge(
             [

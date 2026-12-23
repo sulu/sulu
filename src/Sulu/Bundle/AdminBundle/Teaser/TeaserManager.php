@@ -65,11 +65,9 @@ class TeaserManager implements TeaserManagerInterface
     /**
      * Returns items sorted by type.
      *
-     * @param array $items
-     *
      * @return array
      */
-    private function sortItems($items)
+    private function sortItems(array $items)
     {
         $ids = [];
         $positions = [];

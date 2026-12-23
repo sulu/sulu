@@ -315,7 +315,6 @@ class MediaRepository extends EntityRepository implements MediaRepositoryInterfa
      * @param string $orderSort
      * @param int $limit
      * @param int $offset
-     * @param string $select
      *
      * @return Query
      */
@@ -328,7 +327,7 @@ class MediaRepository extends EntityRepository implements MediaRepositoryInterfa
         $orderSort = null,
         $limit = null,
         $offset = null,
-        $select = 'media.id'
+        string $select = 'media.id'
     ) {
         $queryBuilder = $this->createQueryBuilder('media')->select($select);
 

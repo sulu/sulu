@@ -80,7 +80,7 @@ class CreateUserCommandTest extends SuluTestCase
         $this->createUser('sulu', 'blah');
     }
 
-    private function createRole($roleName): void
+    private function createRole(string $roleName): void
     {
         $doctrine = $this->getContainer()->get('doctrine');
         $em = $doctrine->getManager();
@@ -94,7 +94,7 @@ class CreateUserCommandTest extends SuluTestCase
         $em->flush();
     }
 
-    private function createUser($username, $role, $locale = 'en'): void
+    private function createUser(string $username, string $role, string $locale = 'en'): void
     {
         $this->tester->execute(
             [

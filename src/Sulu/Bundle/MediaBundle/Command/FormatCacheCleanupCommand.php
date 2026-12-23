@@ -102,7 +102,7 @@ class FormatCacheCleanupCommand extends Command
         return 0;
     }
 
-    private function mediaExists($mediaId): bool
+    private function mediaExists(string $mediaId): bool
     {
         try {
             $mediaId = $this->mediaRepository->createQueryBuilder('media')

@@ -411,11 +411,9 @@ class Category extends ApiEntityWrapper
     /**
      * Returns the translation with the current locale.
      *
-     * @param bool $withDefault
-     *
      * @return CategoryTranslationInterface
      */
-    private function getTranslation($withDefault = false)
+    private function getTranslation(bool $withDefault = false)
     {
         $translation = $this->getTranslationByLocale($this->locale);
 

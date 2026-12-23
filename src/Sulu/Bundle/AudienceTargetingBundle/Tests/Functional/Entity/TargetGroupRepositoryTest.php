@@ -125,7 +125,7 @@ class TargetGroupRepositoryTest extends SuluTestCase
     /**
      * @return TargetGroup
      */
-    private function createTargetGroup($name, $active, $allWebspaces, $priority)
+    private function createTargetGroup(string $name, bool $active, bool $allWebspaces, int $priority)
     {
         $targetGroup = new TargetGroup();
         $targetGroup->setActive($active);
@@ -142,9 +142,9 @@ class TargetGroupRepositoryTest extends SuluTestCase
      * @return TargetGroupRule
      */
     private function createTargetGroupRule(
-        $name,
+        string $name,
         TargetGroup $targetGroup,
-        $frequency = TargetGroupRuleInterface::FREQUENCY_SESSION
+        int $frequency = TargetGroupRuleInterface::FREQUENCY_SESSION
     ) {
         $targetGroupRule = new TargetGroupRule();
         $targetGroupRule->setTargetGroup($targetGroup);
@@ -168,7 +168,7 @@ class TargetGroupRepositoryTest extends SuluTestCase
         return $targetGroupCondition;
     }
 
-    private function createTargetgroupWebspace($webspaceKey, $targetGroup3)
+    private function createTargetgroupWebspace(string $webspaceKey, $targetGroup3)
     {
         $targetGroupWebspace = new TargetGroupWebspace();
         $targetGroupWebspace->setTargetGroup($targetGroup3);

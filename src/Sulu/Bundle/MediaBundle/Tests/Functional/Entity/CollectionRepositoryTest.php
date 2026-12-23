@@ -100,7 +100,7 @@ class CollectionRepositoryTest extends SuluTestCase
         $this->em->flush();
     }
 
-    private function createCollection($name, $parent, $collectionType, int $numberMedia)
+    private function createCollection($name, $parent, \Sulu\Bundle\MediaBundle\Entity\CollectionType $collectionType, int $numberMedia)
     {
         $collection = new Collection();
         $collectionMeta = new CollectionMeta();

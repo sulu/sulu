@@ -159,9 +159,8 @@ class AnalyticsManager implements AnalyticsManagerInterface
      * If this property does not exists this function returns given default.
      *
      * @param string $data
-     * @param string $name
      */
-    private function getValue($data, $name, $default = null)
+    private function getValue($data, string $name, $default = null)
     {
         if (!\array_key_exists($name, $data)) {
             return $default;

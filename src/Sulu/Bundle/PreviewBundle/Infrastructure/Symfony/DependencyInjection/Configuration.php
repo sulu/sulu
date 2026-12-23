@@ -76,11 +76,9 @@ final class Configuration implements ConfigurationInterface
     }
 
     /**
-     * @param string $name
-     *
      * @return NodeDefinition<null>
      */
-    private function addBasicProviderNode($name)
+    private function addBasicProviderNode(string $name)
     {
         $builder = new TreeBuilder($name);
 

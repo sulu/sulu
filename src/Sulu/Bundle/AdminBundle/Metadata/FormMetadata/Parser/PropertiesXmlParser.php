@@ -426,7 +426,10 @@ class PropertiesXmlParser
         return $property;
     }
 
-    private function createSection($propertyName, $data): SectionMetadata
+    /**
+     * @param mixed[] $data
+     */
+    private function createSection(string $propertyName, array $data): SectionMetadata
     {
         $section = new SectionMetadata($propertyName);
         if (isset($data['colspan'])) {
@@ -456,7 +459,10 @@ class PropertiesXmlParser
         return $section;
     }
 
-    private function mapProperty(FieldMetadata $property, $data): void
+    /**
+     * @param mixed[] $data
+     */
+    private function mapProperty(FieldMetadata $property, array $data): void
     {
         $data = $this->normalizePropertyData($data);
 
@@ -532,7 +538,10 @@ class PropertiesXmlParser
         }
     }
 
-    private function normalizePropertyData($data): array
+    /**
+     * @param mixed[] $data
+     */
+    private function normalizePropertyData(array $data): array
     {
         return \array_replace_recursive(
             [
@@ -558,7 +567,10 @@ class PropertiesXmlParser
         return $data;
     }
 
-    private function normalizeItem($data): array
+    /**
+     * @param mixed[] $data
+     */
+    private function normalizeItem(array $data): array
     {
         return \array_merge_recursive(
             [

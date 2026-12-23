@@ -2504,11 +2504,9 @@ class AccountControllerTest extends SuluTestCase
     /**
      * Creates a certain amount of accounts.
      *
-     * @param int $number
-     *
      * @return array<AccountInterface>
      */
-    private function createMultipleMinimalAccounts($number): array
+    private function createMultipleMinimalAccounts(int $number): array
     {
         $accounts = [];
 

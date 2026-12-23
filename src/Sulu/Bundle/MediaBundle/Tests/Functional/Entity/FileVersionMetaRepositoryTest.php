@@ -111,7 +111,7 @@ class FileVersionMetaRepositoryTest extends SuluTestCase
         $this->assertNotContains('Old Title 3', $titles);
     }
 
-    private function createFile($oldTitle, $newTitle, $collection = null): void
+    private function createFile(string $oldTitle, string $newTitle, $collection = null): void
     {
         $media = new Media();
         $media->setType(MediaInterface::TYPE_IMAGE);
@@ -128,7 +128,7 @@ class FileVersionMetaRepositoryTest extends SuluTestCase
         $this->em->persist($media);
     }
 
-    private function createFileVersion(File $file, $title, $version): void
+    private function createFileVersion(File $file, string $title, int $version): void
     {
         $fileVersion = new FileVersion();
         $fileVersion->setName($title . '.png');

@@ -911,11 +911,9 @@ class Media extends ApiWrapper
     }
 
     /**
-     * @param bool $create
-     *
      * @return ($create is true ? FileVersionMeta : FileVersionMeta|null)
      */
-    private function getMeta($create = false)
+    private function getMeta(bool $create = false)
     {
         $locale = $this->locale;
         $metaCollection = $this->getFileVersion()->getMeta();

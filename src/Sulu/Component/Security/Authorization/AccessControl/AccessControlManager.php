@@ -252,7 +252,7 @@ class AccessControlManager implements AccessControlManagerInterface
     private function getRolesSecurityContextPermissions(
         $securityContext,
         array $roles,
-        $checkPermissionType,
+        bool $checkPermissionType,
         $system
     ) {
         if (empty($roles)) {
@@ -291,7 +291,7 @@ class AccessControlManager implements AccessControlManagerInterface
     private function getRoleSecurityContextPermissions(
         $securityContext,
         RoleInterface $role,
-        $checkPermissionType
+        bool $checkPermissionType
     ) {
         $userPermission = [];
 
