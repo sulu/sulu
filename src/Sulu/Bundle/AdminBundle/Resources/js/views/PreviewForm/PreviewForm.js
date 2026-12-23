@@ -16,6 +16,7 @@ export default withSidebar(Form, function() {
     } = this.props;
     const previewData = {
         __routeAttributes: this.props.router.attributes,
+        __parent: toJS(this.props.resourceStore.data),
         ...toJS(this.resourceFormStore.data),
     };
     const enablePreview = !previewCondition || jexl.evalSync(previewCondition, previewData);

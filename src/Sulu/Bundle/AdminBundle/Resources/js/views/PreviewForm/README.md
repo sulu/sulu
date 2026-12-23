@@ -7,4 +7,4 @@ In addition to the options of the default form view, the preview-form allows for
 | Option                      | Description                                                                           |
 |-----------------------------|---------------------------------------------------------------------------------------|
 | previewCondition            | Expression that is evaluated on each change and defines if the preview sidebar should |
-|                             | be visible.                                                                           |
+|                             | be visible. `__parent` holds the data of the surrounding resource tabs.               |

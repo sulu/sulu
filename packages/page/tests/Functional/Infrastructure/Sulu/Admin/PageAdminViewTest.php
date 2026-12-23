@@ -48,6 +48,15 @@ class PageAdminViewTest extends SuluTestCase
         );
     }
 
+    public function testPermissionsTabHasNoPreviewForLinkPages(): void
+    {
+        $condition = $this->viewRegistry
+            ->findViewByName(PageAdmin::EDIT_FORM_VIEW . '.permissions')
+            ->getOption('previewCondition');
+
+        $this->assertSame('!__parent.linkOn', $condition);
+    }
+
     /**
      * @return iterable<array{string}>
      */
