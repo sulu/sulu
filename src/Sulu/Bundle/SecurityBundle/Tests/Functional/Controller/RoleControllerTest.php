@@ -442,7 +442,7 @@ class RoleControllerTest extends SuluTestCase
             throw new UnprocessableEntityHttpException('Invalid', new ValidationFailedException('data', $violations));
         }, -5);
 
-        $this->client->jsonRequest('GET', '/api/roles');
+        $this->client->jsonRequest('GET', '/admin/api/roles');
 
         $this->assertHttpStatusCode(422, $this->client->getResponse());
 
