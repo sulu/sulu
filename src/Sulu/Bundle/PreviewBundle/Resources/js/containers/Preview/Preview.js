@@ -21,6 +21,8 @@ type Props = {|
     router: Router,
 |};
 
+const MODULE_SCRIPT_PATTERN = /<script\b[^>]*\btype\s*=\s*["']?module\b/i;
+
 @observer
 class Preview extends React.Component<Props> {
     static debounceDelay: number = 250;
@@ -202,20 +204,46 @@ class Preview extends React.Component<Props> {
         }
     }, Preview.debounceDelay);
 
+    // A window evaluates an ES module only once, so the website's module scripts need a new one to run again.
+    resetIframeWindow = () => {
+        const {iframeRef} = this;
+        if (this.previewWindow || !(iframeRef instanceof HTMLIFrameElement)) {
+            return;
+        }
+
+        const {parentNode} = iframeRef;
+        if (!parentNode) {
+            return;
+        }
+
+        // With its src the iframe would load the render route again when it is inserted.
+        iframeRef.removeAttribute('src');
+        parentNode.replaceChild(iframeRef, iframeRef);
+    };
+
     setContent = (previewContent: string) => {
+        const preservedScrollPosition = this.getPreviewScrollPosition();
+        if (MODULE_SCRIPT_PATTERN.test(previewContent)) {
+            this.resetIframeWindow();
+        }
+
         const previewDocument = this.getPreviewDocument();
         if (!previewDocument) {
             return;
         }
 
-        const preservedScrollPosition = this.getPreviewScrollPosition();
         previewDocument.open(); // This will lose in Firefox the and safari previewDocument.location
-        previewDocument.write(previewContent);
-        previewDocument.close();
 
         if (preservedScrollPosition) {
-            setTimeout(() => this.setPreviewScrollPosition(preservedScrollPosition), 0);
+            // A new window has no layout to scroll in before its content is parsed.
+            previewDocument.addEventListener(
+                'DOMContentLoaded',
+                () => this.setPreviewScrollPosition(preservedScrollPosition)
+            );
         }
+
+        previewDocument.write(previewContent);
+        previewDocument.close();
     };
 
     componentWillUnmount() {
