@@ -77,6 +77,38 @@ class ArticleInReviewTest extends SuluTestCase
         $this->assertSame('Article In Review', $content['title']);
     }
 
+    public function testListOffersTheRequestedForPublishFilter(): void
+    {
+        $this->client->request('GET', '/admin/metadata/list/articles');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{publishedState: array{filterTypeParameters: array{options: array<string, string>}}} $fields */
+        $fields = \json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertArrayHasKey('review,review_draft', $fields['publishedState']['filterTypeParameters']['options']);
+    }
+
+    public function testListFiltersByRequestedForPublish(): void
+    {
+        $id = $this->createArticleWithCreatedRequest();
+        $this->assertSame([], $this->listRequestedForPublishIds());
+
+        $this->submit($this->findActiveRequestId(), ['message' => 'Please check']);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->assertSame([$id], $this->listRequestedForPublishIds());
+
+        $this->trigger($id, 'publish');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->assertSame([], $this->listRequestedForPublishIds());
+
+        $this->put($id, ['action' => 'draft'], 'Changed After Publish');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->trigger($id, 'request_for_review_draft');
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->submit($this->findActiveRequestId(), ['message' => 'Please check again']);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+        $this->assertSame([$id], $this->listRequestedForPublishIds());
+    }
+
     public function testCancelReviewIsAllowedAndClearsTheLock(): void
     {
         $id = $this->createArticleInReview();
@@ -777,6 +809,20 @@ class ArticleInReviewTest extends SuluTestCase
         $this->assertFalse($content['_locked'], 'A created request does not lock the content.');
 
         return $id;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function listRequestedForPublishIds(): array
+    {
+        $this->client->request('GET', '/admin/api/articles?locale=en', ['filter' => ['publishedState' => 'review,review_draft']]);
+        $this->assertHttpStatusCode(200, $this->client->getResponse());
+
+        /** @var array{_embedded: array{articles: list<array{id: string}>}} $content */
+        $content = \json_decode((string) $this->client->getResponse()->getContent(), true);
+
+        return \array_column($content['_embedded']['articles'], 'id');
     }
 
     private function createArticleInReview(): string

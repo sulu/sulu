@@ -257,6 +257,7 @@
                         <param name="published" value="sulu_content.state_published" />
                         <param name="unpublished" value="sulu_content.state_not_published" />
                         <param name="draft" value="sulu_admin.draft" />
+                        <param name="review,review_draft" value="sulu_content.workflow_transition_request.timeline_requested" />
                     </param>
                 </params>
             </filter>
