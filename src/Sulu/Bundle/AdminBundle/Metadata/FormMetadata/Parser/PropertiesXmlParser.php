@@ -538,7 +538,7 @@ class PropertiesXmlParser
         }
     }
 
-    private function normalizePropertyData($data): array
+    private function normalizePropertyData(array $data): array
     {
         return \array_replace_recursive(
             [
@@ -564,7 +564,7 @@ class PropertiesXmlParser
         return $data;
     }
 
-    private function normalizeItem($data): array
+    private function normalizeItem(array $data): array
     {
         return \array_merge_recursive(
             [

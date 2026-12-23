@@ -225,10 +225,7 @@ class MediaStreamController
         return $response;
     }
 
-    /**
-     * @param string|null $mimeType
-     */
-    private function isDangerousInlineMimeType($mimeType): bool
+    private function isDangerousInlineMimeType(?string $mimeType): bool
     {
         if (empty($mimeType)) {
             return false;
@@ -279,13 +276,9 @@ class MediaStreamController
     /**
      * Cleaned up filename.
      *
-     * @param string $fileName
-     * @param string $locale
-     * @param string $extension
-     *
      * @return string
      */
-    private function cleanUpFileName($fileName, string $locale, $extension)
+    private function cleanUpFileName(string $fileName, string $locale, ?string $extension)
     {
         $pathInfo = \pathinfo($fileName);
         $cleanedFileName = $this->pathCleanup->cleanup($pathInfo['filename'], $locale);

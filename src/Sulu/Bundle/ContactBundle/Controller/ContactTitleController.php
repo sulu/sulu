@@ -272,7 +272,7 @@ class ContactTitleController extends AbstractRestController implements SecuredCo
      *
      * @throws EntityNotFoundException
      */
-    private function addAndUpdateTitles($item)
+    private function addAndUpdateTitles(array $item)
     {
         if (isset($item['id']) && !empty($item['id'])) {
             /* @var ContactTitle $title */

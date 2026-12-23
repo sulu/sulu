@@ -167,7 +167,7 @@ class CachingTest extends SuluTestCase
      *
      * @return TargetGroupInterface
      */
-    private function createTargetGroup(int $priority, string $rule, array $condition, $frequency)
+    private function createTargetGroup(int $priority, string $rule, array $condition, int $frequency)
     {
         /** @var TargetGroupRepositoryInterface $targetGroupRepository */
         $targetGroupRepository = $this->getContainer()->get('sulu.repository.target_group');

@@ -473,7 +473,7 @@ class SystemCollectionManagerTest extends TestCase
         return $collection->reveal();
     }
 
-    private function appendExistingCollection($collectionManager, $id, $key, $title, $locale, $setTitle, $parent): void
+    private function appendExistingCollection(\Prophecy\Prophecy\ObjectProphecy $collectionManager, $id, $key, $title, $locale, $setTitle, $parent): void
     {
         $data = [
             'id' => $id,
@@ -493,7 +493,7 @@ class SystemCollectionManagerTest extends TestCase
     }
 
     private function appendNotExistingCollection(
-        $collectionManager,
+        \Prophecy\Prophecy\ObjectProphecy $collectionManager,
         $id,
         $key,
         $title,

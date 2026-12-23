@@ -144,7 +144,7 @@ class TargetGroupRepositoryTest extends SuluTestCase
     private function createTargetGroupRule(
         string $name,
         TargetGroup $targetGroup,
-        $frequency = TargetGroupRuleInterface::FREQUENCY_SESSION
+        int $frequency = TargetGroupRuleInterface::FREQUENCY_SESSION
     ) {
         $targetGroupRule = new TargetGroupRule();
         $targetGroupRule->setTargetGroup($targetGroup);

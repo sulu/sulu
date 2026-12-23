@@ -170,7 +170,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
     private function getFieldDescriptor(
         AbstractPropertyMetadata $propertyMetadata,
         ?FieldMetadata $fieldMetadata,
-        $options
+        array $options
     ): FieldDescriptor {
         $joins = [];
         if ($fieldMetadata) {
@@ -386,7 +386,7 @@ class FieldDescriptorFactory implements FieldDescriptorFactoryInterface, CacheWa
         return $joins;
     }
 
-    private function getConfigCache($listKey)
+    private function getConfigCache(int|string $listKey)
     {
         return new ConfigCache(
             \sprintf(

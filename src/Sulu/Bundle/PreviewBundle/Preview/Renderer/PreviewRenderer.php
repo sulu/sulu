@@ -221,8 +221,7 @@ class PreviewRenderer implements PreviewRendererInterface
      * that a webspace defines a language, which is not used in any portal. For this case we have to define our own
      * fake PortalInformation object.
      *
-     * @param mixed $object
-     * @param int $id
+     * @param mixed[] $object
      * @param string $webspaceKey
      * @param string $locale
      *
@@ -231,7 +230,7 @@ class PreviewRenderer implements PreviewRendererInterface
      * @throws WebspaceLocalizationNotFoundException
      * @throws WebspaceNotFoundException
      */
-    private function createPortalInformation($object, $id, $webspaceKey, $locale)
+    private function createPortalInformation(array $object, string $id, $webspaceKey, $locale)
     {
         $webspace = $this->webspaceManager->findWebspaceByKey($webspaceKey);
         $domain = $this->requestStack->getCurrentRequest()->getHost();

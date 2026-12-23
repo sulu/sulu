@@ -170,7 +170,7 @@ class RedirectExceptionSubscriber implements EventSubscriberInterface
      *
      * @return string URL to redirect to
      */
-    private function resolveRedirectUrl($redirectUrl, $requestUri, $resourceLocatorPrefix)
+    private function resolveRedirectUrl($redirectUrl, string $requestUri, $resourceLocatorPrefix)
     {
         $redirectInfo = $this->parseUrl($redirectUrl);
         $requestInfo = $this->parseUrl($requestUri);

@@ -288,13 +288,11 @@ class ContactRepository extends EntityRepository implements ContactRepositoryInt
     /**
      * Add sorting to querybuilder.
      *
-     * @param QueryBuilder $qb
      * @param array<string, string>|null $sorting column => direction
-     * @param string $prefix
      *
      * @return QueryBuilder
      */
-    private function addSorting($qb, $sorting, string $prefix = 'u')
+    private function addSorting(\Doctrine\ORM\QueryBuilder $qb, $sorting, string $prefix = 'u')
     {
         // Add order by
         foreach ($sorting ?? [] as $k => $d) {
@@ -326,7 +324,6 @@ class ContactRepository extends EntityRepository implements ContactRepositoryInt
      *
      * @param QueryBuilder $qb
      * @param array $where
-     * @param string $prefix
      *
      * @return QueryBuilder
      */

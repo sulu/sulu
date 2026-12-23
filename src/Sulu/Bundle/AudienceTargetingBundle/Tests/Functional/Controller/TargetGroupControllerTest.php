@@ -417,8 +417,6 @@ class TargetGroupControllerTest extends SuluTestCase
     /**
      * Create a new Target Group.
      *
-     * @param array $data
-     *
      * @return TargetGroupInterface
      */
     private function createTargetGroup(array $data)
@@ -499,9 +497,8 @@ class TargetGroupControllerTest extends SuluTestCase
      * Returns value from data array with given key. If none found, given default is returned.
      *
      * @param array $data
-     * @param string $key
      */
-    private function getProperty($data, string $key, $default)
+    private function getProperty($data, string $key, string|int|bool|array $default)
     {
         if (\array_key_exists($key, $data)) {
             return $data[$key];

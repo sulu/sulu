@@ -128,7 +128,7 @@ class FileVersionMetaRepositoryTest extends SuluTestCase
         $this->em->persist($media);
     }
 
-    private function createFileVersion(File $file, $title, int $version): void
+    private function createFileVersion(File $file, string $title, int $version): void
     {
         $fileVersion = new FileVersion();
         $fileVersion->setName($title . '.png');

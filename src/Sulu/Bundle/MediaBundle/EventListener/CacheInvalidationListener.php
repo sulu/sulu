@@ -63,11 +63,9 @@ class CacheInvalidationListener
     }
 
     /**
-     * @param object $object
-     *
      * @return void
      */
-    private function invalidateEntity($object)
+    private function invalidateEntity(object $object)
     {
         $cacheManager = $this->cacheManager;
 
@@ -101,7 +99,7 @@ class CacheInvalidationListener
      *
      * @return void
      */
-    private function invalidateTags(CacheManagerInterface $cacheManager, $tags)
+    private function invalidateTags(CacheManagerInterface $cacheManager, \Doctrine\Common\Collections\Collection $tags)
     {
         foreach ($tags as $tag) {
             $cacheManager->invalidateReference(TagInterface::RESOURCE_KEY, (string) $tag->getId());
@@ -113,7 +111,7 @@ class CacheInvalidationListener
      *
      * @return void
      */
-    private function invalidateCategories(CacheManagerInterface $cacheManager, $categories)
+    private function invalidateCategories(CacheManagerInterface $cacheManager, \Doctrine\Common\Collections\Collection $categories)
     {
         foreach ($categories as $category) {
             $cacheManager->invalidateReference(CategoryInterface::RESOURCE_KEY, (string) $category->getId());

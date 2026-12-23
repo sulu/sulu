@@ -108,7 +108,7 @@ abstract class BaseXmlFormatLoader extends FileLoader
      *
      * @return array
      */
-    private function parseXml($file)
+    private function parseXml(string|array $file)
     {
         $formats = [];
 
@@ -160,7 +160,7 @@ abstract class BaseXmlFormatLoader extends FileLoader
      *
      * @throws InvalidMediaFormatException
      */
-    private function tryLoad($file)
+    private function tryLoad(string|array $file)
     {
         try {
             return XmlUtils::loadFile($file, __DIR__ . static::SCHEME_PATH);
