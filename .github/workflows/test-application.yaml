@@ -130,7 +130,7 @@ jobs:
               run: npm run depcruise
 
     php:
-        name: "PHP ${{ matrix.php-version }} (${{ matrix.database }}, ${{ matrix.phpcr-transport }}, ${{ matrix.dependency-versions }})"
+        name: "PHP ${{ matrix.php-version }} (${{ matrix.database }}, ${{ matrix.phpcr-transport }}, ${{ matrix.dependency-versions }}${{ matrix.test-target && format(', {0}', matrix.test-target) }})"
         runs-on: ubuntu-22.04
         timeout-minutes: 30
 
@@ -159,6 +159,7 @@ jobs:
                           DATABASE_CHARSET: utf8mb4
                           DATABASE_COLLATE: utf8mb4_unicode_ci
 
+                    # PageBundle takes half of the time on jackrabbit, so it runs in its own job
                     - php-version: '8.2'
                       database: mysql-57
                       phpcr-transport: jackrabbit
@@ -166,6 +167,22 @@ jobs:
                       flysystem: 'v1'
                       php-extensions: 'ctype, iconv, mysql, imagick'
                       tools: 'composer:v2'
+                      test-command: php bin/runtests --target '{[!P]*,P[!a]*}' # all except PageBundle
+                      env:
+                          SYMFONY_DEPRECATIONS_HELPER: weak
+                          DATABASE_URL: mysql://root@127.0.0.1:3306/sulu_test?serverVersion=5.7
+                          DATABASE_CHARSET: utf8mb4
+                          DATABASE_COLLATE: utf8mb4_unicode_ci
+
+                    - php-version: '8.2'
+                      database: mysql-57
+                      phpcr-transport: jackrabbit
+                      dependency-versions: 'highest'
+                      flysystem: 'v1'
+                      php-extensions: 'ctype, iconv, mysql, imagick'
+                      tools: 'composer:v2'
+                      test-target: PageBundle
+                      test-command: php bin/runtests --target PageBundle --no-component-tests
                       env:
                           SYMFONY_DEPRECATIONS_HELPER: weak
                           DATABASE_URL: mysql://root@127.0.0.1:3306/sulu_test?serverVersion=5.7
@@ -190,6 +207,21 @@ jobs:
                       dependency-versions: 'highest'
                       php-extensions: 'ctype, iconv, mysql, gd'
                       tools: 'composer:v2'
+                      test-command: php bin/runtests --target '{[!P]*,P[!a]*}' # all except PageBundle
+                      env:
+                          SYMFONY_DEPRECATIONS_HELPER: weak
+                          DATABASE_URL: postgres://symfony:ChangeMe@127.0.0.1:5432/sulu_test?serverVersion=14.11
+                          DATABASE_CHARSET: UTF8
+                          DATABASE_COLLATE:
+
+                    - php-version: '8.3'
+                      database: postgres-14
+                      phpcr-transport: jackrabbit
+                      dependency-versions: 'highest'
+                      php-extensions: 'ctype, iconv, mysql, gd'
+                      tools: 'composer:v2'
+                      test-target: PageBundle
+                      test-command: php bin/runtests --target PageBundle --no-component-tests
                       env:
                           SYMFONY_DEPRECATIONS_HELPER: weak
                           DATABASE_URL: postgres://symfony:ChangeMe@127.0.0.1:5432/sulu_test?serverVersion=14.11
@@ -316,7 +348,7 @@ jobs:
               env: ${{ matrix.env }}
 
             - name: Execute test cases
-              run: time composer test
+              run: time ${{ matrix.test-command || 'composer test' }}
               env: ${{ matrix.env }}
 
     php-lint:
