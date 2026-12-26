@@ -30,15 +30,21 @@ class HtmlMarkupParser implements MarkupParserInterface
             return $content;
         }
 
+        $parsedContent = $content;
         $tagMatchGroups = $this->tagExtractor->extract($content);
         foreach ($tagMatchGroups as $tagMatchGroup) {
             $tags = $this->tagRegistry->getTag($tagMatchGroup->getTagName(), 'html', $tagMatchGroup->getNamespace())
                 ->parseAll($tagMatchGroup->getTags(), $locale);
 
-            $content = \str_replace(\array_keys($tags), \array_values($tags), $content);
+            $parsedContent = \str_replace(\array_keys($tags), \array_values($tags), $parsedContent);
         }
 
-        return $this->parse($content, $locale);
+        if ($parsedContent === $content) {
+            // the remaining tags cannot be replaced, e.g. because they are json encoded or not closed
+            return $content;
+        }
+
+        return $this->parse($parsedContent, $locale);
     }
 
     public function validate($content, $locale)
