@@ -379,6 +379,92 @@ test('React and update preview in external window when data is changed', async()
     expect(previewWindow.document.close).toHaveBeenCalledWith();
 });
 
+test.each([
+    ['a new window', '<script type="module" src="/app.js"></script>', 3],
+    ['the same window', '<script src="/app.js"></script>', 1],
+])('Render preview updates in %s when the content contains %s', async(description, script, expectedWindows) => {
+    const user = userEvent.setup();
+    const resourceStore = new ResourceStore('pages', 1);
+    const formStore = new ResourceFormStore(resourceStore, 'pages');
+
+    // $FlowFixMe
+    formStore.data = observable.map({title: 'Test'});
+    // $FlowFixMe
+    formStore.loading = false;
+    // $FlowFixMe
+    formStore.type = observable.box('default');
+
+    const router = createPreviewRouter();
+    const {container} = render(<Preview formStore={formStore} router={router} />);
+
+    const previewStore = getPreviewStore();
+    previewStore.update.mockImplementation(({title}) => Promise.resolve(script + '<h1>' + title + '</h1>'));
+    previewStore.token = '123-123-123';
+
+    await startPreview(user);
+
+    // eslint-disable-next-line testing-library/no-container
+    const iframe: any = container.querySelector('iframe');
+    const windows = [iframe.contentWindow];
+
+    for (const title of ['First', 'Second']) {
+        act(() => {
+            formStore.data.set('title', title);
+        });
+        await waitFor(() => expect(iframe.contentDocument.body.innerHTML).toEqual('<h1>' + title + '</h1>'));
+        windows.push(iframe.contentWindow);
+    }
+
+    expect(new Set(windows).size).toEqual(expectedWindows);
+});
+
+test('Restore the scroll position when the content of a preview update is parsed', async() => {
+    const user = userEvent.setup();
+    const resourceStore = new ResourceStore('pages', 1);
+    const formStore = new ResourceFormStore(resourceStore, 'pages');
+
+    const previewWindow = {
+        addEventListener: jest.fn(),
+        document: {
+            addEventListener: jest.fn(),
+            close: jest.fn(),
+            documentElement: {scrollTop: 10},
+            open: jest.fn(),
+            write: jest.fn(),
+        },
+        scrollTo: jest.fn(),
+    };
+    window.open.mockReturnValue(previewWindow);
+
+    // $FlowFixMe
+    formStore.data = observable.map({title: 'Test'});
+    // $FlowFixMe
+    formStore.loading = false;
+    // $FlowFixMe
+    formStore.type = observable.box('default');
+
+    const router = createPreviewRouter();
+    render(<Preview formStore={formStore} router={router} />);
+
+    const previewStore = getPreviewStore();
+    previewStore.update.mockReturnValue(Promise.resolve('<h1>Sulu is awesome</h1>'));
+    previewStore.token = '123-123-123';
+
+    await startPreview(user);
+    await user.click(screen.getByRole('button', {name: /su-link/}));
+    act(() => {
+        formStore.data.set('title', 'New Test');
+    });
+    await waitFor(() => expect(previewWindow.document.close).toHaveBeenCalledWith());
+    expect(previewWindow.scrollTo).not.toHaveBeenCalled();
+
+    const [eventName, listener] = previewWindow.document.addEventListener.mock.calls[0];
+    expect(eventName).toEqual('DOMContentLoaded');
+    listener();
+
+    expect(previewWindow.scrollTo).toHaveBeenCalledWith({top: 10});
+});
+
 test('Dont react or update preview when data is changed during formstore is loading', async() => {
     const user = userEvent.setup();
     const resourceStore = new ResourceStore('pages', 1);
