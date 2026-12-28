@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\Config\Resource\GlobResource;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -117,6 +118,31 @@ abstract class SuluKernel extends Kernel
         $this->load($loader, $confDir, '/{services}_' . $this->environment);
 
         $this->loadedFiles = [];
+    }
+
+    protected function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        if (self::CONTEXT_WEBSITE !== $this->context) {
+            return;
+        }
+
+        // The admin and website contexts register different bundles but share config/: if both dumped
+        // config/reference.php and config/schema.json (debug mode), each would overwrite the other's file
+        // and invalidate its cached container. Only the admin context dumps them.
+        // This can be removed when there is no longer context based configuration.
+        $dumpPasses = [
+            'Symfony\\Bundle\\FrameworkBundle\\DependencyInjection\\Compiler\\PhpConfigReferenceDumpPass', // Symfony 7.4 - 8.1
+            'Symfony\\Component\\DependencyInjection\\Compiler\\PhpConfigReferenceDumpPass', // Symfony >= 8.2
+            'Symfony\\Component\\DependencyInjection\\Compiler\\JsonSchemaConfigDumpPass', // Symfony >= 8.2
+        ];
+
+        $passConfig = $container->getCompilerPassConfig();
+        $passConfig->setBeforeOptimizationPasses(\array_values(\array_filter(
+            $passConfig->getBeforeOptimizationPasses(),
+            static fn (CompilerPassInterface $pass): bool => !\in_array($pass::class, $dumpPasses, true),
+        )));
     }
 
     /**
