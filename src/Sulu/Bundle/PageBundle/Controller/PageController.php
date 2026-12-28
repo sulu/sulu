@@ -21,6 +21,7 @@ use Sulu\Bundle\PageBundle\Document\BasePageDocument;
 use Sulu\Bundle\PageBundle\Document\PageDocument;
 use Sulu\Bundle\PageBundle\Repository\NodeRepositoryInterface;
 use Sulu\Component\Content\Document\Behavior\SecurityBehavior;
+use Sulu\Component\Content\Document\Behavior\WebspaceBehavior;
 use Sulu\Component\Content\Form\Exception\InvalidFormException;
 use Sulu\Component\Content\Mapper\ContentMapperInterface;
 use Sulu\Component\Content\Repository\Content;
@@ -42,6 +43,7 @@ use Sulu\Component\Rest\Exception\RestException;
 use Sulu\Component\Rest\ListBuilder\CollectionRepresentation;
 use Sulu\Component\Rest\RequestParametersTrait;
 use Sulu\Component\Security\Authentication\UserInterface;
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Component\Security\Authorization\SecurityCondition;
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
@@ -200,7 +202,21 @@ class PageController extends AbstractRestController implements ClassResourceInte
                     $destLocales = $this->getRequestParameter($request, 'dest', true);
                     $destLocales = \array_filter(\explode(',', $destLocales));
 
+                    /** @var WebspaceBehavior $document */
                     $document = $this->documentManager->find($id, $srcLocale);
+
+                    // the security listener checks only the locale of the request, a role can be limited to other ones
+                    foreach (\array_unique(\array_filter(\array_map('trim', [$srcLocale, ...$destLocales]))) as $permissionLocale) {
+                        $this->securityChecker->checkPermission(
+                            new SecurityCondition(
+                                PageAdmin::getPageSecurityContext($document->getWebspaceName()),
+                                $permissionLocale,
+                                SecurityBehavior::class,
+                                $id
+                            ),
+                            PermissionTypes::EDIT
+                        );
+                    }
 
                     foreach ($destLocales as $destLocale) {
                         $this->documentManager->copyLocale($document, $srcLocale, $destLocale);
