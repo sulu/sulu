@@ -91,6 +91,10 @@ jest.mock('../../../stores/userStore', () => {
             return mockUserStoreHasSingleSignOn();
         }
 
+        hasForgotPassword() {
+            return true;
+        }
+
         getPersistentSetting(value) {
             return mockUserStoreGetPersistentSetting(value);
         }

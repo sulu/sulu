@@ -288,6 +288,10 @@ class UserStore {
     hasSingleSignOn() {
         return Config.endpoints.has_single_sign_on;
     }
+
+    hasForgotPassword(): boolean {
+        return !!Config.endpoints.forgotPasswordReset;
+    }
 }
 
 export default new UserStore();
