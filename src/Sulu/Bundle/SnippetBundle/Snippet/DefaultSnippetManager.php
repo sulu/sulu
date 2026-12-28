@@ -147,6 +147,22 @@ class DefaultSnippetManager implements DefaultSnippetManagerInterface
         return $webspaces;
     }
 
+    public function loadWebspacesWithAreas(string $uuid): array
+    {
+        $webspaces = [];
+
+        foreach ($this->webspaceManager->getWebspaceCollection() as $webspace) {
+            $webspaceKey = $webspace->getKey();
+            $settings = $this->settingsManager->loadStringByWildcard($webspaceKey, 'snippets-*');
+
+            foreach (\array_keys($settings, $uuid, true) as $settingKey) {
+                $webspaces[$webspaceKey][] = \substr($settingKey, 9);
+            }
+        }
+
+        return $webspaces;
+    }
+
     public function loadIdentifier($webspaceKey, $type)
     {
         /** @var array{key: string, template: string, title: array<string, string>}|null $area */
