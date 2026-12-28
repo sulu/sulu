@@ -21,6 +21,8 @@ use Sulu\Exception\FeatureNotImplementedException;
 
 /**
  * Container class for content data.
+ *
+ * @implements \ArrayAccess<string, mixed>
  */
 #[ExclusionPolicy('all')]
 class Content implements \ArrayAccess

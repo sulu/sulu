@@ -17,6 +17,8 @@ namespace Sulu\Component\Content\Document\Structure;
  * Note this would more appropriately be named "Property" but that potentially confuses
  * things even more whilst the Compat\\ namespace exists. In addition, this class may
  * not be long lived after we change the content mapping logic.
+ *
+ * @implements \ArrayAccess<array-key, mixed>
  */
 class PropertyValue implements \ArrayAccess
 {

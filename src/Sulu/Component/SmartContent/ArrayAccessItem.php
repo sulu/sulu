@@ -18,6 +18,8 @@ use Sulu\Component\SmartContent\Exception\NotSupportedException;
 
 /**
  * Base class for DataProvider items.
+ *
+ * @implements \ArrayAccess<string, mixed>
  */
 #[ExclusionPolicy('all')]
 class ArrayAccessItem implements ResourceItemInterface, \ArrayAccess, \JsonSerializable

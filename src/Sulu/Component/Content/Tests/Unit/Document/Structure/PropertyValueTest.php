@@ -26,6 +26,9 @@ class PropertyValueTest extends TestCase
         ];
     }
 
+    /**
+     * @param string $setName
+     */
     #[\PHPUnit\Framework\Attributes\DataProvider('provideOffsetSetData')]
     public function testOffsetSet($value, $setName, $setValue, $expected): void
     {

@@ -13,6 +13,8 @@ namespace Sulu\Component\Content\Document\Structure;
 
 /**
  * Container for content properties.
+ *
+ * @extends \ArrayAccess<string, mixed>
  */
 interface StructureInterface extends \ArrayAccess
 {
