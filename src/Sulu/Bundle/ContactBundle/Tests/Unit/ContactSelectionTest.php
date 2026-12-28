@@ -20,6 +20,7 @@ use Prophecy\Prophecy\ObjectProphecy;
 use Sulu\Bundle\ContactBundle\Content\Types\ContactSelection;
 use Sulu\Bundle\ContactBundle\Entity\ContactInterface;
 use Sulu\Bundle\ContactBundle\Entity\ContactRepositoryInterface;
+use Sulu\Bundle\ReferenceBundle\Application\Collector\ReferenceCollectorInterface;
 use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStore;
 use Sulu\Component\Content\Compat\Property;
 
@@ -210,5 +211,28 @@ class ContactSelectionTest extends TestCase
         $this->contactReferenceStore->add(789)->shouldBeCalled();
 
         $this->contactSelection->preResolve($property);
+    }
+
+    public function testGetReferences(): void
+    {
+        $property = new Property('contacts', [], 'contact_selection');
+        $property->setValue([123, 789]);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference('contacts', '123', 'block.contacts')->shouldBeCalledOnce();
+        $referenceCollector->addReference('contacts', '789', 'block.contacts')->shouldBeCalledOnce();
+
+        $this->contactSelection->getReferences($property, $referenceCollector->reveal(), 'block.');
+    }
+
+    public function testGetReferencesWithoutValue(): void
+    {
+        $property = new Property('contacts', [], 'contact_selection');
+        $property->setValue([]);
+
+        $referenceCollector = $this->prophesize(ReferenceCollectorInterface::class);
+        $referenceCollector->addReference(Argument::cetera())->shouldNotBeCalled();
+
+        $this->contactSelection->getReferences($property, $referenceCollector->reveal());
     }
 }

@@ -13,13 +13,16 @@ namespace Sulu\Bundle\MediaBundle\Content\Types;
 
 use Sulu\Bundle\MediaBundle\Api\Collection;
 use Sulu\Bundle\MediaBundle\Collection\Manager\CollectionManagerInterface;
+use Sulu\Bundle\MediaBundle\Entity\CollectionInterface;
 use Sulu\Bundle\MediaBundle\Media\Exception\CollectionNotFoundException;
+use Sulu\Bundle\ReferenceBundle\Application\Collector\ReferenceCollectorInterface;
+use Sulu\Bundle\ReferenceBundle\Infrastructure\Sulu\ContentType\ReferenceContentTypeInterface;
 use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStoreInterface;
 use Sulu\Component\Content\Compat\PropertyInterface;
 use Sulu\Component\Content\PreResolvableContentTypeInterface;
 use Sulu\Component\Content\SimpleContentType;
 
-class CollectionSelection extends SimpleContentType implements PreResolvableContentTypeInterface
+class CollectionSelection extends SimpleContentType implements PreResolvableContentTypeInterface, ReferenceContentTypeInterface
 {
     public function __construct(
         protected CollectionManagerInterface $collectionManager,
@@ -61,6 +64,26 @@ class CollectionSelection extends SimpleContentType implements PreResolvableCont
 
         foreach ($ids as $id) {
             $this->collectionReferenceStore->add($id);
+        }
+    }
+
+    public function getReferences(PropertyInterface $property, ReferenceCollectorInterface $referenceCollector, string $propertyPrefix = ''): void
+    {
+        $ids = $property->getValue();
+        if (!\is_array($ids)) {
+            return;
+        }
+
+        foreach ($ids as $id) {
+            if ((!\is_int($id) && !\is_string($id)) || '' === (string) $id) {
+                continue;
+            }
+
+            $referenceCollector->addReference(
+                CollectionInterface::RESOURCE_KEY,
+                (string) $id,
+                $propertyPrefix . $property->getName()
+            );
         }
     }
 }

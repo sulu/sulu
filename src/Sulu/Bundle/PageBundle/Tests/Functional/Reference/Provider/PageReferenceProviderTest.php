@@ -134,6 +134,68 @@ class PageReferenceProviderTest extends SuluTestCase
         }
     }
 
+    public function testUpdateContactCategoryAndCollectionReferences(): void
+    {
+        /** @var PageDocument $page */
+        $page = $this->documentManager->create('page');
+        $page->setTitle('Example page');
+        $page->setLocale('en');
+        $page->setStructureType('test_page');
+        $page->setResourceSegment('/example-page-123');
+        $page->setParent($this->documentManager->find($this->sessionManager->getContentPath('sulu_io')));
+
+        $page->getStructure()->bind([
+            'title' => 'Example page',
+            'template' => 'test_page',
+            'url' => '/test',
+            'contact' => 1,
+            'contacts' => [2, 3],
+            'account' => 4,
+            'accounts' => [5, 6],
+            'customers' => ['c7', 'a8'],
+            'category' => 9,
+            'categories' => [10, 11],
+            'collection' => 12,
+            'collections' => [13, 14],
+        ]);
+        $page->setExtensionsData(['excerpt' => ['categories' => [15, 16]]]);
+
+        $this->documentManager->persist($page, 'en');
+        $this->documentManager->publish($page, 'en');
+        $this->documentManager->flush();
+
+        $this->pageReferenceProvider->updateReferences($page, 'en', 'test');
+        $this->getEntityManager()->flush();
+
+        /** @var Reference[] $references */
+        $references = $this->referenceRepository->findBy(['referenceContext' => 'test']);
+
+        $actual = [];
+        foreach ($references as $reference) {
+            $actual[] = $reference->getReferenceProperty() . ':' . $reference->getResourceKey() . ':' . $reference->getResourceId();
+        }
+        \sort($actual);
+
+        self::assertSame([
+            'account:accounts:4',
+            'accounts:accounts:5',
+            'accounts:accounts:6',
+            'categories:categories:10',
+            'categories:categories:11',
+            'category:categories:9',
+            'collection:collections:12',
+            'collections:collections:13',
+            'collections:collections:14',
+            'contact:contacts:1',
+            'contacts:contacts:2',
+            'contacts:contacts:3',
+            'customers:accounts:8',
+            'customers:contacts:7',
+            'excerpt.categories:categories:15',
+            'excerpt.categories:categories:16',
+        ], $actual);
+    }
+
     public function testUpdateUnpublishedReferences(): void
     {
         /** @var SnippetDocument $snippet */

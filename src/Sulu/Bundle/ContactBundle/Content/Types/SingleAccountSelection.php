@@ -14,13 +14,16 @@ namespace Sulu\Bundle\ContactBundle\Content\Types;
 use PHPCR\NodeInterface;
 use Sulu\Bundle\ContactBundle\Api\Account;
 use Sulu\Bundle\ContactBundle\Contact\AccountManager;
+use Sulu\Bundle\ContactBundle\Entity\AccountInterface;
+use Sulu\Bundle\ReferenceBundle\Application\Collector\ReferenceCollectorInterface;
+use Sulu\Bundle\ReferenceBundle\Infrastructure\Sulu\ContentType\ReferenceContentTypeInterface;
 use Sulu\Bundle\WebsiteBundle\ReferenceStore\ReferenceStoreInterface;
 use Sulu\Component\Content\Compat\PropertyInterface;
 use Sulu\Component\Content\ComplexContentType;
 use Sulu\Component\Content\PreResolvableContentTypeInterface;
 use Sulu\Component\Rest\Exception\EntityNotFoundException;
 
-class SingleAccountSelection extends ComplexContentType implements PreResolvableContentTypeInterface
+class SingleAccountSelection extends ComplexContentType implements PreResolvableContentTypeInterface, ReferenceContentTypeInterface
 {
     /**
      * @var AccountManager
@@ -101,5 +104,24 @@ class SingleAccountSelection extends ComplexContentType implements PreResolvable
         }
 
         $this->accountReferenceStore->add($id);
+    }
+
+    public function getReferences(PropertyInterface $property, ReferenceCollectorInterface $referenceCollector, string $propertyPrefix = ''): void
+    {
+        $id = $property->getValue();
+        // an account can be passed as its serialized object instead of its id
+        if (\is_array($id)) {
+            $id = $id['id'] ?? null;
+        }
+
+        if ((!\is_int($id) && !\is_string($id)) || '' === (string) $id) {
+            return;
+        }
+
+        $referenceCollector->addReference(
+            AccountInterface::RESOURCE_KEY,
+            (string) $id,
+            $propertyPrefix . $property->getName()
+        );
     }
 }

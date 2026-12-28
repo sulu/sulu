@@ -66,5 +66,68 @@
                 <title lang="en">Teaser</title>
             </meta>
         </property>
+
+        <property name="contact" type="single_contact_selection">
+            <meta>
+                <title lang="de">Kontakt</title>
+                <title lang="en">Contact</title>
+            </meta>
+        </property>
+
+        <property name="contacts" type="contact_selection">
+            <meta>
+                <title lang="de">Kontakte</title>
+                <title lang="en">Contacts</title>
+            </meta>
+        </property>
+
+        <property name="account" type="single_account_selection">
+            <meta>
+                <title lang="de">Organisation</title>
+                <title lang="en">Organization</title>
+            </meta>
+        </property>
+
+        <property name="accounts" type="account_selection">
+            <meta>
+                <title lang="de">Organisationen</title>
+                <title lang="en">Organizations</title>
+            </meta>
+        </property>
+
+        <property name="customers" type="contact_account_selection">
+            <meta>
+                <title lang="de">Kunden</title>
+                <title lang="en">Customers</title>
+            </meta>
+        </property>
+
+        <property name="category" type="single_category_selection">
+            <meta>
+                <title lang="de">Kategorie</title>
+                <title lang="en">Category</title>
+            </meta>
+        </property>
+
+        <property name="categories" type="category_selection">
+            <meta>
+                <title lang="de">Kategorien</title>
+                <title lang="en">Categories</title>
+            </meta>
+        </property>
+
+        <property name="collection" type="single_collection_selection">
+            <meta>
+                <title lang="de">Sammlung</title>
+                <title lang="en">Collection</title>
+            </meta>
+        </property>
+
+        <property name="collections" type="collection_selection">
+            <meta>
+                <title lang="de">Sammlungen</title>
+                <title lang="en">Collections</title>
+            </meta>
+        </property>
     </properties>
 </template>
