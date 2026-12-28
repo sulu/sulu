@@ -43,7 +43,7 @@ class DocumentHelperTest extends TestCase
     public function testDebugTitle(): void
     {
         $title = DocumentHelper::getDebugTitle($this->document);
-        $this->assertEquals(32, \strlen($title));
+        $this->assertSame((string) \spl_object_id($this->document), $title);
     }
 
     /**

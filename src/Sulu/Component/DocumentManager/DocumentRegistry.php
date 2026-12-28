@@ -219,7 +219,7 @@ class DocumentRegistry
      */
     private function assertDocumentExists($document)
     {
-        $oid = \spl_object_hash($document);
+        $oid = \spl_object_id($document);
 
         if (!isset($this->documentMap[$oid])) {
             throw new \RuntimeException(\sprintf(
@@ -240,15 +240,15 @@ class DocumentRegistry
     }
 
     /**
-     * Get the spl object hash for the given object.
+     * Get the spl object id for the given object.
      *
      * @param object $document
      *
-     * @return string
+     * @return int
      */
     private function getObjectIdentifier($document)
     {
-        return \spl_object_hash($document);
+        return \spl_object_id($document);
     }
 
     /**
@@ -256,7 +256,7 @@ class DocumentRegistry
      * has a UUID.
      *
      * @param object $document
-     * @param string $oid
+     * @param int $oid
      * @param string $uuid
      *
      * @throws DocumentManagerException
@@ -276,7 +276,7 @@ class DocumentRegistry
 
             throw new \RuntimeException(\sprintf(
                 'Document "%s" (%s) is already registered for node "%s" (%s) when trying to register document "%s" (%s)',
-                \spl_object_hash($registeredDocument),
+                \spl_object_id($registeredDocument),
                 \get_class($registeredDocument),
                 $uuid,
                 $node->getPath(),
@@ -294,7 +294,7 @@ class DocumentRegistry
      */
     public function markDocumentAsHydrated($document)
     {
-        $oid = \spl_object_hash($document);
+        $oid = \spl_object_id($document);
         $this->hydrationState[$oid] = true;
     }
 
@@ -306,7 +306,7 @@ class DocumentRegistry
      */
     public function unmarkDocumentAsHydrated($document)
     {
-        $oid = \spl_object_hash($document);
+        $oid = \spl_object_id($document);
 
         unset($this->hydrationState[$oid]);
     }
@@ -320,7 +320,7 @@ class DocumentRegistry
      */
     public function isHydrated($document)
     {
-        $oid = \spl_object_hash($document);
+        $oid = \spl_object_id($document);
 
         if (isset($this->hydrationState[$oid])) {
             return true;

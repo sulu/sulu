@@ -30,7 +30,7 @@ class MoveEvent extends AbstractEvent
     {
         return \sprintf(
             'd:%s did:%s, dnam:%s',
-            $this->document ? \spl_object_hash($this->document) : '<no document>',
+            $this->document ? \spl_object_id($this->document) : '<no document>',
             $this->destId ?: '<no dest>',
             $this->destName ?: '<no dest name>'
         );
@@ -79,7 +79,7 @@ class MoveEvent extends AbstractEvent
             throw new \RuntimeException(\sprintf(
                 'No destName set in copy/move event when copying/moving document "%s" to "%s". ' .
                 'This should have been set by a listener',
-                \spl_object_hash($this->document),
+                \spl_object_id($this->document),
                 $this->destId
             ));
         }

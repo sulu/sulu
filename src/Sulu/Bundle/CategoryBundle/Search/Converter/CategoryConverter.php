@@ -70,13 +70,13 @@ class CategoryConverter implements ConverterInterface
 
         $fields = [];
 
-        if (\is_integer($value)) {
+        if (\is_int($value)) {
             $fields = $this->getFieldsById($value, $locale);
         }
 
         if (\is_array($value)) {
             foreach ($value as $key => $item) {
-                if (null === $item || !\is_integer($item)) {
+                if (null === $item || !\is_int($item)) {
                     continue;
                 }
 
