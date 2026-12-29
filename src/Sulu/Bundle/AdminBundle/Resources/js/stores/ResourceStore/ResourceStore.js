@@ -301,11 +301,17 @@ export default class ResourceStore {
         const [key, nextKey] = jsonpointer.parse(pointer);
 
         // json-pointer descends into a key that clearDataMissingIn left undefined instead of creating it
-        if (nextKey !== undefined && key in this.data && this.data[key] === undefined) {
+        const recreateParent = nextKey !== undefined && key in this.data && this.data[key] === undefined;
+        if (recreateParent) {
             set(this.data, key, {});
         }
 
         jsonpointer.set(this.data, pointer, value);
+
+        // properties that json-pointer adds to the new object are not observable, so it is replaced by a new one
+        if (recreateParent) {
+            set(this.data, key, toJS(this.data[key]));
+        }
     }
 
     @action clearDataMissingIn(response: Object) {

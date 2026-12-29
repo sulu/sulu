@@ -295,6 +295,35 @@ test('Should set a nested value below data that was cleared by a reload', () => 
     });
 });
 
+test('Should keep observing a nested value that was added below data cleared by a reload', () => {
+    const enPromise = Promise.resolve({id: '3', title: 'Title'});
+    ResourceRequester.get.mockReturnValue(enPromise);
+    const locale = observable.box('en');
+    const resourceStore = new ResourceStore('pages', '3', {locale});
+
+    return enPromise.then(() => {
+        resourceStore.set('seo', {title: undefined});
+
+        const dePromise = Promise.resolve({id: '3', title: 'Titel'});
+        ResourceRequester.get.mockReturnValue(dePromise);
+        locale.set('de');
+
+        return dePromise.then(() => {
+            expect(resourceStore.data).toHaveProperty('seo', undefined);
+
+            resourceStore.change('seo/title', 'a');
+
+            const titles = [];
+            autorun(() => titles.push(resourceStore.data.seo?.title));
+
+            resourceStore.change('seo/title', 'ab');
+            resourceStore.change('seo/title', 'abc');
+
+            expect(titles).toEqual(['a', 'ab', 'abc']);
+        });
+    });
+});
+
 test('Loading flag should be set to true when loading', () => {
     ResourceRequester.get.mockReturnValue(Promise.resolve({}));
     const resourceStore = new ResourceStore('snippets', '1', {locale: observable.box('en')});
