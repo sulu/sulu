@@ -143,6 +143,39 @@ EOT;
         $this->assertStringNotContainsString('<sulu-link href="123-123-123" title="test" />', $response);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideNotExtractableTags(): iterable
+    {
+        yield 'json encoded' => ['<script>{"text":"<sulu-link href=\"123-123-123\">test<\/sulu-link>"}</script>'];
+        yield 'not closed' => ['<p><sulu-link href="123-123-123">test</p>'];
+        yield 'cut off' => ['<p><sulu-link href="123-'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideNotExtractableTags')]
+    public function testParseIgnoresNotExtractableTags(string $content): void
+    {
+        $this->linkTag->parseAll(Argument::cetera())->shouldNotBeCalled();
+
+        $this->assertSame($content, $this->parser->parse($content, 'de'));
+    }
+
+    public function testParseReplacesTagsNextToNotExtractableTags(): void
+    {
+        $tag = '<sulu-link href="123-123-123" title="test" />';
+        $this->linkTag->parseAll([$tag => ['href' => '123-123-123', 'title' => 'test']], 'de')
+            ->willReturn([$tag => '<a href="/test" title="test">page title</a>'])
+            ->shouldBeCalledTimes(1);
+
+        $json = '<script>{"text":"<sulu-link href=\"123-123-123\">test<\/sulu-link>"}</script>';
+
+        $this->assertSame(
+            '<a href="/test" title="test">page title</a>' . $json,
+            $this->parser->parse($tag . $json, 'de')
+        );
+    }
+
     public function testParseDifferentTags(): void
     {
         $this->linkTag->parseAll(
