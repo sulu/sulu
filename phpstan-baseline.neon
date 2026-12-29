@@ -64627,12 +64627,6 @@ parameters:
 			path: src/Sulu/Component/Content/Document/Behavior/WorkflowStageBehavior.php
 
 		-
-			message: '#^Class Sulu\\Component\\Content\\Document\\Extension\\ExtensionContainer implements generic interface ArrayAccess but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Sulu/Component/Content/Document/Extension/ExtensionContainer.php
-
-		-
 			message: '#^Class Sulu\\Component\\Content\\Document\\Extension\\ExtensionContainer implements generic interface Iterator but does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
@@ -64759,12 +64753,6 @@ parameters:
 			path: src/Sulu/Component/Content/Document/Structure/ManagedStructure.php
 
 		-
-			message: '#^Class Sulu\\Component\\Content\\Document\\Structure\\PropertyValue implements generic interface ArrayAccess but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Sulu/Component/Content/Document/Structure/PropertyValue.php
-
-		-
 			message: '#^Method Sulu\\Component\\Content\\Document\\Structure\\PropertyValue\:\:__construct\(\) has parameter \$name with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -64827,24 +64815,6 @@ parameters:
 		-
 			message: '#^Method Sulu\\Component\\Content\\Document\\Structure\\Structure\:\:__get\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Sulu/Component/Content/Document/Structure/Structure.php
-
-		-
-			message: '#^Method Sulu\\Component\\Content\\Document\\Structure\\Structure\:\:__get\(\) has parameter \$name with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Content/Document/Structure/Structure.php
-
-		-
-			message: '#^Method Sulu\\Component\\Content\\Document\\Structure\\Structure\:\:__set\(\) has parameter \$name with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Content/Document/Structure/Structure.php
-
-		-
-			message: '#^Method Sulu\\Component\\Content\\Document\\Structure\\Structure\:\:__set\(\) has parameter \$value with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Component/Content/Document/Structure/Structure.php
 
@@ -64915,6 +64885,12 @@ parameters:
 			path: src/Sulu/Component/Content/Document/Structure/Structure.php
 
 		-
+			message: '#^Parameter \#1 \$name of method Sulu\\Component\\Content\\Document\\Structure\\Structure\:\:getProperty\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Sulu/Component/Content/Document/Structure/Structure.php
+
+		-
 			message: '#^Possibly invalid array key type mixed\.$#'
 			identifier: offsetAccess.invalidOffset
 			count: 2
@@ -64925,12 +64901,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/Sulu/Component/Content/Document/Structure/Structure.php
-
-		-
-			message: '#^Interface Sulu\\Component\\Content\\Document\\Structure\\StructureInterface extends generic interface ArrayAccess but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Sulu/Component/Content/Document/Structure/StructureInterface.php
 
 		-
 			message: '#^Method Sulu\\Component\\Content\\Document\\Structure\\StructureInterface\:\:bind\(\) has no return type specified\.$#'
@@ -70513,12 +70483,6 @@ parameters:
 			path: src/Sulu/Component/Content/Query/ListToTreeConverter.php
 
 		-
-			message: '#^Class Sulu\\Component\\Content\\Repository\\Content implements generic interface ArrayAccess but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Sulu/Component/Content/Repository/Content.php
-
-		-
 			message: '#^Method Sulu\\Component\\Content\\Repository\\Content\:\:__construct\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -72218,12 +72182,6 @@ parameters:
 
 		-
 			message: '#^Method Sulu\\Component\\Content\\Tests\\Unit\\Document\\Structure\\PropertyValueTest\:\:testOffsetSet\(\) has parameter \$expected with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Sulu/Component/Content/Tests/Unit/Document/Structure/PropertyValueTest.php
-
-		-
-			message: '#^Method Sulu\\Component\\Content\\Tests\\Unit\\Document\\Structure\\PropertyValueTest\:\:testOffsetSet\(\) has parameter \$setName with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
 			path: src/Sulu/Component/Content/Tests/Unit/Document/Structure/PropertyValueTest.php
@@ -85373,12 +85331,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: src/Sulu/Component/Serializer/RepresentationSubscriber.php
-
-		-
-			message: '#^Class Sulu\\Component\\SmartContent\\ArrayAccessItem implements generic interface ArrayAccess but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Sulu/Component/SmartContent/ArrayAccessItem.php
 
 		-
 			message: '#^Method Sulu\\Component\\SmartContent\\ArrayAccessItem\:\:__construct\(\) has parameter \$data with no value type specified in iterable type array\.$#'
