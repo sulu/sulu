@@ -21,8 +21,6 @@ class Configuration implements ConfigurationInterface
 {
     public function getConfigTreeBuilder(): TreeBuilder
     {
-        $treeBuilder = new TreeBuilder('sulu_persistence');
-
-        return $treeBuilder;
+        return new TreeBuilder('sulu_persistence');
     }
 }

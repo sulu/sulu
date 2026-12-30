@@ -121,7 +121,7 @@ class SubscriberDebugCommand extends Command
         $table = new Table($output);
 
         $table->setHeaders(['Event']);
-        foreach ($constants as $name => $value) {
+        foreach ($constants as $value) {
             $table->addRow([
                 \substr($value, \strlen(self::PREFIX)),
             ]);

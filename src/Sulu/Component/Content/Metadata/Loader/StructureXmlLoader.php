@@ -299,7 +299,7 @@ class StructureXmlLoader extends AbstractLoader
 
     private function normalizeStructureData($data)
     {
-        $data = \array_replace_recursive(
+        return \array_replace_recursive(
             [
                 'key' => null,
                 'view' => null,
@@ -310,13 +310,11 @@ class StructureXmlLoader extends AbstractLoader
             ],
             $this->normalizeItem($data)
         );
-
-        return $data;
     }
 
     private function normalizeItem($data)
     {
-        $data = \array_merge_recursive(
+        return \array_merge_recursive(
             [
                 'meta' => [
                     'title' => [],
@@ -328,8 +326,6 @@ class StructureXmlLoader extends AbstractLoader
             ],
             $data
         );
-
-        return $data;
     }
 
     private function mapMeta(StructureMetadata $structure, $meta)

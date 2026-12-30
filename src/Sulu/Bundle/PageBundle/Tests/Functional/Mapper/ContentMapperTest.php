@@ -2078,9 +2078,7 @@ class ContentMapperTest extends SuluTestCase
             ],
         ];
 
-        $data = $this->save($data, 'overview', 'sulu_io', 'de', 1, true, null, null, $workflowStage);
-
-        return $data;
+        return $this->save($data, 'overview', 'sulu_io', 'de', 1, true, null, null, $workflowStage);
     }
 
     /**

@@ -162,7 +162,7 @@ class FormMetadataMapper
         $option->setType($parameter['type']);
 
         if (OptionMetadata::TYPE_COLLECTION === $parameter['type']) {
-            foreach ($parameter['value'] as $parameterName => $parameterValue) {
+            foreach ($parameter['value'] as $parameterValue) {
                 $valueOption = new OptionMetadata();
                 $valueOption->setName($parameterValue['name']);
                 $valueOption->setValue($parameterValue['value']);

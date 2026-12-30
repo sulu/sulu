@@ -464,14 +464,12 @@ class DoctrineListBuilder extends AbstractListBuilder
     {
         $groupByFields = \array_merge($this->groupByFields, $this->sortFields);
 
-        if (!empty($groupByFields)) {
-            foreach ($groupByFields as $field) {
-                // aggregate fields (e.g. COUNT or GROUP_CONCAT sort fields) must
-                // not be added to the GROUP BY clause - grouping by an aggregate
-                // is invalid SQL and rejected by the DQL parser
-                if ($field instanceof DoctrineFieldDescriptor && !$this->isGroupingFieldDescriptor($field)) {
-                    $queryBuilder->addGroupBy($field->getSelect());
-                }
+        foreach ($groupByFields as $field) {
+            // aggregate fields (e.g. COUNT or GROUP_CONCAT sort fields) must
+            // not be added to the GROUP BY clause - grouping by an aggregate
+            // is invalid SQL and rejected by the DQL parser
+            if ($field instanceof DoctrineFieldDescriptor && !$this->isGroupingFieldDescriptor($field)) {
+                $queryBuilder->addGroupBy($field->getSelect());
             }
         }
     }

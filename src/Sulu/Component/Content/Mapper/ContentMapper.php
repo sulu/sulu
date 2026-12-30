@@ -372,9 +372,7 @@ class ContentMapper implements ContentMapperInterface
             );
         }
 
-        $items = \array_reverse($items);
-
-        return $items;
+        return \array_reverse($items);
     }
 
     public function delete($uuid, $webspaceKey/*, bool $forceRemoveChildren = false*/)

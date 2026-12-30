@@ -149,14 +149,13 @@ class ContentMapperSubscriber implements EventSubscriberInterface
     private function getDeleteEvent($document): ContentNodeDeleteEvent
     {
         $webspace = $this->documentInspector->getWebspace($document);
-        $event = new ContentNodeDeleteEvent(
+
+        return new ContentNodeDeleteEvent(
             $this->contentMapper,
             $this->nodeHelper,
             $this->documentInspector->getNode($document),
             $webspace
         );
-
-        return $event;
     }
 
     /**
