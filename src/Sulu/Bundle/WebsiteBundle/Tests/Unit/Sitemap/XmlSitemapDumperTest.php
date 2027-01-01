@@ -138,6 +138,31 @@ class XmlSitemapDumperTest extends TestCase
         $this->dumper->dumpHost('http', 'sulu.io');
     }
 
+    public function testDumpHostNoIndexSkipsProviderWithoutPages(): void
+    {
+        $this->renderer->renderIndex('http', 'sulu.io')->willReturn(null);
+
+        $emptyProvider = $this->prophesize(SitemapProviderInterface::class);
+        $emptyProvider->getMaxPage('http', 'sulu.io')->willReturn(0);
+        $provider = $this->prophesize(SitemapProviderInterface::class);
+        $provider->getMaxPage('http', 'sulu.io')->willReturn(1);
+        $provider->getAlias()->willReturn('test-2');
+
+        $this->renderer->renderSitemap('test-1', 1, 'http', 'sulu.io')->willReturn(null);
+        $this->renderer->renderSitemap('test-2', 1, 'http', 'sulu.io')->willReturn('<sitemap/>');
+        $this->filesystem->dumpFile(
+            $this->dumper->getIndexDumpPath('http', 'sulu.io'),
+            '<sitemap/>'
+        )->shouldBeCalled();
+
+        $this->providerPool->getProviders()->willReturn([
+            'test-1' => $emptyProvider->reveal(),
+            'test-2' => $provider->reveal(),
+        ]);
+
+        $this->dumper->dumpHost('http', 'sulu.io');
+    }
+
     public function testDumpHostWildcard(): void
     {
         $this->renderer->renderIndex('http', 'sulu.io')->willReturn('<sitemapindex/>');

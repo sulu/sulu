@@ -80,11 +80,21 @@ class XmlSitemapDumper implements XmlSitemapDumperInterface
         $dumpPath = $this->getIndexDumpPath($scheme, $host);
         $sitemap = $this->sitemapRenderer->renderIndex($scheme, $host);
         if (!$sitemap) {
-            $aliases = \array_keys($this->sitemapProviderPool->getProviders());
+            $providers = $this->sitemapProviderPool->getProviders();
+            $aliases = \array_keys($providers);
+            $sitemapAlias = \reset($aliases);
+            foreach ($providers as $provider) {
+                if ($provider->getMaxPage($scheme, $host) > 0) {
+                    $sitemapAlias = $provider->getAlias();
+
+                    break;
+                }
+            }
+
             $this->dumpFile(
                 $dumpPath,
                 $this->sitemapRenderer->renderSitemap(
-                    \reset($aliases),
+                    $sitemapAlias,
                     1,
                     $scheme,
                     $host
